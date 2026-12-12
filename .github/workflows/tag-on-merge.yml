@@ -1,0 +1,91 @@
+# On merge to main: bump the patch tag (v0.1.0 -> v0.1.1; v0.1.0 when there are no tags) and add
+# an entry to harness/CHANGELOG.md (PRD §12.3 "On merge").
+# Pushes that only touch runs/ or inbox/ are build outputs, not harness changes, and are skipped.
+# Loop guard: the release commit is pushed with GITHUB_TOKEN (which does not trigger workflows),
+# carries [skip ci], and is also skipped by actor/message checks below.
+name: tag-on-merge
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'runs/**'
+      - 'inbox/**'
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: tag-on-merge
+  cancel-in-progress: false
+
+jobs:
+  tag:
+    if: >-
+      github.actor != 'github-actions[bot]' &&
+      !startsWith(github.event.head_commit.message, 'chore(release):')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          # Use a token that may push to protected main if branch protection blocks GITHUB_TOKEN.
+          token: ${{ secrets.RELEASE_TOKEN || github.token }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Find the merged PR
+        id: pr
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          PR_JSON=$(gh api "repos/$REPO/commits/$SHA/pulls" \
+            --jq '[.[] | select(.merged_at != null and .base.ref == "main")][0] // empty')
+          if [ -z "$PR_JSON" ]; then
+            echo "No merged PR for $SHA (direct push); nothing to release."
+            echo "found=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git tag --points-at "$SHA" | grep -q '^v'; then
+            echo "$SHA is already tagged; skipping."; echo "found=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          {
+            echo "found=true"
+            echo "number=$(jq -r .number <<<"$PR_JSON")"
+            echo "merged=$(TZ=Europe/London date -d "$(jq -r .merged_at <<<"$PR_JSON")" +%F)"
+            echo "title<<__EOF__"; jq -r .title <<<"$PR_JSON"; echo "__EOF__"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Tag and update changelog
+        if: steps.pr.outputs.found == 'true'
+        shell: bash
+        env:
+          PR_TITLE: ${{ steps.pr.outputs.title }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          MERGED: ${{ steps.pr.outputs.merged }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q --tags origin main
+            git reset -q --hard origin/main
+            TAG=$(git tag -l 'v*' | node scripts/ci/release.mjs next-tag)
+            node scripts/ci/release.mjs changelog harness/CHANGELOG.md \
+              --tag "$TAG" --number "$PR_NUMBER" --merged "$MERGED"
+            git add harness/CHANGELOG.md
+            git commit -q -m "chore(release): $TAG [skip ci]" -m "#$PR_NUMBER: $PR_TITLE"
+            if git push -q origin HEAD:main; then
+              git tag -a "$TAG" -m "$TAG: $PR_TITLE (#$PR_NUMBER)"
+              git push -q origin "$TAG"
+              echo "Released $TAG for #$PR_NUMBER"
+              echo "### Released $TAG for #$PR_NUMBER" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            echo "Push raced with another change (attempt $attempt); retrying."
+          done
+          echo "::error::Could not push the release commit after 3 attempts"; exit 1

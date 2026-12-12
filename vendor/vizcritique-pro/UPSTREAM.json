@@ -1,0 +1,10 @@
+{
+  "repo": "tableau/tableau-ai-utilities",
+  "path": "tableau-studio-skills/tableau-agent/build-and-design/viz-critique-pro-studio",
+  "ref": "main",
+  "sha": "971be8eafbc7c0a051d5b9c1464465d6f666fa92",
+  "tree_sha": "4dbbc41356c4fe7b19f81ea73abb42f419d59de4",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.txt",
+  "fetched_at": "2026-12-12"
+}

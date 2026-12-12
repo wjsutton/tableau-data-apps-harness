@@ -1,0 +1,15 @@
+VizCritique Pro (unattended wrapper)
+
+upstream/ contains an unmodified copy of the `viz-critique-pro-studio` skill
+from https://github.com/tableau/tableau-ai-utilities
+(path tableau-studio-skills/tableau-agent/build-and-design/viz-critique-pro-studio,
+commit recorded in UPSTREAM.json).
+Copyright (c) 2026 Salesforce, Inc. Licensed under the Apache License, Version 2.0
+(see LICENSE.txt, copied byte-identically from the upstream repository root).
+The upstream repository ships no NOTICE file.
+
+Everything outside upstream/ (README.md, VERSION, UPSTREAM.json, schema/, scripts/,
+examples/) and the wrapper skill at .claude/skills/vizcritique-pro/SKILL.md in the
+consuming repository is a wrapper written for the Tableau Data App Harness. It does
+not modify the upstream files; it changes only how the skill is invoked and how its
+output is delivered (unattended, JSON, Data App code fixes).

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "sonnet",
+  "subagentPromptCacheTtl": "1h",
+  "enableAllProjectMcpServers": true,
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": [
+      "mcp__tableau",
+      "mcp__tableau-public",
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Bash(npm:*)",
+      "Bash(npx:*)",
+      "Bash(node:*)",
+      "Bash(git:*)",
+      "Bash(bash .claude/hooks/:*)",
+      "Bash(mkdir:*)",
+      "Bash(cp:*)",
+      "Bash(mv:*)",
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(date:*)",
+      "Bash(unzip:*)",
+      "Bash(zip:*)",
+      "Bash(python3:*)",
+      "Bash(rm runs/.current)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Write(./.social/**)",
+      "Edit(./.social/**)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(env)",
+      "Bash(printenv:*)"
+    ]
+  },
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash .claude/hooks/save-stats.sh",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

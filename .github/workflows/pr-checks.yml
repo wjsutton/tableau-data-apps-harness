@@ -1,0 +1,156 @@
+# PR checks (PRD §12.3 "CI on each PR").
+# Branch protection on main should require these checks:
+#   config, vizcritique-rubric, secrets-scan, and the commit status `harness/merge-freeze`
+#   (require the status, not the "merge-freeze" job: the status is refreshed by the scheduled
+#   sweep at the start and end of each freeze window, so a PR opened on Monday is blocked on
+#   Tuesday and a PR blocked on Thursday is released on Friday without a new push).
+name: pr-checks
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
+  schedule:
+    # Freeze starts Tue 00:00 and ends Fri 00:00 Europe/London. Run just after both boundaries
+    # in GMT (00:05 UTC) and BST (23:05 UTC the previous day).
+    - cron: '5 23 * * 1,4'
+    - cron: '5 0 * * 2,5'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  config:
+    name: config
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Validate agents, commands, skills, settings, .mcp.json and harness/config.yaml
+        run: node scripts/ci/validate-config.mjs .
+      - name: CI script unit tests
+        run: node --test tests/ci/*.test.mjs
+
+  vizcritique-rubric:
+    name: vizcritique-rubric
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Compare vendor/vizcritique-pro/upstream with the pinned upstream commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          META=vendor/vizcritique-pro/UPSTREAM.json
+          if [ ! -f "$META" ]; then echo "::error::$META is missing"; exit 1; fi
+          REPO=$(node -p "require('./$META').repo")
+          UPATH=$(node -p "require('./$META').path")
+          SHA=$(node -p "require('./$META').sha")
+          TREE=$(node -p "require('./$META').tree_sha || ''")
+          for v in REPO UPATH SHA; do
+            if [ -z "${!v}" ] || [ "${!v}" = "undefined" ]; then echo "::error::$META has no ${v,,}"; exit 1; fi
+          done
+          UP="$RUNNER_TEMP/upstream"
+          git init -q "$UP"
+          git -C "$UP" remote add origin "https://github.com/$REPO.git"
+          git -C "$UP" sparse-checkout set "$UPATH"
+          git -C "$UP" fetch -q --depth 1 --filter=blob:none origin "$SHA"
+          git -C "$UP" checkout -q FETCH_HEAD
+          if [ ! -d "$UP/$UPATH" ]; then echo "::error::$UPATH not found in $REPO@$SHA"; exit 1; fi
+          UP_TREE=$(git -C "$UP" rev-parse "FETCH_HEAD:$UPATH")
+          if [ -n "$TREE" ] && [ "$TREE" != "$UP_TREE" ]; then
+            echo "::error::$META tree_sha ($TREE) does not match upstream tree at $SHA ($UP_TREE)"; exit 1
+          fi
+          node scripts/ci/vizcritique-compare.mjs vendor/vizcritique-pro/upstream "$UP/$UPATH"
+
+  secrets-scan:
+    name: secrets-scan
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Scan added lines in the PR diff
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git diff --unified=0 --no-color --no-ext-diff "$BASE...$HEAD" | node scripts/ci/secrets-scan.mjs
+
+  merge-freeze:
+    name: merge-freeze
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check Tue–Thu UK merge freeze
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          # Read labels live (the event payload can be stale on re-runs).
+          LABELS=$(gh pr view "$PR" --repo "$REPO" --json labels --jq '[.labels[].name]')
+          MSG=$(node scripts/ci/merge-freeze.mjs --labels "$LABELS"); CODE=$?
+          echo "$MSG"
+          if [ $CODE -eq 0 ]; then STATE=success; else STATE=failure; fi
+          gh api "repos/$REPO/statuses/$HEAD_SHA" -f state="$STATE" -f context="harness/merge-freeze" \
+            -f description="${MSG:0:139}" > /dev/null
+          if [ $CODE -ne 0 ]; then echo "::error::$MSG"; fi
+          exit $CODE
+
+  merge-freeze-sweep:
+    name: merge-freeze sweep
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Refresh harness/merge-freeze status on every open PR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          gh pr list --repo "$REPO" --state open --limit 200 --json number,headRefOid,labels \
+            --jq '.[] | [.number, .headRefOid, ([.labels[].name] | tojson)] | @tsv' |
+          while IFS=$'\t' read -r NUM SHA LABELS; do
+            MSG=$(node scripts/ci/merge-freeze.mjs --labels "$LABELS"); CODE=$?
+            if [ $CODE -eq 0 ]; then STATE=success; else STATE=failure; fi
+            gh api "repos/$REPO/statuses/$SHA" -f state="$STATE" -f context="harness/merge-freeze" \
+              -f description="${MSG:0:139}" > /dev/null
+            echo "#$NUM: $STATE — $MSG"
+          done

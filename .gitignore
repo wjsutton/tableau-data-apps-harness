@@ -1,0 +1,10 @@
+node_modules/
+.social/
+.env
+.env.*
+*.log
+!runs/**/phases.log
+.claude/settings.local.json
+runs/*/tmp/
+playwright-report/
+test-results/

@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vizcritique-pro:critique:1",
+  "title": "VizCritique Pro unattended critique (critique-NN.json)",
+  "description": "Upstream viz_critique_report/1 (vendor/vizcritique-pro/upstream/skill-expertise/handoff_schema.md) as JSON, plus the harness fields from harness/contracts.md: top-level score, band, ethics_cap_applied (bool), fixes[], previous_fixes_verified[], regressions[]. Upstream's ethics_cap_applied object is carried as ethics_cap because the contract reserves ethics_cap_applied for a boolean. scripts/validate-critique.mjs interprets the subset of JSON Schema used here (type, required, properties, items, enum, const, minimum, maximum, minItems, maxItems, pattern, anyOf, $ref).",
+  "type": "object",
+  "required": [
+    "schema_version", "vizcritique_version",
+    "score", "band", "ethics_cap_applied",
+    "mode", "mode_source", "image_only_disclaimers",
+    "workbook_name", "dashboard_name", "dashboard_id",
+    "image_metadata", "audience",
+    "ethics_violations", "ethics_cap",
+    "domains", "overall_score", "raw_overall_score", "tier",
+    "top_strengths", "top_recommendations",
+    "rebuild_handoff_payload", "delivery", "drift_sample", "run_metadata",
+    "fixes", "previous_fixes_verified", "regressions"
+  ],
+  "properties": {
+    "schema_version": { "const": "viz_critique_report/1" },
+    "vizcritique_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "vendor/vizcritique-pro/VERSION at the time of scoring (PRD §9)." },
+
+    "score": { "type": "number", "minimum": 0, "maximum": 100, "description": "Harness alias of overall_score (post-cap)." },
+    "band": { "$ref": "#/$defs/tier", "description": "Harness alias of tier." },
+    "ethics_cap_applied": { "type": "boolean", "description": "Harness alias of ethics_cap.triggered." },
+
+    "mode": { "enum": ["workbook_scan", "image_only"] },
+    "mode_source": { "enum": ["workbook_open", "workbook_closed", "user_override"] },
+    "image_only_disclaimers": { "type": "array", "items": { "type": "string" } },
+    "workbook_name": { "type": ["string", "null"] },
+    "dashboard_name": { "type": ["string", "null"] },
+    "dashboard_id": { "type": ["string", "null"] },
+    "image_metadata": {
+      "type": "object",
+      "required": ["provided", "aspect_ratio", "long_form_detected", "sections_covered", "workbook_open_at_time_of_evaluation", "xml_context_used"],
+      "properties": {
+        "provided": { "type": "boolean" },
+        "aspect_ratio": { "type": ["string", "number", "null"] },
+        "long_form_detected": { "type": "boolean" },
+        "sections_covered": { "enum": ["full", "top", "middle", "bottom", "partial"] },
+        "workbook_open_at_time_of_evaluation": { "type": "boolean" },
+        "xml_context_used": { "type": "boolean" }
+      }
+    },
+    "audience": {
+      "type": "object",
+      "required": ["stated", "audience_type", "inference_confidence"],
+      "properties": {
+        "stated": { "type": "boolean" },
+        "audience_type": { "enum": ["Executive", "Manager", "Analyst", "Operations", "External", null] },
+        "inference_confidence": { "enum": ["High", "Medium", "Low", null] }
+      }
+    },
+    "ethics_violations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["trigger_id", "severity", "rationale", "fix_recommendation"],
+        "properties": {
+          "trigger_id": { "type": "string", "pattern": "^E-[A-Z-]+$" },
+          "severity": { "enum": ["Critical", "Warning", "Info"] },
+          "rationale": { "type": "string" },
+          "fix_recommendation": { "type": "string" }
+        }
+      }
+    },
+    "ethics_cap": {
+      "description": "Upstream ethics_cap_applied object, renamed.",
+      "type": "object",
+      "required": ["triggered", "cap_ceiling", "raw_overall_score"],
+      "properties": {
+        "triggered": { "type": "boolean" },
+        "cap_ceiling": { "enum": [59, 79, null] },
+        "raw_overall_score": { "type": ["number", "null"], "minimum": 0, "maximum": 100 }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 7,
+      "items": {
+        "type": "object",
+        "required": ["domain_id", "domain_name", "score", "anchor_matched", "confidence", "rationale", "signals_evaluated", "recommendations"],
+        "properties": {
+          "domain_id": { "enum": [1, 2, 3, 4, 5, 6, 7] },
+          "domain_name": { "enum": ["Audience Adaptation", "Message Alignment", "Chart Usage", "Layout and Hierarchy", "Color and Typography", "Accessibility", "Interactive-Design Signals"] },
+          "score": { "anyOf": [ { "type": "number", "minimum": 1, "maximum": 10 }, { "const": "unscanned" } ] },
+          "reason": { "type": "string", "description": "Required by the validator when score is \"unscanned\"." },
+          "anchor_matched": { "type": ["string", "null"] },
+          "confidence": { "enum": ["High", "Medium", "Low", null] },
+          "rationale": { "type": "string" },
+          "signals_evaluated": { "type": "array", "items": { "type": "string" } },
+          "recommendations": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "overall_score": { "type": "number", "minimum": 0, "maximum": 100 },
+    "raw_overall_score": { "type": "number", "minimum": 0, "maximum": 100 },
+    "tier": { "$ref": "#/$defs/tier" },
+    "top_strengths": { "type": "array", "items": { "type": "string" } },
+    "top_recommendations": { "type": "array", "items": { "type": "string" } },
+    "rebuild_handoff_payload": {
+      "type": "object",
+      "required": ["route_to_viz_planner", "route_to_worksheet_builder_per_chart", "route_to_chart_swap_advisor_per_chart", "route_to_dashboard_preflight", "route_to_format_drift_scanner", "route_to_interaction_validator", "rationale"],
+      "properties": {
+        "route_to_viz_planner": { "type": "boolean" },
+        "route_to_worksheet_builder_per_chart": { "type": "array", "items": { "type": "string" } },
+        "route_to_chart_swap_advisor_per_chart": { "type": "array", "items": { "type": "string" } },
+        "route_to_dashboard_preflight": { "type": "boolean" },
+        "route_to_format_drift_scanner": { "type": "boolean" },
+        "route_to_interaction_validator": { "type": "boolean" },
+        "rationale": { "type": ["string", "null"] }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "required": ["tier_a_rendered", "tier_b_saved", "tier_b_file_path", "tier_b_format"],
+      "properties": {
+        "tier_a_rendered": { "type": "boolean" },
+        "tier_b_saved": { "type": "boolean" },
+        "tier_b_file_path": { "type": ["string", "null"] },
+        "tier_b_format": { "enum": ["md", "txt", null] }
+      }
+    },
+    "drift_sample": {
+      "type": "object",
+      "required": ["detection_method", "image_hash", "prior_run_scores", "new_run_scores", "per_domain_delta", "drift_detected", "drifted_domains", "drift_banner_text"],
+      "properties": {
+        "detection_method": { "enum": ["hash_match", "user_declared", "not_applicable"] },
+        "image_hash": { "type": ["string", "null"] },
+        "prior_run_scores": { "type": ["array", "null"] },
+        "new_run_scores": { "type": ["array", "null"] },
+        "per_domain_delta": { "type": ["array", "null"] },
+        "drift_detected": { "enum": [true, false, "not_applicable"] },
+        "drifted_domains": { "type": "array", "items": { "type": "integer" } },
+        "drift_banner_text": { "type": ["string", "null"] }
+      }
+    },
+    "run_metadata": {
+      "type": "object",
+      "required": ["timestamp", "diff_mode", "prior_report_hash", "session_score_cache_key", "tool_failures"],
+      "properties": {
+        "timestamp": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T" },
+        "diff_mode": { "type": "boolean" },
+        "prior_report_hash": { "type": ["string", "null"] },
+        "session_score_cache_key": { "type": ["string", "null"] },
+        "tool_failures": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "notes": { "type": ["string", "null"] },
+
+    "inputs": {
+      "description": "Wrapper: what the critique was run on. Optional but written by the wrapper skill.",
+      "type": "object",
+      "properties": {
+        "run_id": { "type": ["string", "null"] },
+        "loop": { "type": ["string", "null"] },
+        "screenshots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["file"],
+            "properties": {
+              "file": { "type": "string" },
+              "method": { "enum": ["view-image", "playwright", null] },
+              "filters": {},
+              "role": { "enum": ["canvas", "section", "state"] }
+            }
+          }
+        },
+        "manifest": { "type": ["string", "null"] },
+        "brief": { "type": ["string", "null"] },
+        "style_guide": { "type": ["string", "null"] },
+        "previous_critique": { "type": ["string", "null"] },
+        "app_dir": { "type": ["string", "null"] }
+      }
+    },
+
+    "fixes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "area", "location", "issue", "suggested_fix"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^F\\d+$" },
+          "severity": { "$ref": "#/$defs/severity" },
+          "area": { "enum": ["Audience Adaptation", "Message Alignment", "Chart Usage", "Layout and Hierarchy", "Color and Typography", "Accessibility", "Interactive-Design Signals", "Ethics and Privacy"] },
+          "location": { "type": "string", "pattern": "^app/", "description": "Path relative to runs/<run-id>/, optionally :symbol or :line, e.g. app/main.js:applyFilters." },
+          "issue": { "type": "string" },
+          "suggested_fix": { "type": "string" }
+        }
+      }
+    },
+    "previous_fixes_verified": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "status", "evidence"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^F\\d+$" },
+          "status": { "enum": ["fixed", "partial", "not_fixed"] },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "regressions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["description", "severity"],
+        "properties": {
+          "description": { "type": "string" },
+          "severity": { "$ref": "#/$defs/severity" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "tier": { "enum": ["Showcase-Ready", "Vizzy Good", "On the Right Track", "Work in Progress", "Needs a Rework", "Back to the Drawing Board"] },
+    "severity": { "enum": ["high", "medium", "low"] }
+  }
+}

@@ -1,0 +1,22 @@
+# Tableau Data App harness
+
+An experiment: an unattended Claude Code harness that builds Tableau Data Apps from an inbox item (a dataset, or a Tableau Public viz to remake), critiques and rebuilds them, and improves itself through weekly refresh PRs. `docs/PRD.md` is the spec (the why); `harness/contracts.md` is the exact shared interfaces (run IDs, folder layout, inbox, env vars, JSON shapes, screenshot CLI). When the two disagree, contracts.md wins.
+
+## Where things live
+
+- `.claude/commands/data-app.md`: the build (`/data-app`). `.claude/commands/refresh.md`: the weekly refresh (`/refresh --week`).
+- `.claude/agents/`: `scout`, `builder`, `critic`. `.claude/skills/vizcritique-pro/`: the critique rubric.
+- `.claude/hooks/save-stats.sh`: SessionEnd hook that writes `stats.json`, `harness-map.json` and `logs/`.
+- `harness/config.yaml`: thresholds. `harness/learnings.md`: what past runs taught. `harness/CHANGELOG.md`: written by CI.
+- `inbox/index.md` and `inbox/data/`: the queue. `runs/<run-id>/`: one folder per build.
+- `tools/screenshot.ts`: screenshot CLI. `.social/`: read-only clone of the social repo.
+- MCP servers (`.mcp.json`): `tableau` (Tableau Cloud, PAT login) and `tableau-public`.
+
+## Rules
+
+- The main session is the only orchestrator. Subagents do their one job and return; they never start other agents.
+- Agents pass work only through files in the run folder. Hand over paths, never pasted content.
+- Each repo reads the other and never writes to it. `.social/` is read-only: no edits, commits or pushes there.
+- The Tableau PAT lives only in the environment (`TABLEAU_PAT_NAME`, `TABLEAU_PAT_VALUE`). Never write it, echo it, or put it in a file, log, commit, URL or front-end code.
+- Model is `sonnet` everywhere, set at session start.
+- Builds are unattended: when something is ambiguous, pick the most likely option and record why in the run folder.

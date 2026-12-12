@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "tableau": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@tableau/mcp-server@8.2.4"],
+      "env": {
+        "TRANSPORT": "stdio",
+        "AUTH": "pat",
+        "SERVER": "${TABLEAU_SERVER}",
+        "SITE_NAME": "${TABLEAU_SITE}",
+        "PAT_NAME": "${TABLEAU_PAT_NAME}",
+        "PAT_VALUE": "${TABLEAU_PAT_VALUE}",
+        "INCLUDE_TOOLS": "list-projects,list-datasources,get-datasource-metadata,query-datasource,request-datasource-upload,publish-datasource,scaffold-data-app,request-workbook-upload,publish-workbook,list-workbooks,get-workbook,list-views,get-view,get-view-image,get-embed-token,delete-content,confirm-delete-content",
+        "FEATURE_GATE_PROVIDER": "custom",
+        "FEATURE_GATE_PROVIDER_CONFIG": "{\"module\":\"./tools/tableau-feature-gate.cjs\"}",
+        "PRODUCT_TELEMETRY_ENABLED": "false"
+      }
+    },
+    "tableau-public": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@wjsutton/tableau-public-mcp-server@1.0.0"],
+      "env": {}
+    }
+  }
+}

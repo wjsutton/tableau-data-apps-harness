@@ -1,0 +1,212 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.1.0",
+  "score": 72,
+  "band": "On the Right Track",
+  "ethics_cap_applied": false,
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context.",
+    "Layout/Interaction scored from 3 stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Marathon Splits",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "1600:1900 (stitched, 2 sections + 1 filtered state)",
+    "long_form_detected": false,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {
+    "stated": true,
+    "audience_type": "External",
+    "inference_confidence": null
+  },
+  "ethics_violations": [
+    {
+      "trigger_id": "E-SOURCE-CITATION-ABSENT",
+      "severity": "Info",
+      "rationale": "No data-source or last-updated line visible in any screenshot footer.",
+      "fix_recommendation": "Add data-source and last-updated timestamp to the footer."
+    }
+  ],
+  "ethics_cap": {
+    "triggered": false,
+    "cap_ceiling": null,
+    "raw_overall_score": 72
+  },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 8,
+      "anchor_matched": "Example 1.1",
+      "confidence": "High",
+      "rationale": "Brief states a general-public audience; 3 charts and 1 filter sit inside that time budget.",
+      "signals_evaluated": ["chart count 3", "filter count 1", "no analyst-tier chart types"],
+      "recommendations": []
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 7.5,
+      "anchor_matched": "Example 2.1",
+      "confidence": "Medium",
+      "rationale": "Title states the claim but the primary pacing chart and the split table compete at similar weight.",
+      "signals_evaluated": ["headline title names the finding", "two elements at similar visual weight"],
+      "recommendations": ["Shrink the split table so the pacing chart anchors the read."]
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 7,
+      "anchor_matched": "Example 3.2",
+      "confidence": "High",
+      "rationale": "Line chart fits the temporal pacing question; the ranking bar chart has no visible sort (I-2).",
+      "signals_evaluated": ["line for temporal trend", "I-2 sort-order fires on finisher bar chart"],
+      "recommendations": ["Sort the finisher bar chart descending by split time."]
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 7,
+      "anchor_matched": "Example 4.2",
+      "confidence": "Medium",
+      "rationale": "Z-pattern is present but the filter sits bottom-right, fighting the scan path; one seam between sections 1 and 2.",
+      "signals_evaluated": ["filter placement bottom-right", "consistent 24px gutters"],
+      "recommendations": ["Move the runner filter into the header strip."]
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 8,
+      "anchor_matched": "Example 5.1",
+      "confidence": "High",
+      "rationale": "Two-hue palette matches the style guide; one font family at a clear size ladder.",
+      "signals_evaluated": ["2 hues + grey", "single font family", "title 20px / body 13px"],
+      "recommendations": []
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 6,
+      "anchor_matched": "Example 6.2",
+      "confidence": "Medium",
+      "rationale": "Body text passes contrast but the grey axis captions estimate near 2.8:1, and ahead/behind pace is colour-only.",
+      "signals_evaluated": ["axis caption contrast ~2.8:1", "pace status encoded by colour only"],
+      "recommendations": ["Darken axis captions to at least 4.5:1.", "Add a +/- glyph to the pace status."]
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 7,
+      "anchor_matched": "Example 7.2",
+      "confidence": "Medium",
+      "rationale": "Filtered-state screenshot shows the runner filter works across both charts; no hover or highlight affordance is signalled.",
+      "signals_evaluated": ["runner filter applies to both charts (state screenshot)", "no highlight affordance visible"],
+      "recommendations": ["Add a visible hint that bars are clickable to highlight a runner."]
+    }
+  ],
+  "overall_score": 72,
+  "raw_overall_score": 72,
+  "tier": "On the Right Track",
+  "top_strengths": [
+    "Headline title states the finding.",
+    "Palette and type follow the style guide."
+  ],
+  "top_recommendations": [
+    "Darken axis captions and add a non-colour pace cue.",
+    "Sort the finisher bar chart.",
+    "Move the runner filter into the header strip."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": null
+  },
+  "delivery": {
+    "tier_a_rendered": false,
+    "tier_b_saved": false,
+    "tier_b_file_path": null,
+    "tier_b_format": null
+  },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-15T07:31:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "notes": "Genre: Analytical Dashboard (default). Weighted sum 71.6, rounded to 72. Unattended run via vizcritique-pro wrapper.",
+  "inputs": {
+    "run_id": "2026-12-15-001-marathon-splits",
+    "loop": "loop-02",
+    "screenshots": [
+      { "file": "runs/2026-12-15-001-marathon-splits/screenshots/loop-02/01-top.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "runs/2026-12-15-001-marathon-splits/screenshots/loop-02/02-bottom.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "runs/2026-12-15-001-marathon-splits/screenshots/loop-02/03-filter-runner.png", "method": "playwright", "filters": { "Runner": "Kipchoge" }, "role": "state" }
+    ],
+    "manifest": "runs/2026-12-15-001-marathon-splits/screenshots/loop-02/manifest.json",
+    "brief": "runs/2026-12-15-001-marathon-splits/brief.md",
+    "style_guide": "runs/2026-12-15-001-marathon-splits/style-guide.md",
+    "previous_critique": "runs/2026-12-15-001-marathon-splits/critique-01.json",
+    "app_dir": "runs/2026-12-15-001-marathon-splits/app"
+  },
+  "fixes": [
+    {
+      "id": "F3",
+      "severity": "high",
+      "area": "Accessibility",
+      "location": "app/styles.css:.axis-caption",
+      "issue": "Axis captions are #9a9a9a on white (~2.8:1), below WCAG AA 4.5:1.",
+      "suggested_fix": "Set .axis-caption { color: #595959; } (7:1 on white) and keep the 12px size."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "area": "Accessibility",
+      "location": "app/main.js:renderPaceStatus",
+      "issue": "Ahead/behind pace is shown by colour only.",
+      "suggested_fix": "Prefix the label with a '+' or '-' glyph and add aria-label=\"ahead of pace\"/\"behind pace\" on the status element."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "area": "Chart Usage",
+      "location": "app/main.js:renderFinisherBars",
+      "issue": "Finisher bars render in data-source order, so ranking is hard to read.",
+      "suggested_fix": "Sort rows by split time descending before binding: rows.sort((a, b) => b.split - a.split)."
+    },
+    {
+      "id": "F2",
+      "severity": "low",
+      "area": "Layout and Hierarchy",
+      "location": "app/index.html:#runner-filter",
+      "issue": "Runner filter sits bottom-right, against the Z-pattern scan path.",
+      "suggested_fix": "Move the #runner-filter element into <header>; it still calls worksheet.applyFilterAsync('Runner', ...) so no API change is needed."
+    }
+  ],
+  "previous_fixes_verified": [
+    { "id": "F1", "status": "fixed", "evidence": "Title now states the claim (01-top.png)." },
+    { "id": "F2", "status": "partial", "evidence": "Filter now applies to both charts (03-filter-runner.png) but placement unchanged; re-listed as F2 in fixes." }
+  ],
+  "regressions": []
+}

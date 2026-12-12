@@ -1,0 +1,73 @@
+# Weekly check of the upstream VizCritique Pro rubric (PRD §9). If upstream changed, opens a PR
+# that updates vendor/vizcritique-pro/upstream + UPSTREAM.json, bumps VERSION (minor) and lists
+# every historical run to rescore (label `rescore-needed`). Rescoring itself runs in a Claude
+# session after merge.
+name: vizcritique-sync
+
+on:
+  schedule:
+    - cron: '0 18 * * 0' # Sunday evening UTC, so the PR is ready for Monday's refresh
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: vizcritique-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch upstream at the tracked ref
+        id: up
+        shell: bash
+        run: |
+          set -euo pipefail
+          META=vendor/vizcritique-pro/UPSTREAM.json
+          REPO=$(node -p "require('./$META').repo")
+          UPATH=$(node -p "require('./$META').path")
+          REF=$(node -p "require('./$META').ref || 'main'")
+          UP="$RUNNER_TEMP/upstream"
+          git init -q "$UP"
+          git -C "$UP" remote add origin "https://github.com/$REPO.git"
+          git -C "$UP" sparse-checkout set "$UPATH"
+          git -C "$UP" fetch -q --depth 1 --filter=blob:none origin "$REF"
+          git -C "$UP" checkout -q FETCH_HEAD
+          if [ ! -d "$UP/$UPATH" ]; then echo "::error::$UPATH no longer exists in $REPO@$REF"; exit 1; fi
+          echo "dir=$UP/$UPATH" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git -C "$UP" rev-parse FETCH_HEAD)" >> "$GITHUB_OUTPUT"
+          echo "tree=$(git -C "$UP" rev-parse "FETCH_HEAD:$UPATH")" >> "$GITHUB_OUTPUT"
+      - name: Compare and update our copy
+        id: sync
+        run: >-
+          node scripts/ci/vizcritique-sync.mjs
+          --upstream-dir "${{ steps.up.outputs.dir }}"
+          --sha "${{ steps.up.outputs.sha }}"
+          --tree-sha "${{ steps.up.outputs.tree }}"
+          --body-file "$RUNNER_TEMP/pr-body.md"
+      - name: Ensure the rescore-needed label exists
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh label create rescore-needed --color D93F0B --description "Historical apps must be rescored on the new VizCritique version" --repo "${{ github.repository }}" || true
+      - name: Open PR
+        if: steps.sync.outputs.changed == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          # PRs opened with GITHUB_TOKEN do not trigger pr-checks; set SYNC_PR_TOKEN (fine-grained
+          # PAT or GitHub App token: contents + pull-requests write) so the checks run.
+          token: ${{ secrets.SYNC_PR_TOKEN || github.token }}
+          branch: vizcritique-sync
+          delete-branch: true
+          add-paths: vendor/vizcritique-pro
+          commit-message: "vizcritique: sync upstream ${{ steps.sync.outputs.short_sha }} (v${{ steps.sync.outputs.version }})"
+          title: "VizCritique Pro ${{ steps.sync.outputs.version }}: upstream rubric changed (rescore needed)"
+          body-path: ${{ runner.temp }}/pr-body.md
+          labels: rescore-needed
