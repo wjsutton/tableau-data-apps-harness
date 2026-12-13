@@ -1,0 +1,949 @@
+[
+  {
+    "file": "full.png",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.9675,
+      "distinct_colors": 665,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "aria": "full.aria.yml"
+  },
+  {
+    "file": "filter-default-men.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "expect": [
+          {
+            "pressed": "Men"
+          },
+          {
+            "not_pressed": "Women"
+          },
+          {
+            "text": "Meb Keflezighi"
+          },
+          {
+            "text": "2:09:08"
+          },
+          {
+            "text": "26 men"
+          }
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.9675,
+      "distinct_colors": 665,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Men"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      },
+      {
+        "check": {
+          "not_pressed": "Women"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"false\""
+      },
+      {
+        "check": {
+          "text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "\"Meb Keflezighi Men, bib 3M ← Previous Next → Place 1 Finish time 2:09:08 Average pace 4:55 per mile Fade +10 s per mile,\""
+      },
+      {
+        "check": {
+          "text": "2:09:08"
+        },
+        "ok": true,
+        "found": "\"2:09:08 Average pace 4:55 per mile Fade +10 s per mile, miles 14-26 vs 1-13 Biggest surge Mile 8 12 s faster than averag\""
+      },
+      {
+        "check": {
+          "text": "26 men"
+        },
+        "ok": true,
+        "found": "\"26 men) Biggest fade among men: Scott MacPherson (slowed 59 s per mile in the second half). Biggest surge: Ricky Flynn (\""
+      }
+    ]
+  },
+  {
+    "file": "filter-women.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Women"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 32.8842,
+      "distinct_colors": 671,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Women"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      },
+      {
+        "check": {
+          "not_pressed": "Men"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"false\""
+      },
+      {
+        "check": {
+          "text": "Shalane Flanagan"
+        },
+        "ok": true,
+        "found": "\"Shalane Flanagan Women, bib 7F ← Previous Next → Place 1 Finish time 2:25:38 Average pace 5:33 per mile Fade −8 s per mi\""
+      },
+      {
+        "check": {
+          "text": "2:25:38"
+        },
+        "ok": true,
+        "found": "\"2:25:38 Average pace 5:33 per mile Fade −8 s per mile, miles 14-26 vs 1-13 Biggest surge Mile 16 13 s faster than averag\""
+      },
+      {
+        "check": {
+          "text": "34 women"
+        },
+        "ok": true,
+        "found": "\"34 women) Biggest fade among women: Kelly Chin (slowed 82 s per mile in the second half). Biggest surge: Shalane Flanaga\""
+      },
+      {
+        "check": {
+          "no_text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "not on screen"
+      }
+    ]
+  },
+  {
+    "file": "filter-sort-fade-then-runner-kept.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Find a runner",
+        "value": "Hall"
+      },
+      {
+        "expect": [
+          {
+            "text": "Ryan Hall"
+          },
+          {
+            "text": "2:09:30"
+          }
+        ]
+      },
+      {
+        "select": "Sort by",
+        "value": "Biggest fade"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 21.9693,
+      "distinct_colors": 459,
+      "blank_tile_fraction": 0.2969,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Ryan Hall"
+        },
+        "ok": true,
+        "found": "\"Ryan Hall Men, bib 1M ← Previous Next → Place 2 Finish time 2:09:30 Average pace 4:56 per mile Fade +11 s per mile, mile\""
+      },
+      {
+        "check": {
+          "text": "2:09:30"
+        },
+        "ok": true,
+        "found": "\"2:09:30 Average pace 4:56 per mile Fade +11 s per mile, miles 14-26 vs 1-13 Biggest surge Mile 8 13 s faster than averag\""
+      },
+      {
+        "check": {
+          "text": "Ryan Hall"
+        },
+        "ok": true,
+        "found": "\"Ryan Hall Men, bib 1M ← Previous Next → Place 2 Finish time 2:09:30 Average pace 4:56 per mile Fade +11 s per mile, mile\""
+      },
+      {
+        "check": {
+          "text": "2:09:30"
+        },
+        "ok": true,
+        "found": "\"2:09:30 Average pace 4:56 per mile Fade +11 s per mile, miles 14-26 vs 1-13 Biggest surge Mile 8 13 s faster than averag\""
+      }
+    ]
+  },
+  {
+    "file": "filter-sort-surge.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "select": "Sort by",
+        "value": "Biggest surge"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 28.6715,
+      "distinct_colors": 659,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "\"Meb Keflezighi Men, bib 3M ← Previous Next → Place 1 Finish time 2:09:08 Average pace 4:55 per mile Fade +10 s per mile,\""
+      }
+    ]
+  },
+  {
+    "file": "filter-search-bib.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Find a runner",
+        "value": "3M"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 21.8495,
+      "distinct_colors": 459,
+      "blank_tile_fraction": 0.2969,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "\"Meb Keflezighi Men, bib 3M ← Previous Next → Place 1 Finish time 2:09:08 Average pace 4:55 per mile Fade +10 s per mile,\""
+      }
+    ]
+  },
+  {
+    "file": "filter-search-none.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Find a runner",
+        "value": "zzzz"
+      },
+      {
+        "expect": [
+          {
+            "text": "No runner matches"
+          }
+        ]
+      },
+      {
+        "click": "Clear"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 31.3031,
+      "distinct_colors": 580,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "No runner matches"
+        },
+        "ok": true,
+        "found": "\"No runner matches “zzzz”. Try a surname or a bib like 7F. Clear Biggest fade among men: Scott MacPherson (slowed 59 s pe\""
+      },
+      {
+        "check": {
+          "no_text": "No runner matches"
+        },
+        "ok": true,
+        "found": "not on screen"
+      },
+      {
+        "check": {
+          "text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "\"Meb Keflezighi Men, bib 3M ← Previous Next → Place 1 Finish time 2:09:08 Average pace 4:55 per mile Fade +10 s per mile,\""
+      }
+    ]
+  },
+  {
+    "file": "filter-dnf-group.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Did not finish (26 men)"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 37.6434,
+      "distinct_colors": 653,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Nick Stanko"
+        },
+        "ok": true,
+        "found": "\"Nick Stanko107M mile 23 5:35 DNF Giliat Ghebray85M mile 22 5:08 DNF David Jankowski24M mile 21 5:30 DNF Joseph Chirlee57\""
+      },
+      {
+        "check": {
+          "text": "Giliat Ghebray"
+        },
+        "ok": true,
+        "found": "\"Giliat Ghebray85M mile 22 5:08 DNF David Jankowski24M mile 21 5:30 DNF Joseph Chirlee57M mile 21 5:06 DNF Brent Vaughn73\""
+      }
+    ]
+  },
+  {
+    "file": "filter-search-dnf-runner.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Find a runner",
+        "value": "Stanko"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 26.936,
+      "distinct_colors": 488,
+      "blank_tile_fraction": 0.2969,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Nick Stanko"
+        },
+        "ok": true,
+        "found": "\"Nick Stanko Men, bib 107M, did not finish ← Previous Next → Place DNF out after mile 23 Finish time – Average pace 5:35 \""
+      },
+      {
+        "check": {
+          "no_text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "not on screen"
+      }
+    ]
+  },
+  {
+    "file": "filter-next-and-previous.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Next runner"
+      },
+      {
+        "expect": [
+          {
+            "text": "Ryan Hall"
+          },
+          {
+            "text": "2:09:30"
+          }
+        ]
+      },
+      {
+        "click": "Previous runner"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.9653,
+      "distinct_colors": 672,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Ryan Hall"
+        },
+        "ok": true,
+        "found": "\"Ryan Hall Men, bib 1M ← Previous Next → Place 2 Finish time 2:09:30 Average pace 4:56 per mile Fade +11 s per mile, mile\""
+      },
+      {
+        "check": {
+          "text": "2:09:30"
+        },
+        "ok": true,
+        "found": "\"2:09:30 Average pace 4:56 per mile Fade +11 s per mile, miles 14-26 vs 1-13 Biggest surge Mile 8 13 s faster than averag\""
+      },
+      {
+        "check": {
+          "text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "\"Meb Keflezighi Men, bib 3M ← Previous Next → Place 1 Finish time 2:09:08 Average pace 4:55 per mile Fade +10 s per mile,\""
+      },
+      {
+        "check": {
+          "text": "2:09:08"
+        },
+        "ok": true,
+        "found": "\"2:09:08 Average pace 4:55 per mile Fade +10 s per mile, miles 14-26 vs 1-13 Biggest surge Mile 8 12 s faster than averag\""
+      }
+    ]
+  },
+  {
+    "file": "filter-grid-tooltip-hover.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "Runner by mile grid",
+        "at": [
+          0.6,
+          0.07
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 35.0911,
+      "distinct_colors": 720,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "at this mile"
+        },
+        "ok": true,
+        "found": "\"at this mile.\""
+      },
+      {
+        "check": {
+          "text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "\"Meb Keflezighi Men, bib 3M ← Previous Next → Place 1 Finish time 2:09:08 Average pace 4:55 per mile Fade +10 s per mile,\""
+      }
+    ]
+  },
+  {
+    "file": "filter-grid-click-selects.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Runner by mile grid",
+        "at": [
+          0.6,
+          0.07
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 35.0905,
+      "distinct_colors": 713,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "at this mile"
+        },
+        "ok": true,
+        "found": "\"at this mile.\""
+      }
+    ]
+  },
+  {
+    "file": "filter-chart-keys.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Pace chart",
+        "at": [
+          0.5,
+          0.5
+        ]
+      },
+      {
+        "key": "Home"
+      },
+      {
+        "expect": [
+          {
+            "text": "Mile 1: 4:51"
+          }
+        ]
+      },
+      {
+        "key": "End"
+      },
+      {
+        "expect": [
+          {
+            "text": "Final 0.2 mile: 1:10"
+          }
+        ]
+      },
+      {
+        "key": "Escape"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 33.0763,
+      "distinct_colors": 667,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Mile 1: 4:51"
+        },
+        "ok": true,
+        "found": "\"Mile 1: 4:51, 4 s faster than his average. Place 1 at this mile.\""
+      },
+      {
+        "check": {
+          "text": "Final 0.2 mile: 1:10"
+        },
+        "ok": true,
+        "found": "\"Final 0.2 mile: 1:10 (5:20 per mile scaled), 25 s slower than his average. Place 1 at this finish.\""
+      },
+      {
+        "check": {
+          "no_text": "Final 0.2 mile: 1:10"
+        },
+        "ok": true,
+        "found": "not on screen"
+      }
+    ]
+  },
+  {
+    "file": "filter-keyboard-gender.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "key": "Tab"
+      },
+      {
+        "expect": [
+          {
+            "focused": "Men"
+          }
+        ]
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "expect": [
+          {
+            "focused": "Women"
+          }
+        ]
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 32.9168,
+      "distinct_colors": 671,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "focused": "Men"
+        },
+        "ok": true,
+        "found": "focus is on button \"Men\""
+      },
+      {
+        "check": {
+          "focused": "Women"
+        },
+        "ok": true,
+        "found": "focus is on button \"Women\""
+      },
+      {
+        "check": {
+          "pressed": "Women"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      },
+      {
+        "check": {
+          "text": "Shalane Flanagan"
+        },
+        "ok": true,
+        "found": "\"Shalane Flanagan Women, bib 7F ← Previous Next → Place 1 Finish time 2:25:38 Average pace 5:33 per mile Fade −8 s per mi\""
+      }
+    ]
+  },
+  {
+    "file": "filter-keyboard-grid.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Runner by mile grid",
+        "at": [
+          0.6,
+          0.07
+        ]
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1575,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 35.4757,
+      "distinct_colors": 715,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Ryan Hall"
+        },
+        "ok": true,
+        "found": "\"Ryan Hall Men, bib 1M ← Previous Next → Place 2 Finish time 2:09:30 Average pace 4:56 per mile Fade +11 s per mile, mile\""
+      },
+      {
+        "check": {
+          "text": "2:09:30"
+        },
+        "ok": true,
+        "found": "\"2:09:30 Average pace 4:56 per mile Fade +11 s per mile, miles 14-26 vs 1-13 Biggest surge Mile 8 13 s faster than averag\""
+      }
+    ]
+  },
+  {
+    "file": "filter-phone.png",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 3224,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 40.6022,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Men"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      },
+      {
+        "check": {
+          "text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "\"Meb Keflezighi Men, bib 3M ← Previous Next → Place 1 Finish time 2:09:08 Average pace 4:55 per mile Fade +10 s per mile,\""
+      },
+      {
+        "check": {
+          "text": "2:09:08"
+        },
+        "ok": true,
+        "found": "\"2:09:08 Average pace 4:55 per mile Fade +10 s per mile, miles 14-26 vs 1-13 Biggest surge Mile 8 12 s faster than averag\""
+      }
+    ],
+    "device": "phone",
+    "aria": "filter-phone.aria.yml",
+    "layout_warnings": [
+      "control smaller than 24 x 24 CSS px: div.row \"Meb Keflezighi, place 1, finish 2:09:08, average pace 4:55 p\" is 314 x 7"
+    ]
+  },
+  {
+    "file": "filter-phone-women.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "tap": "Women"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 3224,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 41.8026,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Women"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      },
+      {
+        "check": {
+          "text": "Shalane Flanagan"
+        },
+        "ok": true,
+        "found": "\"Shalane Flanagan Women, bib 7F ← Previous Next → Place 1 Finish time 2:25:38 Average pace 5:33 per mile Fade −8 s per mi\""
+      }
+    ],
+    "device": "phone",
+    "aria": "filter-phone-women.aria.yml",
+    "layout_warnings": [
+      "control smaller than 24 x 24 CSS px: div.row \"Shalane Flanagan, place 1, finish 2:25:38, average pace 5:33\" is 314 x 7"
+    ]
+  },
+  {
+    "file": "filter-phone-next.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "tap": "Next runner"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 3224,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 40.259,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Ryan Hall"
+        },
+        "ok": true,
+        "found": "\"Ryan Hall Men, bib 1M ← Previous Next → Place 2 Finish time 2:09:30 Average pace 4:56 per mile Fade +11 s per mile, mile\""
+      },
+      {
+        "check": {
+          "text": "2:09:30"
+        },
+        "ok": true,
+        "found": "\"2:09:30 Average pace 4:56 per mile Fade +11 s per mile, miles 14-26 vs 1-13 Biggest surge Mile 8 13 s faster than averag\""
+      }
+    ],
+    "device": "phone",
+    "aria": "filter-phone-next.aria.yml",
+    "layout_warnings": [
+      "control smaller than 24 x 24 CSS px: div.row \"Ryan Hall, place 2, finish 2:09:30, average pace 4:56 per mi\" is 314 x 7"
+    ]
+  },
+  {
+    "file": "filter-phone-pin-and-escape.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "tap": "Runner by mile grid",
+        "at": [
+          0.6,
+          0.07
+        ]
+      },
+      {
+        "expect": [
+          {
+            "text": "at this mile"
+          }
+        ]
+      },
+      {
+        "select": "Sort by",
+        "value": "Biggest fade"
+      },
+      {
+        "expect": [
+          {
+            "text": "at this mile"
+          }
+        ]
+      },
+      {
+        "key": "Escape"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 3224,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 41.2872,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "at this mile"
+        },
+        "ok": true,
+        "found": "\"at this mile.\""
+      },
+      {
+        "check": {
+          "text": "at this mile"
+        },
+        "ok": true,
+        "found": "\"at this mile.\""
+      },
+      {
+        "check": {
+          "no_text": "at this mile"
+        },
+        "ok": true,
+        "found": "not on screen"
+      }
+    ],
+    "device": "phone",
+    "aria": "filter-phone-pin-and-escape.aria.yml",
+    "layout_warnings": [
+      "control smaller than 24 x 24 CSS px: div.row \"Meb Keflezighi, place 1, finish 2:09:08, average pace 4:55 p\" is 314 x 7"
+    ]
+  }
+]

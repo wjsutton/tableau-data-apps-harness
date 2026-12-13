@@ -1,0 +1,198 @@
+- banner:
+  - 'heading "2012 US Olympic Marathon Trials: mile by mile" [level=1]'
+  - paragraph: Most runners faded late. 144 of 152 women’s finishers ran miles 21 to 26 slower than miles 1 to 20. In the second half the top ten slowed by a median 5 s per mile, the rest of the field by 18 s.
+- region "Controls":
+  - group "Gender":
+    - text: Gender
+    - group "Gender":
+      - button "Men"
+      - button "Women" [pressed]
+  - text: Sort by
+  - combobox "Sort by":
+    - option "Finish place" [selected]
+    - option "Biggest fade"
+    - option "Biggest surge"
+  - text: Find a runner
+  - searchbox "Find a runner"
+- region "Selected runner":
+  - paragraph: Shalane Flanagan
+  - paragraph: Women, bib 7F
+  - group "Step through runners":
+    - button "Previous runner" [disabled]: ← Previous
+    - button "Next runner": Next →
+  - text: Place 1 Finish time 2:25:38 Average pace 5:33 per mile Fade −8 s per mile, miles 14-26 vs 1-13 Biggest surge Mile 16 13 s faster than average
+  - paragraph: Shalane Flanagan ran 5:33 per mile on average and sped up by 8 s per mile in the second half, finishing in 2:25:38 (place 1).
+  - group "Pace chart for Shalane Flanagan. Use left and right arrow keys to read each mile.":
+    - img "Shalane Flanagan ran 5:33 per mile on average and sped up by 8 s per mile in the second half, finishing in 2:25:38 (place 1).": −60 −30 0 +30 +60 Slower ↑ (s per mile vs own average) Faster ↓ 5 10 15 20 25 Mile Pace 5:22 5:38 5:33 5:35 5:30
+  - text: Faster than own average Slower than own average Field median (women) Axis cut at ±60 s
+  - group: Show this runner as a table
+- region "Runner by mile":
+  - heading "Pace by runner and mile" [level=2]
+  - text: Pace vs own average (seconds per mile) 45 s faster
+  - img "Colour scale from 45 seconds faster (navy) through on pace (pale) to 45 seconds slower (red)"
+  - text: 45 s slower × stopped here last 0.2 mile
+  - grid "Runner by mile grid. Rows are runners, columns are miles. Colours compare each mile with the runner’s own average pace.":
+    - rowgroup:
+      - row "Shalane Flanagan, place 1, finish 2:25:38, average pace 5:33 per mile" [selected]
+      - row "Desiree Davila, place 2, finish 2:25:55, average pace 5:34 per mile"
+      - row "Kara Goucher, place 3, finish 2:26:06, average pace 5:34 per mile"
+      - row "Amy Hastings, place 4, finish 2:27:17, average pace 5:37 per mile"
+      - row "Janet Cherobon-Bawcom, place 5, finish 2:29:45, average pace 5:42 per mile"
+      - row "Deena Kastor, place 6, finish 2:30:40, average pace 5:45 per mile"
+      - row "Clara Grandt, place 7, finish 2:30:46, average pace 5:45 per mile"
+      - row "Alissa McKaig, place 8, finish 2:31:56, average pace 5:48 per mile"
+      - row "Dot McMahan, place 9, finish 2:32:16, average pace 5:49 per mile"
+      - row "Magdalena Lewy Boulet, place 10, finish 2:33:42, average pace 5:52 per mile"
+      - row "Katie McGregor, place 11, finish 2:34:00, average pace 5:52 per mile"
+      - row "Wendy Thomas, place 12, finish 2:34:25, average pace 5:53 per mile"
+      - row "Melissa White, place 13, finish 2:34:33, average pace 5:53 per mile"
+      - row "Alisha Williams, place 14, finish 2:35:08, average pace 5:55 per mile"
+      - row "Heidi Westover, place 15, finish 2:35:45, average pace 5:57 per mile"
+      - row "Clara Peterson, place 16, finish 2:35:49, average pace 5:56 per mile"
+      - row "Rebecca Donaghue, place 17, finish 2:35:56, average pace 5:57 per mile"
+      - row "Katherine Newberry, place 18, finish 2:36:21, average pace 5:58 per mile"
+      - row "Brooke Wells, place 19, finish 2:36:24, average pace 5:58 per mile"
+      - row "Loretta Kilmer, place 20, finish 2:36:41, average pace 5:59 per mile"
+      - row "Jeannette Faber, place 21, finish 2:36:50, average pace 5:59 per mile"
+      - row "Michelle Frey, place 22, finish 2:37:03, average pace 6:00 per mile"
+      - row "Erin Nehus, place 23, finish 2:37:06, average pace 6:00 per mile"
+      - row "Sheri Piers, place 24, finish 2:37:09, average pace 6:00 per mile"
+      - row "Kelly Calway, place 25, finish 2:37:10, average pace 6:00 per mile"
+      - row "Camille Herron, place 26, finish 2:37:14, average pace 6:00 per mile"
+      - row "Esther Erb, place 27, finish 2:37:20, average pace 6:00 per mile"
+      - row "Linda Somers Smith, place 28, finish 2:37:36, average pace 6:01 per mile"
+      - row "Ariana Hilborn, place 29, finish 2:37:37, average pace 6:01 per mile"
+      - row "Emily Harrison, place 30, finish 2:37:45, average pace 6:01 per mile"
+      - row "Rachel Booth, place 31, finish 2:37:59, average pace 6:01 per mile"
+      - row "Caroline LeFrak, place 32, finish 2:38:14, average pace 6:02 per mile"
+      - row "Zoila Gomez, place 33, finish 2:38:37, average pace 6:03 per mile"
+      - row "Caroline White, place 34, finish 2:38:43, average pace 6:03 per mile"
+      - row "Colleen De Reuck, place 35, finish 2:38:52, average pace 6:03 per mile"
+      - row "Devon Crosby-Helms, place 36, finish 2:38:55, average pace 6:04 per mile"
+      - row "Nicole Camp, place 37, finish 2:39:10, average pace 6:04 per mile"
+      - row "Kathleen Castles, place 38, finish 2:39:19, average pace 6:05 per mile"
+      - row "Lauren Philbrook, place 39, finish 2:39:47, average pace 6:06 per mile"
+      - row "Emily Potter, place 40, finish 2:39:55, average pace 6:06 per mile"
+      - row "Kara Storage, place 41, finish 2:39:59, average pace 6:06 per mile"
+      - row "Tara Storage, place 42, finish 2:40:00, average pace 6:06 per mile"
+      - row "Michele Suszek, place 43, finish 2:40:33, average pace 6:08 per mile"
+      - row "Alexandra Blake, place 44, finish 2:40:36, average pace 6:08 per mile"
+      - row "Allison Macsas, place 45, finish 2:40:47, average pace 6:08 per mile"
+      - row "Laurie Knowles, place 46, finish 2:40:48, average pace 6:08 per mile"
+      - row "Jennifer Houck, place 47, finish 2:40:51, average pace 6:08 per mile"
+      - row "Laura Farley, place 48, finish 2:41:05, average pace 6:09 per mile"
+      - row "Meagan Nedlo, place 49, finish 2:41:06, average pace 6:09 per mile"
+      - row "Amanda Rice, place 50, finish 2:41:06, average pace 6:09 per mile"
+      - row "Amanda Marino, place 51, finish 2:41:22, average pace 6:09 per mile"
+      - row "Sopagna Eap, place 52, finish 2:41:24, average pace 6:09 per mile"
+      - row "Kasie Enman, place 53, finish 2:41:25, average pace 6:09 per mile"
+      - row "Heather Cappello, place 54, finish 2:42:07, average pace 6:11 per mile"
+      - row "Leah Thorvilson, place 55, finish 2:42:09, average pace 6:11 per mile"
+      - row "Alvina Begay, place 56, finish 2:42:20, average pace 6:12 per mile"
+      - row "Jodie Robertson, place 57, finish 2:42:31, average pace 6:12 per mile"
+      - row "Nicole Cueno, place 58, finish 2:42:33, average pace 6:12 per mile"
+      - row "Megan Skeels, place 59, finish 2:42:40, average pace 6:12 per mile"
+      - row "Natasha LaBeaud, place 60, finish 2:42:55, average pace 6:12 per mile"
+      - row "Brianne Nelson, place 61, finish 2:42:58, average pace 6:13 per mile"
+      - row "Catherine Mullen, place 62, finish 2:43:02, average pace 6:13 per mile"
+      - row "Jenna Boren, place 63, finish 2:43:04, average pace 6:13 per mile"
+      - row "Jennifer Rhines, place 64, finish 2:43:35, average pace 6:14 per mile"
+      - row "Tyler Stewart, place 65, finish 2:44:04, average pace 6:16 per mile"
+      - row "Caitlin Chrisman, place 66, finish 2:44:04, average pace 6:16 per mile"
+      - row "Adrian Chouinard, place 67, finish 2:44:06, average pace 6:16 per mile"
+      - row "Julia Stamps, place 68, finish 2:44:07, average pace 6:16 per mile"
+      - row "Nichole Porath, place 69, finish 2:44:12, average pace 6:16 per mile"
+      - row "Jackie Pirtle-Hall, place 70, finish 2:44:22, average pace 6:16 per mile"
+      - row "Deanna Ardrey, place 71, finish 2:44:27, average pace 6:16 per mile"
+      - row "Ashley Carroll, place 72, finish 2:44:29, average pace 6:17 per mile"
+      - row "Christa Iammarino, place 73, finish 2:44:35, average pace 6:17 per mile"
+      - row "Jackie Rzepecki, place 74, finish 2:44:36, average pace 6:17 per mile"
+      - row "Megan Lund-Lizotte, place 75, finish 2:44:45, average pace 6:17 per mile"
+      - row "Kristen Fryburg-Zaitz, place 76, finish 2:44:49, average pace 6:16 per mile"
+      - row "Erin Richard, place 77, finish 2:44:53, average pace 6:17 per mile"
+      - row "Claudia Becque, place 78, finish 2:45:00, average pace 6:18 per mile"
+      - row "Madeline Kramer, place 79, finish 2:45:11, average pace 6:18 per mile"
+      - row "Katherine Koski, place 80, finish 2:45:27, average pace 6:19 per mile"
+      - row "Shannon McHale, place 81, finish 2:45:36, average pace 6:19 per mile"
+      - row "Danna Kelly, place 82, finish 2:45:42, average pace 6:19 per mile"
+      - row "Kristin Barry, place 83, finish 2:45:43, average pace 6:19 per mile"
+      - row "Michelle Meyer, place 84, finish 2:45:52, average pace 6:20 per mile"
+      - row "Ann Marie Chappell, place 85, finish 2:46:04, average pace 6:20 per mile"
+      - row "Cheryl Smith, place 86, finish 2:46:07, average pace 6:19 per mile"
+      - row "Sara Petrick, place 87, finish 2:46:10, average pace 6:20 per mile"
+      - row "Erica Jesseman, place 88, finish 2:46:11, average pace 6:20 per mile"
+      - row "Jennifer Santa Maria, place 89, finish 2:46:14, average pace 6:21 per mile"
+      - row "Mary Coordt, place 90, finish 2:46:18, average pace 6:21 per mile"
+      - row "Lisbet Sunshine, place 91, finish 2:46:19, average pace 6:21 per mile"
+      - row "Heather McNiff, place 92, finish 2:46:23, average pace 6:21 per mile"
+      - row "Victoria Russell, place 93, finish 2:46:28, average pace 6:21 per mile"
+      - row "Lisa Thomas, place 94, finish 2:46:40, average pace 6:21 per mile"
+      - row "Laura Portis, place 95, finish 2:46:47, average pace 6:22 per mile"
+      - row "Lavenna Mullenbach, place 96, finish 2:46:49, average pace 6:22 per mile"
+      - row "Rebecca Angeles, place 97, finish 2:47:03, average pace 6:22 per mile"
+      - row "Katie Blackett, place 98, finish 2:47:09, average pace 6:23 per mile"
+      - row "Midori Sperandeo, place 99, finish 2:47:14, average pace 6:23 per mile"
+      - row "Danielle Quatrochi, place 100, finish 2:47:21, average pace 6:23 per mile"
+      - row "Anna Beck, place 101, finish 2:47:26, average pace 6:23 per mile"
+      - row "Megan Grindall, place 102, finish 2:47:37, average pace 6:24 per mile"
+      - row "Serena Kessler, place 103, finish 2:47:44, average pace 6:24 per mile"
+      - row "Jodie Conway, place 104, finish 2:48:02, average pace 6:25 per mile"
+      - row "Kaci Lickteig, place 105, finish 2:48:05, average pace 6:25 per mile"
+      - row "Rachel Niehuus, place 106, finish 2:48:12, average pace 6:25 per mile"
+      - row "Sharon Thompson, place 107, finish 2:48:15, average pace 6:25 per mile"
+      - row "Christina Overbeck, place 108, finish 2:48:25, average pace 6:25 per mile"
+      - row "Jackie Dikos, place 109, finish 2:48:29, average pace 6:26 per mile"
+      - row "Lucinda Smith, place 110, finish 2:48:39, average pace 6:26 per mile"
+      - row "Jennifer Modliszewski, place 111, finish 2:48:51, average pace 6:27 per mile"
+      - row "Kristen Carter, place 112, finish 2:48:53, average pace 6:26 per mile"
+      - row "Carol Jefferson, place 113, finish 2:48:59, average pace 6:27 per mile"
+      - row "Louise Knudson, place 114, finish 2:48:59, average pace 6:27 per mile"
+      - row "Jeanne Cooper, place 115, finish 2:49:16, average pace 6:27 per mile"
+      - row "Tamara Karrh, place 116, finish 2:49:18, average pace 6:27 per mile"
+      - row "Emily Shertzer, place 117, finish 2:49:24, average pace 6:27 per mile"
+      - row "Jill Horst, place 118, finish 2:49:33, average pace 6:28 per mile"
+      - row "Samantha Howard, place 119, finish 2:49:38, average pace 6:28 per mile"
+      - row "Melissa Rittenhouse, place 120, finish 2:49:40, average pace 6:28 per mile"
+      - row "Rebecca Michael, place 121, finish 2:50:10, average pace 6:30 per mile"
+      - row "Sarah Graves, place 122, finish 2:50:16, average pace 6:30 per mile"
+      - row "Mattie Suver, place 123, finish 2:50:23, average pace 6:29 per mile"
+      - row "Kim Pawelek, place 124, finish 2:50:39, average pace 6:30 per mile"
+      - row "Raquel Stucky, place 125, finish 2:51:08, average pace 6:31 per mile"
+      - row "Wendy Terris, place 126, finish 2:51:56, average pace 6:33 per mile"
+      - row "Megan Daly, place 127, finish 2:52:09, average pace 6:34 per mile"
+      - row "Amanda Scott, place 128, finish 2:52:17, average pace 6:34 per mile"
+      - row "Bridget Easley, place 129, finish 2:52:28, average pace 6:35 per mile"
+      - row "Lindsay Nelson, place 130, finish 2:52:55, average pace 6:36 per mile"
+      - row "Hallie Janssen, place 131, finish 2:53:10, average pace 6:36 per mile"
+      - row "Erin O Mara, place 132, finish 2:53:16, average pace 6:37 per mile"
+      - row "Sarah Bashinski-Flament, place 133, finish 2:53:26, average pace 6:36 per mile"
+      - row "Kate DeProsperis, place 134, finish 2:53:29, average pace 6:37 per mile"
+      - row "Kelly Brinkman, place 135, finish 2:53:46, average pace 6:37 per mile"
+      - row "Rachel Jaten, place 136, finish 2:53:46, average pace 6:38 per mile"
+      - row "Robyn Friedman, place 137, finish 2:54:54, average pace 6:40 per mile"
+      - row "Lisa Baumert, place 138, finish 2:55:00, average pace 6:40 per mile"
+      - row "Gina Slaby, place 139, finish 2:55:34, average pace 6:42 per mile"
+      - row "Kim Dobson, place 140, finish 2:56:37, average pace 6:44 per mile"
+      - row "Donna Palisca, place 141, finish 2:56:48, average pace 6:45 per mile"
+      - row "Amy Hauswirth, place 142, finish 2:58:26, average pace 6:48 per mile"
+      - row "Meghan Arbogast, place 143, finish 2:58:53, average pace 6:50 per mile"
+      - row "Shannon Cody, place 144, finish 2:58:54, average pace 6:50 per mile"
+      - row "Nicole Hagobian, place 145, finish 2:59:17, average pace 6:50 per mile"
+      - row "Sarah Lee, place 146, finish 3:00:08, average pace 6:52 per mile"
+      - row "Liana Bernard, place 147, finish 3:01:05, average pace 6:54 per mile"
+      - row "Jessica Minty, place 148, finish 3:02:14, average pace 6:29 per mile"
+      - row "Mandy Yates, place 149, finish 3:04:45, average pace 7:02 per mile"
+      - row "Susan Loken, place 150, finish 3:05:11, average pace 7:04 per mile"
+      - row "Kelly Chin, place 151, finish 3:05:45, average pace 6:54 per mile"
+      - row "Jaymee Marty, place 152, finish 3:07:32, average pace 7:09 per mile"
+      - button "Did not finish (34 women), collapsed": Did not finish (34 women)
+  - paragraph: "Biggest fade among women: Kelly Chin (slowed 82 s per mile in the second half). Biggest surge: Shalane Flanagan (sped up 8 s per mile). 34 did not finish (listed below the finishers)."
+- group: About the race
+- contentinfo:
+  - paragraph: "Source: USATF, 2012 Olympic Marathon Trials, Houston. Timing splits per mile."
+  - paragraph:
+    - text: "Original viz by Will Sutton:"
+    - link "USA 2012 Olympic Marathon 1 Mile Splits":
+      - /url: https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits
+    - text: .
+  - paragraph: Mile 26.2 is the last 0.2 mile (385 yards), scaled to a mile pace.

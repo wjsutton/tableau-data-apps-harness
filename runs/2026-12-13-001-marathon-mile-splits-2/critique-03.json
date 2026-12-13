@@ -1,0 +1,148 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.1.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from N stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "2012 US Olympic Marathon Trials: mile by mile",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "1600x1575 desktop (about 1:1); 780x3152 phone (about 1:4.0, phone state images only)",
+    "long_form_detected": false,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {"stated": true, "audience_type": "External", "inference_confidence": null},
+  "ethics_violations": [
+    {
+      "trigger_id": "E-SOURCE-CITATION-ABSENT",
+      "severity": "Info",
+      "rationale": "Not triggered: footer carries the USATF source, author credit with link and the mile 26.2 scaling note. Axis cut at +/-60 s is disclosed under the chart. Named runners are public race results, so E-PII-PHI-VISIBLE does not apply.",
+      "fix_recommendation": "None needed."
+    }
+  ],
+  "ethics_cap_applied": false,
+  "ethics_cap": {"triggered": false, "cap_ceiling": null, "raw_overall_score": 79},
+  "domains": [
+    {
+      "domain_id": 1, "domain_name": "Audience Adaptation", "score": 8,
+      "anchor_matched": "Example 1.1 shaded toward 1.2", "confidence": "Medium",
+      "rationale": "Stated audience is running and data-viz fans on social (External: 3-5 charts, 0-1 filters). One heat grid and one detail chart, three labelled controls with a Men default and the winner pre-selected, so a casual reader gets a read from the deck and the stats row without touching the grid. Controls exceed the External filter budget slightly and an 85-row grid is analyst-weight.",
+      "signals_evaluated": ["2 charts plus a heat grid", "3 controls vs External budget 0-1", "data-driven deck sentence", "Men default with winner pre-selected"],
+      "recommendations": ["Keep the winner pre-selected default."]
+    },
+    {
+      "domain_id": 2, "domain_name": "Message Alignment", "score": 8.5,
+      "anchor_matched": "Example 2.1", "confidence": "High",
+      "rationale": "Deck states the finding ('84 of 85 men's finishers ran miles 21 to 26 slower than miles 1 to 20') and the red block at the right of the grid shows it at a glance. Stats row and plain-English sentence support the selected runner. Title is a topic label rather than a claim.",
+      "signals_evaluated": ["title and deck", "stats row hierarchy", "grid note text", "legend wording"],
+      "recommendations": []
+    },
+    {
+      "domain_id": 3, "domain_name": "Chart Usage", "score": 8,
+      "anchor_matched": "Example 3.1 toward 3.2", "confidence": "High",
+      "rationale": "Runner-by-mile heat grid with a diverging scale centred on each runner's own average answers 'who surged or faded'. Per-mile diverging bars have a zero baseline, a field-median line and a disclosed axis cut. The scaled 26.2 column is now muted (opacity .6, dashed) so it no longer dominates the right edge. Remaining gap: with the fixed +/-60 s range, a steady runner such as Meb Keflezighi shows bars only a few pixels tall at 150 px chart height, so the detail chart says little for the pre-selected default.",
+      "signals_evaluated": ["heat grid diverging scale", "diverging bars zero baseline", "median overlay", "muted dashed 26.2 column", "tiny bars for the default runner"],
+      "recommendations": ["Let the bar axis fit the runner's data."]
+    },
+    {
+      "domain_id": 4, "domain_name": "Layout and Hierarchy", "score": 7.5,
+      "anchor_matched": "Example 4.1 toward 4.2", "confidence": "Medium",
+      "rationale": "Single column in clear order: header, controls strip, selected-runner card, grid, footer. Detail chart is shorter than loop 2 and the grid header moved up, but the 560 px frame still cuts row 41 in half and the grid body starts near y=735 of 1575. After a search the frame now shrinks to its content (filter-search-dnf-runner.png), so the blank panel is gone. On phone the name and step buttons sit above the grid, with stats and chart about 1500 px below it.",
+      "signals_evaluated": ["scan path top to bottom", "controls cluster", "grid frame crop at row 41", "search state shrinks frame", "phone order"],
+      "recommendations": ["Bring phone stats nearer the grid."]
+    },
+    {
+      "domain_id": 5, "domain_name": "Color and Typography", "score": 8,
+      "anchor_matched": "Example 5.1 shaded down", "confidence": "Medium",
+      "rationale": "Navy/red diverging scale on a pale neutral page, not red/green; UI chrome does not reuse data colours; one font stack with a clear title, deck and section hierarchy. Grid, legend, notes and footer text are 12 px in secondary ink and bibs 11 px, meeting the style guide floor. Very pale blue and pink cells sit close to the page tone.",
+      "signals_evaluated": ["diverging palette", "type hierarchy", "12 px secondary text", "pale cell contrast to page"],
+      "recommendations": []
+    },
+    {
+      "domain_id": 6, "domain_name": "Accessibility", "score": 7,
+      "anchor_matched": "Example 6.2 shaded upward", "confidence": "Medium",
+      "rationale": "Good: aria-pressed on the segmented control, named rows in the aria tree, text summary of the chart, 'Show this runner as a table' alternative, 2 px focus outline, tooltip text with seconds and direction in words, navy and red differ in lightness, keyboard arrows and Home/End passed. Gaps: phone grid rows are 314 x 7 px (layout warning; the step buttons mitigate) and pale cells where colour carries the only visible difference.",
+      "signals_evaluated": ["aria tree names", "layout_warnings 314x7", "keyboard checks passed", "focus ring", "table alternative"],
+      "recommendations": ["Keep step buttons beside the grid on phone."]
+    },
+    {
+      "domain_id": 7, "domain_name": "Interactive-Design Signals", "score": 8.5,
+      "anchor_matched": "Example 7.1", "confidence": "Medium",
+      "rationale": "All manifest checks passed (gender, sort, search by name and bib, empty state with Clear, DNF group, Previous/Next, grid hover and click, chart keys, keyboard focus, phone tap and Escape). Labelled controls sit in one strip; hover tooltip shows seconds, direction and running place. Runtime feel (animation, touch) judged from checks and screenshots only.",
+      "signals_evaluated": ["manifest checks all ok", "search states", "Previous/Next", "hover tooltip image", "DNF group image", "phone tap and escape checks"],
+      "recommendations": []
+    }
+  ],
+  "overall_score": 79,
+  "raw_overall_score": 79,
+  "tier": "On the Right Track",
+  "band": "On the Right Track",
+  "score": 79,
+  "top_strengths": [
+    "Preserve the deck: it turns the data into a finding (84 of 85 men faded in miles 21 to 26) and the red block in the grid shows it.",
+    "Diverging colour on each runner's own average with a zero-based detail chart answers the key question directly.",
+    "Interaction is complete and tested: labelled controls, bib or surname search that shrinks the frame to fit, step buttons, keyboard, tooltips with running place, DNF group that opens into view."
+  ],
+  "top_recommendations": [
+    "Scale the detail chart's bar axis to the runner so steady runners still show their surges and fades.",
+    "On phone, bring the stats row nearer the grid so the selected runner's numbers are not 1500 px away.",
+    "Consider showing a few more grid rows above the fold."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "No rebuild needed; refinements only."
+  },
+  "delivery": {"tier_a_rendered": false, "tier_b_saved": false, "tier_b_file_path": null, "tier_b_format": null},
+  "drift_sample": {"detection_method": "not_applicable", "image_hash": null, "prior_run_scores": null, "new_run_scores": null, "per_domain_delta": null, "drift_detected": "not_applicable", "drifted_domains": [], "drift_banner_text": null},
+  "run_metadata": {"timestamp": "2026-12-13T00:00:00Z", "diff_mode": false, "prior_report_hash": null, "session_score_cache_key": null, "tool_failures": []},
+  "inputs": {
+    "run_id": "2026-12-13-001-marathon-mile-splits-2",
+    "loop": "03",
+    "screenshots": [
+      {"file": "full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-dnf-group.png", "method": "playwright", "filters": [{"click": "Did not finish (26 men)"}], "role": "state"},
+      {"file": "filter-search-dnf-runner.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Stanko"}], "role": "state"},
+      {"file": "filter-grid-tooltip-hover.png", "method": "playwright", "filters": [{"hover": "Runner by mile grid", "at": [0.6, 0.07]}], "role": "state"},
+      {"file": "filter-chart-keys.png", "method": "playwright", "filters": [{"click": "Pace chart", "at": [0.5, 0.5]}], "role": "state"},
+      {"file": "filter-phone.png", "method": "playwright", "filters": null, "role": "state"}
+    ],
+    "manifest": "screenshots/loop-03/manifest.json",
+    "brief": "brief.md",
+    "style_guide": "style-guide.md",
+    "previous_critique": "critique-02.json",
+    "app_dir": "tmp/loop-03/app"
+  },
+  "fixes": [
+    {
+      "id": "F8", "severity": "medium", "area": "Chart Usage",
+      "location": "app/_src/app.js:drawChart",
+      "issue": "The detail chart uses a fixed YMAX = 60 (line 6) and now H = 150. For the pre-selected winner (Meb Keflezighi, deviations mostly within +/-25 s) the bars are only a few pixels tall (full.png), so a reader opening the page sees an almost flat chart and cannot see his mile 8 surge or late fade. The chart answers the key question only for runners with big swings.",
+      "suggested_fix": "In drawChart compute a per-runner range: var mx = Math.max.apply(null, devs.map(Math.abs)); var ymax = Math.min(YMAX, Math.max(30, Math.ceil(mx / 15) * 15)); use ymax in place of YMAX for sc, tick labels (+/-ymax/2, +/-ymax) and the cut test, and keep the 'Axis cut at +/-N s' legend text driven by ymax. The zero baseline and clipping stay as they are."
+    },
+    {
+      "id": "F9", "severity": "low", "area": "Layout and Hierarchy",
+      "location": "app/_src/styles.css:@media phone block (.panel .pbody{order:2})",
+      "issue": "On phone (filter-phone.png) the stats row, summary sentence and pace chart sit about 1500 px below the grid, after the grid note, while the name card is above the grid. A reader who taps Next sees the name change but has to scroll a long way to see the numbers.",
+      "suggested_fix": "Add a one-line summary (place, finish, fade) inside the name card next to Previous/Next on phone, e.g. render the existing #sum text into .panel-head under 640 px, or reduce .panel .pbody min-height:420px so the chart sits closer to the grid."
+    }
+  ],
+  "previous_fixes_verified": [
+    {"id": "F4", "status": "fixed", "evidence": "drawChart now uses H = W > 480 ? 150 : 132 (app.js line 287); in full.png the chart plot is shorter and the grid header sits at y=675 versus about 700 before. A new issue (flat bars for steady runners) is listed as F8."},
+    {"id": "F6", "status": "fixed", "evidence": "filter-search-dnf-runner.png shows the frame shrinking to one row, with the footer and 'About the race' directly below; no blank panel. styles.css has .frame{max-height:560px} with no fixed height."},
+    {"id": "F7", "status": "fixed", "evidence": "styles.css line 123 sets .row .c.last:not(.dnfx){opacity:.6}; in full.png the 26.2 column is a muted rose rather than the darkest red, and keeps its dashed outline."}
+  ],
+  "regressions": [],
+  "notes": "Unrounded weighted sum 79.0 (8*1.2 + 8.5*1.2 + 8*1.8 + 7.5*1.8 + 8*1.2 + 7*1.4 + 8.5*1.4 = 9.6 + 10.2 + 14.4 + 13.5 + 9.6 + 9.8 + 11.9 = 79.0). Domain 5 moved from 7.5 to 8 because secondary text is now 12 px in secondary ink; other domains unchanged. No bonuses or penalties. Genre: Analytical Dashboard (no data-art signals). Accuracy: the query-datasource tool was not available to this session, so the headline numbers (84 of 85 men, 26 DNFs, Meb 2:09:08, Ryan Hall 2:09:30, Nick Stanko out after mile 23) were not checked against the data; they are consistent across screenshots, aria text and manifest checks. All manifest checks passed; animation and touch feel could be judged only from code. Multi-image caveat: cross-seam judgments are lower confidence."
+}

@@ -1,0 +1,161 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.1.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from N stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "2012 US Olympic Marathon Trials: mile by mile",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "1600x1575 desktop (about 1:1); 780x3342 phone (about 1:4.3, phone state image only)",
+    "long_form_detected": false,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {"stated": true, "audience_type": "External", "inference_confidence": null},
+  "ethics_violations": [
+    {
+      "trigger_id": "E-SOURCE-CITATION-ABSENT",
+      "severity": "Info",
+      "rationale": "Not triggered in full: a source line (USATF, Houston) and author credit are in the footer. There is no last-updated date, but the data is a fixed 2012 race. Named runners are public race results, so E-PII-PHI-VISIBLE is not triggered.",
+      "fix_recommendation": "None needed."
+    }
+  ],
+  "ethics_cap_applied": false,
+  "ethics_cap": {"triggered": false, "cap_ceiling": null, "raw_overall_score": 77},
+  "domains": [
+    {
+      "domain_id": 1, "domain_name": "Audience Adaptation", "score": 7.5,
+      "anchor_matched": "Example 1.1 shaded toward 1.2", "confidence": "Medium",
+      "rationale": "Stated audience is running and data-viz fans on social (External: 3-5 charts, 0-1 filters, 30-90 s). The app has 2 charts, 3 controls (gender, sort, search) and an 85-row grid. Controls exceed the External filter budget slightly, and the 85-row grid is analyst-weight, but the headline deck and selected-runner card give a quick read.",
+      "signals_evaluated": ["2 charts plus a heat grid", "3 controls vs External budget 0-1", "data-driven deck sentence", "Men default, selected winner shown"],
+      "recommendations": ["Keep gender; consider tucking sort and search behind a compact row on phone."]
+    },
+    {
+      "domain_id": 2, "domain_name": "Message Alignment", "score": 8.5,
+      "anchor_matched": "Example 2.1", "confidence": "High",
+      "rationale": "The deck states the finding ('84 of 85 men's finishers ran miles 21 to 26 slower than miles 1 to 20'). The selected-runner card has a plain-English sentence. The grid note names the biggest fade and surge. The red block at the right of the grid shows the story at a glance. Minor: the title is a topic label, and the 'About the race' disclosure is closed.",
+      "signals_evaluated": ["title and deck", "KPI row hierarchy", "grid note text", "legend wording 'faster/slower than own average'"],
+      "recommendations": []
+    },
+    {
+      "domain_id": 3, "domain_name": "Chart Usage", "score": 8,
+      "anchor_matched": "Example 3.1 toward 3.2", "confidence": "High",
+      "rationale": "Runner-by-mile heat grid with a diverging scale centred on 0 answers 'who surged or faded' directly. The per-mile diverging bars have a zero baseline, a field-median line and a stated axis cut at +/-60 s. No auto-block or warning patterns. The fixed +/-60 s axis leaves most of the canvas empty for steady runners such as Meb. The scaled mile 26.2 column is the most saturated red for almost everyone and visually dominates the grid's right edge.",
+      "signals_evaluated": ["heat grid with diverging scale", "diverging bar chart zero baseline", "median overlay line", "dashed 26.2 column", "axis cut disclosed"],
+      "recommendations": ["Reduce the empty vertical range for typical runners.", "Mute the scaled 26.2 column slightly."]
+    },
+    {
+      "domain_id": 4, "domain_name": "Layout and Hierarchy", "score": 7.5,
+      "anchor_matched": "Example 4.1 toward 4.2", "confidence": "Medium",
+      "rationale": "Clean single column: header, controls strip, selected-runner card, grid, footer. Controls are clustered. The grid, the main exploration surface, starts at about y=730 of 1575, below the card. Its 560 px frame crops at row 40 of 85 men, so DNFs and later runners are hidden below the scroll. On phone the grid has no names or labels, and the Previous/Next card is about 600 px lower, so the link between the two is easy to lose.",
+      "signals_evaluated": ["scan path top to bottom", "controls strip cluster", "grid frame crop at row 40", "phone order grid then card", "footer"],
+      "recommendations": ["Show more of the grid above the fold.", "Put the phone runner name and step buttons next to the grid."]
+    },
+    {
+      "domain_id": 5, "domain_name": "Color and Typography", "score": 8,
+      "anchor_matched": "Example 5.1", "confidence": "High",
+      "rationale": "Navy/red diverging scale on a pale neutral page follows the style guide and is not red/green. Single font stack, clear title/deck/section-heading hierarchy. Dark-ink headings and the active control are consistent. Cell text and bib IDs are 10 px, below the 11 px floor in the style guide.",
+      "signals_evaluated": ["diverging palette", "type hierarchy", "10 px bib text", "UI chrome not reusing data colours"],
+      "recommendations": ["Raise bib and tick text to 11 px."]
+    },
+    {
+      "domain_id": 6, "domain_name": "Accessibility", "score": 7.5,
+      "anchor_matched": "Example 6.2 shaded upward", "confidence": "Medium",
+      "rationale": "Good: aria-pressed on segmented control, named rows, text summary of the chart, 'show as a table' alternative, focus ring, tooltip carries seconds and direction in words, light navy vs red lightness differs. Gaps: phone grid rows are 314 x 7 px (layout warning, below 24 x 24 CSS px), grid cell labels and bib are 10 to 12 px, and one overlapping label in the DNF chart is unreadable.",
+      "signals_evaluated": ["aria tree names", "layout_warnings 314x7", "keyboard checks passed", "focus ring", "table alternative", "overlapping labels in DNF chart"],
+      "recommendations": ["Give phone users a larger target path (card step buttons already exist; keep them near the grid)."]
+    },
+    {
+      "domain_id": 7, "domain_name": "Interactive-Design Signals", "score": 7,
+      "anchor_matched": "Example 7.1 toward 7.2", "confidence": "Medium",
+      "rationale": "Labelled controls in one strip, bib/name search with empty and clear states, Previous/Next, hover tooltip with running place, keyboard steps and Home/End on chart all passed. Gaps: the 'Did not finish (26 men)' group sits below 85 rows and, when opened, nothing visibly changes in the frame (check filter-dnf-group failed and the screenshot is identical to default); on phone the grid tap check failed ('at this mile' tooltip not found), which may be the test's coordinates but could not be confirmed from the images.",
+      "signals_evaluated": ["checks in manifest.json: 46 passed, 2 failed", "search states", "Previous/Next", "hover tooltip image", "phone images", "keyboard"],
+      "recommendations": ["Make the DNF expansion visible.", "Confirm tooltip on touch."]
+    }
+  ],
+  "overall_score": 77,
+  "raw_overall_score": 77,
+  "tier": "On the Right Track",
+  "band": "On the Right Track",
+  "score": 77,
+  "top_strengths": [
+    "The deck turns the data into a finding: 84 of 85 men faded in miles 21 to 26.",
+    "Diverging colour on each runner's own average, with a zero-based detail chart, answers the key question directly.",
+    "Controls are labelled, searchable and keyboard-reachable, with designed empty states and a table alternative."
+  ],
+  "top_recommendations": [
+    "Make the DNF group visibly open and scroll it into view.",
+    "On phone, keep the selected runner's name and Previous/Next beside the grid.",
+    "Fix overlapping annotation labels on the DNF runner chart."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": true,
+    "rationale": "Runtime behaviour of DNF expansion and phone tap tooltip needs confirming."
+  },
+  "delivery": {"tier_a_rendered": false, "tier_b_saved": false, "tier_b_file_path": null, "tier_b_format": null},
+  "drift_sample": {"detection_method": "not_applicable", "image_hash": null, "prior_run_scores": null, "new_run_scores": null, "per_domain_delta": null, "drift_detected": "not_applicable", "drifted_domains": [], "drift_banner_text": null},
+  "run_metadata": {"timestamp": "2026-12-13T00:00:00Z", "diff_mode": false, "prior_report_hash": null, "session_score_cache_key": null, "tool_failures": []},
+  "inputs": {
+    "run_id": "2026-12-13-001-marathon-mile-splits-2",
+    "loop": "01",
+    "screenshots": [
+      {"file": "full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-dnf-group.png", "method": "playwright", "filters": [{"click": "Did not finish (26 men)"}], "role": "state"},
+      {"file": "filter-search-dnf-runner.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Stanko"}], "role": "state"},
+      {"file": "filter-grid-tooltip-hover.png", "method": "playwright", "filters": [{"hover": "Runner by mile grid"}], "role": "state"},
+      {"file": "filter-phone.png", "method": "playwright", "filters": null, "role": "state"}
+    ],
+    "manifest": "screenshots/loop-01/manifest.json",
+    "brief": "brief.md",
+    "style_guide": "style-guide.md",
+    "previous_critique": null,
+    "app_dir": "tmp/loop-01/app"
+  },
+  "fixes": [
+    {
+      "id": "F1", "severity": "medium", "area": "Interactive-Design Signals",
+      "location": "app/_src/app.js:renderGrid (dnfBtn click handler)",
+      "issue": "The 'Did not finish (26 men)' group is after 85 rows in a 560 px scroll frame. Clicking it set state.dnfOpen but the screenshot shows no visible change, because the new rows appear below the scroll position. Readers (fans looking for who dropped out) cannot see the result; the manifest check for 'Nick Stanko' and 'Giliat Ghebray' failed.",
+      "suggested_fix": "In the click handler, after renderGrid(false) call dnfBtn.scrollIntoView({block:'start'}) (or set frame.scrollTop = dnfBtn.offsetTop - headerHeight) when opening, and add a one-line 'DNF: 26 men listed below' hint near the scale legend so the group is discoverable before scrolling. Re-run the screenshot check."
+    },
+    {
+      "id": "F2", "severity": "medium", "area": "Layout and Hierarchy",
+      "location": "app/_src/styles.css:@media (max-width:639px)",
+      "issue": "On phone (filter-phone.png) the grid has no names, and the selected runner card with Previous/Next sits about 600 px below it. A phone reader who taps or scrolls the grid cannot see who is highlighted without scrolling away. The tap-for-tooltip check on phone also failed ('at this mile' not found); the code path could not be proven from images.",
+      "suggested_fix": "Add a compact sticky line above the phone grid showing the selected runner's name, place and the Previous/Next buttons (reuse #prev/#next handlers), or place the panel above the grid with order:-1 in the media query. Check that the fr click handler shows the pinned tooltip for pointerType 'touch' on a 7 px row, or drop the tooltip on touch and rely on the card."
+    },
+    {
+      "id": "F3", "severity": "medium", "area": "Accessibility",
+      "location": "app/_src/app.js:drawChart",
+      "issue": "On the DNF runner chart (filter-search-dnf-runner.png) the clipped-bar annotations overlap into an unreadable string ('mile 22mile 23 +116 s') above the +60 s bars.",
+      "suggested_fix": "Group clipped bars into one label (e.g. 'miles 22-23 cut: +84 s, +116 s') placed once, or stagger y offsets by index and use text-anchor middle with a minimum 40 px spacing."
+    },
+    {
+      "id": "F4", "severity": "low", "area": "Layout and Hierarchy",
+      "location": "app/_src/app.js:drawChart",
+      "issue": "Fixed +/-60 s axis leaves the top and bottom of the chart empty for steady runners (Meb's bars stay within about +/-25 s), so the detail chart takes about 200 px for little ink and pushes the grid down to y=730.",
+      "suggested_fix": "Reduce chart height to about 150 px on desktop (about 120 on phone) while keeping +/-60 s, so more of the grid shows above the fold."
+    },
+    {
+      "id": "F5", "severity": "low", "area": "Color and Typography",
+      "location": "app/_src/styles.css:.lb .bib",
+      "issue": "Bib IDs in grid rows are 10 px, under the style guide's 11 px floor, and are small beside the 12 px names.",
+      "suggested_fix": "Set .lb .bib { font-size: 11px; } and check the .lb width (262 px) still fits."
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": [],
+  "notes": "Unrounded weighted sum 77.0 (7.5*1.2 + 8.5*1.2 + 8*1.8 + 7.5*1.8 + 8*1.2 + 7.5*1.4 + 7*1.4 = 9+10.2+14.4+13.5+9.6+10.5+9.8 = 77.0). No bonuses or penalties. Genre: Analytical Dashboard. Accuracy: the query-datasource tool was not available to this session, so deck and note figures (84 of 85 men, 26 DNFs, Meb 2:09:08, Ryan Hall 2:09:30) were not checked against the data; they are internally consistent across screenshots and aria text. The sign-in page was not shown. Phone image only was used for Domains 4 and 7 as a state. Multi-image caveat: cross-seam judgments are lower confidence."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "com.tableau.mcp.2012-us-olympic.marathon-trials-mile-by-mile",
+  "version": "1.0.0",
+  "manifestVersion": "0.1",
+  "name": "2012 US Olympic Marathon Trials mile by mile",
+  "author": "Tableau MCP",
+  "requestedOrigins": ""
+}
