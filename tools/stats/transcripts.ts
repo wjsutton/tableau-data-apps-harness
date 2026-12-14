@@ -40,7 +40,7 @@ export interface ParsedTranscript {
 
 export function normalizeAgent(type: string | null | undefined): AgentRole {
   const t = (type ?? '').toLowerCase();
-  if (t.includes('scout')) return 'scout';
+  if (t.includes('scout')) return 'scout'; // only in runs from before the Scout was merged into the Builder
   if (t.includes('builder')) return 'builder';
   if (t.includes('critic')) return 'critic';
   return 'coordinator'; // the main session, and any other helper agent it spawned

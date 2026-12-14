@@ -9,7 +9,8 @@ export const PATTERNS = [
   { id: 'anthropic-key-generic', re: /sk-ant-[A-Za-z0-9_-]{30,}/ },
   // Tableau PAT secret: base64 part (ends ==) + ':' + 32 alphanumerics
   { id: 'tableau-pat-secret', re: /[A-Za-z0-9+/]{20,24}={1,2}:[A-Za-z0-9]{30,34}/ },
-  { id: 'tableau-pat-assignment', re: /(?:TABLEAU_PAT_VALUE|personalAccessTokenSecret|pat_secret|PAT_VALUE)["']?\s*[:=]\s*["']?(?!\$|<|\*{3}|\{\{)[^\s"'`]{12,}/i },
+  { id: 'tableau-secret-assignment', re: /(?:personalAccessTokenSecret|pat_secret|PAT_VALUE|CONNECTED_APP_SECRET_VALUE)["']?\s*[:=]\s*["']?(?!\$|<|\*{3}|\{\{)[^\s"'`]{12,}/i },
+  { id: 'jwt', re: /\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}/ }, // Tableau embed tokens
   { id: 'github-token', re: /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,})/ },
   { id: 'aws-access-key', re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/ },
   { id: 'slack-token', re: /\bxox[abposr]-[A-Za-z0-9-]{10,}/ },

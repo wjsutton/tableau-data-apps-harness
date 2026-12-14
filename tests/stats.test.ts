@@ -130,6 +130,17 @@ test('computeStats: totals, cache hit rate, cost, per-agent per-loop, phases', (
   ]);
 });
 
+test('computeStats records the model each role really ran on', () => {
+  const dir = tmpDir();
+  const main = writeSession(
+    dir,
+    [asst({ id: 'm1', ts: D('10:00:00'), model: 'claude-opus-5-5' }), agentCall(D('10:01:00'), 't1', 'builder')],
+    [{ id: 'bbb', meta: { agentType: 'builder', toolUseId: 't1' }, lines: [asst({ id: 'b1', ts: D('10:02:00') })] }],
+  );
+  const s = computeStats('run-x', 'sonnet', collectSessions([findSessionFiles(main)]), []);
+  assert.deepEqual(s.models, { coordinator: ['claude-opus-5-5', 'claude-sonnet-5-5'], builder: ['claude-sonnet-5-5'] });
+});
+
 test('collectSessions does not double count the same messages copied twice', () => {
   const dir = tmpDir();
   const main = scenario(dir);
@@ -173,6 +184,7 @@ test('save-stats end to end: copies scrubbed logs, writes stats.json and harness
   fs.mkdirSync(path.join(repo, 'runs', runId), { recursive: true });
   fs.writeFileSync(path.join(repo, 'runs', '.current'), runId + '\n');
   fs.writeFileSync(path.join(repo, 'runs', runId, 'phases.log'), PHASES + '\n');
+  fs.writeFileSync(path.join(repo, 'runs', runId, 'run.json'), JSON.stringify({ run_id: runId, loops: 2, model: 'sonnet' }));
   fs.mkdirSync(path.join(repo, '.claude', 'agents'), { recursive: true });
   fs.writeFileSync(path.join(repo, '.claude', 'agents', 'builder.md'), '---\nname: builder\nmodel: sonnet\nskills: [dataviz]\nmcpServers: [tableau]\n---\n');
   fs.writeFileSync(path.join(repo, '.claude', 'agents', 'broken.md'), '---\nname: [unclosed\n---\n');
@@ -189,6 +201,9 @@ test('save-stats end to end: copies scrubbed logs, writes stats.json and harness
   const stats = JSON.parse(fs.readFileSync(path.join(runDir, 'stats.json'), 'utf8'));
   assert.equal(stats.run_id, runId);
   assert.equal(stats.totals.output_tokens, 722);
+  const run = JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8'));
+  assert.equal(run.run_id, runId);
+  assert.deepEqual(run.models.builder, ['claude-sonnet-5-5']);
   const map = JSON.parse(fs.readFileSync(path.join(runDir, 'harness-map.json'), 'utf8'));
   assert.equal(map.loops, 2);
   const builder = map.agents.find((a: any) => a.name === 'builder');
@@ -227,7 +242,7 @@ test('hook script with no stdin finds the newest project transcript via CLAUDE_C
   fs.writeFileSync(path.join(repo, 'runs', '.current'), runId);
 
   const env: NodeJS.ProcessEnv = { ...process.env, CLAUDE_PROJECT_DIR: repo, CLAUDE_CONFIG_DIR: config };
-  delete env.CLAUDE_SESSION_ID;
+  delete env.CLAUDE_CODE_SESSION_ID;
   execFileSync('bash', [path.join(repo, '.claude', 'hooks', 'save-stats.sh')], { env, stdio: ['ignore', 'pipe', 'pipe'] });
   const stats = JSON.parse(fs.readFileSync(path.join(repo, 'runs', runId, 'stats.json'), 'utf8'));
   assert.equal(stats.totals.output_tokens, 722); // sess-1 (newest), not old.jsonl

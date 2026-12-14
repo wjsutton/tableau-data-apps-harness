@@ -27,7 +27,13 @@ test('detects TABLEAU_PAT_VALUE assignments but not secret references or placeho
     'TABLEAU_PAT_VALUE=<your-pat>',
   ]));
   assert.equal(f.length, 1);
-  assert.equal(f[0].id, 'tableau-pat-assignment');
+  assert.equal(f[0].id, 'tableau-secret-assignment');
+});
+
+test('detects the connected app secret and signed embed tokens', () => {
+  const jwt = [`eyJ${rnd(20)}`, rnd(40), rnd(30)].join('.');
+  const f = scanDiff(diff([`TABLEAU_CONNECTED_APP_SECRET_VALUE=${rnd(40)}`, `CONNECTED_APP_SECRET_VALUE=${rnd(40)}`, `token="${jwt}"`]));
+  assert.deepEqual(f.map((x) => x.id), ['tableau-secret-assignment', 'tableau-secret-assignment', 'jwt']);
 });
 
 test('ignores removed and context lines', () => {

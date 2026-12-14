@@ -2,7 +2,6 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { parse as parseYaml } from 'yaml';
 import type { Stats } from './compute.ts';
 
@@ -78,14 +77,6 @@ function readJson(p: string): any {
   }
 }
 
-export function harnessVersion(repoRoot: string): string {
-  try {
-    return execFileSync('git', ['describe', '--tags', '--always', '--dirty'], { cwd: repoRoot, encoding: 'utf8', timeout: 5000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-  } catch {
-    return 'unknown';
-  }
-}
-
 function coordinatorDef(repoRoot: string, modelAlias: string): Omit<AgentDef, 'name'> {
   const settings = readJson(path.join(repoRoot, '.claude', 'settings.json')) ?? {};
   const mcpJson = readJson(path.join(repoRoot, '.mcp.json')) ?? {};
@@ -103,7 +94,7 @@ function coordinatorDef(repoRoot: string, modelAlias: string): Omit<AgentDef, 'n
   };
 }
 
-export function buildHarnessMap(repoRoot: string, stats: Stats, loops: number | null, log: (m: string) => void = () => {}) {
+export function buildHarnessMap(repoRoot: string, stats: Stats, loops: number | null, harnessVersion: string | null, log: (m: string) => void = () => {}) {
   const defs = readAgentDefs(repoRoot, log);
   const totalsFor = (agent: string) => {
     const rows = stats.by_agent.filter((r) => r.agent === agent);
@@ -114,7 +105,7 @@ export function buildHarnessMap(repoRoot: string, stats: Stats, loops: number | 
   };
   const coord = coordinatorDef(repoRoot, stats.model);
   return {
-    harness_version: harnessVersion(repoRoot),
+    harness_version: harnessVersion,
     coordinator: { ...coord, ...totalsFor('coordinator') },
     agents: defs.map((d) => ({
       name: d.name,

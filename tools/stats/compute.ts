@@ -54,6 +54,8 @@ export interface Stats {
   run_id: string;
   model: string;
   model_ids: string[];
+  /** Model ids each role really ran on, from the transcripts. */
+  models: Partial<Record<AgentRole, string[]>>;
   estimate_note: string;
   totals: TokenTotals & { cache_hit_rate: number; elapsed_s: number };
   by_agent: AgentRow[];
@@ -92,10 +94,18 @@ export function computeStats(runId: string, modelAlias: string, data: Collected,
 
   const totals = empty();
   const models = new Set<string>();
+  const byRole: Partial<Record<AgentRole, string[]>> = {};
   for (const rec of data.records) {
     add(totals, rec);
     add(row(rec.agent, loopAt(rec.timestamp, windows)), rec);
-    if (rec.model && !rec.model.startsWith('<')) models.add(rec.model);
+    if (rec.model && !rec.model.startsWith('<')) {
+      models.add(rec.model);
+      // Other helper agents count as 'coordinator' for tokens, but they aren't the coordinator's model.
+      if (rec.agent !== 'coordinator' || !rec.rawAgentType) {
+        const used = (byRole[rec.agent] ??= []);
+        if (!used.includes(rec.model)) used.push(rec.model);
+      }
+    }
   }
 
   // Elapsed per (agent, loop): per file, the span of its entries that fall in that loop; summed over files.
@@ -129,6 +139,7 @@ export function computeStats(runId: string, modelAlias: string, data: Collected,
     run_id: runId,
     model: modelAlias,
     model_ids: [...models].sort(),
+    models: byRole,
     estimate_note: ESTIMATE_NOTE,
     totals: {
       ...totals,

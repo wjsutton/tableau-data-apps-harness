@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { PNG } from 'pngjs';
 import { checkPng } from '../tools/lib/blank-check.ts';
 import { loopDirName, readFiltersFile, slug } from '../tools/screenshot.ts';
-import { parseViewUrl, viewFilterParams } from '../tools/lib/tableau-rest.ts';
+import { parseViewUrl } from '../tools/lib/tableau-rest.ts';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { tmpDir } from './helpers.ts';
@@ -80,11 +80,16 @@ test('screenshot CLI helpers', () => {
 
   const dir = tmpDir();
   const f = path.join(dir, 'filters.json');
-  fs.writeFileSync(f, JSON.stringify([{ name: 'East', filters: { Region: 'East' } }, { filters: { Year: ['2023', '2024'] } }]));
+  const men = [{ select: 'Gender', value: 'Male' }];
+  fs.writeFileSync(f, JSON.stringify([{ name: 'Men', steps: men }, { name: 'Men', steps: [{ click: 'Late miles' }] }]));
   assert.deepEqual(readFiltersFile(f), [
-    { name: 'filter-east', filters: { Region: 'East' } },
-    { name: 'filter-year-2023-2024', filters: { Year: ['2023', '2024'] } },
+    { name: 'filter-men', steps: men },
+    { name: 'filter-men-x', steps: [{ click: 'Late miles' }] },
   ]);
+  fs.writeFileSync(f, JSON.stringify([{ name: 'old format', filters: { Gender: 'Male' } }]));
+  assert.throws(() => readFiltersFile(f), /steps/);
+  fs.writeFileSync(f, JSON.stringify([{ name: 'no value', steps: [{ select: 'Gender' }] }]));
+  assert.throws(() => readFiltersFile(f), /steps/);
   fs.writeFileSync(f, '{"not": "array"}');
   assert.throws(() => readFiltersFile(f));
 });
@@ -95,5 +100,4 @@ test('parseViewUrl handles Tableau Cloud URL forms', () => {
   assert.deepEqual(parseViewUrl('https://prod-uk-a.online.tableau.com/t/tilpulsebeta/views/MarathonSplits/Dashboard1'), want);
   assert.deepEqual(parseViewUrl('https://x.example.com/views/WB/Sheet%201'), { site: null, workbook: 'WB', sheet: 'Sheet 1' });
   assert.throws(() => parseViewUrl('https://x.example.com/projects/1'));
-  assert.equal(viewFilterParams({ Region: ['East', 'West'], Year: 2024 }).toString(), 'vf_Region=East%2CWest&vf_Year=2024');
 });

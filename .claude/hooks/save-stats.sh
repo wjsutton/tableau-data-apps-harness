@@ -5,7 +5,7 @@
 # Two callers (harness/contracts.md):
 #  - the /data-app coordinator, by hand at the end of a run, with no stdin:
 #      bash .claude/hooks/save-stats.sh
-#    The transcript is found from $CLAUDE_SESSION_ID, else the newest transcript in
+#    The transcript is found from $CLAUDE_CODE_SESSION_ID, else the newest transcript in
 #    ~/.claude/projects/<encoded repo path>/ (plus its subagents/ folder).
 #  - the SessionEnd hook (hook JSON with transcript_path on stdin). By then runs/.current is
 #    normally gone, so it exits quietly. If registered, give it a timeout, because SessionEnd

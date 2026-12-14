@@ -1,6 +1,7 @@
 // Custom feature-gate provider for @tableau/mcp-server (FEATURE_GATE_PROVIDER=custom in .mcp.json).
-// Turns on the flags the harness needs: publish-datasource and get-embed-token are hidden by default.
-const ENABLED = new Set(['datasource-authoring', 'mcp-apps', 'interactive-viz']);
+// publish-datasource is hidden unless this flag is on. Keep delete-content out of INCLUDE_TOOLS: without the
+// mcp-apps flag it would lose its confirmation step.
+const ENABLED = new Set(['datasource-authoring']);
 
 class HarnessFeatureGate {
   async isFeatureEnabled(name) {

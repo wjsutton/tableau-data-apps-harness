@@ -1,73 +1,11 @@
-// Dependency-free validation of Claude Code config files (PRD §12.3 "Agent, skill and config
-// files are valid"). Parses the small YAML subset used in frontmatter and harness/config.yaml:
-// top-level `key: scalar`, inline `[a, b]` lists, `- item` block lists, `|`/`>` block scalars,
-// and `#` comments. Nested maps are kept as raw text (not validated).
+// Validation of Claude Code config files (PRD §12.3 "Agent, skill and config files are valid").
+import { parse } from 'yaml';
 
-function stripComment(v) {
-  let q = null;
-  for (let i = 0; i < v.length; i++) {
-    const c = v[i];
-    if (q) { if (c === q) q = null; continue; }
-    if (c === '"' || c === "'") q = c;
-    else if (c === '#' && (i === 0 || /\s/.test(v[i - 1]))) return v.slice(0, i).trimEnd();
-  }
-  return v;
-}
-
-function scalar(raw) {
-  const v = raw.trim();
-  if (v === '') return '';
-  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
-    const inner = v.slice(1, -1);
-    return v[0] === '"' ? inner.replace(/\\"/g, '"').replace(/\\n/g, '\n') : inner.replace(/''/g, "'");
-  }
-  if (v.startsWith('[') && v.endsWith(']')) {
-    const inner = v.slice(1, -1).trim();
-    return inner === '' ? [] : inner.split(',').map((s) => scalar(s));
-  }
-  if (/^(true|false)$/i.test(v)) return v.toLowerCase() === 'true';
-  if (/^(null|~)$/i.test(v)) return null;
-  if (/^-?\d+(\.\d+)?$/.test(v)) return Number(v);
-  return v;
-}
-
-/** Parse a YAML document (subset). Throws on lines it cannot understand. */
-export function parseSimpleYaml(text) {
-  const out = {};
-  const lines = text.split(/\r?\n/);
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (/^\s*(#.*)?$/.test(line)) continue;
-    if (/^\s/.test(line)) throw new Error(`line ${i + 1}: unexpected indentation: ${line.trim()}`);
-    const m = line.match(/^([A-Za-z0-9_.-]+)\s*:(?:\s+(.*))?$/);
-    if (!m) throw new Error(`line ${i + 1}: expected "key: value": ${line}`);
-    const key = m[1];
-    if (key in out) throw new Error(`line ${i + 1}: duplicate key "${key}"`);
-    const rest = stripComment(m[2] ?? '').trim();
-    // Collect the indented block that follows (block list, block scalar or nested map).
-    const block = [];
-    while (i + 1 < lines.length && (/^\s+\S/.test(lines[i + 1]) || /^\s*$/.test(lines[i + 1]))) {
-      // stop at a blank line followed by a top-level key
-      if (/^\s*$/.test(lines[i + 1])) {
-        let j = i + 1;
-        while (j < lines.length && /^\s*$/.test(lines[j])) j++;
-        if (j >= lines.length || !/^\s/.test(lines[j])) break;
-      }
-      block.push(lines[++i]);
-    }
-    if (/^[|>][+-]?$/.test(rest)) {
-      const body = block.map((l) => l.replace(/^\s+/, ''));
-      out[key] = rest[0] === '|' ? body.join('\n').trim() : body.join(' ').replace(/\s+/g, ' ').trim();
-    } else if (rest === '' && block.length && block.every((l) => /^\s*(-\s|-$|#|$)/.test(l))) {
-      out[key] = block.filter((l) => /^\s*-/.test(l)).map((l) => scalar(stripComment(l.replace(/^\s*-\s?/, ''))));
-    } else if (rest === '' && block.length) {
-      out[key] = { __raw: block.join('\n') };
-    } else {
-      if (block.length) throw new Error(`line ${i + 1}: value for "${key}" followed by an indented block`);
-      out[key] = scalar(rest);
-    }
-  }
-  return out;
+/** Parse a YAML document that must be a map of keys. Throws if it isn't valid YAML. */
+export function parseYamlMap(text) {
+  const data = parse(text);
+  if (data === null || typeof data !== 'object' || Array.isArray(data)) throw new Error('expected "key: value" lines');
+  return data;
 }
 
 /** Split `---` frontmatter from a markdown file. Returns { data, body } or throws. */
@@ -75,7 +13,7 @@ export function parseFrontmatter(text) {
   const t = text.replace(/^﻿/, '');
   const m = t.match(/^---\r?\n([\s\S]*?)\r?\n---\s*(?:\r?\n|$)/);
   if (!m) throw new Error('missing YAML frontmatter (file must start with a --- block)');
-  return { data: parseSimpleYaml(m[1]), body: t.slice(m[0].length) };
+  return { data: parseYamlMap(m[1]), body: t.slice(m[0].length) };
 }
 
 const nonEmptyString = (v) => typeof v === 'string' && v.trim() !== '';
@@ -122,7 +60,9 @@ export function validateSkill(text, dirName) {
 export const CONFIG_RULES = {
   pass_threshold: (v) => (Number.isFinite(v) && v >= 0 && v <= 100) || 'must be a number 0–100',
   max_loops: (v) => (Number.isInteger(v) && v >= 1) || 'must be an integer ≥ 1',
-  flat_loops_stop: (v) => (Number.isInteger(v) && v >= 1) || 'must be an integer ≥ 1',
+  score_noise: (v) => (Number.isFinite(v) && v >= 0) || 'must be a number, 0 or more',
+  target_query_s: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',
+  target_load_s: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',
   cloud_project: (v) => nonEmptyString(v) || 'must be a non-empty string',
   site: (v) => nonEmptyString(v) || 'must be a non-empty string',
 };
@@ -130,7 +70,7 @@ export const CONFIG_RULES = {
 /** Validate harness/config.yaml. Returns a list of error strings. */
 export function validateConfig(text) {
   let data;
-  try { data = parseSimpleYaml(text); } catch (e) { return [`does not parse: ${e.message}`]; }
+  try { data = parseYamlMap(text); } catch (e) { return [`does not parse: ${e.message}`]; }
   const errs = [];
   for (const [k, rule] of Object.entries(CONFIG_RULES)) {
     if (!(k in data)) { errs.push(`missing required key "${k}"`); continue; }

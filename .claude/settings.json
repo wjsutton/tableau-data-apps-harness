@@ -45,12 +45,22 @@
     ]
   },
   "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\""
+          }
+        ]
+      }
+    ],
     "SessionEnd": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/save-stats.sh",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/save-stats.sh\"",
             "timeout": 60
           }
         ]

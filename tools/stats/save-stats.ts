@@ -1,10 +1,10 @@
 // SessionEnd hook body: copy transcripts into runs/<id>/logs/ (secrets scrubbed), then write
-// runs/<id>/stats.json and runs/<id>/harness-map.json. See harness/contracts.md and PRD §10–11.
+// runs/<id>/stats.json and runs/<id>/harness-map.json, and add `models` to run.json. See harness/contracts.md and PRD §10–11.
 //
 // Usage:
 //   (hook)   echo '<SessionEnd JSON>' | npx tsx tools/stats/save-stats.ts
 //   (coordinator, no stdin) npx tsx tools/stats/save-stats.ts < /dev/null
-//            -> transcript = $CLAUDE_SESSION_ID.jsonl, else the newest *.jsonl, in
+//            -> transcript = $CLAUDE_CODE_SESSION_ID.jsonl, else the newest *.jsonl, in
 //               ~/.claude/projects/<repo path with non-alphanumerics as '-'>/ (CLAUDE_CONFIG_DIR respected)
 //   (manual) npx tsx tools/stats/save-stats.ts [--run <run-id>] [--transcript <main.jsonl>] [--repo <dir>]
 // Manual runs without --transcript just recompute from what is already in runs/<id>/logs/.
@@ -79,11 +79,11 @@ export function projectTranscriptDir(repoRoot: string, env: NodeJS.ProcessEnv = 
   return path.join(configDir, 'projects', path.resolve(repoRoot).replace(/[^A-Za-z0-9]/g, '-'));
 }
 
-/** Fallback when no hook JSON: $CLAUDE_SESSION_ID's transcript, else the most recently modified one. */
+/** Fallback when no hook JSON: $CLAUDE_CODE_SESSION_ID's transcript, else the most recently modified one. */
 export function findCurrentTranscript(repoRoot: string, env: NodeJS.ProcessEnv = process.env): string | null {
   const dir = projectTranscriptDir(repoRoot, env);
   if (!fs.existsSync(dir)) return null;
-  const sid = env.CLAUDE_SESSION_ID;
+  const sid = env.CLAUDE_CODE_SESSION_ID ?? env.CLAUDE_SESSION_ID;
   if (sid && /^[A-Za-z0-9-]+$/.test(sid) && fs.existsSync(path.join(dir, `${sid}.jsonl`))) return path.join(dir, `${sid}.jsonl`);
   let best: string | null = null;
   let bestM = -1;
@@ -168,11 +168,15 @@ export async function main(): Promise<void> {
   const stats = computeStats(runId, modelAlias(repoRoot), data, spans);
   writeJson(path.join(runDir, 'stats.json'), stats);
 
-  // 4. Harness map. Loops: run.json if written yet, else the highest loop in phases.log.
+  // 4. Harness map, with the version run.json recorded. Loops: run.json if written yet, else the highest loop in phases.log.
   let loops: number | null = null;
+  let version: string | null = null;
   try {
-    const rj = JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8'));
+    const runJson = path.join(runDir, 'run.json');
+    const rj = JSON.parse(fs.readFileSync(runJson, 'utf8'));
     if (typeof rj.loops === 'number') loops = rj.loops;
+    version = rj.harness_version?.tag ?? rj.harness_version?.sha ?? null;
+    if (Object.keys(stats.models).length) writeJson(runJson, { ...rj, models: stats.models });
   } catch {
     /* not written yet */
   }
@@ -180,7 +184,7 @@ export async function main(): Promise<void> {
     const ls = spans.map((s) => s.loop).filter((l): l is number => l !== null);
     loops = ls.length ? Math.max(...ls) : null;
   }
-  writeJson(path.join(runDir, 'harness-map.json'), buildHarnessMap(repoRoot, stats, loops, log));
+  writeJson(path.join(runDir, 'harness-map.json'), buildHarnessMap(repoRoot, stats, loops, version, log));
   log(`wrote ${path.relative(repoRoot, runDir)}/stats.json and harness-map.json (${data.records.length} responses)`);
 }
 

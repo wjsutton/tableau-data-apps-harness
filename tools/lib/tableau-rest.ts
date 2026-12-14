@@ -1,6 +1,5 @@
-// Minimal Tableau REST API client: PAT sign-in/out, view lookup, Query View Image.
+// Minimal Tableau REST API client: PAT sign-in/out, user lookup.
 // Docs: https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_authentication.htm
-//       https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_workbooks_and_views.htm (Query View Image)
 
 export interface TableauEnv {
   server: string; // https://<pod>.online.tableau.com
@@ -52,18 +51,10 @@ export function parseViewUrl(url: string): ViewRef {
   return { site: m[1] ? decodeURIComponent(m[1]) : null, workbook: decodeURIComponent(m[2]), sheet: decodeURIComponent(m[3]) };
 }
 
-export type Filters = Record<string, string | number | boolean | (string | number | boolean)[]>;
-
-/** Query View Image filter params: vf_<field>=v1,v2 */
-export function viewFilterParams(filters: Filters | undefined): URLSearchParams {
-  const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(filters ?? {})) q.set(`vf_${k}`, (Array.isArray(v) ? v : [v]).map(String).join(','));
-  return q;
-}
-
 export class TableauRest {
   token: string | null = null;
   siteId: string | null = null;
+  userId: string | null = null;
   version: string;
 
   constructor(readonly env: TableauEnv, private readonly log: (m: string) => void = () => {}) {
@@ -120,6 +111,7 @@ export class TableauRest {
     const j: any = await res.json();
     this.token = j?.credentials?.token ?? null;
     this.siteId = j?.credentials?.site?.id ?? null;
+    this.userId = j?.credentials?.user?.id ?? null;
     if (!this.token || !this.siteId) throw new TableauError('sign-in response had no token or site id');
     this.log(`signed in to site ${this.env.site} (${this.siteId})`);
   }
@@ -136,31 +128,13 @@ export class TableauRest {
     }
   }
 
-  async resolveViewId(ref: ViewRef): Promise<string> {
-    const contentUrl = `${ref.workbook}/sheets/${ref.sheet}`;
-    const q = new URLSearchParams({ filter: `contentUrl:eq:${contentUrl}` });
-    const j: any = await (await this.req('GET', `/sites/${this.siteId}/views?${q}`)).json();
-    const views: any[] = j?.views?.view ?? [];
-    if (views.length) return views[0].id;
-    // Fallback: match by view url name, then check the workbook part of contentUrl.
-    const q2 = new URLSearchParams({ filter: `viewUrlName:eq:${ref.sheet}`, pageSize: '1000' });
-    const j2: any = await (await this.req('GET', `/sites/${this.siteId}/views?${q2}`)).json();
-    const hit = (j2?.views?.view ?? []).find((v: any) => typeof v.contentUrl === 'string' && v.contentUrl.startsWith(`${ref.workbook}/`));
-    if (hit) return hit.id;
-    throw new TableauError(`no view with contentUrl ${contentUrl} on site ${this.env.site} (check --view-url, or pass --view-id)`);
+  /** The signed-in user's name, which the embed token must be issued for. */
+  async username(): Promise<string> {
+    const j: any = await (await this.req('GET', `/sites/${this.siteId}/users/${this.userId}`)).json();
+    return j.user.name;
   }
 
-  async viewImage(viewId: string, filters?: Filters, opts: { width?: number; height?: number } = {}): Promise<Buffer> {
-    const q = viewFilterParams(filters);
-    q.set('resolution', 'high');
-    q.set('maxAge', '1');
-    if (opts.width) q.set('vizWidth', String(opts.width));
-    if (opts.height) q.set('vizHeight', String(opts.height));
-    const res = await this.req('GET', `/sites/${this.siteId}/views/${viewId}/image?${q}`, undefined, 'image/png');
-    return Buffer.from(await res.arrayBuffer());
-  }
-
-  /** Browser URL for a view on this site, used by the Playwright fallback. */
+  /** Browser URL for a view on this site, used for screenshots. */
   viewPageUrl(ref: ViewRef): string {
     return `${this.env.server}/t/${encodeURIComponent(this.env.site)}/views/${encodeURIComponent(ref.workbook)}/${encodeURIComponent(ref.sheet)}`;
   }
