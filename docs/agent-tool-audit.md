@@ -82,11 +82,7 @@ Nothing in the Critic's Method or in `vizcritique-pro` needs `build-log.md`; the
 
 ## Tableau's own skill
 
-Tableau publishes [tableau-data-app-authoring](https://github.com/tableau/tableau-plugin/blob/main/src/plugin/skills/tableau-data-app-authoring/SKILL.md) (Apache-2.0). Not adopted here, because this change leaves the skills and `.mcp.json` alone. If it is adopted later:
-
-- **Worth taking:** its scripts `apply_plan.py`, `wire_datasource.py` and `package_twbx.py`. They replace steps the Builder does by hand (the scaffold's edits, the `<datasources>` XML, the zip layout) and stop with an error instead of producing a broken workbook. The scripts themselves haven't been read or run yet.
-- **Doesn't fit an unattended run as written:** it asks the user questions, defaults to Personal Space, and stops unless `request-workbook-upload` is available, which `.mcp.json` doesn't expose.
-- **Tools:** it names `get-workbook` only for reusing another workbook's data source, which no harness route does. Put it back if that changes.
+`build-data-app` now uses scripts from [tableau-data-app-authoring](https://github.com/tableau/tableau-plugin/blob/main/src/plugin/skills/tableau-data-app-authoring/SKILL.md) (`vendor/tableau-data-app/`). The skill itself isn't adopted: it asks the user questions, and stops unless `request-workbook-upload` is available, which `.mcp.json` doesn't expose.
 
 ## Verify on next run
 
@@ -95,3 +91,4 @@ Tableau publishes [tableau-data-app-authoring](https://github.com/tableau/tablea
 - The Critic can run `query-datasource`, and whether it ever needs `get-datasource-metadata`.
 - Neither agent reaches its `maxTurns`. The Builder's design and build prompts have grown since most of these transcripts.
 - The Critic doesn't open `scratchpad/`, `loop-log.md` or `build-log.md`. This is a prompt rule; `Read` can still reach them.
+- A workbook wired by `wire_datasource.py` finds its data once published. Its XML differs from the form that has worked on our site (no server or site name), so `build-data-app` keeps that form as the fallback.

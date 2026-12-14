@@ -1,0 +1,10 @@
+{
+  "repo": "tableau/tableau-plugin",
+  "path": "src/plugin/skills/tableau-data-app-authoring/scripts",
+  "ref": "main",
+  "sha": "ca5347350a4bc9a6a323dd22019c97eaeab4e3c0",
+  "license": "Apache-2.0",
+  "license_file": "LICENSE.txt",
+  "fetched_at": "2026-12-15",
+  "local_changes": ["apply_plan.py: the path check uses os.sep, so it works on Windows"]
+}

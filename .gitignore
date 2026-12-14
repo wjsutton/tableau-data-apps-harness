@@ -8,3 +8,4 @@ node_modules/
 runs/*/tmp/
 playwright-report/
 test-results/
+__pycache__/
