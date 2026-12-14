@@ -4,7 +4,7 @@
 
 | Agent | Tools before | Tools after | `maxTurns` |
 |---|---|---|---|
-| builder | 17 | 15 | 100 (most seen: 48) |
+| builder | 17 | 13 | 50 (most seen: 48) |
 | critic | 11 | 6 | 30 (most seen: 12) |
 
 ## Evidence, and its limits
@@ -25,7 +25,7 @@
 | Bash | 201 (50) | y | Keep: unzip, package, test |
 | Glob | 0 | n | Keep: file tool |
 | Grep | 0 | n | Keep: file tool |
-| Skill | 0 | y | Keep: `builder.md` tells it to use three skills. All three are preloaded, so this is a candidate for next time |
+| Skill | 0 | y | **Drop** (second trim): its one remaining skill is preloaded |
 | `mcp__tableau__list-projects` | 0, 2 via Bash (1) | y | Keep: `build-data-app` step 5 |
 | `mcp__tableau__list-datasources` | 0, 2 via Bash (1) | y | Keep: step 2 |
 | `mcp__tableau__get-datasource-metadata` | 0, 3 via Bash (1) | y | Keep: step 2 |
@@ -33,11 +33,13 @@
 | `mcp__tableau__scaffold-data-app` | 0, 4 via Bash (3) | y | Keep: step 1 |
 | `mcp__tableau__publish-workbook` | 0, 8 via Bash (3) | y | Keep: step 5 |
 | `mcp__tableau__list-views` | 0, 6 via Bash (3) | y | Keep: step 5, finds the view LUID after publishing |
-| `mcp__tableau__list-workbooks` | 0, 1 via Bash (0) | n | Keep: called once, to find the published `Data App` |
+| `mcp__tableau__list-workbooks` | 0, 1 via Bash (0) | n | **Drop** (second trim): called once, for something `list-views` also finds |
 | `mcp__tableau__get-workbook` | 0 | n | **Drop**: never called, never named |
 | `mcp__tableau__get-view` | 0 | n | **Drop**: never called, never named; `list-views` gives the LUID |
 
 Skills invoked through `Skill`: none.
+
+The second trim also removed the `review-tableau-public` and `dataviz` skills, at Will's request. `build-data-app` is the only one left.
 
 ## critic
 
@@ -89,6 +91,7 @@ Nothing in the Critic's Method or in `vizcritique-pro` needs `build-log.md`; the
 - The `tableau` MCP server loads for the subagents. Until it does, the MCP entries in `tools:` are untested and the Builder can only publish through a script.
 - The Critic scores normally without the `Skill` tool, and its file passes validation first time.
 - The Critic can run `query-datasource`, and whether it ever needs `get-datasource-metadata`.
-- Neither agent reaches its `maxTurns`. The Builder's design and build prompts have grown since most of these transcripts.
+- Neither agent reaches its `maxTurns`. The Builder is the one to watch: 50, set by Will, is 2 above the most seen.
 - The Critic doesn't open `scratchpad/`, `loop-log.md` or `build-log.md`. This is a prompt rule; `Read` can still reach them.
+- The Builder designs well without `review-tableau-public` and `dataviz`: watch the colour and accessibility scores, as nothing now checks the palette before the Critic does.
 - A workbook wired by `wire_datasource.py` finds its data once published. Its XML differs from the form that has worked on our site (no server or site name), so `build-data-app` keeps that form as the fallback.

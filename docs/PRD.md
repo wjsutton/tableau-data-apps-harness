@@ -67,14 +67,13 @@ Over time these are tracked by harness version, to show whether changes are help
 ### 4.1 MCP servers
 | MCP | Tools the harness uses | Used by |
 |---|---|---|
-| **Tableau MCP** (official, open source, PAT login) | `list-projects`, `request-datasource-upload`, `publish-datasource`, `list-datasources`, `get-datasource-metadata`, `query-datasource`, `scaffold-data-app`, `request-workbook-upload`, `publish-workbook`, `get-view-image`, `get-embed-token`, `delete-content` | Builder, screenshot step |
-| **Tableau Public MCP** (`@wjsutton/tableau-public-mcp-server`) | `search_visualizations`, `get_viz_of_day`, `get_workbooks_list`, `get_workbook_details`, `get_workbook_image`, `download_workbook_twbx`, `unpack_twbx`, `get_twbx_data_profile`, `get_twbx_workbook_structure`, `get_twbx_calculated_fields` | Scout, data step for remakes, rescoring |
+| **Tableau MCP** (official, open source, PAT login) | The `INCLUDE_TOOLS` list in `.mcp.json`: find, query and publish data sources and workbooks. No delete tools | Coordinator, Builder, Critic |
+| **Tableau Public MCP** (`@wjsutton/tableau-public-mcp-server`) | `search_visualizations`, `get_viz_of_day`, `get_workbooks_list`, `get_workbook_details`, `get_workbook_image`, `download_workbook_twbx`, `unpack_twbx`, `get_twbx_data_profile`, `get_twbx_workbook_structure`, `get_twbx_calculated_fields` | Data step for remakes, rescoring. The Builder's details come from `tools/tableau-public.ts` |
 
 Will is fixing open issues in the Tableau Public MCP, so the harness assumes it works.
 
 ### 4.2 Skills
 - **VizCritique Pro (unattended)**: one shared package used by **both** repos. Details in §9.
-- **dataviz** (optional): guidance for the Builder.
 
 ### 4.3 Data App constraints (design inputs)
 - A Data App is an extension packaged in a `.twbx` (a `.trex` manifest plus HTML/JS/CSS and the Extensions API).
@@ -92,7 +91,7 @@ Will is fixing open issues in the Tableau Public MCP, so the harness assumes it 
         ▼
 ┌──────────────────────────────────────────────────────┐
 │ COORDINATOR (/data-app, main session)                │
-│  route → data step → Scout → Builder ⇄ Critic (≤3)   │
+│  route → data → design → Builder ⇄ Critic (≤3)       │
 │  → publish best version → screenshots → handover     │
 │  → stats.json, run.json → update inbox row           │
 └──────────────────────────────────────────────────────┘
@@ -137,15 +136,15 @@ Status moves through: `queued` → `building` → `published` → `retro-due` �
 ### 6.2 Routes
 | Inbox type | Route | Flow |
 |---|---|---|
-| `fresh` | Dataset only | Data step → Scout (inspiration) → Builder ⇄ Critic |
-| `remake` | Tableau Public URL | Data from the original `.twbx` → Scout (critique the original: keep / fix / drop) → Builder ⇄ Critic |
-| `style-transfer` | URL plus new dataset | Data step → Scout (extract style only) → Builder ⇄ Critic |
+| `fresh` | Dataset only | Data step → Builder designs (inspiration) → Builder ⇄ Critic |
+| `remake` | Tableau Public URL | Data from the original `.twbx` → Critic scores the original, live states included → Builder designs (its shortcomings become keep / fix / drop) → Builder ⇄ Critic |
+| `style-transfer` | URL plus new dataset | Data step → Builder designs (extract style only) → Builder ⇄ Critic |
 | `iterate` | Earlier run ID | Critic on current version → Builder ⇄ Critic |
 
 The route and the reason for it are written to `brief.md`. There's no "ask the user" route: if an item is ambiguous, the coordinator picks the most likely route and records why.
 
 ### 6.3 Data step
-- **Fresh:** publish the file in `inbox/data/` to the Will project with `request-datasource-upload` and `publish-datasource`, then profile it into `data-profile.md`.
+- **Fresh:** publish the file in `inbox/data/` to the Will project with `publish-datasource`, then profile it into `data-profile.md`.
 - **Remake:** download the `.twbx` with the Public MCP and unpack it. Extract the data, publish it and profile it. If the data can't be extracted (no extract, or a live connection), and no file was supplied with the item, **mark the item `skipped` with the reason and move on**.
 
 ### 6.4 Topic check (on the inbox, not global)
@@ -167,22 +166,20 @@ The rule applies to **the planned work in the inbox**, not to every session. It 
 ## 7. Build loop
 
 ### 7.1 Sequence
-1. **Brief:** coordinator writes `brief.md` (audience, key question, route). It also reads `harness/learnings.md`.
-2. **Scout** → `style-guide.md` and `references/`
-3. **Builder** → scaffold, build, package and publish to the Will project, then `build-log.md`
-4. **Screenshots** (§7.4) → `screenshots/loop-NN/`
-5. **Critic** → `critique-NN.json`. This is **for generating fixes only; its score is not the score of record.**
+1. **Brief:** coordinator writes `brief.md` (title, route, credit, goal). The goal is only to improve the given viz or visualise the given dataset as well as possible; the Builder decides how. For a remake, a Critic then scores the original, so the design starts from its shortcomings. Builds never read `harness/learnings.md`: it feeds the weekly refresh only.
+2. **Fetch Tableau Public details** (`tools/tableau-public.ts`) into the run's `scratchpad/`, then **Builder, design only** → `style-guide.md` and `references/`. The coordinator checks it before any code is written.
+3. **Same Builder** → scaffold, build, package and publish to the Will project, then `build-log.md`
+4. **Timing** → `performance-NN.json`, then **screenshots** (§7.4) → `screenshots/loop-NN/`
+5. **Critic** → `critique-NN.json`. This is **for generating fixes only; its score is not the score of record.** Timing, tests and critique then go into `loop-log.md`, which the Builder reads.
 6. **Decide:**
-   - Pass: 80 or more and no ethics cap applied → finish
-   - Otherwise loop, up to **3 loops**, stopping early if the score doesn't improve for 2 loops
+   - The stopping rule lives in `.claude/commands/data-app.md` (section 6), and the targets in `harness/config.yaml`.
 7. **Finish (always):** publish the **best version found** whether or not it passed. Then write the handover, `stats.json` and `run.json`, and update the inbox row.
 
 ### 7.2 Agents (`.claude/agents/`, all `model: sonnet`)
 | Agent | Tools | Inputs | Outputs |
 |---|---|---|---|
-| `scout` | Read, Write, Tableau Public MCP, VizCritique | brief, data profile, mode | `style-guide.md`, `references/`, `scout-notes.md` |
-| `builder` | Read, Write, Edit, Bash, Tableau MCP | brief, profile, style guide, latest critique | `app/`, `.twbx`, published URL, `build-log.md` |
-| `critic` | Read, Write, Tableau MCPs, VizCritique; **no Edit** | brief, style guide, screenshots, previous critique | `critique-NN.json` |
+| `builder` | Read, Write, Edit, Bash, Tableau MCP | goal, profile, mode, saved Tableau Public details, the original's critique, latest critique, `loop-log.md` | `scratchpad/notes.md`, `style-guide.md`, `references/`, `app/`, `.twbx`, published URL, `build-log.md` |
+| `critic` | Read, Write, Tableau MCPs, VizCritique; **no Edit** | goal, profile, style guide, screenshots, previous critique | `critique-NN.json` |
 
 - A **new** Critic is started each loop, so each critique starts from scratch.
 - The **same** Builder is resumed between loops, so it keeps its context and cache.
@@ -194,9 +191,8 @@ The output follows VizCritique Pro's `viz_critique_report/1` handoff schema, plu
 - `regressions[]`
 
 ### 7.4 Screenshots
-1. Try `get-view-image` (PNG) first.
-2. If the image is blank or half-drawn, fall back to a **headless browser (Playwright)**. It loads the published app using `get-embed-token` and takes a full screenshot plus a few with filters applied.
-3. **The first thing v0.1 proves is that this works**, because the critic, the scoring session and the social images all depend on it.
+1. Use a **headless browser (Playwright)**: `get-view-image` returns Tableau's sign-in page for a Data App. Details: `harness/contracts.md`, "Screenshots".
+2. **The first thing v0.1 proves is that this works**, because the critic, the scoring session and the social images all depend on it.
 
 ### 7.5 Cache settings (subagents waiting between loops)
 - `.claude/settings.json`: `"subagentPromptCacheTtl": "1h"` (needs Claude Code v2.1.242+), or per agent via `experimental.cacheTtl` (v2.1.248+) on `builder` and `critic` only.
@@ -264,6 +260,7 @@ The social repo has its own PRD. The harness only promises these files.
 - Design choices worth showing (from style-guide.md)
 - What's improving the score (strengths the critic found, with evidence)
 - What's holding the score back (open issues, by severity)
+- For a remake: the original's score and shortcomings, and what the app did about each
 - What we'd do with more time
 - Screenshots: screenshots/final/*.png
 - Data source and caveats
@@ -276,8 +273,7 @@ The social repo has its own PRD. The harness only promises these files.
   "harness_version": "v0.1.3",
   "coordinator": {"model": "sonnet", "skills": [], "mcps": []},
   "agents": [
-    {"name": "scout",   "model": "sonnet", "skills": ["vizcritique-pro"], "mcps": ["tableau-public"], "tokens": 0, "elapsed_s": 0},
-    {"name": "builder", "model": "sonnet", "skills": ["dataviz"],         "mcps": ["tableau"],        "tokens": 0, "elapsed_s": 0},
+    {"name": "builder", "model": "sonnet", "skills": ["build-data-app"], "mcps": ["tableau"], "tokens": 0, "elapsed_s": 0},
     {"name": "critic",  "model": "sonnet", "skills": ["vizcritique-pro"], "mcps": ["tableau", "tableau-public"], "tokens": 0, "elapsed_s": 0}
   ],
   "loops": 2
@@ -360,7 +356,7 @@ tableau-data-app-harness/
 ├── CLAUDE.md
 ├── .claude/
 │   ├── settings.json          # model: sonnet, subagentPromptCacheTtl, hooks
-│   ├── agents/  scout.md  builder.md  critic.md
+│   ├── agents/  builder.md  critic.md
 │   ├── commands/ data-app.md  refresh.md
 │   └── hooks/   save-stats.sh
 ├── vendor/vizcritique-pro/    # shared package (submodule)
@@ -370,11 +366,11 @@ tableau-data-app-harness/
 ├── .github/workflows/  pr-checks.yml  tag-on-merge.yml  vizcritique-sync.yml
 └── runs/<run-id>/
     brief.md data-profile.md style-guide.md references/
-    app/ <app>.twbx build-log.md critique-NN.json
+    scratchpad/ app/ <app>.twbx build-log.md loop-log.md critique-NN.json
     screenshots/ handover.md stats.json run.json logs/ commentary.md
 ```
 
-`harness/config.yaml` (starting values): `pass_threshold: 80`, `max_loops: 3`, `flat_loops_stop: 2`, `cloud_project: Will`, `site: tilpulsebeta`.
+`harness/config.yaml` (starting values): `pass_threshold: 95`, `max_loops: 3`, `target_query_s: 1`, `target_load_s: 5`, `cloud_project: Will`, `site: tilpulsebeta`.
 
 ---
 
@@ -400,7 +396,7 @@ tableau-data-app-harness/
 | Remake data can't be extracted | Skip and log; optionally attach a data file to the inbox item |
 | In-loop critic drifts from the score of record | Refresh session compares the two every time |
 | Harness rules pile up over time | Max 3 changes per PR, removals encouraged, watch the token trend |
-| Copying other authors' styles too closely | Scout extracts principles, not designs; credits go in the handover |
+| Copying other authors' styles too closely | The design step takes principles, not designs; credits go in the handover |
 | PAT scope | Use the narrowest permissions possible on tilpulsebeta, keep it as a secret only, and rotate it regularly |
 
 ---
@@ -418,7 +414,7 @@ tableau-data-app-harness/
 | 7 | GitHub repo, runs in Claude Code cloud |
 | 8 | Inbox table, worked through in order; item 001 is the USA 2012 Olympic Marathon 1-mile splits remake |
 | 9 | PAT supplied by Will |
-| 10 | Pass at 80+ with no ethics cap; max 3 loops; stop if flat for 2 |
+| 10 | Aim for 100: stop early only at 95+ with no ethics cap, interactions passing, queries under 1 s and data drawn within 5 s; otherwise use all 3 loops |
 | 11 | Tableau Public MCP: `wjsutton/tableau-public-mcp`, assumed working |
 | 12 | Will project on tilpulsebeta; only one app there at a time |
 | 13 | Each repo reads the other and never writes to it |

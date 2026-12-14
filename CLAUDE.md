@@ -5,11 +5,11 @@ An experiment: an unattended Claude Code harness that builds Tableau Data Apps f
 ## Where things live
 
 - `.claude/commands/data-app.md`: the build (`/data-app`). `.claude/commands/refresh.md`: the weekly refresh (`/refresh --week`).
-- `.claude/agents/`: `scout`, `builder`, `critic`. `.claude/skills/vizcritique-pro/`: the critique rubric.
+- `.claude/agents/`: `builder`, `critic`. `.claude/skills/vizcritique-pro/`: the critique rubric. `.claude/skills/build-data-app/`: how it builds and publishes.
 - `.claude/hooks/save-stats.sh`: SessionEnd hook that writes `stats.json`, `harness-map.json` and `logs/`.
-- `harness/config.yaml`: thresholds. `harness/learnings.md`: what past runs taught. `harness/CHANGELOG.md`: written by CI.
+- `harness/config.yaml`: thresholds. `harness/learnings.md`: what past runs taught, for `/refresh` only; builds never read it. `harness/CHANGELOG.md`: written by CI.
 - `inbox/index.md` and `inbox/data/`: the queue. `runs/<run-id>/`: one folder per build.
-- `tools/screenshot.ts`: screenshot CLI. `.social/`: read-only clone of the social repo.
+- `tools/screenshot.ts`: screenshot CLI. `tools/tableau-public.ts`: fetches Tableau Public details before the design. `tools/perf.ts` and `tools/loop-log.ts`: time each publish and log it with the critique. `.social/`: read-only clone of the social repo.
 - MCP servers (`.mcp.json`): `tableau` (Tableau Cloud, PAT login) and `tableau-public`.
 
 ## Rules

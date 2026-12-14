@@ -7,7 +7,7 @@ Statuses: `queued` → `building` → `published` → `posted` → `reviewed` (o
 
 | ID | Week | Type | Source | Brief (one line, optional) | Topic check | Status | Run ID | Published URL | Posted | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 001 | pilot | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | Remake my first Tableau Public viz (USA 2012 Olympic Marathon, 1-mile splits) as a Data App | ok | building | 2026-12-14-001-marathon-mile-splits | | | My earliest Tableau Public viz. It was updated after first publishing, so use the current version. Workbook `Book6_519`, view `USA2012OlympicMarathon1MileSplits`. Purpose: `explore`: it has a takeaway, but shows the full data for the reader to explore. |
+| 001 | pilot | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | Remake my first Tableau Public viz (USA 2012 Olympic Marathon, 1-mile splits) as a Data App | ok | queued | | | | My earliest Tableau Public viz. It was updated after first publishing, so use the current version. Workbook `Book6_519`, view `USA2012OlympicMarathon1MileSplits`. |
 | 002 | YYYY-Www · Tue | fresh | `inbox/data/<file>.csv` | | | queued | | | | |
 | 003 | YYYY-Www · Wed | | | | | queued | | | | |
 | 004 | YYYY-Www · Thu | | | | | queued | | | | |
@@ -17,7 +17,7 @@ Statuses: `queued` → `building` → `published` → `posted` → `reviewed` (o
 - **Week**: `pilot`, or the ISO week and build day (e.g. `2026-W51 · Tue`). Every item in a week is built on the same frozen harness version.
 - **Type**: `fresh` (dataset only), `remake` (Tableau Public URL, with data taken from the original .twbx), `style-transfer` (URL and a new dataset) or `iterate` (an earlier run ID)
 - **Source**: a Tableau Public URL, a path under `inbox/data/`, or a run ID
-- **Brief**: who it's for, what question it answers, and its purpose: `explore` (one takeaway, with the full data on show to explore) or `explain` (one point, with only the data that supports it). The harness works out anything you leave out
+- **Brief**: optional. Anything you want the app to do. Left blank, the goal is to improve the given viz, or to visualise the given dataset in the best possible way
 - **Topic check**: set by the scan, never by hand. `ok`, or `flagged: <reason>` with a suggested neutral angle or replacement dataset
 - **Run ID / Published URL / Posted**: filled in by the harness and the social repo
 

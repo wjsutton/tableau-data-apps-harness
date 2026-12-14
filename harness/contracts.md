@@ -4,29 +4,35 @@ The shared interfaces every part of the harness relies on. The PRD (`docs/PRD.md
 
 ## Run ID and run folder
 
-- Run ID: `<YYYY-MM-DD>-<inbox-id>-<slug>`, e.g. `2026-12-15-001-marathon-splits`. Date is the UK build date; slug is ≤4 kebab-case words.
+- Run ID: `<YYYY-MM-DD>-<inbox-id>-<slug>`, e.g. `2026-12-15-001-marathon-splits`. Date is the UK build date; slug is ≤4 kebab-case words. If that folder exists, the run ID gets `-2`, `-3` and so on; an earlier run is never overwritten.
 - Run folder: `runs/<run-id>/`, laid out as in PRD §13:
 
 ```
 runs/<run-id>/
-  brief.md  data-profile.md  style-guide.md  scout-notes.md  references/
+  brief.md  data-profile.md  style-guide.md  references/
   data/                     # extracted/source data files used for the run
   app/                      # Data App source (manifest .trex, html/js/css)
   <slug>.twbx               # final packaged workbook (best version)
-  build-log.md
+  build-log.md              # facts for the other agents: controls, interactions, URLs
+  loop-log.md               # speed, tests and critique of every loop (Loop log)
+  scratchpad/               # the Builder's: notes.md, and tableau-public/ fetched for it before the design
   critique-01.json ...      # one per loop, zero-padded
+  interactions.json         # interaction tests, run every loop (Screenshots, --filters)
   screenshots/loop-01/ ...  screenshots/final/
   handover.md  stats.json  run.json  harness-map.json
+  performance.json          # latest timings; performance-01.json ... one per loop, performance-final.json after a republish
   logs/                     # copied Claude transcripts (*.jsonl)
   commentary.md             # Will's, optional, added later
 ```
 
-- `runs/.current` holds the run ID of the run in progress (written by the coordinator at start). At finish the coordinator runs `bash .claude/hooks/save-stats.sh` itself (no stdin; the hook finds the transcript from `CLAUDE_SESSION_ID`/the newest project transcript), then deletes `runs/.current`, then commits. The real SessionEnd hook then exits quietly because `.current` is gone. Usage after that point isn't counted.
+- `runs/.current` holds the run ID of the run in progress (written by the coordinator at start). At finish the coordinator runs `bash .claude/hooks/save-stats.sh` itself (no stdin; the hook finds the transcript from `CLAUDE_CODE_SESSION_ID`/the newest project transcript), then deletes `runs/.current`, then commits. The real SessionEnd hook then exits quietly because `.current` is gone. Usage after that point isn't counted.
 - Per-loop builds go in `runs/<id>/tmp/loop-NN/` (gitignored) so the best loop can be republished.
 - The iterate route uses `critique-00.json` and `screenshots/loop-00/` for the starting critique.
+- The remake route scores the original in `references/original/`: `full.png`, `tile-NN.png`, `states.json`, `state-<name>.png`, `manifest.json`, `critique.json` and optionally `corrections.md`. Its phase is `critique 00`. Its score is not in `critic_scores`.
+- `brief.md` is a record (title, route, credit, goal) for the social repo's scoring session. The Builder and the Critic never get it: the goal is in their prompts, and the title, credit and subject facts are in `data-profile.md`.
 - Unrecoverable errors set inbox status `skipped` with the reason in Notes.
 - The VizCritique skill lives at `.claude/skills/vizcritique-pro/SKILL.md`; it reads rubric files from `vendor/vizcritique-pro/upstream/`.
-- Publishing: the Builder publishes as workbook name `Data App` with `overwrite: true` in the Will project (one app at a time; `delete-content` needs admin and a human confirmation). Earlier runs' URLs therefore show the latest app; the final `.twbx` and screenshots in each run folder are the record.
+- Publishing: the Builder publishes as workbook name `Data App` with `overwrite: true` in the Will project (one app at a time; the harness has no delete tool). Earlier runs' URLs therefore show the latest app; the final `.twbx` and screenshots in each run folder are the record.
 
 ## Inbox
 
@@ -39,11 +45,14 @@ runs/<run-id>/
 
 ## Environment (cloud environment secrets / variables)
 
+Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names `SERVER`, `SITE_NAME`, `PAT_NAME`, `PAT_VALUE`, `CONNECTED_APP_*` also work) and overrides the machine's own `TABLEAU_*` values. The `tableau` MCP and `tools/screenshot.ts` both use it.
+
 | Name | Use |
 |---|---|
 | `TABLEAU_SERVER` | Tableau Cloud pod URL for tilpulsebeta, e.g. `https://<pod>.online.tableau.com` |
 | `TABLEAU_SITE` | `tilpulsebeta` |
 | `TABLEAU_PAT_NAME` / `TABLEAU_PAT_VALUE` | PAT (secret; never written to disk or logs) |
+| `TABLEAU_CONNECTED_APP_CLIENT_ID` / `_SECRET_ID` / `_SECRET_VALUE` | Connected app (direct trust) for screenshots; the value is a secret, same rules as the PAT |
 | `SOCIAL_REPO` | `owner/name` of the social repo, cloned read-only into `.social/` (gitignored) |
 | `ANTHROPIC_API_KEY` | GitHub Actions only (topic check) |
 
@@ -62,16 +71,21 @@ runs/<run-id>/
   "loops": 2,
   "best_loop": 2,
   "critic_scores": [{"loop": 1, "score": 71, "band": "On the Right Track", "ethics_cap": false}],
-  "stop_reason": "passed | max_loops | flat | error",
+  "stop_reason": "passed | max_loops | error",
   "published_url": "https://.../views/...",
   "published_at": "2026-12-15T07:42:00Z",
   "started_at": "...", "finished_at": "...",
   "harness_version": {"sha": "abc1234", "tag": "v0.1.0"},
   "vizcritique_version": "0.1.0",
   "mcp_versions": {"tableau": "x.y.z", "tableau-public": "x.y.z"},
-  "model": "sonnet"
+  "model": "sonnet",
+  "models": {"coordinator": ["claude-sonnet-5-5"], "builder": ["claude-sonnet-5-5"], "critic": ["claude-sonnet-5-5"]}
 }
 ```
+
+`model` is the configured alias. `models` is what each role really ran on: `tools/stats/save-stats.ts` adds it from the transcripts, here and in `stats.json`. Compare runs on `models`.
+
+`stop_reason`: `passed` means the published loop met every target in `harness/config.yaml` (score, interactions, query time, load time); `max_loops` means the loops ran out first.
 
 `critic_scores` are in-loop and **never the score of record** (PRD §8).
 
@@ -90,8 +104,8 @@ VizCritique Pro `viz_critique_report/1` (see `vendor/vizcritique-pro/`) plus:
 
 Top-level `score` (0–100), `band` and `ethics_cap_applied` (bool) must be present; the coordinator decides on those three. `score`/`band` must equal upstream's `overall_score`/`tier` (six upstream tiers). Upstream's own `ethics_cap_applied` object is renamed `ethics_cap` (`{triggered, cap_ceiling, raw_overall_score}`). `vizcritique_version` is required (PRD §9).
 
-- Fix IDs: unfinished fixes keep their ID across loops; new fixes continue the numbering. `location` is relative to the run folder (`app/...`). `area` is one of the 7 rubric domains or "Ethics and Privacy". `fixes` may be `[]` when no app code is available (social repo scoring session).
-- Failure: with no usable screenshot the critic writes no file and ends with `NO_CRITIQUE: <reason>`; if output fails `vendor/vizcritique-pro/scripts/validate-critique.mjs`, it writes `<output>.invalid.json` and ends with `INVALID_CRITIQUE: <reason>`. The coordinator treats either as a failed loop.
+- Fix IDs: unfinished fixes keep their ID across loops; new fixes continue the numbering. `fixes` is `[]` when nothing is worth changing. `location` is relative to the run folder (`app/...`). `area` is one of the 7 rubric domains or "Ethics and Privacy". `fixes` may be `[]` when no app code is available (social repo scoring session).
+- Failure: with no usable screenshot the critic writes no file and ends with `NO_CRITIQUE: <reason>`; the coordinator runs `vendor/vizcritique-pro/scripts/validate-critique.mjs` on the file and sends format errors back to the same critic once. A missing file, or one that still fails, is a failed loop.
 - Schema: `vendor/vizcritique-pro/schema/critique.schema.json`.
 
 ## stats.json (written by the SessionEnd hook)
@@ -100,16 +114,18 @@ Top-level `score` (0–100), `band` and `ethics_cap_applied` (bool) must be pres
 {
   "run_id": "...",
   "model": "sonnet",
+  "model_ids": ["claude-sonnet-5-5"],
+  "models": {"coordinator": ["claude-sonnet-5-5"]},
   "estimate_note": "API-equivalent cost at list Sonnet prices; an estimate, not a bill",
   "totals": {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0,
              "cache_hit_rate": 0.0, "est_cost_usd": 0.0, "elapsed_s": 0},
-  "by_agent": [{"agent": "coordinator|scout|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
+  "by_agent": [{"agent": "coordinator|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
                 "cache_read_tokens": 0, "cache_write_tokens": 0, "est_cost_usd": 0.0, "elapsed_s": 0}],
-  "by_phase": [{"phase": "brief|data|scout|build|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}]
+  "by_phase": [{"phase": "brief|data|design|build|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}]
 }
 ```
 
-Cache hit rate = cache_read / (input + cache_read + cache_write). Phases are found from `PHASE:` markers the coordinator writes to `build-log.md`-adjacent `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`).
+Cache hit rate = cache_read / (input + cache_read + cache_write). Runs before the Scout was merged into the Builder also have a `scout` agent and phase. Phases are found from `PHASE:` markers the coordinator writes to `build-log.md`-adjacent `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`).
 
 ## harness-map.json
 
@@ -120,9 +136,124 @@ As PRD §11, filled from agent frontmatter and `stats.json`.
 `tools/screenshot.ts` CLI:
 
 ```
-npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [--view-id <luid>] [--filters filters.json]
+npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [--filters filters.json]
 ```
 
-`--filters` file: `[{"name": "...", "filters": {"Field": "v" | ["v1","v2"]}}]`. Optional `--embed-token` (from `get-embed-token`), `--method auto|view-image|playwright`, `--verbose`. Exit 2 means images were written but `full.png` still looks blank.
+`--filters` file: a list of entries, one image each. Every entry starts from a fresh load and needs a `name` and at least one of `steps`, `device` and `expect`:
 
-Writes `runs/<id>/screenshots/<loop-NN|final>/*.png` (`full.png`, `filter-<name>.png`) plus `manifest.json` (`[{file, method: "view-image|playwright", filters, blank_check: {...}}]`). Tries the REST view image first, falls back to Playwright when the image is blank or half-drawn. Exit 0 on success, non-zero with a reason on stderr.
+```json
+[{"name": "men", "steps": [{"select": "Gender", "value": "Male"}]},
+ {"name": "tooltip", "steps": [{"hover": "Heatmap of every", "at": [0.5, 0.06]}], "expect": [{"text": "Ricky Flynn"}]},
+ {"name": "phone", "device": "phone"},
+ {"name": "phone row", "device": "phone", "steps": [{"tap": "Heatmap of every", "at": [0.5, 0.5]}]},
+ {"name": "pin", "steps": [{"click": "Heatmap of every", "at": [0.5, 0.9]}, {"expect": [{"text": "Pinned:"}]}, {"key": "Escape"}],
+  "expect": [{"no_text": "Pinned:"}]}]
+```
+
+**Steps** work the app's own controls by accessible name:
+
+- `{"select": <label>, "value": <option>}`, `{"fill": <label>, "value": <text>}`.
+- `{"click"|"tap"|"hover": <control>, "at": [x, y]}`. `at` is optional: fractions 0 to 1 of the element's width and height, such as a row of a canvas chart. The element's headers count, and a sticky bar can cover it. `tap` sends real touch and needs `"device": "phone"`; use it instead of `click` there.
+- `{"key": "Enter"}`: a Playwright key name, sent to whatever has focus. On a fresh load, `Tab` goes to the app's first control.
+- `{"expect": [<check>, ...]}`: checks at that point. The entry's own `expect` runs after the last step.
+
+`<control>` is a button, tab or label (including the `aria-label` of a canvas) that contains the name, ignoring case, or an element with exactly that text. The first match in the page wins, so "Men" also matches "Women": give enough of the name.
+
+**Checks** are retried for 5 seconds:
+
+- `{"text": "..."}` / `{"no_text": "..."}`: text a sighted user can see, tooltips and SVG included, below the fold too, but not text scrolled out of sight inside a scrolling box. Part of the text is enough; case is ignored and whitespace is collapsed. Visually hidden (sr-only) text and values typed into fields don't count. Check for text that appears nowhere else, such as in a hint.
+- `{"announced": "..."}`: text now in an `aria-live` region (or `status`, `alert`, `log`, `output`).
+- `{"pressed": <control>}` / `{"not_pressed": <control>}`: `aria-pressed`, `aria-selected`, `aria-checked` or checked. A control with no such state fails both.
+- `{"focused": <control>}`: keyboard focus is on it.
+
+Text drawn on a canvas can't be read. Check those interactions through the tooltip, the DOM or the image.
+
+An uncaught error, unhandled rejection or console error in the app's own frame is a failed check on any image, `full` included (`{"no_errors": true}`); Tableau's frames are ignored. In an entry with checks, a step that can't be done is a failed check and the later ones are marked not run. Without checks, a step that can't be done, or steps that change nothing on screen, stop the run with exit 1.
+
+Each load waits for the app's `<html data-app-state="ready">` (or, if the app doesn't set it, until the word "Loading" is gone); an app that stays loading or reports `error` is an error. Data Apps only load with an embed token, which the tool signs itself from the connected app settings. If the app is taller than the capture, stderr says which `--height` to rerun with.
+
+**Phone** (`"device": "phone"`) is 390 x 844, 2x, touch. The image is the whole app if a taller screen moves nothing. Otherwise it is the screen as the steps left it, and `screens` lists images of the app from the top, one per screen. It also warns about horizontal overflow, content that can't be scrolled to, and controls under 24 x 24 CSS px (WCAG 2.2, 2.5.8; links inside a sentence are exempt, the spacing exception isn't applied). These are warnings, not failures.
+
+Writes to `runs/<id>/screenshots/<loop-NN|final>/`: `full.png`, `filter-<name>.png`, `filter-<name>-screen-2.png` and on, `<image>.aria.yml` for `full` and each phone image (the accessibility tree, then descriptions and canvases without a role, which the tree leaves out), and `manifest.json`:
+
+```
+[{file, method: "playwright", filters: <steps or null>, blank_check: {...},
+  checks: [{check: <the check or step>, ok, found}],
+  aria: "full.aria.yml",                                      full and phone
+  device: "phone", layout_warnings: ["..."], screens: ["..."]}]   phone; screens only if there is more than one image
+```
+
+Exit codes: 0 ok; 1 error, reason on stderr; 2 images written but `full.png` still looks blank; 3 images written but a check failed (each one is on stderr). Never use `get-view-image` for a Data App: Tableau can return its sign-in page as a valid-looking image.
+
+## Tableau Public details
+
+`tools/tableau-public.ts` calls the Tableau Public API (https://github.com/wjsutton/tableau_public_api, no login) before the design, so the Builder needs no Tableau Public tools:
+
+```
+npx tsx tools/tableau-public.ts --search "<words>" --out runs/<id>/scratchpad/tableau-public [--count 20]
+npx tsx tools/tableau-public.ts --viz <url> --out runs/<id>/scratchpad/tableau-public/<original | n-slug> [--images <dir>]
+```
+
+- `--search` writes `search.json`: `{query, results: [{title, author, url, favourites, views, description}]}`.
+- `--viz` writes `viz.json`: `{title, author, url, description, last_published, views: ["<sheet>"], style: {colours, fonts, sizes: [{value, uses}]} | null, style_note}`. `style` is read from the workbook; it is `null` if the author doesn't allow downloads or the file can't be read. It also saves `full.png`, the tiles and `manifest.json` (next section) to `--images`, or to `--out`.
+
+Exit 1 if the viz, its details or its image can't be fetched.
+
+## Original viz images
+
+`tools/public-image.ts` saves a Tableau Public view:
+
+```
+npx tsx tools/public-image.ts --workbook <workbook> --view <view> --out <dir> [--states states.json]
+```
+
+`tools/tableau-public.ts --viz` does the same as a run without `--states`, which must come first. It writes `full.png`, `tile-NN.png` (canvas sections, top to bottom) and `manifest.json`. With `--states` it opens the live view and adds one `state-<name>.png` for each entry, each from a fresh load:
+
+```json
+[{"name": "tooltip", "steps": [{"hover": [500, 900]}]},
+ {"name": "women", "steps": [{"click": [790, 565]}, {"click": "Female"}]}]
+```
+
+A step is a `hover` or a `click`. Its target is `[x, y]` in `full.png` pixels, or the exact text of something on the page, such as a filter option. Marks and their labels can't be found by text, so use pixels. `manifest.json` entries are `{file, method: "view-image|playwright", filters: <steps or null>, blank_check, changed}`; `changed` is only on states. Exit 1 if a state failed (the others are still written).
+
+## Performance
+
+`tools/perf.ts` CLI:
+
+```
+npx tsx tools/perf.ts --run <run-id> --view-url <url> [--loop NN|final] [--samples 5] [--click "<button, tab or text>"]
+```
+
+Opens the app the same way as the screenshot tool, in a new browser context for each sample (cold cache), and times it from inside the page. `--click` also times one click that changes the view; without it the two `interaction_*` metrics are left out. The build runs it every loop and compares `query_time` and `data_ready` (p75) with `target_query_s` and `target_load_s`; the ratings never change the exit code. Exit 0 if at least one load was measured, 1 on error. If port 8765 is busy it retries for 5 minutes.
+
+Prints a table and writes `runs/<id>/performance.json`, and with `--loop` the same file as `performance-<loop>.json`. Times are in seconds; CLS has no unit.
+
+```json
+{
+  "run_id": "...", "view": "<workbook>/<sheet>", "measured_at": "<ISO time>",
+  "test_type": "lab", "note": "...",
+  "environment": {"chromium": "...", "platform": "...", "cpu": "...", "viewport": {"width": 1600, "height": 1000}},
+  "samples_requested": 5, "click": "Women", "warnings": [],
+  "overall": {"rating": "good|needs improvement|poor", "because": ["<metric id>"],
+              "by_owner": {"tableau": "...", "app": "...", "both": "..."}},
+  "metrics": [{"id": "query_time", "label": "...", "unit": "s", "owner": "tableau|app|both",
+               "good": 1, "poor": 4, "basis": "standard|own", "source": "<url>", "why": "...",
+               "median": 0.0, "p75": 0.0, "min": 0.0, "max": 0.0, "n": 5, "rating": "..."}],
+  "phases": [{"id": "tableau_load", "label": "...", "median": 0.0, "p75": 0.0, "min": 0.0, "max": 0.0, "n": 5}],
+  "samples": [{"metrics": {"query_time": 0.0}, "phases": {"query": 0.0}, "queries": 1, "query_kb": 0}]
+}
+```
+
+- Metrics, thresholds, sources and phases live only in `tools/lib/perf-metrics.ts`. `basis: "own"` marks a threshold we chose; it is not an industry standard.
+- Ratings use p75 before rounding: at or below `good` is good, above `poor` is poor. `overall` is the worst rating, and `owner` is who can fix the metric.
+- `data_ready` = `tableau_load` + `app_files` + `api_setup` + `query` + `render` within each sample; medians don't add up exactly. `query_wait` and `query_download` split `query` and appear only when the first view uses one `queryAsync` call.
+- `query_time` covers the queries answered before the first view was drawn, not any the app sends or finishes after that. It runs from the first of those calls reaching Tableau to their last result arriving in the app, so it covers Tableau's query service and the network, not just the database. If no query had come back when the app signalled ready, it is the first query's time, measured after drawing (with a warning); it is left out only if none comes back within 15 s.
+- A metric that couldn't be measured is missing, never 0. Tableau's server caches can't be cleared, so the query may be served warm.
+
+## Loop log
+
+```
+npx tsx tools/loop-log.ts --run <run-id>
+```
+
+Writes `runs/<id>/loop-log.md` from `performance-NN.json`, `critique-NN.json` and `screenshots/loop-NN/manifest.json`: one table row per loop (score, query time, data drawn, the app's share of the load, failed checks), then each loop's domain scores, fixes, regressions, failed checks and load phases. It is rebuilt each time, so never edit it. Anything missing shows as "not measured", "no critique" or "not tested". The original's score is not in it. The Builder reads it; a Critic never does.

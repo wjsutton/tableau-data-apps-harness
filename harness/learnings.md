@@ -1,5 +1,5 @@
 # Learnings
 
-What the harness has learned across runs. The coordinator reads this at the start of every build (PRD §7.1). Refresh sessions add, sharpen or remove entries; keep it short.
+What the harness has learned across runs, for the process that improves the harness (`/refresh`). Builds never read it: a lesson reaches them only as a reviewed change to the harness. Keep it short.
 
-_No entries yet. The pilot (inbox 001) will add the first ones._
+_No entries yet._

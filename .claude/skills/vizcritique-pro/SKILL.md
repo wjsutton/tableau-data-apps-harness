@@ -26,14 +26,15 @@ Skip `report_template.md`: the Tier A chat summary and Tier B file are replaced 
 | Input | Required | Notes |
 |---|---|---|
 | Screenshots | yes | A folder such as `runs/<id>/screenshots/loop-NN/` (`*.png` + `manifest.json`), or a list of PNG paths. |
-| `manifest.json` | if present | `[{file, method, filters, blank_check}]` from `tools/screenshot.ts`. Defines image order and which images are filtered states. |
+| `manifest.json` | if present | From `tools/screenshot.ts`; shape in `harness/contracts.md`, "Screenshots". Defines image order and which images are states. |
 | Output path | no | Default: `runs/<id>/critique-NN.json`, with `NN` taken from the `loop-NN` folder. |
-| `brief.md` | no | Audience, key question, route. |
+| `brief.md` | no | Scoring session only: title, route, credit, goal. |
 | `style-guide.md` | no | Palette, type, layout rules. |
+| `data-profile.md` and the CSV in `data/` | no | Only for checking numbers, names and rankings the app states. |
 | Previous critique | no | `critique-(NN-1).json`. |
 | App source | no | Default: `runs/<id>/app/` (`.trex` manifest, HTML/JS/CSS). |
 
-Do not read anything else in the run folder (build-log, data, scout notes): the critique must stand on the published app as seen.
+Do not read anything else in the run folder (build-log, loop-log, `scratchpad/`, `references/` unless you are scoring the original): the critique must stand on the published app as seen.
 
 ## What this wrapper changes (only these four things)
 
@@ -43,9 +44,10 @@ Do not read anything else in the run folder (build-log, data, scout notes): the 
 - Drop any image whose manifest `blank_check` says it is blank or half-drawn; list it in `run_metadata.tool_failures` as `screenshot:<file>`.
 - **No usable image left:** upstream HC#4 applies. Do not fabricate. Write no output file and end with `NO_CRITIQUE: <reason>`.
 - **One usable image:** upstream single-image rules apply unchanged, including HC#12 (aspect ratio taller than 2:1 → Domains 4 and 7 `"unscanned"` with a `reason`). Do not offer re-runs; note the limit in `notes`.
-- **Two or more:** apply upstream Multi-Image Stitching (HC#12-MI) without the confirmation ask: the images are one dashboard, in manifest order (else filename order). Images with no filters are canvas sections, stitched top to bottom. Images with filters are **states of the same canvas**: use them as Domain 7 evidence (does the filter/action visibly work, is the state legible), and as evidence for other domains only where they show something the unfiltered canvas does not. Never treat them as separate dashboards (HC#2 does not fire). Add upstream's cross-seam caveat to `image_only_disclaimers`, and record each image with `role: section | canvas | state` in `inputs.screenshots`.
+- **Two or more:** apply upstream Multi-Image Stitching (HC#12-MI) without the confirmation ask: the images are one dashboard, in manifest order (else filename order). Images with no `filters` and no `device` are canvas sections, stitched top to bottom. Images with `filters` or a `device` (phone) are **states of the same canvas**: use them as Domain 7 evidence (does the filter/action visibly work, is the state legible), and as evidence for other domains only where they show something the unfiltered canvas does not. Never treat them as separate dashboards (HC#2 does not fire). Add upstream's cross-seam caveat to `image_only_disclaimers`, and record each image with `role: section | canvas | state` in `inputs.screenshots`.
 - `dashboard_name`: the app title as shown, else the brief's title. `dashboard_id`: the view LUID if the caller gives one, else `null`. `workbook_name`: `null`.
 - `brief.md` counts as the user's statement for upstream purposes: stated audience (HC#9, `audience.stated: true`, mapped to upstream's `audience_type` values; a public/social audience is `External`), and a stated genre if it names one. `style-guide.md` counts as user-provided brand colours for upstream's brand-anchored palette check. Neither changes anchors or weights.
+- No `brief.md` (in-loop critiques never get one): the audience is the public on social media, so set `audience.stated: true` and `External`, and `inputs.brief` to `null`.
 
 ### 2. No confirmation, ever
 
@@ -78,7 +80,7 @@ Order of work, to keep each critique independent:
 1. Score all 7 domains and run ethics from the screenshots (plus brief and style guide) **before** opening the previous critique or the app source.
 2. Then read the previous critique: fill `previous_fixes_verified` and `regressions` from screenshot evidence. Never change a domain score after reading it.
 3. Then read the app source to place `fixes`.
-4. Write the file, then run `node vendor/vizcritique-pro/scripts/validate-critique.mjs <output>`. Fix and re-run once if it fails (this is upstream's V1 to V4 gate). If it still fails, rename the file to `<output>.invalid.json` and end with `INVALID_CRITIQUE: <errors>`.
+4. Write the file. Without a shell, stop there: the coordinator validates it. With one, run `node vendor/vizcritique-pro/scripts/validate-critique.mjs <output>`. Fix and re-run once if it fails (this is upstream's V1 to V4 gate). If it still fails, rename the file to `<output>.invalid.json` and end with `INVALID_CRITIQUE: <errors>`.
 
 Final message (one line): `<output path> score=<score> band=<band> ethics_cap_applied=<bool>`.
 
@@ -96,7 +98,7 @@ Upstream recommendations are Desktop-manual steps or routes to Desktop skills. H
 - `location`: path relative to the run folder, starting `app/`, then `:` and a function, selector, element id or line: `app/main.js:applyFilters`, `app/index.html:#runner-filter`, `app/styles.css:.kpi`, `app/<name>.trex`. Only name files and symbols that exist in the app source you read. If no app source was given (e.g. a scoring session), leave `fixes` as `[]` and keep the advice in `top_recommendations`.
 - `suggested_fix`: the concrete code change: the CSS rule, the JS change (scale domain starting at zero, sort before render, palette constant, ARIA attribute), the Extensions API call (`worksheet.applyFilterAsync`, `getSummaryDataReaderAsync`, parameter `changeValueAsync`, event listeners), or the `.trex` manifest field. Never a Desktop menu path.
 - `area`: the upstream domain name, or `Ethics and Privacy` for ethics fixes.
-- `severity`: `high` for Critical/Warning ethics fixes, HC#19 triggers, and fixes in a domain scoring 5 or below; `medium` for domains scoring 5.5 to 7.5; `low` for 8 and above and for Info ethics observations.
+- `severity`, by effect on the reader: `high` stops the reader getting the main point, misstates data, or is a Critical/Warning ethics fix or an HC#19 trigger; `medium` visibly costs clarity or polish; `low` is refinement, or an Info ethics observation.
 - IDs: a previous fix that is `partial` or `not_fixed` is listed again in `fixes` with the **same id**. New fixes continue from the highest id in the previous critique (`F1`, `F2`, ...).
 - Order by severity, then by estimated score impact. `top_recommendations` still follows upstream's per-tier cadence and tone.
 - `rebuild_handoff_payload` keeps upstream semantics (`route_to_viz_planner: true` below 50) for the coordinator to read; the routed skills are not invoked.

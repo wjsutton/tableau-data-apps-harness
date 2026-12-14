@@ -1,13 +1,9 @@
 # Harness thresholds and targets. Refresh PRs may change these (max 3 changes per PR).
-pass_threshold: 80        # critic score needed to pass (and no ethics cap applied)
-max_loops: 3              # Builder <-> Critic loops per run
-flat_loops_stop: 2        # stop early if the score hasn't improved for this many loops
+pass_threshold: 95        # aim for 100; a build only stops early at this score or above. Never tell the Critic this number
+max_loops: 3              # Builder <-> Critic loops per run; all are used until every target is met
+score_noise: 3            # two critics can differ by this much on the same build
+target_query_s: 1         # query time, p75 of 5 cold loads (tools/perf.ts query_time)
+target_load_s: 5          # page start to data drawn, p75 (data_ready); includes Tableau's own load
 cloud_project: Will       # Tableau Cloud project; only one Data App lives there at a time
 site: tilpulsebeta        # Tableau Cloud site
 model: sonnet             # coordinator and every subagent
-timezone: Europe/London
-build_days: [Tue, Wed, Thu]
-build_time: "06:00"
-social_post_time: "17:00"
-performance_capture_hours: 72
-max_changes_per_refresh_pr: 3
