@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 650" width="960" height="650" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="960" height="650" fill="#ffffff"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#444"/></marker></defs>
+<rect x="40" y="30" width="220" height="72" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="150.0" y="56" text-anchor="middle" font-weight="700" font-size="16" fill="#222222">You</text><text x="150.0" y="76" text-anchor="middle" font-size="13" fill="#222222">/data-app with a viz URL</text><text x="150.0" y="92" text-anchor="middle" font-size="13" fill="#222222">or a data file</text>
+<rect x="370" y="30" width="220" height="72" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="480.0" y="56" text-anchor="middle" font-weight="700" font-size="16" fill="#222222">Inbox</text><text x="480.0" y="76" text-anchor="middle" font-size="13" fill="#222222">Adds a queued row</text>
+<rect x="700" y="30" width="220" height="72" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="810.0" y="56" text-anchor="middle" font-weight="700" font-size="16" fill="#222222">Topic check</text><text x="810.0" y="76" text-anchor="middle" font-size="13" fill="#222222">Only safe topics go on</text>
+<rect x="370" y="170" width="220" height="72" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/><text x="480.0" y="196" text-anchor="middle" font-weight="700" font-size="16" fill="#1f1a3d">Coordinator</text><text x="480.0" y="216" text-anchor="middle" font-size="13" fill="#1f1a3d">Prepares the data</text><text x="480.0" y="232" text-anchor="middle" font-size="13" fill="#1f1a3d">Controls the loops</text>
+<rect x="40" y="320" width="220" height="72" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/><text x="150.0" y="346" text-anchor="middle" font-weight="700" font-size="16" fill="#1f1a3d">Builder</text><text x="150.0" y="366" text-anchor="middle" font-size="13" fill="#1f1a3d">Makes the Data App</text><text x="150.0" y="382" text-anchor="middle" font-size="13" fill="#1f1a3d">Same agent in each loop</text>
+<rect x="370" y="320" width="220" height="72" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="480.0" y="346" text-anchor="middle" font-weight="700" font-size="16" fill="#222222">Test tools</text><text x="480.0" y="366" text-anchor="middle" font-size="13" fill="#222222">Speed, interactions, screenshots</text><text x="480.0" y="382" text-anchor="middle" font-size="13" fill="#222222">Scripts, no AI</text>
+<rect x="700" y="320" width="220" height="72" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/><text x="810.0" y="346" text-anchor="middle" font-weight="700" font-size="16" fill="#1f1a3d">Critic</text><text x="810.0" y="366" text-anchor="middle" font-size="13" fill="#1f1a3d">Gives a score and corrections</text><text x="810.0" y="382" text-anchor="middle" font-size="13" fill="#1f1a3d">New agent in each loop</text>
+<rect x="700" y="540" width="220" height="72" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="810.0" y="566" text-anchor="middle" font-weight="700" font-size="16" fill="#222222">Handover</text><text x="810.0" y="586" text-anchor="middle" font-size="13" fill="#222222">Best version published</text><text x="810.0" y="602" text-anchor="middle" font-size="13" fill="#222222">Inbox row marked published</text>
+<rect x="370" y="540" width="220" height="72" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/><text x="480.0" y="566" text-anchor="middle" font-weight="700" font-size="16" fill="#1f1a3d">Weekly improvement</text><text x="480.0" y="586" text-anchor="middle" font-size="13" fill="#1f1a3d">Proposes changes to the harness</text>
+<path d="M260 66 H370" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<path d="M590 66 H700" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<path d="M810 102 V136 H480 V170" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<path d="M480 242 V281 H150 V320" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="315" y="273" text-anchor="middle" font-size="12" fill="#444">Goal and data profile</text>
+<path d="M260 356 H370" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="315" y="346" text-anchor="middle" font-size="12" fill="#444">Published app</text>
+<path d="M590 356 H700" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="645" y="346" text-anchor="middle" font-size="12" fill="#444">Results</text>
+<path d="M760 392 V440 H150 V392" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="455" y="432" text-anchor="middle" font-size="12" fill="#444">Corrections (maximum of three loops)</text>
+<path d="M860 392 V540" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="848" y="490" text-anchor="end" font-size="12" fill="#444">After the last loop</text>
+<path d="M700 576 H590" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<rect x="40" y="560" width="18" height="18" rx="4" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/><text x="68" y="574" text-anchor="start" font-size="12" fill="#444">Claude agent</text>
+<rect x="40" y="590" width="18" height="18" rx="4" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="68" y="604" text-anchor="start" font-size="12" fill="#444">File or script</text>
+</svg>

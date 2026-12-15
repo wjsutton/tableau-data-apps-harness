@@ -50,28 +50,9 @@ Each week the harness can also propose changes to itself in a pull request.
 
 ## How the harness works
 
-```mermaid
-flowchart TD
-    you["<b>You</b><br/>/data-app with a viz URL<br/>or a data file"] --> inbox["<b>Inbox</b><br/>Adds a queued row"]
-    inbox --> topic["<b>Topic check</b><br/>Only safe topics go on"]
-    topic --> coordinator["<b>Coordinator</b><br/>Prepares the data<br/>Controls the loops"]
-    coordinator -->|"Goal and data profile"| builder
-    builder["<b>Builder</b><br/>Makes the Data App<br/>Same agent in each loop"]
-    tools["<b>Test tools</b><br/>Speed, interactions, screenshots<br/>Scripts, no AI"]
-    critic["<b>Critic</b><br/>Gives a score and corrections<br/>New agent in each loop"]
-    builder -->|"Published Data App"| tools
-    tools -->|"Test results and screenshots"| critic
-    critic -->|"Corrections<br/>Maximum of three loops"| builder
-    critic -->|"After the last loop"| handover["<b>Handover</b><br/>Best version published<br/>Inbox row marked published"]
-    handover --> refresh["<b>Weekly improvement</b><br/>Proposes changes to the harness"]
+![How the harness works: you give a viz URL or data file, the harness checks the topic, then loops between the Builder, the test tools and the Critic, and publishes the best version](assets/harness-diagram.png)
 
-    classDef agent fill:#e8e4fb,stroke:#5b4bb5,color:#1f1a3d
-    classDef other fill:#f1f1ef,stroke:#77776f,color:#222222
-    class coordinator,builder,critic,refresh agent
-    class you,inbox,topic,tools,handover other
-```
-
-Purple boxes are Claude agents. Grey boxes are files and scripts.
+Purple boxes are Claude agents. Grey boxes are files and scripts. The editable source is `assets/harness-diagram.svg`.
 
 | Agent | Job |
 |---|---|
@@ -202,43 +183,13 @@ Open the run folder. Read these files first:
 | `screenshots/final/` | Images of the published Data App, and the test results. |
 | `<slug>.twbx` | The published workbook. |
 
-## Set up the weekly schedule
-
-This is optional. Do these steps once.
-
-1. Push this repository to GitHub.
-2. In GitHub, open **Settings**, **Actions**, then **General**.
-3. Give workflows read and write permission.
-4. Let workflows create pull requests.
-5. Add the repository secret `ANTHROPIC_API_KEY`. The topic check uses it.
-6. Create the label `emergency-fix`.
-7. Protect the `main` branch. Refer to "Protect the main branch".
-8. Make a Claude Code cloud environment with the settings in the table below.
-9. Make a scheduled task for Tuesday, Wednesday and Thursday at 06:00, Europe/London time. Set the command to `/data-app` and the model to Sonnet.
-
-| Cloud setting | Value |
-|---|---|
-| Secrets | `TABLEAU_PAT_NAME`, `TABLEAU_PAT_VALUE`, `TABLEAU_CONNECTED_APP_CLIENT_ID`, `TABLEAU_CONNECTED_APP_SECRET_ID`, `TABLEAU_CONNECTED_APP_SECRET_VALUE` |
-| Variables | `TABLEAU_SERVER` (address of the site), `TABLEAU_SITE=<your site name>`, `SOCIAL_REPO=<owner/name>` |
-| Permitted network addresses | The address of the Tableau site, `public.tableau.com`, `registry.npmjs.org`, `github.com`, `pypi.org`, `files.pythonhosted.org` |
-| Setup script | `npm ci && npx playwright install --with-deps chromium && pip install tableauhyperapi` |
-
-Your Tableau site must run version 2026.3 or later.
-
-To do the weekly improvement, enter `/refresh --week <YYYY-Www>`.
-
-## Protect the main branch
-
-1. In GitHub, make these checks necessary before a merge: `config`, `vizcritique-rubric`, `secrets-scan` and `harness/merge-freeze`.
-2. For `harness/merge-freeze`, select the commit status. Do not select the job. The status clears on Friday.
-3. If the protection stops the release workflow, add the secret `RELEASE_TOKEN`. As an alternative, let `github-actions` bypass the protection.
-4. If you want checks to run on the VizCritique pull requests, add the secret `SYNC_PR_TOKEN`.
-
 ## Versions
 
-The harness has whole-number versions: this release is v1, and each round of weekly improvements and user feedback adds one (v2, v3 and so on). A round is one pull request. When it merges to `main`, the `tag-on-merge` workflow tags the next version and adds a line to `harness/CHANGELOG.md`. Every `run.json` records the version that built it, so you can compare scores between versions.
+The harness uses versions like 1.0.0. This release is v1.0.0. Each round of weekly improvements and user feedback is one pull request, and merging it adds a minor version (v1.1.0, v1.2.0). A pull request with the label `patch` adds a patch version instead (v1.1.1), for a fix between rounds. Change the major version by tagging by hand. The `tag-on-merge` workflow does the tagging when a pull request merges. Every `run.json` records the version that built it. The table shows how each version scored, as an average across the builds of a week. To run the weekly improvement, enter `/refresh --week <YYYY-Www>`.
 
-To release v1, merge the pull request for this branch. The workflow creates the tag.
+| Version | Weeks | Builds | VizCritique Pro score (target 95+) | Interaction tests passed | Query time (target under 1 s) | App load time (target under 3 s) |
+|---|---|---|---|---|---|---|
+| v1.0.0 | not run yet | | | | | |
 
 ## Test the harness
 
