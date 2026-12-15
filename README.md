@@ -146,11 +146,11 @@ Open a terminal in this repository, enter `claude`, then enter `/data-app` with 
 
 Builds run in series, not in parallel. They share one `runs/.current` marker, one `Data App` workbook and one set of speed measurements, so two at once would overwrite each other.
 
-The topic check needs `ANTHROPIC_API_KEY` in your environment. Without it, Claude screens the item itself against `inbox/topic-check.md`, and the check on GitHub repeats it after you push.
+The topic check runs inside `/data-app`, not on GitHub. If `ANTHROPIC_API_KEY` is in your environment, a script does it. Without the key, Claude screens the item itself against `inbox/topic-check.md`.
 
 ## Build from the queue
 
-You can also fill the inbox yourself. The instructions are in `inbox/index.md`. Make sure the **Topic check** column shows `ok`, then enter `/data-app` with no arguments to build what is queued. To build a particular row, add its ID, for example `/data-app 001`.
+You can also fill the inbox yourself. The instructions are in `inbox/index.md`. Leave the **Topic check** column blank, then enter `/data-app` with no arguments to check and build what is queued. To build a particular row, add its ID, for example `/data-app 001`.
 
 **CAUTION:** Run one build at a time. Two builds cannot share a PAT.
 

@@ -75,7 +75,7 @@ Failed interaction checks in the final manifest are printed as a `note:` and don
 - File: `inbox/index.md`. Markdown table; columns in this order:
   `ID | Week | Type | Source | Brief | Topic check | Status | Run ID | Published URL | Posted | Notes`
 - Statuses: `queued` → `building` → `published` → `posted` → `reviewed`, or `skipped` (reason in Notes). This supersedes PRD §6.1's `retro-due`/`done`.
-- Topic check: `ok` or `flagged: <reason> — suggested angle: <angle or "none">; suggested replacement: <x>`. Written only by the topic-check workflow, which tracks what it wrote in `inbox/.topic-check-state.json` (workflow-only; never edit it). Any hand edit to a Topic check cell is reset and rescanned. The coordinator builds only rows whose cell is exactly `ok`. Edits to Type, Source, Brief or Notes trigger a rescan; Status edits don't.
+- Topic check: `ok` or `flagged: <reason> — suggested angle: <angle or "none">; suggested replacement: <x>`. Written by `/data-app`, for every `queued` row where it is blank: with `scripts/ci/topic-check.mjs` when `ANTHROPIC_API_KEY` is set, otherwise by Claude using `inbox/topic-check.md`. No GitHub workflow checks it. The script tracks what it wrote in `inbox/.topic-check-state.json` (never edit it) and resets and rescans any cell it did not write. The coordinator builds only rows whose cell is exactly `ok`. When the script runs, edits to Type, Source, Brief or Notes trigger a rescan; Status edits don't. Without it, blank the cell after such an edit.
 - The build picks the **first** row with `Status = queued` and `Topic check = ok`.
 - The harness writes Status, Run ID and Published URL. The social repo's workflow (via Will) sets `posted`.
 
@@ -90,7 +90,7 @@ Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names 
 | `TABLEAU_PAT_NAME` / `TABLEAU_PAT_VALUE` | PAT (secret; never written to disk or logs) |
 | `TABLEAU_CONNECTED_APP_CLIENT_ID` / `_SECRET_ID` / `_SECRET_VALUE` | Connected app (direct trust) for screenshots; the value is a secret, same rules as the PAT |
 | `SOCIAL_REPO` | `owner/name` of the social repo, cloned read-only into `.social/` (gitignored) |
-| `ANTHROPIC_API_KEY` | GitHub Actions only (topic check) |
+| `ANTHROPIC_API_KEY` | Optional, local only (topic check script) |
 
 ## run.json
 
