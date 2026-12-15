@@ -47,9 +47,12 @@ test('github tokens and private keys', () => {
 });
 
 test('nextVersionTag', () => {
-  assert.equal(nextVersionTag([]), 'v1');
-  assert.equal(nextVersionTag(['v1']), 'v2');
-  assert.equal(nextVersionTag(['v9', 'v10', 'v2', 'junk', 'v1-beta', 'v0.1.0']), 'v11');
+  assert.equal(nextVersionTag([]), 'v1.0.0');
+  assert.equal(nextVersionTag(['v1']), 'v1.0.0');
+  assert.equal(nextVersionTag(['v1.0.0']), 'v1.1.0');
+  assert.equal(nextVersionTag(['v1.0.0'], 'patch'), 'v1.0.1');
+  assert.equal(nextVersionTag(['v1.9.0', 'v1.10.2', 'v1.2.5', 'junk', 'v1-beta', 'v2']), 'v1.11.0');
+  assert.equal(nextVersionTag(['v1.9.0', 'v1.10.2', 'v1.2.5'], 'patch'), 'v1.10.3');
 });
 
 test('bumpMinor', () => {
@@ -58,17 +61,17 @@ test('bumpMinor', () => {
   assert.throws(() => bumpMinor('x'));
 });
 
-const CHANGELOG = '# Harness changelog\n\nIntro.\n\n## v1 (unreleased)\n- Initial scaffold.\n';
+const CHANGELOG = '# Harness changelog\n\nIntro.\n\n## v1.0.0 (unreleased)\n- Initial scaffold.\n';
 
 test('changelog: first release finalises the unreleased section', () => {
-  const out = addChangelogEntry(CHANGELOG, { tag: 'v1', title: 'Add CI', number: 3, mergedDate: '2026-12-14' });
-  assert.equal(out, '# Harness changelog\n\nIntro.\n\n## v1 — 2026-12-14\n- Initial scaffold.\n- Add CI (#3), merged 2026-12-14\n');
+  const out = addChangelogEntry(CHANGELOG, { tag: 'v1.0.0', title: 'Add CI', number: 3, mergedDate: '2026-12-14' });
+  assert.equal(out, '# Harness changelog\n\nIntro.\n\n## v1.0.0 — 2026-12-14\n- Initial scaffold.\n- Add CI (#3), merged 2026-12-14\n');
 });
 
 test('changelog: later releases go on top', () => {
-  const v0 = addChangelogEntry(CHANGELOG, { tag: 'v1', title: 'Add CI', number: 3, mergedDate: '2026-12-14' });
-  const v1 = addChangelogEntry(v0, { tag: 'v2', title: 'Sharper  critic\nprompt', number: 4, mergedDate: '2026-12-21' });
-  assert.match(v1, /Intro\.\n\n## v2 — 2026-12-21\n- Sharper critic prompt \(#4\), merged 2026-12-21\n\n## v1/);
+  const v0 = addChangelogEntry(CHANGELOG, { tag: 'v1.0.0', title: 'Add CI', number: 3, mergedDate: '2026-12-14' });
+  const v1 = addChangelogEntry(v0, { tag: 'v1.1.0', title: 'Sharper  critic\nprompt', number: 4, mergedDate: '2026-12-21' });
+  assert.match(v1, /Intro\.\n\n## v1.1.0 — 2026-12-21\n- Sharper critic prompt \(#4\), merged 2026-12-21\n\n## v1\.0\.0/);
 });
 
 test('compareDirs reports missing, extra and different files', () => {

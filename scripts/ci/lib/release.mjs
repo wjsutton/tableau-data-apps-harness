@@ -1,14 +1,22 @@
 // Version and changelog helpers for tag-on-merge and vizcritique-sync.
 
+const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 const parse = (v) => {
   const m = String(v).trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/);
   return m ? m.slice(1).map(Number) : null;
 };
 
-/** Harness versions are whole numbers: v1, v2, v3. Highest vN tag + 1; v1 when there are none. Other tags are ignored. */
-export function nextVersionTag(tags) {
-  const ns = tags.map((t) => String(t).trim().match(/^v(\d+)$/)).filter(Boolean).map((m) => Number(m[1]));
-  return `v${ns.length ? Math.max(...ns) + 1 : 1}`;
+/**
+ * Harness versions are vMAJOR.MINOR.PATCH. v1.0.0 is the first release. The highest tag moves on by
+ * one minor (a round of weekly improvements or user feedback: v1.0.0 -> v1.1.0), or by one patch
+ * when level is 'patch' (a fix between rounds: v1.1.0 -> v1.1.1). Major bumps are tagged by hand.
+ * Tags that are not vX.Y.Z (such as the early v1) are ignored.
+ */
+export function nextVersionTag(tags, level = 'minor') {
+  const vs = tags.map((t) => [String(t).trim(), parse(t)]).filter(([t, v]) => v && t.startsWith('v')).map(([, v]) => v);
+  if (!vs.length) return 'v1.0.0';
+  const [maj, min, pat] = vs.sort(cmp).at(-1);
+  return level === 'patch' ? `v${maj}.${min}.${pat + 1}` : `v${maj}.${min + 1}.0`;
 }
 
 /** 0.1.3 -> 0.2.0 */
