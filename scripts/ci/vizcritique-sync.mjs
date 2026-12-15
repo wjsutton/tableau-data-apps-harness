@@ -86,7 +86,6 @@ ${runs.length ? runs.map((r) => `- [ ] \`${r.id}\` (scored on ${r.v})${r.url ? `
 ### Review
 - The rubric copy must stay byte-identical to upstream: do not edit these files by hand.
 - Check whether the wrapper (\`.claude/skills/vizcritique-pro/\`) needs updating for any changed fields.
-- Watch the merge freeze: this is a harness change, so merge Fri–Mon.
 `;
 writeFileSync(bodyFile, body);
 console.log(`Rubric changed: ${diff.different.length} changed, ${diff.missing.length} added, ${diff.extra.length} removed. Version ${oldVersion} -> ${newVersion}. ${runs.length} run(s) to rescore.`);
