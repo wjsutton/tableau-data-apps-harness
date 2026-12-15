@@ -111,7 +111,7 @@ Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names 
   "published_url": "https://.../views/...",
   "published_at": "2026-12-15T07:42:00Z",
   "started_at": "...", "finished_at": "...",
-  "harness_version": {"sha": "abc1234", "tag": "v0.1.0"},
+  "harness_version": {"sha": "abc1234", "tag": "v1"},
   "vizcritique_version": "0.1.0",
   "mcp_versions": {"tableau": "x.y.z"},
   "model": "sonnet",

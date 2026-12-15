@@ -1,16 +1,12 @@
 # Inbox index
 
-One row per item. Queue **3 items each Monday**, one each for the Tue, Wed and Thu builds. The harness builds the first `queued` row at 06:00 UK on each of those days.
+One row per item. The table is empty by default. Run `/data-app <Tableau Public URL or data file>` and the harness adds the row for you, then builds it. To run on a schedule instead, queue items yourself (see "Adding items"): the harness builds the first `queued` row at 06:00 UK on each scheduled day.
 Statuses: `queued` → `building` → `published` → `posted` → `reviewed` (or `skipped`, with the reason in notes).
 
 **Topic check:** no political or sensitive topics. Every time this file changes, a scan fills in the **Topic check** column. Only `ok` items are built. Flagged items include a reason and, where possible, a suggested neutral angle: rewrite the row to use it (which triggers a new scan), replace it, or delete it.
 
 | ID | Week | Type | Source | Brief (one line, optional) | Topic check | Status | Run ID | Published URL | Posted | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 001 | pilot | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | Remake my first Tableau Public viz (USA 2012 Olympic Marathon, 1-mile splits) as a Data App | ok | published | 2026-12-15-001-marathon-mile-splits | https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17971671272520/USA2012OlympicMarathonMileSplits | | My earliest Tableau Public viz. It was updated after first publishing, so use the current version. Workbook `Book6_519`, view `USA2012OlympicMarathon1MileSplits`. |
-| 002 | YYYY-Www · Tue | fresh | `inbox/data/<file>.csv` | | | queued | | | | |
-| 003 | YYYY-Www · Wed | | | | | queued | | | | |
-| 004 | YYYY-Www · Thu | | | | | queued | | | | |
 
 ## Columns
 
@@ -29,7 +25,11 @@ Statuses: `queued` → `building` → `published` → `posted` → `reviewed` (o
 
 ## Adding items
 
+The easy way: enter `/data-app <Tableau Public URL>`, `/data-app <data file>`, or `/data-app <URL> --data <file> --brief "<text>"`. The harness adds the row, checks the topic and builds it. If the inbox then holds several queued items, it asks which to build and builds them one after another.
+
+To queue items for a scheduled run:
+
 1. Put any data files in `inbox/data/`.
-2. Add 3 rows with status `queued`, this week's `Week` value and an empty Topic check.
-3. Commit and push by Monday night. The scan fills in Topic check within a few minutes.
-4. If anything is flagged, use the suggested angle or swap the item before Tuesday 06:00. A flagged item in the Tuesday slot is skipped, and the build moves to the next `ok` item.
+2. Add rows with status `queued`, the week in `Week` and an empty Topic check. `npx tsx tools/inbox-add.ts <URL or file>` adds a row for you.
+3. Commit and push. The scan fills in Topic check within a few minutes.
+4. If anything is flagged, use the suggested angle or swap the item before the build. A flagged item is skipped, and the build moves to the next `ok` item.

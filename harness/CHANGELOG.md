@@ -1,6 +1,6 @@
 # Harness changelog
 
-CI appends an entry for each merged PR and tags the version.
+CI appends an entry for each merged PR and tags the next whole-number version (v1, v2, v3). One merged PR is one round of weekly improvements or user feedback.
 
-## v0.1.0 (unreleased)
-- Initial scaffold from PRD v0.2: agents, commands, stats hook, screenshot tool, CI and inbox topic check.
+## v1 (unreleased)
+- First public release: agents, commands, stats hook, screenshot tool, CI, inbox topic check and intake in `/data-app` (add a viz or data file, then build).
