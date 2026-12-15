@@ -7,7 +7,7 @@ Statuses: `queued` → `building` → `published` → `posted` → `reviewed` (o
 
 | ID | Week | Type | Source | Brief (one line, optional) | Topic check | Status | Run ID | Published URL | Posted | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 001 | 2026-W51 · adhoc | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | | ok | building | 2026-12-15-001-marathon-mile-splits | | | |
+| 001 | 2026-W51 · adhoc | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | | | building | 2026-12-15-001-marathon-mile-splits | | | |
 
 ## Columns
 
