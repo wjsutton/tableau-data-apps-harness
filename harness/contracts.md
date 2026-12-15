@@ -20,12 +20,16 @@ runs/<run-id>/
   interactions.json         # interaction tests, run every loop (Screenshots, --filters)
   screenshots/loop-01/ ...  screenshots/final/
   handover.md  stats.json  run.json  harness-map.json
+  handover-check.md         # a Critic's check of every claim in handover.md
   performance.json          # latest timings; performance-01.json ... one per loop, performance-final.json after a republish
   logs/                     # copied Claude transcripts (*.jsonl)
+  sessions.txt              # Claude session IDs of this build, one per line (Run tools)
+  phases.log                # phase times (Run tools)
   commentary.md             # Will's, optional, added later
 ```
 
-- `runs/.current` holds the run ID of the run in progress (written by the coordinator at start). At finish the coordinator runs `bash .claude/hooks/save-stats.sh` itself (no stdin; the hook finds the transcript from `CLAUDE_CODE_SESSION_ID`/the newest project transcript), then deletes `runs/.current`, then commits. The real SessionEnd hook then exits quietly because `.current` is gone. Usage after that point isn't counted.
+- `runs/.current` holds the run ID of the run in progress (written by `tools/run.ts start`). At finish the coordinator runs `bash .claude/hooks/save-stats.sh` itself (no stdin; the hook finds the transcript from `CLAUDE_CODE_SESSION_ID`/the newest project transcript), then `tools/check-run.ts`, then `tools/run.ts finish`, which deletes `runs/.current`, then commits. The real SessionEnd hook then exits quietly because `.current` is gone. Usage after that point isn't counted.
+- `sessions.txt` lists the build's own sessions; a build can span several. The SessionEnd hook fires for any session that ends in this folder, so `save-stats.ts` ignores sessions that aren't listed. Runs without the file (older ones) count everything in `logs/`. The agent guard (`.claude/hooks/guard-agents.mjs`) also applies only to listed sessions.
 - Per-loop builds go in `runs/<id>/tmp/loop-NN/` (gitignored) so the best loop can be republished.
 - The iterate route uses `critique-00.json` and `screenshots/loop-00/` for the starting critique.
 - The remake route scores the original in `references/original/`: `full.png`, `tile-NN.png`, `states.json`, `state-<name>.png`, `manifest.json`, `critique.json` and optionally `corrections.md`. Its phase is `critique 00`. Its score is not in `critic_scores`.
@@ -33,6 +37,38 @@ runs/<run-id>/
 - Unrecoverable errors set inbox status `skipped` with the reason in Notes.
 - The VizCritique skill lives at `.claude/skills/vizcritique-pro/SKILL.md`; it reads rubric files from `vendor/vizcritique-pro/upstream/`.
 - Publishing: the Builder publishes as workbook name `Data App` with `overwrite: true` in the Will project (one app at a time; the harness has no delete tool). Earlier runs' URLs therefore show the latest app; the final `.twbx` and screenshots in each run folder are the record.
+
+## Run tools
+
+Run from the repo root. Unattended, `npx` commands are allowed but `cp -r`, globs and `$VAR` paths are refused.
+
+```
+npx tsx tools/run.ts start <run-id>
+npx tsx tools/run.ts phase <START|END> <phase> [NN]
+npx tsx tools/run.ts seed <earlier-run-id>
+npx tsx tools/run.ts save-loop <NN>
+npx tsx tools/run.ts finalise <NN>
+npx tsx tools/run.ts finish
+npx tsx tools/check-run.ts --run <run-id>
+```
+
+- `start` makes the run folder, writes `runs/.current` and prints `started_at`. It refuses a run ID that exists. The other `run.ts` commands act on the run in `runs/.current`.
+- `phase` adds a line with the current time to `phases.log`. `NN` is two digits; `00` is valid. `start` and `phase` add `CLAUDE_CODE_SESSION_ID` to `sessions.txt` if it isn't there yet.
+- `seed` copies an earlier run's `style-guide.md` and `app/` into this run, and its `app/` and `.twbx` into `tmp/loop-00/` (iterate route).
+- `save-loop` replaces `tmp/loop-NN/app/` with a copy of `app/`, and leaves the `.twbx` there alone.
+- `finalise` copies the one `.twbx` in `tmp/loop-NN/` to the run folder and replaces `app/` with `tmp/loop-NN/app/`.
+- `finish` deletes `runs/.current`.
+
+Each exits 1 with a one-line reason, changing nothing, if its sources are missing.
+
+`check-run.ts` runs after save-stats and before the commit. It prints one line per problem and exits 1, or `run record is complete` and exits 0. It checks that:
+
+- `sessions.txt` lists at least one session, and each has `logs/<id>.jsonl` and is in `stats.json` `sessions`. If one isn't, run `npx tsx tools/stats/save-stats.ts --run <run-id> --transcript <its .jsonl>`;
+- `run.json` has every field below, `models` included. A published run may have null only in `skip_reason` and `harness_version.tag`; a skipped run needs `skip_reason`, and may have null in the fields about the build;
+- for a published run, every phase in `phases.log` has a START and an END at least 5 s apart;
+- for a published run, `handover.md`, `handover-check.md`, the `.twbx` and `app/` exist, and `screenshots/final/manifest.json` covers `full` and every entry of `interactions.json`, all taken after every loop's screenshots, so copies are caught.
+
+Failed interaction checks in the final manifest are printed as a `note:` and don't fail it.
 
 ## Inbox
 
@@ -121,11 +157,12 @@ Top-level `score` (0–100), `band` and `ethics_cap_applied` (bool) must be pres
              "cache_hit_rate": 0.0, "est_cost_usd": 0.0, "elapsed_s": 0},
   "by_agent": [{"agent": "coordinator|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
                 "cache_read_tokens": 0, "cache_write_tokens": 0, "est_cost_usd": 0.0, "elapsed_s": 0}],
-  "by_phase": [{"phase": "brief|data|design|build|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}]
+  "by_phase": [{"phase": "brief|data|design|build|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}],
+  "sessions": ["<session id>"]
 }
 ```
 
-Cache hit rate = cache_read / (input + cache_read + cache_write). Runs before the Scout was merged into the Builder also have a `scout` agent and phase. Phases are found from `PHASE:` markers the coordinator writes to `build-log.md`-adjacent `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`).
+Cache hit rate = cache_read / (input + cache_read + cache_write). Runs before the Scout was merged into the Builder also have a `scout` agent and phase. `sessions` are the sessions counted. Phases are found from `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`).
 
 ## harness-map.json
 
@@ -157,7 +194,7 @@ npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [-
 - `{"key": "Enter"}`: a Playwright key name, sent to whatever has focus. On a fresh load, `Tab` goes to the app's first control.
 - `{"expect": [<check>, ...]}`: checks at that point. The entry's own `expect` runs after the last step.
 
-`<control>` is a button, tab or label (including the `aria-label` of a canvas) that contains the name, ignoring case, or an element with exactly that text. The first match in the page wins, so "Men" also matches "Women": give enough of the name.
+`<control>` is a button, tab or label (including the `aria-label` of a canvas) that contains the name, ignoring case, or an element with exactly that text. The first visible match in the page wins (hidden ones, such as the options of an unopened list, are passed over; below the fold still counts as visible), so "Men" also matches "Women": give enough of the name.
 
 **Checks** are retried for 5 seconds:
 
@@ -165,25 +202,34 @@ npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [-
 - `{"announced": "..."}`: text now in an `aria-live` region (or `status`, `alert`, `log`, `output`).
 - `{"pressed": <control>}` / `{"not_pressed": <control>}`: `aria-pressed`, `aria-selected`, `aria-checked` or checked. A control with no such state fails both.
 - `{"focused": <control>}`: keyboard focus is on it.
+- `{"in_view": <control, heading or exact text>}`: it is on the screen without scrolling: at least half of it (or half a screen of something big) is inside the app frame's own viewport, its middle is not covered (by a sticky header, say), and it has stopped moving. Use it for jump links and anything that should scroll. A heading with that name is judged before other matches, and a link within the page only if nothing else matches, so name the section's visible heading. Without a heading, the same text elsewhere on the screen can pass: read `found`, which says what was judged. An entry with `in_view` runs and is shot at most 1000 high, whatever `--height` says, because in a capture that fits the whole app everything is in view.
 
 Text drawn on a canvas can't be read. Check those interactions through the tooltip, the DOM or the image.
 
 An uncaught error, unhandled rejection or console error in the app's own frame is a failed check on any image, `full` included (`{"no_errors": true}`); Tableau's frames are ignored. In an entry with checks, a step that can't be done is a failed check and the later ones are marked not run. Without checks, a step that can't be done, or steps that change nothing on screen, stop the run with exit 1.
 
-Each load waits for the app's `<html data-app-state="ready">` (or, if the app doesn't set it, until the word "Loading" is gone); an app that stays loading or reports `error` is an error. Data Apps only load with an embed token, which the tool signs itself from the connected app settings. If the app is taller than the capture, stderr says which `--height` to rerun with.
+Each load waits for the app's `<html data-app-state="ready">` (or, if the app doesn't set it, until the word "Loading" is gone); an app that stays loading or reports `error` is an error. Data Apps only load with an embed token, which the tool signs itself from the connected app settings. If the app is taller than the capture, stderr says which `--height` to rerun with. If the computer sleeps during a run, stderr says for about how long: timeouts and failures around then are not Tableau's fault, so rerun.
 
 **Phone** (`"device": "phone"`) is 390 x 844, 2x, touch. The image is the whole app if a taller screen moves nothing. Otherwise it is the screen as the steps left it, and `screens` lists images of the app from the top, one per screen. It also warns about horizontal overflow, content that can't be scrolled to, and controls under 24 x 24 CSS px (WCAG 2.2, 2.5.8; links inside a sentence are exempt, the spacing exception isn't applied). These are warnings, not failures.
 
 Writes to `runs/<id>/screenshots/<loop-NN|final>/`: `full.png`, `filter-<name>.png`, `filter-<name>-screen-2.png` and on, `<image>.aria.yml` for `full` and each phone image (the accessibility tree, then descriptions and canvases without a role, which the tree leaves out), and `manifest.json`:
 
 ```
-[{file, method: "playwright", filters: <steps or null>, blank_check: {...},
+[{file, taken_at: "<ISO time>", method: "playwright", filters: <steps or null>, blank_check: {...},
   checks: [{check: <the check or step>, ok, found}],
   aria: "full.aria.yml",                                      full and phone
   device: "phone", layout_warnings: ["..."], screens: ["..."]}]   phone; screens only if there is more than one image
 ```
 
 Exit codes: 0 ok; 1 error, reason on stderr; 2 images written but `full.png` still looks blank; 3 images written but a check failed (each one is on stderr). Never use `get-view-image` for a Data App: Tableau can return its sign-in page as a valid-looking image.
+
+## Local app
+
+```
+npx tsx tools/local-app.ts --run <run-id> --datasource <LUID> [--filters <file>] [--width 1600] [--height 1000]
+```
+
+For the Builder, before it publishes. Runs the code in `app/` in a headless browser with a stand-in for the Extensions API (`initializeAsync`, `workbook.getAllDataSourcesAsync`, `worksheetContent.worksheet.getDataSourcesAsync`, `queryAsync`) and sends each query to the published data source, so the data is real and a query Tableau refuses is a failed check. `--filters` is the format above. Replaces `runs/<id>/tmp/local/` with `full.png` and one image per entry. It says nothing about speed or about problems that only happen inside Tableau, so it doesn't replace the screenshot run. Exit 0 ok; 1 error; 3 a check failed.
 
 ## Tableau Public details
 
@@ -224,9 +270,9 @@ A step is a `hover` or a `click`. Its target is `[x, y]` in `full.png` pixels, o
 npx tsx tools/perf.ts --run <run-id> --view-url <url> [--loop NN|final] [--samples 5] [--click "<button, tab or text>"]
 ```
 
-Opens the app the same way as the screenshot tool, in a new browser context for each sample (cold cache), and times it from inside the page. `--click` also times one click that changes the view; without it the two `interaction_*` metrics are left out. The build runs it every loop and compares `query_time` and `data_ready` (p75) with `target_query_s` and `target_load_s`; the ratings never change the exit code. Exit 0 if at least one load was measured, 1 on error. If port 8765 is busy it retries for 5 minutes.
+Opens the app the same way as the screenshot tool, in a new browser context for each sample (cold cache), and times it from inside the page. `--click` also times one click that changes the view; without it the two `interaction_*` metrics are left out. The build runs it every loop and compares `query_time` and the app's share of the load (`data_ready` minus `tableau_load` in each load), both p75, with `target_query_s` and `target_app_s` (`tools/loop-log.ts` does the sum); the ratings never change the exit code. Exit 0 if at least one load was measured, 1 on error. If port 8765 is busy it retries for 5 minutes.
 
-Prints a table and writes `runs/<id>/performance.json`, and with `--loop` the same file as `performance-<loop>.json`. Times are in seconds; CLS has no unit.
+Prints a table and writes `runs/<id>/performance.json`, and with `--loop` the same file as `performance-<loop>.json`. Times are in seconds; CLS has no unit. If the computer slept during the run, stderr and `warnings` say so: rerun before trusting the times.
 
 ```json
 {

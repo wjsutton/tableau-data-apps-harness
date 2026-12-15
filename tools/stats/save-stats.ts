@@ -57,6 +57,13 @@ export function readCurrentRun(repoRoot: string): string | null {
   }
 }
 
+/** Sessions the build ran in (written by tools/run.ts), or null for a run from before sessions.txt. */
+export function readSessions(runDir: string): string[] | null {
+  const file = path.join(runDir, 'sessions.txt');
+  if (!fs.existsSync(file)) return null;
+  return fs.readFileSync(file, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+}
+
 function copyScrubbed(src: string, dest: string): void {
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.writeFileSync(dest, scrub(fs.readFileSync(src, 'utf8')));
@@ -129,7 +136,7 @@ export async function main(): Promise<void> {
   }
   const runDir = path.join(repoRoot, 'runs', runId);
   const logsDir = path.join(runDir, 'logs');
-  fs.mkdirSync(logsDir, { recursive: true });
+  const listed = readSessions(runDir);
 
   // 1. Copy this session's transcripts (if any) into logs/.
   let transcript: string | undefined = arg('transcript') ?? hook.transcript_path;
@@ -138,6 +145,13 @@ export async function main(): Promise<void> {
     if (transcript) log(`no hook input; using newest/current transcript ${transcript}`);
     else log(`no hook input and no transcript found in ${projectTranscriptDir(repoRoot)}`);
   }
+  // Any session that ends in this folder fires the hook; only the build's own may touch the run.
+  const sid = transcript && path.basename(transcript, '.jsonl');
+  if (sid && listed && !listed.includes(sid)) {
+    log(`skipped session ${sid}: not in runs/${runId}/sessions.txt`);
+    return;
+  }
+  fs.mkdirSync(logsDir, { recursive: true });
   if (transcript) {
     if (fs.existsSync(transcript)) {
       try {
@@ -153,7 +167,7 @@ export async function main(): Promise<void> {
   // 2. Parse everything in logs/ so a run spread over several sessions is counted once, in full.
   const sessions = fs
     .readdirSync(logsDir)
-    .filter((f) => f.endsWith('.jsonl'))
+    .filter((f) => f.endsWith('.jsonl') && (!listed || listed.includes(path.basename(f, '.jsonl'))))
     .map((f) => findSessionFiles(path.join(logsDir, f)));
   const data = collectSessions(sessions, log);
 
@@ -166,7 +180,7 @@ export async function main(): Promise<void> {
   }
 
   const stats = computeStats(runId, modelAlias(repoRoot), data, spans);
-  writeJson(path.join(runDir, 'stats.json'), stats);
+  writeJson(path.join(runDir, 'stats.json'), { ...stats, sessions: sessions.map((s) => path.basename(s.main, '.jsonl')) });
 
   // 4. Harness map, with the version run.json recorded. Loops: run.json if written yet, else the highest loop in phases.log.
   let loops: number | null = null;

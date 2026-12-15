@@ -1,4 +1,4 @@
-// Minimal Tableau REST API client: PAT sign-in/out, user lookup.
+// Minimal Tableau REST API client: PAT sign-in/out, user lookup, data source queries.
 // Docs: https://help.tableau.com/current/api/rest_api/en-us/REST/rest_api_ref_authentication.htm
 
 export interface TableauEnv {
@@ -62,7 +62,7 @@ export class TableauRest {
   }
 
   private url(p: string) {
-    return `${this.env.server}/api/${this.version}${p}`;
+    return p.startsWith('/api/') ? `${this.env.server}${p}` : `${this.env.server}/api/${this.version}${p}`;
   }
 
   private async req(method: string, p: string, body?: unknown, accept = 'application/json'): Promise<Response> {
@@ -132,6 +132,13 @@ export class TableauRest {
   async username(): Promise<string> {
     const j: any = await (await this.req('GET', `/sites/${this.siteId}/users/${this.userId}`)).json();
     return j.user.name;
+  }
+
+  /** Query a published data source through VizQL Data Service: the same query shape as queryAsync in the app. */
+  async queryDatasource(luid: string, query: unknown): Promise<{ data: unknown[] }> {
+    const j: any = await (await this.req('POST', '/api/v1/vizql-data-service/query-datasource', { datasource: { datasourceLuid: luid }, query })).json();
+    if (!Array.isArray(j?.data)) throw new TableauError(`the query returned no rows list: ${JSON.stringify(j).slice(0, 300)}`);
+    return j;
   }
 
   /** Browser URL for a view on this site, used for screenshots. */

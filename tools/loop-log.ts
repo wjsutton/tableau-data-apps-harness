@@ -12,7 +12,7 @@ import { percentile } from './lib/perf-metrics.ts';
 const readJson = (file: string): any => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null);
 const NONE = 'not measured';
 
-export function loopLog(runDir: string, config: { pass_threshold: number; target_query_s: number; target_load_s: number }): string {
+export function loopLog(runDir: string, config: { pass_threshold: number; target_query_s: number; target_app_s: number }): string {
   const loops = [...new Set(fs.readdirSync(runDir).map((f) => f.match(/^(?:performance|critique)-(\d\d|final)\.json$/)?.[1]).filter((l) => l !== undefined))].sort();
   const rows: string[] = [];
   const sections: string[] = [];
@@ -22,19 +22,16 @@ export function loopLog(runDir: string, config: { pass_threshold: number; target
     const shots: any[] | null = readJson(path.join(runDir, 'screenshots', loop === 'final' ? 'final' : `loop-${loop}`, 'manifest.json'));
 
     const p75 = (id: string): number | undefined => perf?.metrics.find((m: any) => m.id === id)?.p75;
-    const timed = (id: string, target: number) => {
-      const s = p75(id);
-      return s === undefined ? NONE : `${s.toFixed(2)} s${s <= target ? '' : ' (missed)'}`;
-    };
+    const timed = (s: number | undefined, target = Infinity) => (s === undefined ? NONE : `${s.toFixed(2)} s${s <= target ? '' : ' (missed)'}`);
     const ownTimes: number[] = (perf?.samples ?? []).map((s: any) => s.metrics.data_ready - s.metrics.tableau_load).filter(Number.isFinite);
     const checks: any[] = (shots ?? []).flatMap((s) => (s.checks ?? []).map((c: any) => ({ ...c, file: s.file })));
     const failed = checks.filter((c) => !c.ok);
     rows.push(`| ${[
       perf?.warnings.length ? `${loop}*` : loop,
       critique ? `${critique.score}${critique.ethics_cap_applied ? ' (ethics cap)' : ''}` : 'no critique',
-      timed('query_time', config.target_query_s),
-      timed('data_ready', config.target_load_s),
-      ownTimes.length ? `${percentile(ownTimes, 0.75).toFixed(2)} s` : NONE,
+      timed(p75('query_time'), config.target_query_s),
+      timed(p75('data_ready')),
+      timed(ownTimes.length ? percentile(ownTimes, 0.75) : undefined, config.target_app_s),
       shots ? `${failed.length} of ${checks.length}` : 'not tested',
     ].join(' | ')} |`);
 
@@ -53,7 +50,7 @@ export function loopLog(runDir: string, config: { pass_threshold: number; target
   return [
     '# Loop log',
     '',
-    `Written by \`tools/loop-log.ts\`; don't edit it. Targets: score ${config.pass_threshold}, query ${config.target_query_s} s, data drawn ${config.target_load_s} s. Times are p75 of cold loads. "App's share" is data drawn minus Tableau's own load, the part the app can change. * = a timing warning below says how far to trust the times.`,
+    `Written by \`tools/loop-log.ts\`; don't edit it. Targets: score ${config.pass_threshold}, query ${config.target_query_s} s, app's share ${config.target_app_s} s. Times are p75 of cold loads. "App's share" is data drawn minus Tableau's own load, the part the app can change. * = a timing warning below says how far to trust the times.`,
     '',
     "| Loop | Score | Query | Data drawn | App's share | Failed checks |",
     '|---|---|---|---|---|---|',

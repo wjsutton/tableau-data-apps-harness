@@ -62,7 +62,7 @@ export const CONFIG_RULES = {
   max_loops: (v) => (Number.isInteger(v) && v >= 1) || 'must be an integer ≥ 1',
   score_noise: (v) => (Number.isFinite(v) && v >= 0) || 'must be a number, 0 or more',
   target_query_s: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',
-  target_load_s: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',
+  target_app_s: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',
   cloud_project: (v) => nonEmptyString(v) || 'must be a non-empty string',
   site: (v) => nonEmptyString(v) || 'must be a non-empty string',
 };

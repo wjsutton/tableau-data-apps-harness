@@ -3,6 +3,10 @@
   "model": "sonnet",
   "subagentPromptCacheTtl": "1h",
   "enableAllProjectMcpServers": true,
+  "env": {
+    "CLAUDE_CODE_DISABLE_BACKGROUND_TASKS": "1",
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
+  },
   "permissions": {
     "defaultMode": "acceptEdits",
     "allow": [
@@ -18,7 +22,7 @@
       "Bash(npx:*)",
       "Bash(node:*)",
       "Bash(git:*)",
-      "Bash(bash .claude/hooks/:*)",
+      "Bash(bash .claude/hooks/save-stats.sh)",
       "Bash(mkdir:*)",
       "Bash(cp:*)",
       "Bash(mv:*)",
@@ -27,6 +31,8 @@
       "Bash(head:*)",
       "Bash(date:*)",
       "Bash(unzip:*)",
+      "ToolSearch",
+      "SendMessage",
       "Bash(zip:*)",
       "Bash(python3:*)",
       "Bash(rm runs/.current)"
@@ -51,6 +57,27 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Agent",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-agents.mjs\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/keep-running.sh\""
           }
         ]
       }

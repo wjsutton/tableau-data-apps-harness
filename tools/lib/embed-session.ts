@@ -147,30 +147,43 @@ export async function waitForData(app: Frame, timeoutMs: number): Promise<void> 
   if ((await app.evaluate(() => document.documentElement.dataset.appState)) === 'error') fail('the app reports an error state (data-app-state="error")');
 }
 
-/** A control by button, tab or label (part of the name is enough; the first match wins), or by its exact text. */
+/** Controls by button, tab or label (part of the name is enough), or by exact text. Can include hidden ones; callers want the first visible match. */
 export function control(app: Frame, name: string): Locator {
   return app.getByRole('button', { name }).or(app.getByRole('tab', { name })).or(app.getByLabel(name)).or(app.getByText(name, { exact: true }));
 }
 
-/** With trial, only scroll to the control and check it can be used. */
-export async function runStep(app: Frame, step: Step, trial = false): Promise<void> {
-  const options = { timeout: 10_000, trial };
+/** Works the first visible match. With trial, only scroll to the control and check it can be used. */
+export async function runStep(app: Frame, step: Step, trial = false, timeout = 10_000): Promise<void> {
   if ('key' in step) {
     if (trial) return;
     const page = app.page();
     // Until something in the app has focus, keys go to the embed page around it.
     if (await page.evaluate(() => document.activeElement === document.body)) await app.evaluate(() => window.focus());
     await page.keyboard.press(step.key);
-  } else if ('select' in step || 'fill' in step) {
-    const field = app.getByLabel('select' in step ? step.select : step.fill).first();
-    if (trial) await field.scrollIntoViewIfNeeded({ timeout: 10_000 });
-    else if ('select' in step) await field.selectOption({ label: step.value }, { timeout: 10_000 });
-    else await field.fill(step.value, { timeout: 10_000 });
+    return;
+  }
+  const isField = 'select' in step || 'fill' in step;
+  const name = 'select' in step ? step.select : 'fill' in step ? step.fill : 'tap' in step ? step.tap : 'hover' in step ? step.hover : step.click;
+  const all = isField ? app.getByLabel(name) : control(app, name);
+  const target = all.filter({ visible: true }).first(); // an unopened list can hold the same text earlier in the page
+  try {
+    await act(target, step, trial, timeout);
+  } catch (err) {
+    const hidden = (await target.count()) ? 0 : await all.count();
+    throw hidden ? new Error(`only hidden elements match "${name}" (${hidden})`) : err;
+  }
+}
+
+async function act(target: Locator, step: Exclude<Step, { key: string }>, trial: boolean, timeout: number): Promise<void> {
+  const options = { timeout, trial };
+  if ('select' in step || 'fill' in step) {
+    if (trial) await target.scrollIntoViewIfNeeded({ timeout });
+    else if ('select' in step) await target.selectOption({ label: step.value }, { timeout });
+    else await target.fill(step.value, { timeout });
   } else {
-    const target = control(app, 'tap' in step ? step.tap : 'hover' in step ? step.hover : step.click).first();
     let position: { x: number; y: number } | undefined;
     if (step.at) {
-      await target.waitFor({ timeout: 10_000 });
+      await target.waitFor({ timeout });
       const { width, height } = (await target.boundingBox())!;
       position = { x: Math.min(step.at[0] * width, width - 1), y: Math.min(step.at[1] * height, height - 1) };
     }

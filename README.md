@@ -69,9 +69,9 @@ The harness tries to get the highest score possible. It stops before loop three 
 | VizCritique Pro score | 95 or more, out of 100 |
 | Interaction tests | All tests pass |
 | Query time | Less than 1 second |
-| Time until the data shows | Less than 5 seconds |
+| Load time of the Data App | Less than 3 seconds |
 
-Tableau uses more than 4 seconds before the Data App starts. No build has met the 5-second target.
+The load time does not include the time that Tableau uses before the Data App starts. That time is 5 to 6 seconds, and a build cannot change it.
 
 You can change the targets in `harness/config.yaml`.
 
@@ -80,7 +80,7 @@ You can change the targets in `harness/config.yaml`.
 Do these steps one time.
 
 1. Install Node.js 20.12 or later, Python 3 and Git. On Windows, also install Git Bash.
-2. Install the packages:
+2. Install the packages. This also turns on the checks that run before each commit:
 
    ```powershell
    npm ci
@@ -147,10 +147,12 @@ Use a terminal, not the Claude desktop app. If the desktop app has a different s
 To start a build from a terminal and leave it, use this command:
 
 ```powershell
-$env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS = "0"; claude -p "/data-app" --model sonnet
+$env:HARNESS_UNATTENDED = "1"; $env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS = "0"; claude -p "/data-app" --model sonnet
 ```
 
-The first part of the command removes a 10-minute limit. Without it, Claude Code can stop the first loop too early.
+The first setting stops Claude Code before it ends an incomplete build. The second setting removes a 10-minute limit. Without them, Claude Code can stop the build too early.
+
+**CAUTION:** Connect the laptop to power and keep the lid open until the build is complete. If the computer goes to sleep, the build stops and the tests fail.
 
 ## Read the result
 
@@ -159,6 +161,7 @@ Open the run folder. Read these files first:
 | File | Contents |
 |---|---|
 | `handover.md` | The result, the findings and the open problems. |
+| `handover-check.md` | The check of each claim in `handover.md`. |
 | `run.json` | The scores, the stop reason and the address of the Data App. |
 | `critique-NN.json` | The score and the corrections for each loop. |
 | `loop-log.md` | The speed, the test results and the review for each loop, in one file. |

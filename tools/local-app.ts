@@ -1,0 +1,145 @@
+// Try the app in app/ before publishing: the real code, the real published data, no Tableau page around it.
+//   npx tsx tools/local-app.ts --run <run-id> --datasource <LUID> [--filters <file>] [--width 1600] [--height 1000]
+// Stands in for Tableau's Extensions API and sends every queryAsync to the data source, so a query Tableau would refuse
+// fails here too. --filters takes the same file as tools/screenshot.ts. Writes full.png and one image per entry to
+// runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
+// Exit codes: 0 ok; 1 error; 3 a check failed (images are still written).
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import { chromium, type Browser } from 'playwright';
+import { recordErrors, type CheckResult } from './lib/checks.ts';
+import { fail, RUN_ID_RE, waitForData } from './lib/embed-session.ts';
+import { PHONE } from './lib/phone.ts';
+import { scrub } from './lib/secrets.ts';
+import { readTableauEnv, TableauRest } from './lib/tableau-rest.ts';
+import { readFiltersFile, runSteps, shotHeight } from './screenshot.ts';
+import { dotEnvSettings } from './with-env.mjs';
+
+const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
+
+// A string, so tsx leaves it alone. Locked, so Tableau's own library can't replace it if the app inlines it.
+const FAKE_API = `(() => {
+  const ds = { id: 'local', name: 'local', queryAsync: async (query) => {
+    const r = await __query(query);
+    if (r.error) throw new Error(r.error);
+    return r;
+  } };
+  const sources = async () => [ds];
+  const worksheet = { name: 'local', getDataSourcesAsync: sources };
+  const extensions = { initializeAsync: async () => {}, workbook: { getAllDataSourcesAsync: sources }, worksheetContent: { worksheet } };
+  Object.defineProperty(window, 'tableau', { get: () => ({ extensions }), set: () => {} });
+})()`;
+
+/** The folder holding the app's index.html: app/<App Name>/Packages/<id>/content. */
+export function contentDir(runDir: string): string {
+  const found = fs.globSync('app/*/Packages/*/content/index.html', { cwd: runDir });
+  if (found.length !== 1) fail(`expected one app/<App Name>/Packages/<id>/content/index.html in the run folder, found ${found.length}`);
+  return path.dirname(path.join(runDir, found[0]));
+}
+
+export interface LocalOptions {
+  browser: Browser;
+  content: string;
+  shots: ReturnType<typeof readFiltersFile>;
+  query: (query: unknown) => Promise<unknown>;
+  outDir: string;
+  width?: number;
+  height?: number;
+  settleMs?: number;
+  timeoutMs?: number;
+}
+
+/** Load the app afresh for each shot, do its steps and checks, and save an image. */
+export async function tryApp({ browser, content, shots, query, outDir, width = 1600, height = 1000, settleMs = 500, timeoutMs = 60_000 }: LocalOptions): Promise<{ file: string; checks: CheckResult[] }[]> {
+  fs.rmSync(outDir, { recursive: true, force: true });
+  fs.mkdirSync(outDir, { recursive: true });
+  const root = path.resolve(content);
+  const results: { file: string; checks: CheckResult[] }[] = [];
+  for (const shot of shots) {
+    const context = await browser.newContext(shot.device ? PHONE : { viewport: { width, height: shotHeight(shot, height) } });
+    try {
+      const page = await context.newPage();
+      page.setDefaultTimeout(timeoutMs);
+      const errorsIn = await recordErrors(page);
+      const refused: string[] = [];
+      await page.exposeFunction('__query', async (q: unknown) => {
+        try {
+          return await query(q);
+        } catch (err) {
+          const error = (err as Error).message;
+          refused.push(`query refused: ${error}`);
+          return { error };
+        }
+      });
+      await page.addInitScript(FAKE_API);
+      await page.route('http://app.local/**', (r) => {
+        const rel = decodeURIComponent(new URL(r.request().url()).pathname);
+        const file = path.join(root, rel);
+        if (/tableau\.extensions[^/]*\.js$/.test(rel)) return r.fulfill({ contentType: 'text/javascript', body: '' });
+        if (rel === '/favicon.ico') return r.fulfill({ status: 204 });
+        if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return r.fulfill({ status: 404 });
+        return r.fulfill({ contentType: TYPES[path.extname(file)] ?? 'application/octet-stream', body: fs.readFileSync(file) });
+      });
+      await page.goto('http://app.local/index.html');
+      const app = page.mainFrame();
+      const checks: CheckResult[] = [];
+      try {
+        await waitForData(app, timeoutMs);
+        checks.push(...await runSteps(app, shot, timeoutMs, settleMs));
+      } catch (err) {
+        checks.push({ check: { loads_and_runs: true }, ok: false, found: (err as Error).message });
+      }
+      await page.waitForTimeout(settleMs);
+      const errors = [...new Set([...refused, ...await errorsIn(app)])];
+      if (errors.length) checks.push({ check: { no_errors: true }, ok: false, found: errors.join(' | ') });
+      await page.screenshot({ path: path.join(outDir, `${shot.name}.png`), fullPage: !shot.steps.length && !shot.expect });
+      results.push({ file: `${shot.name}.png`, checks });
+    } finally {
+      await context.close();
+    }
+  }
+  return results;
+}
+
+async function main(): Promise<number> {
+  const { values: a } = parseArgs({
+    options: { run: { type: 'string' }, datasource: { type: 'string' }, filters: { type: 'string' }, width: { type: 'string', default: '1600' }, height: { type: 'string', default: '1000' } },
+  });
+  if (!a.run || !RUN_ID_RE.test(a.run)) fail('--run <run-id> is required');
+  if (!a.datasource || !/^[0-9a-f-]{36}$/i.test(a.datasource)) fail('--datasource needs the LUID of the published data source (data-profile.md)');
+  const runDir = path.join('runs', a.run);
+  const content = contentDir(runDir);
+  const shots = [{ name: 'full', steps: [] }, ...(a.filters ? readFiltersFile(a.filters) : [])];
+
+  Object.assign(process.env, dotEnvSettings());
+  const rest = new TableauRest(readTableauEnv());
+  const answers = new Map<string, Promise<unknown>>(); // every shot reloads the app, so ask Tableau once per query
+  const query = (q: unknown) => {
+    const key = JSON.stringify(q);
+    if (!answers.has(key)) answers.set(key, rest.queryDatasource(a.datasource!, q));
+    return answers.get(key)!;
+  };
+  const browser = await chromium.launch();
+  try {
+    await rest.signIn();
+    const outDir = path.join(runDir, 'tmp', 'local');
+    const results = await tryApp({ browser, content, shots, query, outDir, width: Number(a.width), height: Number(a.height) });
+    const checks = results.flatMap((r) => r.checks.map((c) => ({ ...c, file: r.file })));
+    const failed = checks.filter((c) => !c.ok);
+    for (const c of failed) console.log(scrub(`failed in ${c.file}: ${JSON.stringify(c.check)}, found ${c.found}`, [rest.token ?? '']));
+    console.log(`${results.length} image(s) in ${outDir.replaceAll('\\', '/')}; ${checks.length - failed.length} of ${checks.length} checks passed; ${answers.size} different queries`);
+    return failed.length ? 3 : 0;
+  } finally {
+    await browser.close();
+    await rest.signOut();
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().then((code) => { process.exitCode = code; }, (err: Error) => {
+    console.error(`[local-app] ${scrub(err.message)}`);
+    process.exitCode = 1;
+  });
+}

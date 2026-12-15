@@ -1,0 +1,6 @@
+#!/bin/sh
+# The same checks as the pr-checks workflow. `npm ci` turns this on (package.json "prepare").
+# A build's own commits (inbox/ only) get just the secrets scan, so a failing test can't stop a build.
+git diff --cached --unified=0 --no-color --no-ext-diff | node scripts/ci/secrets-scan.mjs || exit 1
+git diff --cached --name-only | grep -qvE '^"?(runs|docs|inbox)/' || exit 0
+node scripts/ci/validate-config.mjs . && npm run -s typecheck && npm test

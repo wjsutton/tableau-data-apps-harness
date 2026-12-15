@@ -32,7 +32,9 @@ Prompt says which. 50 turns max per job, cut off without warning: publish first,
 
 - `build-data-app` skill (preloaded): scaffold, wire, package, publish, log. Follow it.
 - Tableau MCP: `scaffold-data-app`, `publish-workbook`; `list-datasources`, `get-datasource-metadata` find data; `query-datasource` checks numbers; `list-projects` project ID; `list-views` URL + view LUID.
-- Bash: run skill's scripts, try app before publishing. Stop background commands before reply.
+- Bash: run skill's scripts. Stay in repo root, one plain command per call: `cp -r`, globs, `$VAR` paths, `cd x && write` get refused and nobody can approve. Longer work: script in `tmp/`.
+- `npx tsx tools/local-app.ts --run <run-id> --datasource <LUID> --filters <file>`: runs `app/` on real data without publishing. Same file format as `interactions.json` (`harness/contracts.md`, "Screenshots"); write your own in `tmp/`. Images in `tmp/local/`. Don't write a fake Tableau.
+- Coordinator runs `perf.ts` + `screenshot.ts` after you. Don't run them.
 - `scratchpad/notes.md`: your memory. Read first, update last: tried, worked, rejected + why, next ideas.
 
 ## Critic + feedback
@@ -49,7 +51,7 @@ Use it:
 2. Suggested fix = suggestion. Better idea? Do that, log why in `build-log.md`. Same if skipping one.
 3. Keep what Critic praised.
 4. Then go past the list: what lifts score most? Big changes early, safe ones last loop.
-5. Test changed interactions with real input before publishing.
+5. Before publishing, run `local-app.ts` once on what changed. Fix what fails, publish, then do further checks.
 6. Test looks wrong? Say so in reply. Never edit `interactions.json`.
 
 ## Rules

@@ -9,7 +9,8 @@ export type Check =
   | { announced: string }
   | { pressed: string }
   | { not_pressed: string }
-  | { focused: string };
+  | { focused: string }
+  | { in_view: string };
 
 export interface CheckResult {
   check: unknown; // the check, the step that could not be done, or {"no_errors": true}
@@ -17,7 +18,7 @@ export interface CheckResult {
   found: string;
 }
 
-const KINDS = ['text', 'no_text', 'announced', 'pressed', 'not_pressed', 'focused'];
+const KINDS = ['text', 'no_text', 'announced', 'pressed', 'not_pressed', 'focused', 'in_view'];
 const POLL_MS = 5_000;
 
 export function isCheck(c: any): c is Check {
@@ -48,18 +49,31 @@ async function look(app: Frame, check: Check): Promise<{ ok: boolean; found: str
         .map((e) => e.innerText).join(' '));
     return matchText(said, check.announced);
   }
+  if ('in_view' in check) {
+    const first = await inView(app, check.in_view);
+    if (!first.ok) return first;
+    await app.waitForTimeout(200); // a smooth scroll can pass the target on its way elsewhere
+    const then = await inView(app, check.in_view);
+    return then.ok && then.found !== first.found ? { ok: false, found: `still moving: ${then.found}` } : then;
+  }
   const name = 'focused' in check ? check.focused : 'pressed' in check ? check.pressed : check.not_pressed;
-  const target = control(app, name);
-  if (!(await target.count())) return { ok: false, found: 'no control with that name' };
+  const all = control(app, name);
+  const count = await all.count();
+  if (!count) return { ok: false, found: 'no control with that name' };
+  // The first one on show. A hidden checkbox or radio counts if its label shows.
+  const shown = await all.evaluateAll((els) => els.findIndex((el) =>
+    [el, ...((el as HTMLInputElement).labels ?? [])].some((e) => e.checkVisibility({ visibilityProperty: true }) && e.getClientRects().length)));
+  if (shown < 0) return { ok: false, found: `only hidden elements match (${count})` };
+  const target = all.nth(shown);
   if ('focused' in check) {
-    return target.first().evaluate((found) => {
+    return target.evaluate((found) => {
       const el = found.closest('label')?.control ?? found;
       const a = document.activeElement;
       const label = a && a !== document.body ? `${a.tagName.toLowerCase()} "${(a.getAttribute('aria-label') ?? a.textContent ?? '').trim().slice(0, 80)}"` : 'nothing in the app';
       return { ok: a === el, found: `focus is on ${label}` };
     });
   }
-  const state = await target.first().evaluate((el) => {
+  const state = await target.evaluate((el) => {
     const e = (el.closest('label')?.control ?? el).closest('[aria-pressed],[aria-selected],[aria-checked],input[type=checkbox],input[type=radio]');
     const attr = ['aria-pressed', 'aria-selected', 'aria-checked'].find((n) => e?.hasAttribute(n));
     if (attr) return { on: e!.getAttribute(attr) === 'true', found: `${attr}="${e!.getAttribute(attr)}"` };
@@ -67,6 +81,45 @@ async function look(app: Frame, check: Check): Promise<{ ok: boolean; found: str
   });
   if (!state) return { ok: false, found: 'the control has no aria-pressed, aria-selected or checked state' };
   return { ok: state.on === 'pressed' in check, found: state.found };
+}
+
+/**
+ * Is a visible match inside the app frame's own viewport, and not covered? A heading beats other matches and a link
+ * within the page comes last, so a jump link can't stand in for the section it should have scrolled to.
+ */
+async function inView(app: Frame, name: string): Promise<{ ok: boolean; found: string }> {
+  return control(app, name).or(app.getByRole('heading', { name })).evaluateAll((els, want) => {
+    const textOf = (e: Element) => (e.getAttribute('aria-label') ?? e.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const describe = (e: Element) => `${e.tagName.toLowerCase()}${textOf(e) ? ` "${textOf(e).slice(0, 60)}"` : ''}`;
+    const rank = (e: Element) =>
+      e.matches('h1,h2,h3,h4,h5,h6,[role=heading]') ? (textOf(e).toLowerCase() === want.trim().toLowerCase() ? 0 : 1) : e.closest('a[href^="#"]') ? 3 : 2;
+    const visible = els.filter((e) => e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getClientRects().length);
+    if (!visible.length) return { ok: false, found: els.length ? `only hidden elements match (${els.length})` : 'nothing with that name or text' };
+    const best = Math.min(...visible.map(rank));
+
+    const look = (e: Element): { ok: boolean; found: string } => {
+      const box = e.getBoundingClientRect();
+      const what = describe(e);
+      if (box.bottom <= 0) return { ok: false, found: `${what} is above the screen` };
+      if (box.top >= innerHeight) return { ok: false, found: `${what} is below the screen` };
+      const l = Math.max(box.left, 0), t = Math.max(box.top, 0), r = Math.min(box.right, innerWidth), b = Math.min(box.bottom, innerHeight);
+      const enough = Math.min(box.width * box.height, innerWidth * innerHeight) / 2; // half of it, or half a screen of something big
+      if (r <= l || b <= t || (r - l) * (b - t) < enough) return { ok: false, found: `${what} is mostly off the screen` };
+      const top = document.elementFromPoint((l + r) / 2, (t + b) / 2);
+      if (top && e.contains(top)) return { ok: true, found: `${what} is in view, ${Math.round(box.top)}px down a ${innerHeight}px screen` };
+      return { ok: false, found: `${what} is covered by ${top ? describe(top) : 'something'}, or scrolled out of sight inside a box` };
+    };
+    // elementFromPoint ignores anything with pointer-events: none, such as many chart labels.
+    const seen = visible.filter((e) => rank(e) === best).map((e) => {
+      const style = e.getAttribute('style');
+      if (getComputedStyle(e).pointerEvents === 'none') (e as HTMLElement).style.setProperty('pointer-events', 'auto', 'important');
+      const result = look(e);
+      if (style === null) e.removeAttribute('style');
+      else if (e.getAttribute('style') !== style) e.setAttribute('style', style);
+      return result;
+    });
+    return seen.find((s) => s.ok) ?? seen[0];
+  }, name);
 }
 
 /** Case-insensitive, with whitespace collapsed. On a miss, quote the closest text: "Fade +12" finds "Fade +14 s". */

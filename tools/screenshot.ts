@@ -22,7 +22,8 @@
 //    {"name": "phone row", "device": "phone", "steps": [{"tap": "Heatmap", "at": [0.5, 0.2]}]},
 //    {"name": "pin", "steps": [{"click": "Heatmap"}, {"expect": [{"text": "Clear"}]}, {"key": "Escape"}],
 //     "expect": [{"no_text": "Clear"}]}]
-// Checks: text, no_text, announced (aria-live), pressed, not_pressed, focused. An error in the app's own frame is a
+// Checks: text, no_text, announced (aria-live), pressed, not_pressed, focused, in_view (on the screen without
+// scrolling; the entry is shot at most 1000 high, so a --height that fits the whole app can't pass it). An error in the app's own frame is a
 // failed check too. A phone shot is the whole app if it can be captured without changing the layout, otherwise one
 // image per screen (-screen-2, -screen-3 ...); phone layout problems are warnings.
 // Exit codes: 0 ok; 1 error (reason on stderr); 2 images written but the full screenshot still looks blank;
@@ -38,6 +39,9 @@ import { isCheck, recordErrors, runCheck, type Check, type CheckResult } from '.
 import { fail, openApp, openEmbedSession, RUN_ID_RE, runStep, waitForData, type Step } from './lib/embed-session.ts';
 import { ariaTree, capturePhone, layoutWarnings, PHONE } from './lib/phone.ts';
 import { scrub } from './lib/secrets.ts';
+import { watchSleep } from './lib/sleep-watch.ts';
+
+const SCREEN_HEIGHT = 1000;
 
 interface Shot {
   name: string; // file stem
@@ -48,6 +52,7 @@ interface Shot {
 
 interface ManifestEntry {
   file: string;
+  taken_at: string; // ISO time
   method: 'playwright';
   filters: Shot['steps'] | null;
   blank_check: BlankCheck;
@@ -103,13 +108,19 @@ export function readFiltersFile(p: string): Shot[] {
       fail(`--filters entry ${i} needs a "name" and "steps" (or a "device" or "expect"); each step is {"select"|"fill": <control>, "value": "..."}, {"click"|"tap"|"hover": <control>, "at": [x, y]} with x and y from 0 to 1, {"key": "Enter"} or {"expect": [<check>]}`);
     if (e.device !== undefined && e.device !== 'phone') fail(`--filters entry ${i} (${e.name}): "device" can only be "phone"`);
     if (e.expect !== undefined && !isExpect(e.expect))
-      fail(`--filters entry ${i} (${e.name}): "expect" must be a list of {"text"|"no_text"|"announced"|"pressed"|"not_pressed"|"focused": "..."}`);
+      fail(`--filters entry ${i} (${e.name}): "expect" must be a list of {"text"|"no_text"|"announced"|"pressed"|"not_pressed"|"focused"|"in_view": "..."}`);
     if (!e.device && steps.some((s: object) => 'tap' in s)) fail(`--filters entry ${i} (${e.name}): "tap" needs a touch screen; add "device": "phone", or use "click"`);
     let name = `filter-${slug(String(e.name))}`;
     while (seen.has(name)) name += '-x';
     seen.add(name);
     return { name, steps, ...(e.device && { device: e.device }), ...(e.expect && { expect: e.expect }) };
   });
+}
+
+/** With a --height that fits the whole app, everything is in view, so in_view gets a normal screen. */
+export function shotHeight(shot: Shot, height: number): number {
+  const checks = [...shot.steps.flatMap((s) => ('expect' in s ? s.expect : [])), ...(shot.expect ?? [])];
+  return checks.some((c) => 'in_view' in c) ? Math.min(height, SCREEN_HEIGHT) : height;
 }
 
 /** Do the steps and checks in order. A step that can't be done stops the run, unless the entry has checks to fail. */
@@ -147,7 +158,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       'view-url': { type: 'string' },
       filters: { type: 'string' },
       width: { type: 'string', default: '1600' },
-      height: { type: 'string', default: '1000' },
+      height: { type: 'string', default: String(SCREEN_HEIGHT) },
       'settle-ms': { type: 'string', default: '5000' },
       'timeout-ms': { type: 'string', default: '90000' },
       verbose: { type: 'boolean', default: false },
@@ -166,13 +177,14 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   const outDir = path.join(process.cwd(), 'runs', a.run, 'screenshots', loopDirName(a.loop));
   const shots: Shot[] = [{ name: 'full', steps: [] }, ...(a.filters ? readFiltersFile(a.filters) : [])];
 
+  watchSleep((m) => say(`warning: ${m}`)); // stops on exit
   const session = await openEmbedSession({ viewUrl: a['view-url'], secrets, say, debug });
   const manifest: ManifestEntry[] = [];
   let fullPng: Buffer | null = null;
   try {
     fs.mkdirSync(outDir, { recursive: true });
     for (const shot of shots) {
-      const context = await session.browser.newContext(shot.device ? PHONE : { viewport: { width, height }, deviceScaleFactor: 1 });
+      const context = await session.browser.newContext(shot.device ? PHONE : { viewport: { width, height: shotHeight(shot, height) }, deviceScaleFactor: 1 });
       const page = await context.newPage();
       page.setDefaultTimeout(timeoutMs);
       page.on('console', (m) => debug(`browser console ${m.type()}: ${m.text().slice(0, 300)}`));
@@ -202,6 +214,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       const now = await shoot();
       if (last && !hasChecks && before?.equals(now)) fail(`${shot.name}: the steps changed nothing on screen`);
       const [png, ...screens] = shot.device ? await capturePhone(page, app, now) : [now];
+      const takenAt = new Date().toISOString();
       if (shot.name === 'full') {
         fullPng = png;
         // Measured inside the app's frame, which is shorter than the capture: Tableau leaves a margin around it.
@@ -214,6 +227,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       if (aria) fs.writeFileSync(path.join(outDir, `${shot.name}.aria.yml`), scrub(aria, secrets));
       manifest.push({
         file: `${shot.name}.png`,
+        taken_at: takenAt,
         method: 'playwright',
         filters: shot.steps.length ? shot.steps : null,
         blank_check: check,

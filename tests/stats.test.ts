@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { collectSessions, findSessionFiles, normalizeAgent, parseTranscriptText } from '../tools/stats/transcripts.ts';
 import { loopWindows, parsePhasesLog, phaseSpans } from '../tools/stats/phases.ts';
 import { computeStats, priceFor } from '../tools/stats/compute.ts';
@@ -200,6 +200,7 @@ test('save-stats end to end: copies scrubbed logs, writes stats.json and harness
   const runDir = path.join(repo, 'runs', runId);
   const stats = JSON.parse(fs.readFileSync(path.join(runDir, 'stats.json'), 'utf8'));
   assert.equal(stats.run_id, runId);
+  assert.deepEqual(stats.sessions, ['sess-1']); // no sessions.txt: everything in logs/
   assert.equal(stats.totals.output_tokens, 722);
   const run = JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8'));
   assert.equal(run.run_id, runId);
@@ -252,4 +253,33 @@ test('hook script with no stdin finds the newest project transcript via CLAUDE_C
   fs.rmSync(path.join(repo, 'runs', '.current'));
   const out = execFileSync('bash', [path.join(repo, '.claude', 'hooks', 'save-stats.sh')], { env, input: '{"transcript_path":"x"}' });
   assert.equal(out.toString(), '');
+});
+
+test('save-stats with sessions.txt ignores other sessions and counts only listed ones', () => {
+  const repo = tmpDir('harness-repo-');
+  const runDir = path.join(repo, 'runs', '2026-12-15-003-sessions');
+  fs.mkdirSync(path.join(runDir, 'logs'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'runs', '.current'), path.basename(runDir));
+  fs.writeFileSync(path.join(runDir, 'sessions.txt'), 'sess-1\n');
+  const save = (transcript: string) => {
+    const r = spawnSync(process.execPath, ['--import', 'tsx', path.resolve('tools/stats/save-stats.ts')], {
+      input: JSON.stringify({ transcript_path: transcript }),
+      env: { ...process.env, CLAUDE_PROJECT_DIR: repo },
+      encoding: 'utf8',
+    });
+    assert.equal(r.status, 0);
+    return r.stderr;
+  };
+  const other = path.join(tmpDir('harness-transcripts-'), 'other.jsonl');
+  fs.writeFileSync(other, asst({ id: 'o1', ts: D('11:00:00'), output: 999 }) + '\n');
+
+  assert.match(save(other), /skipped session other/);
+  assert.deepEqual(fs.readdirSync(runDir).sort(), ['logs', 'sessions.txt']);
+  assert.deepEqual(fs.readdirSync(path.join(runDir, 'logs')), []);
+
+  fs.copyFileSync(other, path.join(runDir, 'logs', 'other.jsonl')); // a stray copy is not counted either
+  save(scenario(tmpDir('harness-transcripts-')));
+  const stats = JSON.parse(fs.readFileSync(path.join(runDir, 'stats.json'), 'utf8'));
+  assert.deepEqual(stats.sessions, ['sess-1']);
+  assert.equal(stats.totals.output_tokens, 722);
 });

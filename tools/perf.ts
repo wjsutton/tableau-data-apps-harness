@@ -19,6 +19,7 @@ import type { Frame, Page } from 'playwright';
 import { APP_PATH, fail, isSettled, NAME_SHIM, openApp, openEmbedSession, RUN_ID_RE, runStep, type EmbedSession } from './lib/embed-session.ts';
 import { clsOf, firstViewQueries, METRICS, PHASES, summarise, tbtOf, type Sample } from './lib/perf-metrics.ts';
 import { scrub } from './lib/secrets.ts';
+import { watchSleep } from './lib/sleep-watch.ts';
 import { parseViewUrl } from './lib/tableau-rest.ts';
 
 let verbose = false;
@@ -264,6 +265,11 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   const runDir = path.join(process.cwd(), 'runs', a.run);
   if (!fs.existsSync(runDir)) fail(`no run folder at runs/${a.run}`);
 
+  const slept: string[] = [];
+  const stopWatch = watchSleep((m) => {
+    slept.push(m);
+    say(`warning: ${m}`);
+  });
   const session = await openEmbedSession({ viewUrl: a['view-url'], secrets, say, debug, portWaitMs: 300_000 });
   const samples: Sample[] = [];
   const warnings = new Set<string>();
@@ -282,6 +288,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     }
   } finally {
     await session.close();
+    stopWatch();
   }
   warnings.forEach((w) => say(`warning: ${w}`));
   if (!samples.length) fail('every load failed, so nothing was written');
@@ -297,7 +304,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     environment: { chromium, platform: process.platform, cpu: os.cpus()[0]?.model.trim() ?? null, viewport: { width, height } },
     samples_requested: wanted,
     click: a.click ?? null,
-    warnings: [...warnings],
+    warnings: [...slept, ...warnings],
     ...report,
     samples,
   };

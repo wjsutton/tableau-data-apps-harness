@@ -27,8 +27,8 @@ test('loopLog puts speed, tests and critique side by side, and says what is miss
   write('critique-02.json', { score: 81, ethics_cap_applied: true, domains: [], fixes: [], regressions: [], previous_fixes_verified: [{ id: 'F1', status: 'not_fixed' }] });
   write('screenshots/loop-01/manifest.json', [{ file: 'full.png', checks: [{ check: { text: 'Men' }, ok: true, found: 'Men' }, { check: { text: 'Women' }, ok: false, found: 'nothing' }] }]);
 
-  const log = loopLog(dir, { pass_threshold: 95, target_query_s: 1, target_load_s: 5 });
-  assert.match(log, /\| 01 \| 78 \| 0\.80 s \| 7\.00 s \(missed\) \| 2\.60 s \| 1 of 2 \|/);
+  const log = loopLog(dir, { pass_threshold: 95, target_query_s: 1, target_app_s: 2.5 });
+  assert.match(log, /\| 01 \| 78 \| 0\.80 s \| 7\.00 s \| 2\.60 s \(missed\) \| 1 of 2 \|/);
   assert.match(log, /\| 02 \| 81 \(ethics cap\) \| not measured \| not measured \| not measured \| not tested \|/);
   assert.match(log, /\| final\* \| no critique \| 0\.80 s/);
   assert.match(log, /Fix F1 \(high, Layout\): Too small/);

@@ -9,3 +9,5 @@ runs/*/tmp/
 playwright-report/
 test-results/
 __pycache__/
+docs/
+runs/

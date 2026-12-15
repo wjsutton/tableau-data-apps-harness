@@ -7,7 +7,7 @@ import { chromium, type Browser, type Frame, type Page } from 'playwright';
 import { recordErrors, runCheck, type Check } from '../tools/lib/checks.ts';
 import { runStep } from '../tools/lib/embed-session.ts';
 import { ariaTree, capturePhone, layoutWarnings, PHONE } from '../tools/lib/phone.ts';
-import { readFiltersFile, runSteps } from '../tools/screenshot.ts';
+import { readFiltersFile, runSteps, shotHeight } from '../tools/screenshot.ts';
 import { tmpDir } from './helpers.ts';
 
 let browser: Browser;
@@ -29,13 +29,13 @@ test('filters.json: device, tap, hover, key and expect', () => {
   const tap = { tap: 'Heatmap', at: [0.5, 0.2] };
   assert.deepEqual(read({ name: 'p', device: 'phone' }), [{ name: 'filter-p', steps: [], device: 'phone' }]);
   assert.deepEqual(read({ name: 'p', device: 'phone', steps: [tap] }), [{ name: 'filter-p', steps: [tap], device: 'phone' }]);
-  assert.equal(read({ name: 'k', steps: [{ hover: 'x' }, { key: 'Enter' }, { expect: [{ text: 'a' }] }], expect: [{ focused: 'x' }] }).length, 1);
+  assert.equal(read({ name: 'k', steps: [{ hover: 'x' }, { key: 'Enter' }, { expect: [{ text: 'a' }] }], expect: [{ focused: 'x' }, { in_view: 'x' }] }).length, 1);
   assert.throws(() => read({ name: 'd', steps: [tap] }), /needs a touch screen/);
   assert.throws(() => read({ name: 'd', device: 'tablet' }), /can only be "phone"/);
   assert.throws(() => read({ name: 'd', device: 'phone', steps: [{ tap: 'x', at: [50, 20] }] }), /from 0 to 1/);
   assert.throws(() => read({ name: 'd', steps: [{ select: 'x', value: 'y', at: [0, 0] }] }), /steps/);
   assert.throws(() => read({ name: 'd' }), /steps/);
-  assert.throws(() => read({ name: 'd', expect: [{ txt: 'a' }] }), /expect/);
+  assert.throws(() => read({ name: 'd', expect: [{ txt: 'a' }] }), /expect.*in_view/);
   assert.throws(() => read({ name: 'd', expect: [] }), /expect/);
   assert.throws(() => read({ name: 'd', steps: [{ expect: [{ text: 'a', pressed: 'b' }] }] }), /steps/);
 });
@@ -76,6 +76,75 @@ test('pressed, focused and key', async () => {
   assert.ok(await ok(app, { focused: 'Men' }));
   const wrong = await runCheck(app, { focused: 'Heatmap' }, 0);
   assert.deepEqual([wrong.ok, wrong.found], [false, 'focus is on button "Men"']);
+});
+
+test('a hidden duplicate is passed over for the visible control', async () => {
+  const { app } = await open(`<ul hidden><li>Ryan Hall</li><li role="option" aria-selected="false">Men</li></ul>
+    <label hidden>Runner<input id="no"></label><label hidden>Sex<select><option>Male</option></select></label>
+    <div style="height:3000px"></div><button onclick="out.textContent = 'hit'">Ryan Hall</button><button aria-pressed="true">Men</button>
+    <label>Runner<input id="yes"></label><label>Sex<select id="sex"><option>All</option><option>Male</option></select></label><p id="out">-</p>`);
+  await runStep(app, { click: 'Ryan Hall' });
+  assert.ok(await ok(app, { text: 'hit' }));
+  await runStep(app, { fill: 'Runner', value: 'Meb' });
+  await runStep(app, { select: 'Sex', value: 'Male' });
+  assert.deepEqual([await app.locator('#yes').inputValue(), await app.locator('#sex').inputValue()], ['Meb', 'Male']);
+  assert.ok(await ok(app, { pressed: 'Men' }));
+  assert.ok(!(await ok(app, { not_pressed: 'Men' })));
+  await app.getByRole('button', { name: 'Men' }).focus();
+  assert.ok(await ok(app, { focused: 'Men' }));
+});
+
+test('a step waits for a visible match, and says if there are only hidden ones', async () => {
+  const { app } = await open(`<li hidden>Ryan Hall</li><li hidden aria-selected="true" role="option">Elite</li><p id="out">-</p><script>
+    setTimeout(() => { const b = document.createElement('button'); b.textContent = 'Ryan Hall'; b.onclick = () => { out.textContent = 'hit'; }; document.body.append(b); }, 600);</script>`);
+  await runStep(app, { click: 'Ryan Hall' });
+  assert.ok(await ok(app, { text: 'hit' }));
+  await assert.rejects(runStep(app, { click: 'Elite' }, false, 300), /only hidden elements match "Elite" \(1\)/);
+  await assert.rejects(runStep(app, { click: 'Nobody' }, false, 300), /Timeout/);
+  assert.match((await runCheck(app, { pressed: 'Elite' }, 0)).found, /only hidden elements match/);
+});
+
+test('a visually hidden radio or checkbox can still be checked', async () => {
+  const { app } = await open(`<label><input type="radio" checked style="position:absolute;width:1px;height:1px;clip:rect(0 0 0 0)">Men</label>
+    <input id="e" type="checkbox" checked style="display:none"><label for="e">Elite (120)</label><table><tr><td>Elite</td></tr></table>`);
+  assert.ok(await ok(app, { pressed: 'Men' }));
+  assert.ok(await ok(app, { pressed: 'Elite' }));
+});
+
+test('in_view: the target is on the screen, not just on the page', async () => {
+  const { app } = await open(`<style>body{margin:0}nav{position:sticky;top:0;height:60px;background:#fff;z-index:1}h2{margin:0;height:30px}section{height:2000px}</style>
+    <nav><a href="#dnf">DNF</a><button>Menu</button></nav><section id="all"><h2>All finishers</h2><table><tr><td>DNF</td></tr></table></section>
+    <section id="dnf"><h2>DNF <span>(12)</span></h2><p style="pointer-events:none">Note</p></section>
+    <div style="height:100px;overflow:auto"><div style="height:500px"></div><p>In a box</p></div>`);
+  const at = (y: number) => app.evaluate((top) => scrollTo(0, top), y);
+  assert.ok(await ok(app, { in_view: 'All finishers' }));
+  assert.ok(await ok(app, { in_view: 'Menu' }));
+  const missed = await runCheck(app, { in_view: 'DNF' }, 0); // its link and a table cell are in view, the section is not
+  assert.equal(missed.ok, false);
+  assert.match(missed.found, /h2 "DNF \(12\)" is below the screen/);
+  await at(2060); // the heading is at the top, under the sticky bar
+  assert.match((await runCheck(app, { in_view: 'DNF' }, 0)).found, /covered by nav/);
+  await at(1960);
+  assert.ok(await ok(app, { in_view: 'DNF' }));
+  assert.ok(await ok(app, { in_view: 'Note' }));
+  assert.match((await runCheck(app, { in_view: 'All finishers' }, 0)).found, /above the screen/);
+  await at(9999);
+  assert.ok(!(await ok(app, { in_view: 'In a box' })), 'scrolled out of sight inside a box');
+  assert.match((await runCheck(app, { in_view: 'Nowhere' }, 0)).found, /nothing/);
+});
+
+test('in_view does not pass while the page is still scrolling past', async () => {
+  const { app } = await open('<div style="height:3000px"></div><h2>DNF</h2><div style="height:90000px"></div>');
+  await app.evaluate(() => { scrollTo(0, 2500); setInterval(() => scrollBy(0, 5), 20); });
+  assert.match((await runCheck(app, { in_view: 'DNF' }, 0)).found, /still moving/);
+});
+
+test('an entry with in_view keeps a normal screen height when --height fits the whole app', () => {
+  const inView = [{ in_view: 'DNF' }];
+  assert.equal(shotHeight({ name: 'a', steps: [], expect: inView }, 4200), 1000);
+  assert.equal(shotHeight({ name: 'a', steps: [{ expect: inView }] }, 4200), 1000);
+  assert.equal(shotHeight({ name: 'a', steps: [], expect: inView }, 800), 800);
+  assert.equal(shotHeight({ name: 'a', steps: [{ click: 'x' }], expect: [{ text: 'DNF' }] }, 4200), 4200);
 });
 
 const PAD = `<canvas aria-label="Heatmap" width="200" height="1000"></canvas><p id="out">-</p><script>
