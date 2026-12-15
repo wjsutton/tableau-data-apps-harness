@@ -16,12 +16,6 @@
         "FEATURE_GATE_PROVIDER_CONFIG": "{\"module\":\"./tools/tableau-feature-gate.cjs\"}",
         "PRODUCT_TELEMETRY_ENABLED": "false"
       }
-    },
-    "tableau-public": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@wjsutton/tableau-public-mcp-server@1.0.0"],
-      "env": {}
     }
   }
 }

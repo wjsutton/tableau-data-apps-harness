@@ -11,7 +11,6 @@
     "defaultMode": "acceptEdits",
     "allow": [
       "mcp__tableau",
-      "mcp__tableau-public",
       "Read",
       "Write",
       "Edit",

@@ -113,7 +113,7 @@ Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names 
   "started_at": "...", "finished_at": "...",
   "harness_version": {"sha": "abc1234", "tag": "v0.1.0"},
   "vizcritique_version": "0.1.0",
-  "mcp_versions": {"tableau": "x.y.z", "tableau-public": "x.y.z"},
+  "mcp_versions": {"tableau": "x.y.z"},
   "model": "sonnet",
   "models": {"coordinator": ["claude-sonnet-5-5"], "builder": ["claude-sonnet-5-5"], "critic": ["claude-sonnet-5-5"]}
 }
@@ -230,6 +230,15 @@ npx tsx tools/local-app.ts --run <run-id> --datasource <LUID> [--filters <file>]
 ```
 
 For the Builder, before it publishes. Runs the code in `app/` in a headless browser with a stand-in for the Extensions API (`initializeAsync`, `workbook.getAllDataSourcesAsync`, `worksheetContent.worksheet.getDataSourcesAsync`, `queryAsync`) and sends each query to the published data source, so the data is real and a query Tableau refuses is a failed check. `--filters` is the format above. Replaces `runs/<id>/tmp/local/` with `full.png` and one image per entry. It says nothing about speed or about problems that only happen inside Tableau, so it doesn't replace the screenshot run. Exit 0 ok; 1 error; 3 a check failed.
+
+## Tableau Public workbook
+
+```
+python3 tools/twbx.py all <Tableau Public URL> --out <dir>
+python3 tools/twbx.py structure <file.twb> [--fields]
+```
+
+For the data step of a remake; no login or MCP server. `all` writes `<dir>/<workbook>.twbx` and `<dir>/unpacked/`, then prints one JSON object: `download` (title, author, URL, description), `unpack` (files, `main_twb_path`), `profile` (columns of every CSV, Excel, JSON and `.hyper` file) and `structure` (data sources, sheets, dashboards, actions, parameters, calculated fields with readable formulas). A data source with `"extract": false` and no file in `unpack` is a live connection. On failure it prints `{"success": false, "error": ...}` and exits 1, including when the author has turned downloads off. `python3 tools/twbx.py --help` lists the single steps.
 
 ## Tableau Public details
 
