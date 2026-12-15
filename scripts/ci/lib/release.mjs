@@ -4,14 +4,11 @@ const parse = (v) => {
   const m = String(v).trim().match(/^v?(\d+)\.(\d+)\.(\d+)$/);
   return m ? m.slice(1).map(Number) : null;
 };
-const cmp = (a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 
-/** Highest vX.Y.Z tag + 1 patch; v0.1.0 when there are none. */
-export function nextPatchTag(tags) {
-  const vs = tags.map((t) => [t, parse(t)]).filter(([t, v]) => v && t.startsWith('v')).map(([, v]) => v);
-  if (!vs.length) return 'v0.1.0';
-  const [maj, min, pat] = vs.sort(cmp).at(-1);
-  return `v${maj}.${min}.${pat + 1}`;
+/** Harness versions are whole numbers: v1, v2, v3. Highest vN tag + 1; v1 when there are none. Other tags are ignored. */
+export function nextVersionTag(tags) {
+  const ns = tags.map((t) => String(t).trim().match(/^v(\d+)$/)).filter(Boolean).map((m) => Number(m[1]));
+  return `v${ns.length ? Math.max(...ns) + 1 : 1}`;
 }
 
 /** 0.1.3 -> 0.2.0 */

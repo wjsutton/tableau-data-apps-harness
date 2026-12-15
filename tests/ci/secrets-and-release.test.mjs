@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { scanDiff } from '../../scripts/ci/secrets-scan.mjs';
-import { nextPatchTag, bumpMinor, addChangelogEntry } from '../../scripts/ci/lib/release.mjs';
+import { nextVersionTag, bumpMinor, addChangelogEntry } from '../../scripts/ci/lib/release.mjs';
 import { compareDirs } from '../../scripts/ci/vizcritique-compare.mjs';
 
 // Fake secrets are assembled at runtime so this file never trips the scanner itself.
@@ -46,11 +46,10 @@ test('github tokens and private keys', () => {
   assert.deepEqual(f.map((x) => x.id), ['github-token', 'private-key']);
 });
 
-test('nextPatchTag', () => {
-  assert.equal(nextPatchTag([]), 'v0.1.0');
-  assert.equal(nextPatchTag(['v0.1.0']), 'v0.1.1');
-  assert.equal(nextPatchTag(['v0.1.9', 'v0.1.10', 'v0.1.2', 'junk', 'v1-beta']), 'v0.1.11');
-  assert.equal(nextPatchTag(['v0.2.0', 'v0.1.7']), 'v0.2.1');
+test('nextVersionTag', () => {
+  assert.equal(nextVersionTag([]), 'v1');
+  assert.equal(nextVersionTag(['v1']), 'v2');
+  assert.equal(nextVersionTag(['v9', 'v10', 'v2', 'junk', 'v1-beta', 'v0.1.0']), 'v11');
 });
 
 test('bumpMinor', () => {
@@ -59,17 +58,17 @@ test('bumpMinor', () => {
   assert.throws(() => bumpMinor('x'));
 });
 
-const CHANGELOG = '# Harness changelog\n\nIntro.\n\n## v0.1.0 (unreleased)\n- Initial scaffold.\n';
+const CHANGELOG = '# Harness changelog\n\nIntro.\n\n## v1 (unreleased)\n- Initial scaffold.\n';
 
 test('changelog: first release finalises the unreleased section', () => {
-  const out = addChangelogEntry(CHANGELOG, { tag: 'v0.1.0', title: 'Add CI', number: 3, mergedDate: '2026-12-14' });
-  assert.equal(out, '# Harness changelog\n\nIntro.\n\n## v0.1.0 — 2026-12-14\n- Initial scaffold.\n- Add CI (#3), merged 2026-12-14\n');
+  const out = addChangelogEntry(CHANGELOG, { tag: 'v1', title: 'Add CI', number: 3, mergedDate: '2026-12-14' });
+  assert.equal(out, '# Harness changelog\n\nIntro.\n\n## v1 — 2026-12-14\n- Initial scaffold.\n- Add CI (#3), merged 2026-12-14\n');
 });
 
 test('changelog: later releases go on top', () => {
-  const v0 = addChangelogEntry(CHANGELOG, { tag: 'v0.1.0', title: 'Add CI', number: 3, mergedDate: '2026-12-14' });
-  const v1 = addChangelogEntry(v0, { tag: 'v0.1.1', title: 'Sharper  critic\nprompt', number: 4, mergedDate: '2026-12-21' });
-  assert.match(v1, /Intro\.\n\n## v0\.1\.1 — 2026-12-21\n- Sharper critic prompt \(#4\), merged 2026-12-21\n\n## v0\.1\.0/);
+  const v0 = addChangelogEntry(CHANGELOG, { tag: 'v1', title: 'Add CI', number: 3, mergedDate: '2026-12-14' });
+  const v1 = addChangelogEntry(v0, { tag: 'v2', title: 'Sharper  critic\nprompt', number: 4, mergedDate: '2026-12-21' });
+  assert.match(v1, /Intro\.\n\n## v2 — 2026-12-21\n- Sharper critic prompt \(#4\), merged 2026-12-21\n\n## v1/);
 });
 
 test('compareDirs reports missing, extra and different files', () => {

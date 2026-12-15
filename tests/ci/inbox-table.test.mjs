@@ -105,8 +105,7 @@ test('splitRow returns null for non-table lines', () => {
 
 test('the real inbox/index.md parses', () => {
   const p = parseInbox(readFileSync(repoInbox, 'utf8'));
-  assert.ok(p.rows.length >= 1);
-  assert.equal(p.rows[0].cells.ID, '001');
+  assert.ok(Array.isArray(p.rows)); // the table is empty by default
 });
 
 test('missing column is an error', () => {

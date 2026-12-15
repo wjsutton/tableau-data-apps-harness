@@ -1,4 +1,4 @@
-# On merge to main: bump the patch tag (v0.1.0 -> v0.1.1; v0.1.0 when there are no tags) and add
+# On merge to main: bump the version tag by one (v1 -> v2; v1 when there are no tags) and add
 # an entry to harness/CHANGELOG.md (PRD §12.3 "On merge").
 # Pushes that only touch runs/ or inbox/ are build outputs, not harness changes, and are skipped.
 # Loop guard: the release commit is pushed with GITHUB_TOKEN (which does not trigger workflows),
