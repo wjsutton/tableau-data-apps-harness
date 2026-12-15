@@ -7,7 +7,7 @@ Statuses: `queued` → `building` → `published` → `posted` → `reviewed` (o
 
 | ID | Week | Type | Source | Brief (one line, optional) | Topic check | Status | Run ID | Published URL | Posted | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 001 | pilot | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | Remake my first Tableau Public viz (USA 2012 Olympic Marathon, 1-mile splits) as a Data App | ok | building | 2026-12-15-001-marathon-mile-splits | | | My earliest Tableau Public viz. It was updated after first publishing, so use the current version. Workbook `Book6_519`, view `USA2012OlympicMarathon1MileSplits`. |
+| 001 | pilot | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | Remake my first Tableau Public viz (USA 2012 Olympic Marathon, 1-mile splits) as a Data App | ok | published | 2026-12-15-001-marathon-mile-splits | https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17971671272520/USA2012OlympicMarathonMileSplits | | My earliest Tableau Public viz. It was updated after first publishing, so use the current version. Workbook `Book6_519`, view `USA2012OlympicMarathon1MileSplits`. |
 | 002 | YYYY-Www · Tue | fresh | `inbox/data/<file>.csv` | | | queued | | | | |
 | 003 | YYYY-Www · Wed | | | | | queued | | | | |
 | 004 | YYYY-Www · Thu | | | | | queued | | | | |

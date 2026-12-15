@@ -1,0 +1,551 @@
+[
+  {
+    "file": "full.png",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 1930,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 78.6851,
+      "distinct_colors": 775,
+      "blank_tile_fraction": 0.25,
+      "largest_blank_band": 0.16
+    },
+    "checks": [],
+    "aria": "full.aria.yml"
+  },
+  {
+    "file": "filter-stat-strip.png",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 1930,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 78.6851,
+      "distinct_colors": 775,
+      "blank_tile_fraction": 0.25,
+      "largest_blank_band": 0.16
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "297"
+        },
+        "ok": true,
+        "found": "\"297 starters 111♂ / 186♀ 237 finished · 60 DNF 23.4% ♂ / 18.3% ♀ DNF 2:09:08 ♂ / 2:25:38 ♀ Meb Keflezighi · Shalane Flan\""
+      },
+      {
+        "check": {
+          "text": "111"
+        },
+        "ok": true,
+        "found": "\"111♂ / 186♀ 237 finished · 60 DNF 23.4% ♂ / 18.3% ♀ DNF 2:09:08 ♂ / 2:25:38 ♀ Meb Keflezighi · Shalane Flanagan 2:19:04 \""
+      },
+      {
+        "check": {
+          "text": "186"
+        },
+        "ok": true,
+        "found": "\"186♀ 237 finished · 60 DNF 23.4% ♂ / 18.3% ♀ DNF 2:09:08 ♂ / 2:25:38 ♀ Meb Keflezighi · Shalane Flanagan 2:19:04 ♂ / 2:4\""
+      },
+      {
+        "check": {
+          "text": "237"
+        },
+        "ok": true,
+        "found": "\"237 finished · 60 DNF 23.4% ♂ / 18.3% ♀ DNF 2:09:08 ♂ / 2:25:38 ♀ Meb Keflezighi · Shalane Flanagan 2:19:04 ♂ / 2:44:53 \""
+      },
+      {
+        "check": {
+          "text": "60"
+        },
+        "ok": true,
+        "found": "\"USA 2012 Olympic Marathon Trials: Mile-by-Mile Splits Mile-by-mile split times for every runner in the USA Track & Field\""
+      },
+      {
+        "check": {
+          "text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "\"Meb Keflezighi · Shalane Flanagan 2:19:04 ♂ / 2:44:53 ♀ Average finish time 97.5% faded Only 6 of 237 ran a negative spl\""
+      },
+      {
+        "check": {
+          "text": "2:09:08"
+        },
+        "ok": true,
+        "found": "\"2:09:08 ♂ / 2:25:38 ♀ Meb Keflezighi · Shalane Flanagan 2:19:04 ♂ / 2:44:53 ♀ Average finish time 97.5% faded Only 6 of \""
+      },
+      {
+        "check": {
+          "text": "Shalane Flanagan"
+        },
+        "ok": true,
+        "found": "\"Shalane Flanagan 2:19:04 ♂ / 2:44:53 ♀ Average finish time 97.5% faded Only 6 of 237 ran a negative split 1 5 10 15 20 2\""
+      },
+      {
+        "check": {
+          "text": "2:25:38"
+        },
+        "ok": true,
+        "found": "\"2:25:38 ♀ Meb Keflezighi · Shalane Flanagan 2:19:04 ♂ / 2:44:53 ♀ Average finish time 97.5% faded Only 6 of 237 ran a ne\""
+      },
+      {
+        "check": {
+          "text": "2:19:04"
+        },
+        "ok": true,
+        "found": "\"2:19:04 ♂ / 2:44:53 ♀ Average finish time 97.5% faded Only 6 of 237 ran a negative split 1 5 10 15 20 25 26.2 The field'\""
+      },
+      {
+        "check": {
+          "text": "2:44:53"
+        },
+        "ok": true,
+        "found": "\"2:44:53 ♀ Average finish time 97.5% faded Only 6 of 237 ran a negative split 1 5 10 15 20 25 26.2 The field's average pa\""
+      },
+      {
+        "check": {
+          "text": "97.5"
+        },
+        "ok": true,
+        "found": "\"97.5% faded Only 6 of 237 ran a negative split 1 5 10 15 20 25 26.2 The field's average pace, mile by mile — both groups\""
+      }
+    ]
+  },
+  {
+    "file": "filter-search-select-runner.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Find a runner by name",
+        "value": "Flanagan"
+      },
+      {
+        "click": "Shalane Flanagan"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1930,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 78.8223,
+      "distinct_colors": 753,
+      "blank_tile_fraction": 0.2656,
+      "largest_blank_band": 0.16
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Shalane Flanagan"
+        },
+        "ok": true,
+        "found": "\"Shalane Flanagan 2:19:04 ♂ / 2:44:53 ♀ Average finish time 97.5% faded Only 6 of 237 ran a negative split 1 5 10 15 20 2\""
+      },
+      {
+        "check": {
+          "text": "2:25:38"
+        },
+        "ok": true,
+        "found": "\"2:25:38 ♀ Meb Keflezighi · Shalane Flanagan 2:19:04 ♂ / 2:44:53 ♀ Average finish time 97.5% faded Only 6 of 237 ran a ne\""
+      },
+      {
+        "check": {
+          "text": "Finishing Place (within gender)"
+        },
+        "ok": true,
+        "found": "\"Finishing Place (within gender) 1 Finishing Time 2:25:38 Axis starts above 0:00 — bars show variation around this runner\""
+      }
+    ]
+  },
+  {
+    "file": "filter-keyboard-search-select.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Find a runner by name",
+        "value": "Davila"
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1930,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 78.9005,
+      "distinct_colors": 731,
+      "blank_tile_fraction": 0.2656,
+      "largest_blank_band": 0.16
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Desiree Davila"
+        },
+        "ok": true,
+        "found": "\"Desiree Davila Gender Female Finishing Place (within gender) 2 Finishing Time 2:25:55 Axis starts above 0:00 — bars show\""
+      },
+      {
+        "check": {
+          "text": "2:25:55"
+        },
+        "ok": true,
+        "found": "\"2:25:55 Axis starts above 0:00 — bars show variation around this runner's own average pace, not from a zero baseline. Le\""
+      }
+    ]
+  },
+  {
+    "file": "filter-gender-filter-men.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Show male runners"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1930,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 63.5492,
+      "distinct_colors": 762,
+      "blank_tile_fraction": 0.4063,
+      "largest_blank_band": 0.24
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Show male runners"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      },
+      {
+        "check": {
+          "no_text": "Desiree Davila"
+        },
+        "ok": true,
+        "found": "not on screen"
+      }
+    ]
+  },
+  {
+    "file": "filter-pin-persists-across-filter.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Ryan Hall"
+      },
+      {
+        "expect": [
+          {
+            "text": "Ryan Hall"
+          },
+          {
+            "text": "2:09:30"
+          }
+        ]
+      },
+      {
+        "click": "Show female runners"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1930,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 96.6511,
+      "distinct_colors": 192,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0.16
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Ryan Hall"
+        },
+        "ok": true,
+        "found": "\"Ryan Hall Gender Male Finishing Place (within gender) 2 Finishing Time 2:09:30 Axis starts above 0:00 — bars show variat\""
+      },
+      {
+        "check": {
+          "text": "2:09:30"
+        },
+        "ok": true,
+        "found": "\"2:09:30 Axis starts above 0:00 — bars show variation around this runner's own average pace, not from a zero baseline. Le\""
+      },
+      {
+        "check": {
+          "text": "Ryan Hall"
+        },
+        "ok": true,
+        "found": "\"Ryan Hall Gender Male Finishing Place (within gender) 2 Finishing Time 2:09:30 Axis starts above 0:00 — bars show variat\""
+      },
+      {
+        "check": {
+          "text": "2:09:30"
+        },
+        "ok": true,
+        "found": "\"2:09:30 Axis starts above 0:00 — bars show variation around this runner's own average pace, not from a zero baseline. Le\""
+      }
+    ]
+  },
+  {
+    "file": "filter-jump-to-dnf.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Jump to DNF runners"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1930,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 83.1579,
+      "distinct_colors": 635,
+      "blank_tile_fraction": 0.2344,
+      "largest_blank_band": 0.16
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "David Jankowski"
+        },
+        "ok": true,
+        "found": "\"David Jankowski DNF 5:30/mi Joseph Chirlee DNF 5:06/mi Ryan Kienzle DNF 5:36/mi Sean Houseworth DNF 5:00/mi Brent Vaughn\""
+      }
+    ]
+  },
+  {
+    "file": "filter-jump-to-all-finishers.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Jump to all finishers"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1930,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 98.9473,
+      "distinct_colors": 252,
+      "blank_tile_fraction": 0.2188,
+      "largest_blank_band": 0.16
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Tyler McCandless"
+        },
+        "ok": true,
+        "found": "\"Tyler McCandless 2:19:56 5:22/mi Malcolm Richards 2:20:15 5:22/mi Alex Crabill 2:20:17 5:22/mi Chris Chavez 2:20:18 5:23\""
+      }
+    ]
+  },
+  {
+    "file": "filter-cell-tooltip.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "Meb Keflezighi, mile 16",
+        "at": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1930,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 79.3076,
+      "distinct_colors": 789,
+      "blank_tile_fraction": 0.25,
+      "largest_blank_band": 0.16
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "4:52"
+        },
+        "ok": true,
+        "found": "\"4:52, pace 4:52/mi, faster than their own average\""
+      }
+    ]
+  },
+  {
+    "file": "filter-craig-curley-callout.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Find a runner by name",
+        "value": "Curley"
+      },
+      {
+        "click": "Craig Curley"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1930,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 78.3548,
+      "distinct_colors": 735,
+      "blank_tile_fraction": 0.2656,
+      "largest_blank_band": 0.16
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Craig Curley"
+        },
+        "ok": true,
+        "found": "\"Craig Curley Gender Male Finishing Place (within gender) 84 Finishing Time 2:39:53 Axis starts above 0:00 — bars show va\""
+      },
+      {
+        "check": {
+          "text": "16:15"
+        },
+        "ok": true,
+        "found": "\"16:15) is the slowest single split in the dataset — more than 2.5x the field's average pace. He finished, so this almost\""
+      }
+    ]
+  },
+  {
+    "file": "filter-phone.png",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 63.0433,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0.04
+    },
+    "checks": [],
+    "device": "phone",
+    "screens": [
+      "filter-phone-screen-2.png",
+      "filter-phone-screen-3.png"
+    ],
+    "aria": "filter-phone.aria.yml",
+    "layout_warnings": []
+  },
+  {
+    "file": "filter-phone-info-popover.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "tap": "Show legend and help"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 5132,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 63.5185,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0.04
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Faster than"
+        },
+        "ok": true,
+        "found": "\"Faster than that runner's own average pace Slower than that runner's own average pace Leaders All finishers All 60 DNF R\""
+      }
+    ],
+    "device": "phone",
+    "aria": "filter-phone-info-popover.aria.yml",
+    "layout_warnings": []
+  },
+  {
+    "file": "filter-phone-cell-tooltip.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "tap": "Meb Keflezighi, mile 16",
+        "at": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 63.8322,
+      "distinct_colors": 982,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0.04
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "4:52"
+        },
+        "ok": true,
+        "found": "\"4:52, pace 4:52/mi, faster than their own average\""
+      }
+    ],
+    "device": "phone",
+    "screens": [
+      "filter-phone-cell-tooltip-screen-2.png",
+      "filter-phone-cell-tooltip-screen-3.png"
+    ],
+    "aria": "filter-phone-cell-tooltip.aria.yml",
+    "layout_warnings": []
+  }
+]

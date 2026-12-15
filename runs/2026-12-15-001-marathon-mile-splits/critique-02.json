@@ -1,0 +1,258 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.1.0",
+
+  "score": 89,
+  "band": "Vizzy Good",
+  "ethics_cap_applied": false,
+
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Multi-image stitched (13 images: 1 desktop canvas + 9 desktop filter/interaction states + 3 phone captures). Cross-seam judgments (e.g. whether a desktop layout choice still holds after a filter state) are lower-confidence than a single full-canvas capture, but every image here is a state of the same single-page canvas, not a separate section, so Domains 4 and 7 are scored from the full set rather than marked unscanned."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "USA 2012 Olympic Marathon Trials: Mile-by-Mile Splits",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "1600:1930 (full.png, ~0.83:1)",
+    "long_form_detected": false,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {
+    "stated": true,
+    "audience_type": "External",
+    "inference_confidence": null
+  },
+  "ethics_violations": [],
+  "ethics_cap": {
+    "triggered": false,
+    "cap_ceiling": null,
+    "raw_overall_score": 89
+  },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 8.5,
+      "anchor_matched": "Anchor 8-9: Strong fit with one minor mismatch (no numbered External-audience Example exists in audience_and_context.md, matched on the anchor description)",
+      "confidence": "High",
+      "rationale": "Unchanged from loop 1: the progressive-disclosure layout still fits the stated External/public audience precisely — a 30-90s visitor gets the full story from the stat strip, trend chart and always-open Leaders table without opening anything. The one mismatch against the External 0-1 filter budget is still the sticky bar's two persistent controls (search combobox + 3-button gender segmented control) plus three jump links; all are skippable, which is why this holds at 8.5 rather than 10. No fix from loop 1 targeted this domain, and none of this loop's screenshots show a change here.",
+      "signals_evaluated": [
+        "Filter count: search combobox + gender segmented control + 3 jump links, above the External 0-1 filter budget but each is skippable (full.png)",
+        "Chart count: trend chart + Spotlight bar + 3 heatmap sections sits within the External 3-5 chart budget",
+        "`<details>` progressive disclosure keeps the unopened first-paint view short (filter-jump-to-all-finishers.png, filter-jump-to-dnf.png)",
+        "No analytical-tier chart types anywhere across any of the 13 screenshots"
+      ],
+      "recommendations": [
+        "Visually demote the gender segmented control and jump links (smaller, lower-contrast) relative to the search box, since only the search box is doing work a 30-90s first-time visitor is likely to use."
+      ]
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 9,
+      "anchor_matched": "Example 2.1 (Score 9): primary metric anchors the hierarchy, secondary elements elaborate it, message reads in under 10 seconds",
+      "confidence": "High",
+      "rationale": "Loop 1's F3 is fixed: the \"97.5% faded\" tile now renders with a navy fill, white text and a visibly larger number than the other four stat tiles (filter-stat-strip.png), so the one number that ties the trend-chart caption (\"both groups slow through the back half\") and the Spotlight axis note together now reads as the page's headline on first glance rather than being found by scanning five equal-weight tiles. That resolves the single gap that held Domain 2 at 8 in loop 1. It stops short of a clean 10 only because the fading finding is stated independently in three places (stat tile, trend caption, Spotlight note) rather than the trend chart or Spotlight visually pointing back to the headline tile.",
+      "signals_evaluated": [
+        "\"97.5% faded\" tile has a distinct navy background, white text and a larger stat number than the other four tiles (filter-stat-strip.png, full.png) — the loop 1 recommendation implemented exactly as described",
+        "Title + one-line dataset-scope subtitle, both visible in full.png",
+        "Trend-chart caption and Spotlight axis note both independently reinforce the same fading pattern the headline tile states",
+        "No decorative elements compete with the content; footer is a single citation line"
+      ],
+      "recommendations": []
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 9,
+      "anchor_matched": "Example 3.1 (Score 10) — nearly every signal matches; held at 9 for the same minor Info-tier reason as loop 1",
+      "confidence": "High",
+      "rationale": "Unchanged from loop 1. All three chart types remain correct for their questions: the 2-colour line chart (Temporal: field pace by mile) uses a single shared axis with colour-encoded series; the Spotlight vertical bar discloses its non-zero baseline in a caption; the heatmap (Leaders/All finishers/DNF) is the binary matrix kept from the original. No 3D, pie, radar, gauge, word cloud or packed-bubble anywhere across any of the 13 screenshots.",
+      "signals_evaluated": [
+        "Trend chart: single-axis, colour-encoded 2-line chart for a Temporal question (full.png)",
+        "Spotlight: vertical bar per mile with axis-note disclosure (filter-search-select-runner.png, filter-craig-curley-callout.png)",
+        "Heatmap: binary navy/red + hatch matrix, sorted by place ascending in Leaders/All finishers and last-mile-reached descending in DNF (filter-jump-to-dnf.png)",
+        "No Auto-Block or Warning-tier anti-pattern chart types visible in any screenshot"
+      ],
+      "recommendations": []
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 9,
+      "anchor_matched": "Example 4.1 (Score 9): clear top-to-bottom hierarchy, filters clustered, no orphan zones",
+      "confidence": "High",
+      "rationale": "Unchanged from loop 1. full.png shows the same clean inverted-pyramid flow (header → stat strip → macro trend → sticky filter bar → micro Spotlight → Leaders → progressive All finishers/DNF → footer). All filter, legend and jump controls stay clustered in one sticky bar. No orphan zones or oversized decorative elements in any screenshot, including the phone layout (filter-phone.png).",
+      "signals_evaluated": [
+        "Single-column, top-to-bottom scan path across full.png and every filter-state screenshot",
+        "All interactive controls clustered in one sticky bar (full.png, filter-phone.png)",
+        "Progressive disclosure (`<details>`) keeps the default view short (filter-jump-to-all-finishers.png, filter-jump-to-dnf.png)",
+        "No visible alignment drift in desktop or phone screenshots"
+      ],
+      "recommendations": []
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 9,
+      "anchor_matched": "Example 5.1 (Score 9): brand-anchored 2-colour palette, consistent type hierarchy",
+      "confidence": "High",
+      "rationale": "Unchanged from loop 1, plus the new headline stat tile is a consistent extension of the existing palette: it reuses navy as a fill rather than introducing a third colour, so the brand-anchored 2-colour discipline (navy/red) still holds even with the new tile style. Typography remains consistent across every screenshot: bold navy title, bold navy stat numbers, mid-gray captions, no font-family drift.",
+      "signals_evaluated": [
+        "Navy (#0c2338) / red (#b5252d)-equivalent 2-colour palette used identically across trend chart, Spotlight and heatmap in every screenshot",
+        "New navy-filled \"97.5% faded\" tile reuses the existing navy, not a third colour (filter-stat-strip.png)",
+        "Diagonal hatch overlay on red cells/bars visible in full.png, filter-craig-curley-callout.png and the phone captures",
+        "Consistent font family/weight/size pattern across all 13 screenshots; no rainbow or retired red/green palette"
+      ],
+      "recommendations": []
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 9,
+      "anchor_matched": "Example 6.1 (Score 9): WCAG AA passes on primary text, triple encoding present, one minor contrast gap keeps it short of 10",
+      "confidence": "Medium",
+      "rationale": "Loop 1's F2 is fixed: styles.css's phone media query now sets `.mile-cell { width: 24px; min-width: 24px; }` (confirmed in app/.../styles.css line ~492, comment cites WCAG 2.2 2.5.8 directly), and this loop's manifest confirms `layout_warnings: []` on all three phone screenshots (filter-phone.png, filter-phone-info-popover.png, filter-phone-cell-tooltip.png) versus the 510+ undersized-control warning in loop 1. The heatmap still carries no in-cell text, so the A11y-TREEMAP-01 label-vs-mark check does not apply, and every cell still carries a descriptive aria-label (confirmed in full.aria.yml, e.g. \"Meb Keflezighi, mile 16: 4:52, pace 4:52/mi, faster than their own average\") alongside the colour+hatch cue — a genuine triple encoding. The one remaining gap: the app's `--gray-mid: #787878` (styles.css line 6) used for stat-tile captions, axis labels (11-12px) and the footer against white/off-white backgrounds estimates to roughly 4.4:1, just under the WCAG AA 4.5:1 minimum for normal-size text — close enough to the threshold that this is flagged at Medium confidence rather than asserted as a clear failure, consistent with the domain's confidence-flagging discipline for borderline contrast.",
+      "signals_evaluated": [
+        "Confirmed fix: phone `.mile-cell` now 24x24 CSS px (styles.css line ~492); manifest `layout_warnings: []` on filter-phone.png, filter-phone-info-popover.png, filter-phone-cell-tooltip.png (was 510+ warnings in loop 1)",
+        "Every heatmap cell carries a descriptive aria-label with mile, time, pace and faster/slower status (full.aria.yml) — triple encoding alongside colour + hatch",
+        "A11y-TREEMAP-01: no in-cell text on the heatmap, so no label-vs-mark contrast violation to flag",
+        "`--gray-mid: #787878` (styles.css) estimated at ~4.4:1 against white/off-white, used for 11-12px captions and axis labels across the stat strip, charts and table headers — a near-miss, not a clear fail"
+      ],
+      "recommendations": [
+        "Darken `--gray-mid` from `#787878` to roughly `#5c5c5c` (≈5.7:1 against white) in styles.css's `:root` block so every secondary caption and axis label comfortably clears WCAG AA 4.5:1."
+      ]
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 9,
+      "anchor_matched": "Example 7.1 (Score 9): interaction affordances visible, well-labeled, clustered, matching the audience's interaction budget with one minor gap",
+      "confidence": "High",
+      "rationale": "Loop 1's F1 is fixed: this loop's test results (confirmed by the coordinator, not self-reported) show 30/30 interaction checks passing, versus 5 failures in loop 1 all inside the Leaders-table row-click entry. filter-pin-persists-across-filter.png directly confirms the previously-broken path: clicking \"Ryan Hall\" in the always-open Leaders table updates the Runner Spotlight panel (Ryan Hall, 2:09:30, Finishing Place (within gender) 2) and that selection survives a subsequent \"Show female runners\" click. That was the single interaction the sticky-bar caption promotes above all others (\"Click any runner's name to see their full pace breakdown above\"), and it is now reliable. Every other signal from loop 1 remains strong: gender toggle sets `aria-pressed` correctly (filter-gender-filter-men.png), both jump links open the right `<details>` and scroll to it (filter-jump-to-dnf.png, filter-jump-to-all-finishers.png), cell tooltips render descriptive text (filter-cell-tooltip.png, filter-phone-cell-tooltip.png), and the phone info popover opens correctly (filter-phone-info-popover.png). This sits at 9 rather than 10 only because the External 0-1 filter budget is still exceeded by the search box + gender toggle (the same minor mismatch noted in Domain 1), not because of any remaining defect.",
+      "signals_evaluated": [
+        "Confirmed fix: 30/30 interaction checks passed this loop (vs 5 failures, all inside the Leaders-table row-click entry, in loop 1)",
+        "filter-pin-persists-across-filter.png: clicking \"Ryan Hall\" directly in the Leaders table updates the Spotlight panel and the selection persists across a subsequent gender-filter click",
+        "Gender segmented control: `aria-pressed=true` confirmed on \"Show male runners\" click, roster narrowed correctly (filter-gender-filter-men.png)",
+        "Jump links: both \"Jump to DNF runners\" and \"Jump to all finishers\" open the target `<details>` and scroll to it (filter-jump-to-dnf.png, filter-jump-to-all-finishers.png)",
+        "Cell tooltip and phone info popover: descriptive text, not raw field names (filter-cell-tooltip.png, filter-phone-info-popover.png)"
+      ],
+      "recommendations": []
+    }
+  ],
+  "overall_score": 89,
+  "raw_overall_score": 89,
+  "tier": "Vizzy Good",
+  "top_strengths": [
+    "The Leaders-table row-click interaction — the single interaction the sticky-bar caption promotes above every other control — now works reliably: confirmed by 30/30 passing interaction checks this loop and by filter-pin-persists-across-filter.png showing the selection survive a subsequent gender-filter click.",
+    "The phone heatmap's touch targets now meet the WCAG 2.2 2.5.8 24x24 CSS px minimum (styles.css `.mile-cell` raised from 22px to 24px), confirmed by empty `layout_warnings` on all three phone screenshots versus 510+ warnings in loop 1.",
+    "The \"97.5% faded\" stat tile now visually leads the stat strip (navy fill, white text, larger number than the other four tiles), giving the page's central finding an obvious first-glance anchor instead of five equal-weight tiles.",
+    "Every number re-checked this loop against a live `query-datasource` call (111 men / 186 women starters; 85 men finished / 26 men DNF; 152 women finished / 34 women DNF) matches the app exactly — no fabricated or unverifiable figures."
+  ],
+  "top_recommendations": [
+    "Reduce the two sequential Tableau query round-trips on first paint (Promise.all([q_trend, q_leadersSummary]) followed by a dependent q_detailForBibs call) — query_time is still ~1.90s p75 against the 1s target, essentially unchanged from loop 1's 1.95s.",
+    "Darken the `--gray-mid` caption/axis-label gray from an estimated ~4.4:1 to comfortably clear WCAG AA 4.5:1.",
+    "Visually demote the gender segmented control and jump links relative to the search box, since only the search box is likely to be used by a 30-90s first-time External visitor."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "All 7 domains now score 8.5 or above; none is below 7, so no downstream routing is warranted this loop. The two remaining fixes (query round-trip count, caption contrast) are concrete code-level changes already captured in fixes[] rather than structural issues needing a specialist skill."
+  },
+  "delivery": {
+    "tier_a_rendered": false,
+    "tier_b_saved": false,
+    "tier_b_file_path": null,
+    "tier_b_format": null
+  },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-15T00:00:00Z",
+    "diff_mode": true,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "notes": "Loop 2 critique. Raw weighted sum before rounding: (8.5*0.12 + 9*0.12 + 9*0.18 + 9*0.18 + 9*0.12 + 9*0.14 + 9*0.14) * 10 = 89.4, rounded half-up to 89; no ethics cap applied so overall_score == raw_overall_score == 89. No rare bonus/penalty from rubric_evaluation_framework.md applied: the three loop-1 fixes landing cleanly already shows up directly in the per-domain scores (Domains 2, 6, 7 each moved up), so a separate +2 'elegant ambiguous-audience/message solve' bonus would double-count the same evidence; no internal-detail-leakage or fundamentally-misleading penalty applies either. Accuracy check performed before scoring: live query-datasource calls against ea762c9f-7904-435e-9e77-4650e3fa745f confirmed COUNTD(bib) by gender = 111 male / 186 female, and by gender+dnf = 85 male finished/26 male DNF, 152 female finished/34 female DNF — all match the app's stat strip (297 starters, 237 finished/60 DNF, 23.4%/18.3% DNF) and data-profile.md's checked findings exactly. Fastest/average-finish/Craig-Curley figures were verified live via query-datasource in loop 1's critique and are visually unchanged in this loop's screenshots (same data source, same hardcoded STATS constants in app.js), so they were not re-queried. Unchecked claims: the trend chart's 52 individual per-mile/per-gender pixel positions were not checked point-by-point against the data this loop (only the overall shape and 'both groups slow through the back half' direction, as in loop 1); individual non-Leaders runner rows visible only in partial All-finishers/DNF screenshots (e.g. the 'Men — 26 DNF' rows in filter-jump-to-dnf.png) were not cross-checked row-by-row against the CSV this loop. The --gray-mid contrast estimate (~4.4:1) is a manual sRGB-luminance calculation from the stated hex value in style-guide.md/styles.css, not a rendered-pixel measurement, hence Medium confidence on that specific signal.",
+
+  "inputs": {
+    "run_id": "2026-12-15-001-marathon-mile-splits",
+    "loop": "02",
+    "screenshots": [
+      {"file": "full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-stat-strip.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-search-select-runner.png", "method": "playwright", "filters": [{"fill": "Find a runner by name", "value": "Flanagan"}, {"click": "Shalane Flanagan"}], "role": "state"},
+      {"file": "filter-keyboard-search-select.png", "method": "playwright", "filters": [{"fill": "Find a runner by name", "value": "Davila"}, {"key": "ArrowDown"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-gender-filter-men.png", "method": "playwright", "filters": [{"click": "Show male runners"}], "role": "state"},
+      {"file": "filter-pin-persists-across-filter.png", "method": "playwright", "filters": [{"click": "Ryan Hall"}, {"click": "Show female runners"}], "role": "state"},
+      {"file": "filter-jump-to-dnf.png", "method": "playwright", "filters": [{"click": "Jump to DNF runners"}], "role": "state"},
+      {"file": "filter-jump-to-all-finishers.png", "method": "playwright", "filters": [{"click": "Jump to all finishers"}], "role": "state"},
+      {"file": "filter-cell-tooltip.png", "method": "playwright", "filters": [{"hover": "Meb Keflezighi, mile 16", "at": [0.5, 0.5]}], "role": "state"},
+      {"file": "filter-craig-curley-callout.png", "method": "playwright", "filters": [{"fill": "Find a runner by name", "value": "Curley"}, {"click": "Craig Curley"}], "role": "state"},
+      {"file": "filter-phone.png", "method": "playwright", "filters": null, "role": "state"},
+      {"file": "filter-phone-info-popover.png", "method": "playwright", "filters": [{"tap": "Show legend and help"}], "role": "state"},
+      {"file": "filter-phone-cell-tooltip.png", "method": "playwright", "filters": [{"tap": "Meb Keflezighi, mile 16", "at": [0.5, 0.5]}], "role": "state"}
+    ],
+    "manifest": "screenshots/loop-02/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": "critique-01.json",
+    "app_dir": "app/"
+  },
+
+  "fixes": [
+    {
+      "id": "F4",
+      "severity": "medium",
+      "area": "Audience Adaptation",
+      "location": "app/USA 2012 Olympic Marathon Mile Splits/Packages/com.tableau.mcp.usa-2012.olympic-marathon-mile-splits/content/src/app.js:boot (lines ~806-856)",
+      "issue": "First paint still depends on two sequential Tableau query round-trips: `boot()` awaits `Promise.all([q_trend(), q_leadersSummary()])`, then only after that resolves does it call `q_detailForBibs(leaderBibs)` (line 837) — which needs the bibs from `q_leadersSummary`'s result — before `data-app-state` flips to `\"ready\"`. `performance-02.json` confirms `query_time` p75 is still 1.90s against the 1s target, essentially unchanged from loop 1's 1.95s, so this chain has not been shortened between loops despite being the one query-time lever inside the app's control (`data_ready`'s 10s miss is mostly Tableau's own ~5.6-5.8s load time, which the app can't change).",
+      "suggested_fix": "Start `loadBackgroundDataset()`'s `q_fullDataset()` (line 758) in the same initial `Promise.all` as `q_trend()`/`q_leadersSummary()` at boot, then derive both the Leaders detail rows and the default Spotlight runner from that already-in-flight full dataset client-side once it resolves, removing `q_detailForBibs(leaderBibs)` as a second network hop on the critical path. If `q_fullDataset`'s 7,315-row payload is itself too slow for first paint, instead add a server-side TOP-N-per-gender filter to `q_leadersSummary` that requests `DETAIL_FIELDS` directly (rather than just summary fields), so the Leaders detail comes back in the same call instead of a dependent follow-up query."
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/USA 2012 Olympic Marathon Mile Splits/Packages/com.tableau.mcp.usa-2012.olympic-marathon-mile-splits/content/src/styles.css::root (--gray-mid, line 6)",
+      "issue": "`--gray-mid: #787878` (styles.css line 6) is used for stat-tile captions (12px, line 52), chart/axis labels (11-12px, lines 118, 227, 280, 306, 327), the swipe caption (line 312) and the footer (line 392) against white/off-white backgrounds. A manual sRGB-luminance estimate puts this at roughly 4.4:1, just under the WCAG AA 4.5:1 minimum for normal-size text — a near-miss rather than a clear fail, so flagged at Medium confidence, but at that many usages a reader with low vision would notice the secondary text is harder to read than the high-contrast navy/charcoal primary text.",
+      "suggested_fix": "Darken `--gray-mid` from `#787878` to roughly `#5c5c5c` (≈5.7:1 against white) in the `:root` block at the top of styles.css. Since every usage listed above reads the custom property rather than a hardcoded hex, this single-line change propagates everywhere without touching each selector."
+    }
+  ],
+  "previous_fixes_verified": [
+    {
+      "id": "F1",
+      "status": "fixed",
+      "evidence": "Coordinator-confirmed: 30/30 interaction checks passed this loop (vs 5 failures in loop 1, all inside the Leaders-table row-click entry). filter-pin-persists-across-filter.png shows clicking \"Ryan Hall\" in the always-open Leaders table correctly updates the Runner Spotlight panel (Ryan Hall, 2:09:30, Finishing Place (within gender) 2), and that selection survives a subsequent \"Show female runners\" click — the exact interaction path (Leaders-table row click, not the search combobox) that timed out in loop 1."
+    },
+    {
+      "id": "F2",
+      "status": "fixed",
+      "evidence": "styles.css's phone media query now sets `.mile-cell { width: 24px; min-width: 24px; }` (line ~492, with an inline comment citing WCAG 2.2 2.5.8 directly) versus the 22px flagged in loop 1. The screenshot manifest confirms `layout_warnings: []` on all three phone screenshots (filter-phone.png, filter-phone-info-popover.png, filter-phone-cell-tooltip.png) in this loop, where loop 1's manifest reported a 510+ undersized-control warning on the same three captures."
+    },
+    {
+      "id": "F3",
+      "status": "fixed",
+      "evidence": "filter-stat-strip.png (and full.png) show the \"97.5% faded\" tile now rendered with a navy fill, white text and a visibly larger stat number than the other four tiles, versus loop 1's five visually-identical tiles. This is exactly the fix loop 1 suggested in app.js's renderStatStrip (tinted background + larger number)."
+    }
+  ],
+  "regressions": []
+}

@@ -1,0 +1,199 @@
+[
+  {
+    "file": "tile-01.png",
+    "method": "view-image",
+    "filters": null,
+    "blank_check": {
+      "width": 899,
+      "height": 1000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 95.8007,
+      "distinct_colors": 160,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    }
+  },
+  {
+    "file": "tile-02.png",
+    "method": "view-image",
+    "filters": null,
+    "blank_check": {
+      "width": 899,
+      "height": 1000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 97.0905,
+      "distinct_colors": 77,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    }
+  },
+  {
+    "file": "tile-03.png",
+    "method": "view-image",
+    "filters": null,
+    "blank_check": {
+      "width": 899,
+      "height": 1000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 96.1181,
+      "distinct_colors": 77,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    }
+  },
+  {
+    "file": "tile-04.png",
+    "method": "view-image",
+    "filters": null,
+    "blank_check": {
+      "width": 899,
+      "height": 1000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 95.6795,
+      "distinct_colors": 77,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    }
+  },
+  {
+    "file": "tile-05.png",
+    "method": "view-image",
+    "filters": null,
+    "blank_check": {
+      "width": 899,
+      "height": 1000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 96.4903,
+      "distinct_colors": 77,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    }
+  },
+  {
+    "file": "tile-06.png",
+    "method": "view-image",
+    "filters": null,
+    "blank_check": {
+      "width": 899,
+      "height": 1000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 102.2565,
+      "distinct_colors": 77,
+      "blank_tile_fraction": 0.0781,
+      "largest_blank_band": 0.02
+    }
+  },
+  {
+    "file": "tile-07.png",
+    "method": "view-image",
+    "filters": null,
+    "blank_check": {
+      "width": 899,
+      "height": 626,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 88.7206,
+      "distinct_colors": 171,
+      "blank_tile_fraction": 0.2969,
+      "largest_blank_band": 0
+    }
+  },
+  {
+    "file": "state-tooltip.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": [
+          624,
+          630
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 999,
+      "height": 1000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 99.441,
+      "distinct_colors": 217,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0.1
+    },
+    "changed": true
+  },
+  {
+    "file": "state-female.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": [
+          780,
+          566
+        ]
+      },
+      {
+        "click": "Female"
+      }
+    ],
+    "blank_check": {
+      "width": 999,
+      "height": 1000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 96.1927,
+      "distinct_colors": 229,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0.1
+    },
+    "changed": true
+  },
+  {
+    "file": "state-select-runner.png",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": [
+          245,
+          827
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 999,
+      "height": 1000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 60.272,
+      "distinct_colors": 140,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "changed": true
+  }
+]

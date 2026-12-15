@@ -1,0 +1,79 @@
+{
+  "run_id": "2026-12-15-001-marathon-mile-splits",
+  "model": "sonnet",
+  "model_ids": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "models": {
+    "coordinator": [
+      "claude-opus-5-5",
+      "claude-sonnet-5-5"
+    ]
+  },
+  "estimate_note": "API-equivalent cost at list Sonnet prices; an estimate, not a bill",
+  "totals": {
+    "input_tokens": 294,
+    "output_tokens": 124377,
+    "cache_read_tokens": 27427233,
+    "cache_write_tokens": 956208,
+    "est_cost_usd": 7.8119,
+    "cache_hit_rate": 0.9663,
+    "elapsed_s": 19902
+  },
+  "by_agent": [
+    {
+      "agent": "coordinator",
+      "loop": null,
+      "input_tokens": 264,
+      "output_tokens": 112365,
+      "cache_read_tokens": 24925613,
+      "cache_write_tokens": 922361,
+      "est_cost_usd": 7.3062,
+      "elapsed_s": 19698
+    },
+    {
+      "agent": "coordinator",
+      "loop": 0,
+      "input_tokens": 30,
+      "output_tokens": 12012,
+      "cache_read_tokens": 2501620,
+      "cache_write_tokens": 33847,
+      "est_cost_usd": 0.5057,
+      "elapsed_s": 182
+    }
+  ],
+  "by_phase": [
+    {
+      "phase": "brief",
+      "loop": null,
+      "elapsed_s": 23
+    },
+    {
+      "phase": "data",
+      "loop": null,
+      "elapsed_s": 223
+    },
+    {
+      "phase": "critique",
+      "loop": 0,
+      "elapsed_s": 730
+    },
+    {
+      "phase": "design",
+      "loop": null,
+      "elapsed_s": 332
+    },
+    {
+      "phase": "build",
+      "loop": 1,
+      "elapsed_s": 1050
+    },
+    {
+      "phase": "screenshots",
+      "loop": 1,
+      "elapsed_s": 0
+    }
+  ]
+}

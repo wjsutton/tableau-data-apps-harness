@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en" data-app-state="loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>USA 2012 Olympic Marathon Trials: Mile-by-Mile Splits</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="site-header">
+        <h1>USA 2012 Olympic Marathon Trials: Mile-by-Mile Splits</h1>
+        <p class="subtitle">Mile-by-mile split times for every runner in the USA Track &amp; Field 2012 Olympic Marathon Trials — men's and women's races both included, distinguished by gender.</p>
+        <p class="credit">Rebuilt from an original by Will Sutton</p>
+      </header>
+
+      <section class="stat-strip" id="stat-strip" aria-label="Field summary statistics">
+        <div class="stat-tile skeleton" data-stat="starters"></div>
+        <div class="stat-tile skeleton" data-stat="finished"></div>
+        <div class="stat-tile skeleton" data-stat="fastest"></div>
+        <div class="stat-tile skeleton" data-stat="avg-finish"></div>
+        <div class="stat-tile skeleton" data-stat="pacing"></div>
+      </section>
+
+      <section class="trend-section" aria-label="Field pace by mile trend">
+        <h2 class="visually-hidden">Field pace by mile trend</h2>
+        <div class="trend-chart skeleton" id="trend-chart"></div>
+        <p class="trend-caption">The field's average pace, mile by mile — both groups slow through the back half.</p>
+      </section>
+
+      <div class="sticky-bar" id="sticky-bar">
+        <div class="sticky-bar-row">
+          <div class="combobox-wrap">
+            <label for="runner-search" class="visually-hidden">Find a runner by name</label>
+            <input id="runner-search" type="text" role="combobox" aria-expanded="false"
+                   aria-controls="runner-listbox" aria-autocomplete="list"
+                   aria-label="Find a runner by name" placeholder="Search 297 runners…" autocomplete="off" />
+            <ul id="runner-listbox" role="listbox" class="runner-listbox" hidden></ul>
+          </div>
+
+          <div class="segmented" role="group" aria-label="Filter by gender">
+            <button type="button" class="seg-btn is-active" data-gender="All" aria-label="Show all runners" aria-pressed="true">All</button>
+            <button type="button" class="seg-btn" data-gender="Male" aria-label="Show male runners" aria-pressed="false">Men</button>
+            <button type="button" class="seg-btn" data-gender="Female" aria-label="Show female runners" aria-pressed="false">Women</button>
+          </div>
+
+          <div class="legend" id="legend-desktop">
+            <span class="legend-item"><span class="swatch swatch-navy" aria-hidden="true"></span>Faster than that runner's own average pace</span>
+            <span class="legend-item"><span class="swatch swatch-red" aria-hidden="true"></span>Slower than that runner's own average pace</span>
+          </div>
+
+          <nav class="jump-links" id="jump-links-desktop" aria-label="Jump to section">
+            <a href="#leaders" data-jump="leaders" aria-label="Jump to leaders">Leaders</a>
+            <a href="#all-finishers" data-jump="all-finishers" aria-label="Jump to all finishers">All finishers</a>
+            <a href="#dnf" data-jump="dnf" aria-label="Jump to DNF runners">All 60 DNF</a>
+          </nav>
+
+          <p class="pin-caption" id="pin-caption-desktop">Click any runner's name to see their full pace breakdown above.</p>
+
+          <button type="button" class="info-toggle" id="info-toggle" aria-label="Show legend and help" aria-expanded="false">ⓘ</button>
+        </div>
+
+        <div class="info-popover" id="info-popover" hidden>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch swatch-navy" aria-hidden="true"></span>Faster than that runner's own average pace</span>
+            <span class="legend-item"><span class="swatch swatch-red" aria-hidden="true"></span>Slower than that runner's own average pace</span>
+          </div>
+          <nav class="jump-links" aria-label="Jump to section">
+            <a href="#leaders" data-jump="leaders" aria-label="Jump to leaders">Leaders</a>
+            <a href="#all-finishers" data-jump="all-finishers" aria-label="Jump to all finishers">All finishers</a>
+            <a href="#dnf" data-jump="dnf" aria-label="Jump to DNF runners">All 60 DNF</a>
+          </nav>
+          <p class="pin-caption">Click any runner's name to see their full pace breakdown above.</p>
+        </div>
+      </div>
+
+      <section class="spotlight" id="spotlight" aria-label="Runner spotlight">
+        <h2>Runner Spotlight</h2>
+        <div class="spotlight-body">
+          <div class="spotlight-chart skeleton" id="spotlight-chart"></div>
+          <aside class="spotlight-card" id="spotlight-card" aria-live="polite"></aside>
+        </div>
+        <p class="axis-note">Axis starts above 0:00 — bars show variation around this runner's own average pace, not from a zero baseline.</p>
+        <p class="curley-note" id="curley-note" hidden>Mile 26 (16:15) is the slowest single split in the dataset — more than 2.5x the field's average pace. He finished, so this almost certainly reflects a stop, not his running pace.</p>
+      </section>
+
+      <section class="leaders" id="leaders" aria-label="Leaders">
+        <h2>Leaders</h2>
+        <div class="heatmap-group" data-gender-group="Male">
+          <h3 id="leaders-men-heading">Men</h3>
+          <p class="swipe-caption">Swipe for all 26 miles →</p>
+          <div class="heatmap-scroll"><table class="heatmap skeleton" id="leaders-men-table"></table></div>
+        </div>
+        <div class="heatmap-group" data-gender-group="Female">
+          <h3 id="leaders-women-heading">Women</h3>
+          <p class="swipe-caption">Swipe for all 26 miles →</p>
+          <div class="heatmap-scroll"><table class="heatmap skeleton" id="leaders-women-table"></table></div>
+        </div>
+      </section>
+
+      <details id="all-finishers">
+        <summary>Show all 237 finishers</summary>
+        <p class="loading-tag" id="all-finishers-tag">finishing up…</p>
+        <div class="heatmap-group" data-gender-group="Male">
+          <h3 id="all-men-heading">Men — 85 finishers</h3>
+          <p class="swipe-caption">Swipe for all 26 miles →</p>
+          <div class="heatmap-scroll"><table class="heatmap" id="all-men-table"></table></div>
+        </div>
+        <div class="heatmap-group" data-gender-group="Female">
+          <h3 id="all-women-heading">Women — 152 finishers</h3>
+          <p class="swipe-caption">Swipe for all 26 miles →</p>
+          <div class="heatmap-scroll"><table class="heatmap" id="all-women-table"></table></div>
+        </div>
+      </details>
+
+      <details id="dnf">
+        <summary>Show 60 runners who did not finish</summary>
+        <p class="loading-tag" id="dnf-tag">finishing up…</p>
+        <div class="heatmap-group" data-gender-group="Male">
+          <h3 id="dnf-men-heading">Men — 26 DNF</h3>
+          <p class="swipe-caption">Swipe for all 26 miles →</p>
+          <div class="heatmap-scroll"><table class="heatmap" id="dnf-men-table"></table></div>
+        </div>
+        <div class="heatmap-group" data-gender-group="Female">
+          <h3 id="dnf-women-heading">Women — 34 DNF</h3>
+          <p class="swipe-caption">Swipe for all 26 miles →</p>
+          <div class="heatmap-scroll"><table class="heatmap" id="dnf-women-table"></table></div>
+        </div>
+      </details>
+
+      <footer class="site-footer">
+        <p>Data: USA Track &amp; Field 2012 Olympic Marathon Trials results, via Will Sutton's original Tableau Public viz — <a href="https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits" target="_blank" rel="noopener">source</a>.</p>
+        <p class="rebuild-credit">Rebuilt as a Tableau Data App.</p>
+      </footer>
+
+      <div class="error-banner" id="error-banner" hidden>
+        <p>Couldn't load race data from Tableau. <button type="button" id="retry-btn">Retry</button></p>
+      </div>
+    </div>
+
+    <div class="cell-tooltip" id="cell-tooltip" role="tooltip" hidden></div>
+
+    <!-- Tableau Extensions API library. Injected into the package by the builder at this exact path;
+         it is not part of the workspace source. Must load before app.js. -->
+    <script src="src/tableau.extensions.1.latest.min.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>

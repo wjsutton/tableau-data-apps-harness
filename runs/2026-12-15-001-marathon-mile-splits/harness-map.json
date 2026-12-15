@@ -1,0 +1,43 @@
+{
+  "harness_version": null,
+  "coordinator": {
+    "model": "sonnet",
+    "skills": [
+      "build-data-app",
+      "vizcritique-pro"
+    ],
+    "mcps": [
+      "tableau",
+      "tableau-public"
+    ],
+    "tokens": 28508112,
+    "elapsed_s": 19880
+  },
+  "agents": [
+    {
+      "name": "builder",
+      "model": "sonnet",
+      "skills": [
+        "build-data-app"
+      ],
+      "mcps": [
+        "tableau"
+      ],
+      "tokens": 0,
+      "elapsed_s": 0
+    },
+    {
+      "name": "critic",
+      "model": "sonnet",
+      "skills": [
+        "vizcritique-pro"
+      ],
+      "mcps": [
+        "tableau"
+      ],
+      "tokens": 0,
+      "elapsed_s": 0
+    }
+  ],
+  "loops": 1
+}
