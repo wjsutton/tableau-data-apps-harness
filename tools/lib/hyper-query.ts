@@ -102,14 +102,30 @@ export function toSql(query: any, options: any, { table, columns }: HyperTable):
   }
 
   const where: string[] = [];
+  const context: string[] = [];
   const having: string[] = [];
+  const tops = (query.filters ?? []).filter((x: any) => x.filterType === 'TOP');
+  if (tops.length > 1) throw new CannotTranslate('the query has more than one TOP filter');
   for (const filter of query.filters ?? []) {
+    if (filter === tops[0]) continue;
     const c = column(filter.field);
     onlyKeys(filter.field, ['fieldCaption', 'function'], `the filter on "${c.caption}"`);
     const isTotal = filter.field.function !== undefined;
     if (isTotal && rowPerRecord) throw new CannotTranslate(`a filter on ${filter.field.function}(${c.caption}) with disaggregate`);
     const sql = isTotal ? aggregate(filter.field, c) : c.sql;
-    (isTotal ? having : where).push(condition(filter, sql, isTotal ? (['MIN', 'MAX'].includes(filter.field.function) ? c.type : 'DOUBLE') : c.type, c.caption));
+    const test = condition(filter, sql, isTotal ? (['MIN', 'MAX'].includes(filter.field.function) ? c.type : 'DOUBLE') : c.type, c.caption);
+    (isTotal ? having : where).push(test);
+    if (filter.context && isTotal) throw new CannotTranslate(`the filter on ${filter.field.function}(${c.caption}) is a context filter`);
+    if (filter.context) context.push(test);
+  }
+  // Tableau's order of operations: context filters, then the top N, then every other filter.
+  for (const filter of tops) {
+    const c = column(filter.field);
+    onlyKeys(filter, ['field', 'filterType', 'howMany', 'fieldToMeasure', 'direction', 'context'], `the filter on "${c.caption}"`);
+    onlyKeys(filter.field, ['fieldCaption'], `the filter on "${c.caption}"`);
+    onlyKeys(filter.fieldToMeasure, ['fieldCaption', 'function'], `the filter on "${c.caption}"`);
+    const by = aggregate(filter.fieldToMeasure, column(filter.fieldToMeasure));
+    where.push(`${c.sql} IN (SELECT ${c.sql} FROM ${table}${context.length ? ` WHERE ${context.join(' AND ')}` : ''} GROUP BY ${c.sql} ORDER BY ${by} ${filter.direction === 'BOTTOM' ? 'ASC' : 'DESC'} LIMIT ${literal(filter.howMany, 'BIG_INT')})`);
   }
   // Tableau returns no row at all, not a row of nulls, when nothing is left to total.
   if (!rowPerRecord && !groupBy.length) having.push('COUNT(*) > 0');

@@ -25,7 +25,7 @@ test('what it cannot translate is reported, never dropped', () => {
     ['TIMESTAMP', { fields: [f('started')] }],
     ['"maxDecimalPlaces"', { fields: [{ ...f('secs', 'AVG'), maxDecimalPlaces: 1 }] }],
     ['"parameters"', { fields: runner, parameters: [] }],
-    ['TOP filter', filter({ filterType: 'TOP', howMany: 3 })],
+    ['more than one TOP filter', { fields: runner, filters: [1, 2].map(() => ({ field: f('runner'), filterType: 'TOP', howMany: 3, fieldToMeasure: f('secs', 'SUM') })) }],
     ['MATCH filter', filter({ filterType: 'MATCH', contains: 'a' })],
     ['DATE filter', { fields: runner, filters: [{ field: f('ran_on'), filterType: 'DATE', periodType: 'YEARS' }] }],
     ['COUNT of "secs" with disaggregate', { fields: [f('secs', 'COUNT')] }, { disaggregate: true }],

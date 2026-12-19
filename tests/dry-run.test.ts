@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import * as path from 'node:path';
-import { dryRun, formatIssues, type AppQuery, type Expect, type Options } from '../tools/lib/dry-run.ts';
+import { dryRun, formatIssues } from '../tools/lib/dry-run.ts';
 import { CannotTranslate, HyperEngine } from '../tools/lib/hyper-query.ts';
+import type { AppQuery, Expect, Options } from '../tools/lib/queries.ts';
 import { tmpDir } from './helpers.ts';
 
 type Row = Record<string, unknown>;
@@ -92,6 +93,11 @@ test('a result that fills its rowLimit may be cut short', async () => {
   await one(/: 5 rows, expected at least 9; that is the rowLimit/, rows(5), { minRows: 9 }, { rowLimit: 5 });
   await one(/: 5 rows, expected at most 4; that is the rowLimit.*\. Aggregate/, rows(5), { maxRows: 4 }, { rowLimit: 5 });
   assert.deepEqual(await lines(rows(5), undefined, { rowLimit: 6 }), []);
+});
+
+test('a sorted query that expects exactly rowLimit rows is a top N', async () => {
+  const top = async (expect: Expect, sorted = true) => (await dryRun([{ ...RUNNERS, fields: [{ fieldCaption: 'name', ...(sorted && { sortPriority: 1 }) }], options: { rowLimit: 5 }, expect }], async () => ({ data: rows(5) }))).length;
+  assert.deepEqual([await top({ maxRows: 5 }), await top({ maxRows: 5 }, false), await top({ maxRows: 9 }), await top({})], [0, 1, 1, 1]);
 });
 
 test('separate causes are separate issues', async () => {

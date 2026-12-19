@@ -1,36 +1,7 @@
 // Data Gate tier 3: asks each query in queries.json for real, with its own options, and checks the rows against its "expect".
 // `ask` is Hyper by default (HyperEngine.query), or Tableau. Messages never hold data rows or stack traces (PRD D9).
 import { CannotTranslate } from './hyper-query.ts';
-
-export interface Expect {
-  uniqueKey?: string[]; // columns as the result names them
-  minRows?: number;
-  maxRows?: number;
-  rowsEqualDistinct?: string;
-  controlTotals?: string[]; // tier 4
-  maxNullRate?: number; // 0 to 1, for every column
-  allowDisaggregate?: string; // the reason; tiers 1 and 2, and dataLayer.js
-}
-
-export interface Options {
-  disaggregate?: boolean;
-  rowLimit?: number;
-}
-
-export interface AppQuery {
-  name: string;
-  fields: Record<string, unknown>[];
-  filters?: Record<string, unknown>[];
-  options?: Options;
-  expect?: Expect;
-}
-
-export interface QueriesFile {
-  datasource: { luid: string; name: string };
-  queries: AppQuery[];
-}
-
-export type Ask = (query: unknown, options?: unknown) => Promise<{ data: Record<string, unknown>[] }>;
+import { queryOf, type AppQuery, type Ask } from './queries.ts';
 
 export interface Issue {
   query: string;
@@ -45,7 +16,7 @@ const MAX_LINES = 10;
 export async function dryRun(queries: AppQuery[], ask: Ask): Promise<Issue[]> {
   const issues: Issue[] = [];
   for (const q of queries) {
-    const found = await ask({ fields: q.fields, ...(q.filters && { filters: q.filters }) }, q.options)
+    const found = await ask(queryOf(q), q.options)
       .then(({ data }) => checkRows(data, q), (err: Error) => [refusal(err)]);
     issues.push(...found.map((f) => ({ query: q.name, ...f })));
   }
@@ -59,7 +30,7 @@ function refusal(err: Error): Found {
   return { problem: `the query is refused: ${reason}`, fix: 'Correct what the message names' };
 }
 
-function checkRows(rows: Row[], { expect = {}, options = {} }: AppQuery): Found[] {
+function checkRows(rows: Row[], { fields, expect = {}, options = {} }: AppQuery): Found[] {
   if (!rows.length) return expect.minRows === 0 ? [] : [{ problem: 'no rows came back', fix: 'Check the filters, or set minRows to 0 if no rows is a fair answer' }];
   const columns = Object.keys(rows[0]);
   const keys = [expect.uniqueKey ?? [], expect.rowsEqualDistinct ? [expect.rowsEqualDistinct] : []].filter((k) => k.length);
@@ -71,7 +42,9 @@ function checkRows(rows: Row[], { expect = {}, options = {} }: AppQuery): Found[
   const { minRows = 0, maxRows = Infinity } = expect;
   const tooMany = rows.length > maxRows;
   const tooFew = rows.length < minRows;
-  const full = rows.length === options.rowLimit;
+  // A sorted query that expects exactly rowLimit rows is a top N, not a result cut short.
+  const topN = options.rowLimit === maxRows && fields.some((f) => f.sortPriority !== undefined);
+  const full = rows.length === options.rowLimit && !topN;
   const repeat = keys.filter((k) => k.every((c) => columns.includes(c))).map((k) => repeats(rows, k)).find(Boolean);
   if (tooMany || full || repeat) {
     const problem = [
