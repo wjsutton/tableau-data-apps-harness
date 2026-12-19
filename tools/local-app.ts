@@ -2,17 +2,19 @@
 //   npx tsx tools/local-app.ts --run <run-id> [--filters <file>] [--datasource <LUID>] [--engine hyper|vds] [--width 1600] [--height 1000]
 // Stands in for Tableau's Extensions API and answers every queryAsync from the published extract, in a local Hyper, which
 // costs no VDS quota. --datasource lets it ask Tableau the queries Hyper can't translate; --engine vds asks Tableau them all.
-// Always runs the run's interactions.json; --filters adds the builder's own file in the same format. Writes full.png and one image per entry to
+// First dry-runs queries.json, if the app has one, and stops if a query is wrong (Data Gate tier 3). Always runs the run's
+// interactions.json; --filters adds the builder's own file in the same format. Writes full.png and one image per entry to
 // runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
-// Exit codes: 0 ok; 1 error; 3 a check failed (images are still written).
+// Exit codes: 0 ok; 1 error; 3 a check failed (images are still written, unless the dry run stopped it).
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright';
 import { recordErrors, type CheckResult } from './lib/checks.ts';
+import { dryRun, formatIssues, type Ask } from './lib/dry-run.ts';
 import { fail, RUN_ID_RE, waitForData } from './lib/embed-session.ts';
-import { CannotTranslate, findExtract, HyperEngine, type Rows } from './lib/hyper-query.ts';
+import { CannotTranslate, findExtract, HyperEngine } from './lib/hyper-query.ts';
 import { PHONE } from './lib/phone.ts';
 import { scrub } from './lib/secrets.ts';
 import { readTableauEnv, TableauRest } from './lib/tableau-rest.ts';
@@ -126,8 +128,6 @@ export async function tryApp({ browser, content, shots, query, outDir, width = 1
   return results;
 }
 
-type Ask = (query: unknown, options?: unknown) => Promise<Rows>;
-
 /** Live answers from the published data source, for --engine vds and for queries Hyper can't translate. */
 async function openVds(luid: string): Promise<Vds> {
   Object.assign(process.env, dotEnvSettings());
@@ -177,6 +177,14 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
 
   let browser: Browser | undefined;
   try {
+    const queriesFile = path.join(content, 'queries.json');
+    if (fs.existsSync(queriesFile)) {
+      const issues = await dryRun(JSON.parse(fs.readFileSync(queriesFile, 'utf8')).queries, query);
+      if (issues.length) {
+        say(await clean(formatIssues(issues, 3)));
+        return 3;
+      }
+    }
     browser = await chromium.launch();
     const outDir = path.join(runDir, 'tmp', 'local');
     const results = await tryApp({ browser, content, shots, query, outDir, width: Number(a.width), height: Number(a.height) });

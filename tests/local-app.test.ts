@@ -119,6 +119,27 @@ test("the marathon's loop-3 bug fails locally, on Hyper, without asking Tableau"
   assert.deepEqual([good.asked, bad.asked], [[], []]);
 });
 
+test('a wrong query in queries.json stops it before the app loads', { skip: noHyper }, async () => {
+  const runners = { name: 'runners', fields: [{ fieldCaption: 'name' }], options: { disaggregate: true }, expect: { uniqueKey: ['name'], maxRows: 10 } };
+  const bad = cliRun(RUNNERS(''), [runners]);
+  assert.equal(await bad.go(), 3);
+  assert.match(bad.said.join('\n'), /^FAIL tier=3 \(dry run\): 1 issue\n- runners: 130 rows, expected at most 10; 6 distinct "name" values/);
+  assert.ok(!fs.existsSync(path.join(bad.to, 'tmp', 'local')), 'the app was loaded anyway');
+  const good = cliRun(RUNNERS(''), [{ ...runners, options: {} }]);
+  assert.equal(await good.go(), 0, good.said.join('\n'));
+});
+
+test("a query Hyper can't translate goes to Tableau once, is counted, and needs --datasource", { skip: noHyper }, async () => {
+  const pace = { name: 'pace', fields: [{ fieldCaption: 'pace', calculation: 'SUM([split_time_seconds])/26.2' }] };
+  const without = cliRun(RUNNERS(''), [pace]);
+  assert.equal(await without.go(), 3);
+  assert.match(without.said[0], /can't check locally: "pace" is a calculation.*--datasource <LUID>/);
+  const withIt = cliRun(RUNNERS(''), [pace, { ...pace, name: 'again' }]);
+  assert.equal(await withIt.go('--datasource', LUID), 0, withIt.said.join('\n'));
+  assert.deepEqual([without.asked.length, withIt.asked.length], [0, 1]);
+  assert.match(fs.readFileSync(path.join(withIt.to, 'vds-queries.jsonl'), 'utf8'), /"tool":"local-app","loop":null,"queries":1/);
+});
+
 test('--engine vds asks Tableau every query, and needs --datasource', { skip: noHyper }, async () => {
   const r = cliRun(RUNNERS(''));
   await assert.rejects(r.go('--engine', 'vds'), /--datasource needs the LUID/);
