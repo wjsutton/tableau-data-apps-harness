@@ -6,6 +6,7 @@ import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import * as path from 'node:path';
 import { chromium, type Browser } from 'playwright';
+import { install } from '../tools/data-layer.ts';
 import { TableauRest } from '../tools/lib/tableau-rest.ts';
 import { contentDir, localShots, main, tryApp, type Vds } from '../tools/local-app.ts';
 import { tmpDir } from './helpers.ts';
@@ -93,7 +94,7 @@ const RUNNERS = (options: string) => `
     document.documentElement.dataset.appState = 'ready';
   }).catch(() => { document.documentElement.dataset.appState = 'error'; });`;
 
-function cliRun(script: string, queries?: object[]) {
+function cliRun(script: string, queries?: object[], datasource?: object) {
   const root = tmpDir('local-app-');
   const { runDir } = run(script);
   const to = path.join(root, 'runs', 'r1');
@@ -102,10 +103,10 @@ function cliRun(script: string, queries?: object[]) {
   const made = spawnSync('python3', ['-B', 'tools/make_tdsx.py', 'tests/fixtures/hyper-parity/splits.csv', path.join(to, 'data', 'splits.tdsx')], { encoding: 'utf8' });
   assert.equal(made.status, 0, made.stderr);
   fs.writeFileSync(path.join(to, 'interactions.json'), JSON.stringify([{ name: 'count', expect: [{ text: '6 runners' }] }]));
-  if (queries) fs.writeFileSync(path.join(contentDir(to), 'queries.json'), JSON.stringify({ queries }));
+  if (queries) fs.writeFileSync(path.join(contentDir(to), 'queries.json'), JSON.stringify({ datasource, queries }));
   const said: string[] = [];
   const asked: unknown[] = [];
-  const connect = async (): Promise<Vds> => ({ ask: async (...args) => { asked.push(args); return { data: [{ pace: 1 }] }; }, secret: 'tok', close: async () => {} });
+  const connect = async (): Promise<Vds> => ({ ask: async (...args) => { asked.push(args); return { data: [{ pace: 1 }] }; }, metadata: async () => { asked.push('metadata'); return { data: [{ fieldCaption: 'place', fieldRole: 'MEASURE' }] }; }, secret: 'tok', close: async () => {} });
   return { to, said, asked, go: (...args: string[]) => main(['--run', 'r1', ...args], { root, say: (m) => said.push(m), connect }) };
 }
 
@@ -117,6 +118,16 @@ test("the marathon's loop-3 bug fails locally, on Hyper, without asking Tableau"
   assert.equal(await bad.go(), 3);
   assert.match(bad.said[0], /"6 runners"/);
   assert.deepEqual([good.asked, bad.asked], [[], []]);
+});
+
+test('a number on the first screen that is no Fact fails, once the run has a facts.json', { skip: noHyper }, async () => {
+  const r = cliRun(RUNNERS(''));
+  const facts = (value: number) => fs.writeFileSync(path.join(r.to, 'facts.json'), JSON.stringify({ facts: [{ id: 'Q1', kind: 'quality', claim: 'Runners', value, unit: 'runners', check: null, caveat: null }] }));
+  facts(6);
+  assert.equal(await r.go(), 0, r.said.join('\n'));
+  facts(5);
+  assert.equal(await r.go(), 3);
+  assert.match(r.said.join('\n'), /numbers_are_facts.*not in facts\.json or data-profile\.md: 6 in "/);
 });
 
 test('a wrong query in queries.json stops it before the app loads', { skip: noHyper }, async () => {
@@ -147,11 +158,57 @@ test('--engine vds asks Tableau every query, and needs --datasource', { skip: no
   assert.equal(r.asked.length, 1);
 });
 
+/** A run whose app uses the harness's own dataLayer.js and draws the "runners" query. */
+function guardedRun(query: object, datasource: object = { name: 'splits data' }) {
+  const r = cliRun(`
+    getData('runners').then((rows) => {
+      document.getElementById('out').textContent = rows.length + ' runners';
+      document.documentElement.dataset.appState = 'ready';
+    }, () => {});`, [{ name: 'runners', ...query }], datasource);
+  const content = contentDir(r.to);
+  install(content);
+  fs.writeFileSync(path.join(content, 'src', 'queries.js'), 'window.DATA_APP_QUERIES = "out of date"');
+  fs.writeFileSync(path.join(content, 'index.html'), `<!doctype html><html data-app-state="loading"><body><p id="out"></p>${['queries', 'dataLayer', 'app'].map((f) => `<script src="src/${f}.js"></script>`).join('')}`);
+  return r;
+}
+
+test('an app on dataLayer.js finds its data source by name, with src/queries.js brought up to date', { skip: noHyper }, async () => {
+  const r = guardedRun({ fields: [{ fieldCaption: 'name' }], expect: { uniqueKey: ['name'], maxRows: 10 } });
+  assert.equal(await r.go(), 0, r.said.join('\n'));
+  assert.match(r.said.at(-1)!, /1 different queries on hyper, 0 sent to Tableau/, "the dry run's answer serves the app's rowLimit of 11");
+});
+
+test("an amount with no function fails when the app runs, on the extract's own columns", { skip: noHyper }, async () => {
+  const fields = ['name', 'mile_number', 'split_time_seconds'].map((fieldCaption) => ({ fieldCaption }));
+  const r = guardedRun({ fields });
+  assert.equal(await r.go(), 3);
+  assert.match(r.said.join('\n'), /Query "runners": "mile_number", "split_time_seconds" has no function/);
+  const declared = guardedRun({ fields }, { name: 'splits data', dimensions: ['mile_number', 'split_time_seconds'] });
+  fs.writeFileSync(path.join(declared.to, 'interactions.json'), '[]'); // 130 rows, not 6 runners
+  assert.equal(await declared.go(), 0, declared.said.join('\n'));
+});
+
+test('datasource.luid in queries.json stands in for --datasource', { skip: noHyper }, async () => {
+  const pace = { fields: [{ fieldCaption: 'pace', calculation: 'SUM([split_time_seconds])/26.2' }], expect: { maxRows: 5 } };
+  const r = guardedRun(pace, { name: 'splits data', luid: LUID });
+  assert.equal(await r.go(), 3); // the stand-in for Tableau answers one row, not six
+  assert.match(r.said.join('\n'), /"1 runners"/);
+  assert.equal(r.asked.length, 1, 'the dry run and the app share one query');
+  await assert.rejects(guardedRun(pace, { name: 'splits data', luid: 'sqlproxy.1' }).go(), /LUID/);
+});
+
+test("--engine vds takes the roles from Tableau, once", { skip: noHyper }, async () => {
+  const r = guardedRun({ fields: [{ fieldCaption: 'place' }] }, { name: 'splits data', luid: LUID });
+  assert.equal(await r.go('--engine', 'vds'), 3);
+  assert.match(r.said.join('\n'), /"place" has no function/);
+  assert.equal(r.asked.filter((a) => a === 'metadata').length, 1);
+});
+
 test('contentDir needs exactly one app', () => {
   assert.throws(() => contentDir(tmpDir()), /found 0/);
 });
 
-test('queryDatasource sends the query with the session token, and throws on a reply without rows', async (t) => {
+test('queryDatasource and readMetadata send the session token, and throw on a reply without a list', async (t) => {
   let seen: any;
   let reply: object = { data: [{ a: 1 }] };
   const server = http.createServer((req, res) => {
@@ -169,6 +226,9 @@ test('queryDatasource sends the query with the session token, and throws on a re
   assert.deepEqual(seen, { url: '/api/v1/vizql-data-service/query-datasource', auth: 'tok', body: { datasource: { datasourceLuid: 'luid' }, query: { fields: [] } } });
   await rest.queryDatasource('luid', { fields: [] }, { disaggregate: true });
   assert.deepEqual((seen as any).body.options, { disaggregate: true });
+  assert.deepEqual(await rest.readMetadata('luid'), { data: [{ a: 1 }] });
+  assert.deepEqual(seen, { url: '/api/v1/vizql-data-service/read-metadata', auth: 'tok', body: { datasource: { datasourceLuid: 'luid' } } });
   reply = { errorCode: '400803' };
+  await assert.rejects(rest.readMetadata('luid'), /no list of fields.*400803/);
   await assert.rejects(rest.queryDatasource('luid', {}), /no rows.*400803/);
 });

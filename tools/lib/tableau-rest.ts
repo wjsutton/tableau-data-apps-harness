@@ -141,6 +141,13 @@ export class TableauRest {
     return j;
   }
 
+  /** A published data source's fields and their roles: the same answer as readMetadataAsync in the app. */
+  async readMetadata(luid: string): Promise<{ data: unknown[] }> {
+    const j: any = await (await this.req('POST', '/api/v1/vizql-data-service/read-metadata', { datasource: { datasourceLuid: luid } })).json();
+    if (!Array.isArray(j?.data)) throw new TableauError(`the metadata has no list of fields: ${JSON.stringify(j).slice(0, 300)}`);
+    return j;
+  }
+
   /** Browser URL for a view on this site, used for screenshots. */
   viewPageUrl(ref: ViewRef): string {
     return `${this.env.server}/t/${encodeURIComponent(this.env.site)}/views/${encodeURIComponent(ref.workbook)}/${encodeURIComponent(ref.sheet)}`;

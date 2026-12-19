@@ -4,12 +4,14 @@ import { CannotTranslate } from './hyper-query.ts';
 import { queryOf, type AppQuery, type Ask } from './queries.ts';
 
 export interface Issue {
-  query: string;
+  query: string; // or the file, when no query is at fault
   problem: string;
   fix: string; // neither ends in a full stop: formatIssues adds them
 }
 
-type Found = Omit<Issue, 'query'>;
+export type Found = Omit<Issue, 'query'>;
+export type Tier = 1 | 2 | 3 | 4;
+export const TIER_NAMES: Record<Tier, string> = { 1: 'static', 2: 'schema', 3: 'dry run', 4: 'reconcile' };
 type Row = Record<string, unknown>;
 const MAX_LINES = 10;
 
@@ -23,8 +25,11 @@ export async function dryRun(queries: AppQuery[], ask: Ask): Promise<Issue[]> {
   return issues;
 }
 
+/** The first line of an error, without its full stop: the rest may be a stack trace. */
+export const reasonOf = (err: Error) => err.message.split('\n')[0].trim().replace(/\.$/, '');
+
 function refusal(err: Error): Found {
-  const reason = err.message.split('\n')[0].trim().replace(/\.$/, '');
+  const reason = reasonOf(err);
   // The query may be fine: the caller had nowhere else to ask.
   if (err instanceof CannotTranslate) return { problem: reason, fix: 'Check it against Tableau: run local-app.ts with --datasource <LUID>' };
   return { problem: `the query is refused: ${reason}`, fix: 'Correct what the message names' };
@@ -81,11 +86,13 @@ function repeats(rows: Row[], key: string[]): string | undefined {
 
 const list = (names: string[], join = ', ') => names.map((n) => `"${n}"`).join(join);
 
-export function formatIssues(issues: Issue[], tier: 3): string {
+/** What the builder reads when a tier of the Data Gate fails (PRD D9). */
+export function formatIssues(issues: Issue[], tier: Tier): string {
   return [
-    `FAIL tier=${tier} (dry run): ${issues.length} issue${issues.length === 1 ? '' : 's'}`,
+    `FAIL tier=${tier} (${TIER_NAMES[tier]}): ${issues.length} issue${issues.length === 1 ? '' : 's'}`,
     ...issues.slice(0, MAX_LINES).map((i) => `- ${i.query}: ${i.problem}. ${i.fix}.`),
     ...(issues.length > MAX_LINES ? [`...and ${issues.length - MAX_LINES} more`] : []),
-    'Fix queries.json and save. Chart work waits until this passes.',
+    // Only tier 1 looks at other files.
+    `Fix ${tier === 1 ? 'the files named' : 'queries.json'} and save. Chart work waits until this passes.`,
   ].join('\n');
 }

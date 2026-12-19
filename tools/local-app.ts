@@ -1,56 +1,55 @@
 // Try the app in app/ before publishing: the real code on the run's own data, no Tableau page around it.
 //   npx tsx tools/local-app.ts --run <run-id> [--filters <file>] [--datasource <LUID>] [--engine hyper|vds] [--width 1600] [--height 1000]
 // Stands in for Tableau's Extensions API and answers every queryAsync from the published extract, in a local Hyper, which
-// costs no VDS quota. --datasource lets it ask Tableau the queries Hyper can't translate; --engine vds asks Tableau them all.
-// First dry-runs queries.json, if the app has one, and stops if a query is wrong (Data Gate tier 3). Always runs the run's
-// interactions.json; --filters adds the builder's own file in the same format. Writes full.png and one image per entry to
-// runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
+// costs no VDS quota. A query Hyper can't translate goes to the data source in queries.json, or --datasource; --engine vds
+// sends Tableau them all. If the app has a queries.json, it first brings src/queries.js up to date, then dry-runs every query
+// and stops if one is wrong (Data Gate tier 3). Always runs the run's interactions.json; --filters adds the builder's own file
+// in the same format. In a run with a facts.json, a number stated on the first screen that is in neither it nor
+// data-profile.md fails. Writes full.png and one image per entry to runs/<id>/tmp/local/. It can't show speed, or problems that
+// only happen inside Tableau.
 // Exit codes: 0 ok; 1 error; 3 a check failed (images are still written, unless the dry run stopped it).
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright';
-import { recordErrors, type CheckResult } from './lib/checks.ts';
+import { syncQueries } from './data-layer.ts';
+import { numbersAreFacts, recordErrors, type CheckResult } from './lib/checks.ts';
+import { contentDir } from './lib/content-dir.ts';
 import { dryRun, formatIssues } from './lib/dry-run.ts';
 import { fail, RUN_ID_RE, waitForData } from './lib/embed-session.ts';
-import { CannotTranslate, findExtract, HyperEngine } from './lib/hyper-query.ts';
+import { readFacts, type Fact } from './lib/facts.ts';
+import { openVds } from './lib/gate/source.ts';
+import { CannotTranslate, findExtract, HyperEngine, isNumberType, type HyperTable } from './lib/hyper-query.ts';
 import { PHONE } from './lib/phone.ts';
-import type { Ask } from './lib/queries.ts';
+import type { Ask, Options, QueriesFile } from './lib/queries.ts';
 import { scrub } from './lib/secrets.ts';
-import { readTableauEnv, TableauRest } from './lib/tableau-rest.ts';
 import { recordVds } from './lib/vds-log.ts';
 import { readFiltersFile, runSteps, shotHeight } from './screenshot.ts';
-import { dotEnvSettings } from './with-env.mjs';
+
+export { contentDir };
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
 // A string, so tsx leaves it alone. Locked, so Tableau's own library can't replace it if the app inlines it.
-const FAKE_API = `(() => {
-  const ds = { id: 'local', name: 'local', queryAsync: async (query, options) => {
-    const r = await __query(query, options);
+// The id looks like Tableau's, which is not the LUID.
+const fakeApi = (sourceName: string) => `(() => {
+  const answer = async (reply) => {
+    const r = await reply;
     if (r.error) throw new Error(r.error);
     return r;
-  } };
+  };
+  const ds = {
+    id: 'sqlproxy.local',
+    name: ${JSON.stringify(sourceName)},
+    queryAsync: (query, options) => answer(__query(query, options)),
+    readMetadataAsync: () => answer(__metadata()),
+  };
   const sources = async () => [ds];
   const worksheet = { name: 'local', getDataSourcesAsync: sources };
   const extensions = { initializeAsync: async () => {}, workbook: { getAllDataSourcesAsync: sources }, worksheetContent: { worksheet } };
   Object.defineProperty(window, 'tableau', { get: () => ({ extensions }), set: () => {} });
 })()`;
-
-/** The folder holding the app's index.html: app/<App Name>/Packages/<id>/content. */
-export function contentDir(runDir: string): string {
-  // fs.globSync needs Node 22; the harness supports 20.12, so walk the folders.
-  const dirs = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : []);
-  const found: string[] = [];
-  for (const app of dirs(path.join(runDir, 'app')))
-    for (const pkg of dirs(path.join(runDir, 'app', app, 'Packages'))) {
-      const index = path.join('app', app, 'Packages', pkg, 'content', 'index.html');
-      if (fs.existsSync(path.join(runDir, index))) found.push(index);
-    }
-  if (found.length !== 1) fail(`expected one app/<App Name>/Packages/<id>/content/index.html in the run folder, found ${found.length}`);
-  return path.dirname(path.join(runDir, found[0]));
-}
 
 /** The plain load, the run's own interactions.json if the coordinator has written it, then the builder's --filters file. */
 export function localShots(runDir: string, filters?: string): ReturnType<typeof readFiltersFile> {
@@ -70,6 +69,10 @@ export interface LocalOptions {
   content: string;
   shots: ReturnType<typeof readFiltersFile>;
   query: (query: unknown, options?: unknown) => Promise<unknown>; // both arguments of queryAsync
+  metadata?: () => Promise<unknown>; // answers readMetadataAsync
+  sourceName?: string;
+  facts?: Fact[] | null; // with these, every number the first screen states must be one of them, or in profileText
+  profileText?: string;
   outDir: string;
   width?: number;
   height?: number;
@@ -78,7 +81,7 @@ export interface LocalOptions {
 }
 
 /** Load the app afresh for each shot, do its steps and checks, and save an image. */
-export async function tryApp({ browser, content, shots, query, outDir, width = 1600, height = 1000, settleMs = 500, timeoutMs = 60_000 }: LocalOptions): Promise<{ file: string; checks: CheckResult[] }[]> {
+export async function tryApp({ browser, content, shots, query, metadata = async () => ({ data: [] }), sourceName = 'local', facts, profileText = '', outDir, width = 1600, height = 1000, settleMs = 500, timeoutMs = 60_000 }: LocalOptions): Promise<{ file: string; checks: CheckResult[] }[]> {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
   const root = path.resolve(content);
@@ -90,16 +93,18 @@ export async function tryApp({ browser, content, shots, query, outDir, width = 1
       page.setDefaultTimeout(timeoutMs);
       const errorsIn = await recordErrors(page);
       const refused: string[] = [];
-      await page.exposeFunction('__query', async (q: unknown, options?: unknown) => {
+      const expose = (name: string, what: string, answer: (...args: any[]) => Promise<unknown>) => page.exposeFunction(name, async (...args: unknown[]) => {
         try {
-          return await query(q, options);
+          return await answer(...args);
         } catch (err) {
           const error = (err as Error).message;
-          refused.push(`query refused: ${error}`);
+          refused.push(`${what} refused: ${error}`);
           return { error };
         }
       });
-      await page.addInitScript(FAKE_API);
+      await expose('__query', 'query', query);
+      await expose('__metadata', 'metadata', metadata);
+      await page.addInitScript(fakeApi(sourceName));
       await page.route('http://app.local/**', (r) => {
         const rel = decodeURIComponent(new URL(r.request().url()).pathname);
         const file = path.join(root, rel);
@@ -114,6 +119,7 @@ export async function tryApp({ browser, content, shots, query, outDir, width = 1
       try {
         await waitForData(app, timeoutMs);
         checks.push(...await runSteps(app, shot, timeoutMs, settleMs));
+        if (facts && shot.name === 'full') checks.push(await numbersAreFacts(app, facts, profileText));
       } catch (err) {
         checks.push({ check: { loads_and_runs: true }, ok: false, found: (err as Error).message });
       }
@@ -129,19 +135,12 @@ export async function tryApp({ browser, content, shots, query, outDir, width = 1
   return results;
 }
 
-/** Live answers from the published data source, for --engine vds and for queries Hyper can't translate. */
-async function openVds(luid: string): Promise<Vds> {
-  Object.assign(process.env, dotEnvSettings());
-  const rest = new TableauRest(readTableauEnv());
-  await rest.signIn();
-  return { ask: (q, options) => rest.queryDatasource(luid, q, options) as ReturnType<Ask>, secret: rest.token ?? '', close: () => rest.signOut() };
-}
+/** The extract's columns as readMetadataAsync gives them, with only the keys dataLayer.js reads. Tableau calls every number a measure. */
+const hyperMetadata = ({ columns }: HyperTable) => ({
+  data: columns.map((c) => ({ fieldCaption: c.name, fieldRole: isNumberType(c.type) ? 'MEASURE' : 'DIMENSION' })),
+});
 
-export interface Vds {
-  ask: Ask;
-  secret: string;
-  close: () => Promise<void>;
-}
+export type Vds = Awaited<ReturnType<typeof openVds>>;
 
 export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log as (m: string) => void, connect = openVds } = {}): Promise<number> {
   const { values: a } = parseArgs({
@@ -150,37 +149,50 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   });
   if (!a.run || !RUN_ID_RE.test(a.run)) fail('--run <run-id> is required');
   if (a.engine !== 'hyper' && a.engine !== 'vds') fail('--engine is hyper or vds');
-  if (a.datasource ? !/^[0-9a-f-]{36}$/i.test(a.datasource) : a.engine === 'vds') fail('--datasource needs the LUID of the published data source (data-profile.md)');
   const runDir = path.join(root, 'runs', a.run);
   const content = contentDir(runDir);
+  const queriesFile = path.join(content, 'queries.json');
+  const app: QueriesFile | null = fs.existsSync(queriesFile) ? JSON.parse(fs.readFileSync(queriesFile, 'utf8')) : null;
+  const luid = a.datasource ?? app?.datasource?.luid;
+  if (luid ? !/^[0-9a-f-]{36}$/i.test(luid) : a.engine === 'vds') fail('--datasource needs the LUID of the published data source (data-profile.md), or set datasource.luid in queries.json');
   const shots = localShots(runDir, a.filters);
+  const facts = readFacts(runDir);
+  const profile = path.join(runDir, 'data-profile.md');
+  const profileText = fs.existsSync(profile) ? fs.readFileSync(profile, 'utf8') : '';
 
   let vds: Promise<Vds> | undefined; // sign in only if a query needs Tableau
+  const tableau = () => (vds ??= connect(luid!));
   let live = 0;
   const askTableau: Ask = async (q, options) => {
-    const { ask } = await (vds ??= connect(a.datasource!));
+    const { ask } = await tableau();
     live++;
     return ask(q, options);
   };
   const hyper = a.engine === 'hyper' ? await HyperEngine.open(findExtract(runDir)) : null;
   const askHyper: Ask = (q, options) => hyper!.query(q, options).catch((err: Error) => {
-    if (!(err instanceof CannotTranslate) || !a.datasource) throw err;
+    if (!(err instanceof CannotTranslate) || !luid) throw err;
     say(`${err.message}; asked Tableau instead`);
     return askTableau(q, options);
   });
   const answers = new Map<string, ReturnType<Ask>>(); // every shot reloads the app, so ask once per query
-  const query: Ask = (q, options) => {
-    const key = JSON.stringify([q, options]);
+  const query: Ask = async (q, options) => {
+    const { rowLimit, ...rest } = (options ?? {}) as Options;
+    // dataLayer.js adds a rowLimit where there is a maxRows. The dry run already got the whole answer, so don't ask twice.
+    const whole = answers.get(JSON.stringify([q, rest]));
+    if (whole && rowLimit !== undefined) return { data: (await whole).data.slice(0, rowLimit) };
+    const key = JSON.stringify([q, options ?? {}]);
     if (!answers.has(key)) answers.set(key, (hyper ? askHyper : askTableau)(q, options));
     return answers.get(key)!;
   };
+  let roles: Promise<unknown> | undefined;
+  const metadata = () => (roles ??= hyper ? Promise.resolve(hyperMetadata(hyper.table)) : tableau().then((t) => t.metadata()));
   const clean = async (m: string) => scrub(m, [(await vds?.catch(() => undefined))?.secret ?? '']);
 
   let browser: Browser | undefined;
   try {
-    const queriesFile = path.join(content, 'queries.json');
-    if (fs.existsSync(queriesFile)) {
-      const issues = await dryRun(JSON.parse(fs.readFileSync(queriesFile, 'utf8')).queries, query);
+    if (app) {
+      syncQueries(content);
+      const issues = await dryRun(app.queries, query);
       if (issues.length) {
         say(await clean(formatIssues(issues, 3)));
         return 3;
@@ -188,7 +200,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     }
     browser = await chromium.launch();
     const outDir = path.join(runDir, 'tmp', 'local');
-    const results = await tryApp({ browser, content, shots, query, outDir, width: Number(a.width), height: Number(a.height) });
+    const results = await tryApp({ browser, content, shots, query, metadata, sourceName: app?.datasource?.name, facts, profileText, outDir, width: Number(a.width), height: Number(a.height) });
     const checks = results.flatMap((r) => r.checks.map((c) => ({ ...c, file: r.file })));
     const failed = checks.filter((c) => !c.ok);
     for (const c of failed) say(await clean(`failed in ${c.file}: ${JSON.stringify(c.check)}, found ${c.found}`));

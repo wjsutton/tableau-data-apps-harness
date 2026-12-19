@@ -115,6 +115,13 @@ test('formatIssues prints 10 issues and counts the rest', () => {
   assert.equal(text(12)[11], '...and 2 more');
 });
 
+test('formatIssues names the tier, and tier 1 can be about any file', () => {
+  const text = (tier: 1 | 2 | 4) => formatIssues([{ query: 'src/app.js', problem: 'p', fix: 'f' }], tier).split('\n');
+  assert.deepEqual([text(1)[0], text(2)[0], text(4)[0]], ['FAIL tier=1 (static): 1 issue', 'FAIL tier=2 (schema): 1 issue', 'FAIL tier=4 (reconcile): 1 issue']);
+  assert.match(text(1)[2], /^Fix the files named and save\./);
+  assert.match(text(4)[2], /^Fix queries\.json and save\./);
+});
+
 const noHyper = spawnSync('python3', ['-c', 'import tableauhyperapi']).status !== 0 && 'python3 cannot import tableauhyperapi';
 
 test('on real data in Hyper, disaggregate:true fails and removing it passes', { skip: noHyper }, async () => {
