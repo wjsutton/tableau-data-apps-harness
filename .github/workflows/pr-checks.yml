@@ -27,6 +27,10 @@ jobs:
           node-version: 20
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: pip install tableauhyperapi==0.0.26963 # the Hyper tests are skipped without it
       - name: Validate agents, commands, skills, settings, .mcp.json and harness/config.yaml
         run: node scripts/ci/validate-config.mjs .
       - run: npm run typecheck
