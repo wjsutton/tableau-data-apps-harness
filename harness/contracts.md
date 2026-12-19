@@ -229,7 +229,7 @@ Exit codes: 0 ok; 1 error, reason on stderr; 2 images written but `full.png` sti
 npx tsx tools/local-app.ts --run <run-id> --datasource <LUID> [--filters <file>] [--width 1600] [--height 1000]
 ```
 
-For the Builder, before it publishes. Runs the code in `app/` in a headless browser with a stand-in for the Extensions API (`initializeAsync`, `workbook.getAllDataSourcesAsync`, `worksheetContent.worksheet.getDataSourcesAsync`, `queryAsync`) and sends each query to the published data source, so the data is real and a query Tableau refuses is a failed check. `--filters` is the format above. Replaces `runs/<id>/tmp/local/` with `full.png` and one image per entry. It says nothing about speed or about problems that only happen inside Tableau, so it doesn't replace the screenshot run. Exit 0 ok; 1 error; 3 a check failed.
+For the Builder, before it publishes. Runs the code in `app/` in a headless browser with a stand-in for the Extensions API (`initializeAsync`, `workbook.getAllDataSourcesAsync`, `worksheetContent.worksheet.getDataSourcesAsync`, `queryAsync`) and sends each query, with its options, to the published data source, so the data is real and a query Tableau refuses is a failed check. `--filters` is the format above. Replaces `runs/<id>/tmp/local/` with `full.png` and one image per entry. It says nothing about speed or about problems that only happen inside Tableau, so it doesn't replace the screenshot run. Exit 0 ok; 1 error; 3 a check failed.
 
 ## Tableau Public workbook
 

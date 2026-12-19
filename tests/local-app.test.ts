@@ -49,6 +49,21 @@ test('a query Tableau refuses is a failed check with the reason, not an empty re
   assert.ok(full.checks.some((c) => !c.ok && /query refused: unknown field "nmae"/.test(c.found)), JSON.stringify(full.checks));
 });
 
+test("queryAsync's options reach the query function, as they reach Tableau", async () => {
+  // The marathon's loop 3: without disaggregate this grouped to 297 rows here, but Tableau returned 7,315.
+  const { runDir, outDir } = run(`
+    tableau.extensions.initializeAsync().then(async () => {
+      const [ds] = await tableau.extensions.workbook.getAllDataSourcesAsync();
+      await ds.queryAsync({ fields: [{ fieldCaption: 'name' }] }, { disaggregate: true });
+      await ds.queryAsync({ fields: [{ fieldCaption: 'name' }] });
+      document.documentElement.dataset.appState = 'ready';
+    });`);
+  const asked: unknown[] = [];
+  const query = async (_q: unknown, options: unknown) => { asked.push(options); return { data: [] }; };
+  await tryApp({ browser, content: contentDir(runDir), shots: [{ name: 'full', steps: [] }], query, outDir, settleMs: 0 });
+  assert.deepEqual(asked, [{ disaggregate: true }, undefined]);
+});
+
 test('contentDir needs exactly one app', () => {
   assert.throws(() => contentDir(tmpDir()), /found 0/);
 });
@@ -69,6 +84,8 @@ test('queryDatasource sends the query with the session token, and throws on a re
   rest.token = 'tok';
   assert.deepEqual(await rest.queryDatasource('luid', { fields: [] }), { data: [{ a: 1 }] });
   assert.deepEqual(seen, { url: '/api/v1/vizql-data-service/query-datasource', auth: 'tok', body: { datasource: { datasourceLuid: 'luid' }, query: { fields: [] } } });
+  await rest.queryDatasource('luid', { fields: [] }, { disaggregate: true });
+  assert.deepEqual((seen as any).body.options, { disaggregate: true });
   reply = { errorCode: '400803' };
   await assert.rejects(rest.queryDatasource('luid', {}), /no rows.*400803/);
 });

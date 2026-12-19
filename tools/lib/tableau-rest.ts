@@ -134,9 +134,9 @@ export class TableauRest {
     return j.user.name;
   }
 
-  /** Query a published data source through VizQL Data Service: the same query shape as queryAsync in the app. */
-  async queryDatasource(luid: string, query: unknown): Promise<{ data: unknown[] }> {
-    const j: any = await (await this.req('POST', '/api/v1/vizql-data-service/query-datasource', { datasource: { datasourceLuid: luid }, query })).json();
+  /** Query a published data source through VizQL Data Service: the same query and options as queryAsync in the app. */
+  async queryDatasource(luid: string, query: unknown, options?: unknown): Promise<{ data: unknown[] }> {
+    const j: any = await (await this.req('POST', '/api/v1/vizql-data-service/query-datasource', { datasource: { datasourceLuid: luid }, query, options })).json();
     if (!Array.isArray(j?.data)) throw new TableauError(`the query returned no rows list: ${JSON.stringify(j).slice(0, 300)}`);
     return j;
   }

@@ -21,8 +21,8 @@ const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javas
 
 // A string, so tsx leaves it alone. Locked, so Tableau's own library can't replace it if the app inlines it.
 const FAKE_API = `(() => {
-  const ds = { id: 'local', name: 'local', queryAsync: async (query) => {
-    const r = await __query(query);
+  const ds = { id: 'local', name: 'local', queryAsync: async (query, options) => {
+    const r = await __query(query, options);
     if (r.error) throw new Error(r.error);
     return r;
   } };
@@ -50,7 +50,7 @@ export interface LocalOptions {
   browser: Browser;
   content: string;
   shots: ReturnType<typeof readFiltersFile>;
-  query: (query: unknown) => Promise<unknown>;
+  query: (query: unknown, options?: unknown) => Promise<unknown>; // both arguments of queryAsync
   outDir: string;
   width?: number;
   height?: number;
@@ -71,9 +71,9 @@ export async function tryApp({ browser, content, shots, query, outDir, width = 1
       page.setDefaultTimeout(timeoutMs);
       const errorsIn = await recordErrors(page);
       const refused: string[] = [];
-      await page.exposeFunction('__query', async (q: unknown) => {
+      await page.exposeFunction('__query', async (q: unknown, options?: unknown) => {
         try {
-          return await query(q);
+          return await query(q, options);
         } catch (err) {
           const error = (err as Error).message;
           refused.push(`query refused: ${error}`);
@@ -123,9 +123,9 @@ async function main(): Promise<number> {
   Object.assign(process.env, dotEnvSettings());
   const rest = new TableauRest(readTableauEnv());
   const answers = new Map<string, Promise<unknown>>(); // every shot reloads the app, so ask Tableau once per query
-  const query = (q: unknown) => {
-    const key = JSON.stringify(q);
-    if (!answers.has(key)) answers.set(key, rest.queryDatasource(a.datasource!, q));
+  const query = (q: unknown, options?: unknown) => {
+    const key = JSON.stringify([q, options]);
+    if (!answers.has(key)) answers.set(key, rest.queryDatasource(a.datasource!, q, options));
     return answers.get(key)!;
   };
   const browser = await chromium.launch();
