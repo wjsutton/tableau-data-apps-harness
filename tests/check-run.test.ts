@@ -109,6 +109,18 @@ test('failed interaction checks are a note, not a problem', () => {
   assert.match(notes[0], /1 of 3 .*failed/);
 });
 
+test('a number on the first screen that is no Fact is a problem, not a note', () => {
+  const r = complete();
+  const numbers = (ok: boolean) => ({ check: { numbers_are_facts: true }, ok, found: ok ? '9 numbers, all known' : 'not in facts.json or data-profile.md: 2708 in "2708 men"' });
+  const final = (ok: boolean) => r.write('screenshots/final/manifest.json', [
+    { ...shot('full.png', '11:00:00', false), checks: [...shot('full.png', undefined, false).checks, numbers(ok)] }, shot('filter-men-only.png', '11:01:00'), shot('filter-phone.png', '11:02:00')]);
+  final(false);
+  fails(r, /states numbers not in facts\.json .*2708/);
+  assert.match(checkRun(r.dir).notes.join(), /^1 of 3 /);
+  final(true);
+  fails(r);
+});
+
 test('run.json: missing, missing fields, wrong status', () => {
   const r = complete();
   const { loops, ...rest } = RUN;
@@ -134,6 +146,19 @@ test('a skipped run needs only run.json and its sessions', () => {
   fails(r);
   r.write('run.json', { ...RUN, status: 'skipped' });
   fails(r, /run\.json has no skip_reason/);
+});
+
+test('a blocked run needs its phases, sessions and handover, but nothing published', () => {
+  const r = complete();
+  const nothing = { best_loop: null, published_url: null, published_at: null, vizcritique_version: null };
+  r.write('run.json', { ...RUN, ...nothing, status: 'blocked', skip_reason: 'the Data Gate never passed' });
+  for (const f of ['screenshots', 'x.twbx', 'handover-check.md']) r.rm(f);
+  fails(r);
+  r.write('run.json', { ...RUN, ...nothing, status: 'blocked' });
+  r.rm('handover.md');
+  r.rm('phases.log');
+  r.rm('stats.json');
+  fails(r, /not counted/, /run\.json has no skip_reason/, /phases\.log is missing/, /handover\.md is missing/);
 });
 
 test('the CLI exits 0 or 1 and prints one line per problem', () => {

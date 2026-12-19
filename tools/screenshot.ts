@@ -23,8 +23,10 @@
 //    {"name": "pin", "steps": [{"click": "Heatmap"}, {"expect": [{"text": "Clear"}]}, {"key": "Escape"}],
 //     "expect": [{"no_text": "Clear"}]}]
 // Checks: text, no_text, announced (aria-live), pressed, not_pressed, focused, in_view (on the screen without
-// scrolling; the entry is shot at most 1000 high, so a --height that fits the whole app can't pass it). An error in the app's own frame is a
-// failed check too. A phone shot is the whole app if it can be captured without changing the layout, otherwise one
+// scrolling; the entry is shot at most 1000 high, so a --height that fits the whole app can't pass it), and
+// {"number": 7748, "unit": "seconds"} in any usual form. An error in the app's own frame is a failed check too, and
+// so, in a run with a facts.json, is a number stated on the first screen of full that is in neither it nor
+// data-profile.md. A phone shot is the whole app if it can be captured without changing the layout, otherwise one
 // image per screen (-screen-2, -screen-3 ...); phone layout problems are warnings.
 // Exit codes: 0 ok; 1 error (reason on stderr); 2 images written but the full screenshot still looks blank;
 // 3 images written but a check failed.
@@ -35,8 +37,9 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import type { Frame } from 'playwright';
 import { checkPng, type BlankCheck } from './lib/blank-check.ts';
-import { isCheck, recordErrors, runCheck, type Check, type CheckResult } from './lib/checks.ts';
+import { isCheck, numbersAreFacts, recordErrors, runCheck, type Check, type CheckResult } from './lib/checks.ts';
 import { fail, openApp, openEmbedSession, RUN_ID_RE, runStep, waitForData, type Step } from './lib/embed-session.ts';
+import { readFacts } from './lib/facts.ts';
 import { ariaTree, capturePhone, layoutWarnings, PHONE } from './lib/phone.ts';
 import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
@@ -109,7 +112,7 @@ export function readFiltersFile(p: string): Shot[] {
       fail(`--filters entry ${i} needs a "name" and "steps" (or a "device" or "expect"); each step is {"select"|"fill": <control>, "value": "..."}, {"click"|"tap"|"hover": <control>, "at": [x, y]} with x and y from 0 to 1, {"key": "Enter"} or {"expect": [<check>]}`);
     if (e.device !== undefined && e.device !== 'phone') fail(`--filters entry ${i} (${e.name}): "device" can only be "phone"`);
     if (e.expect !== undefined && !isExpect(e.expect))
-      fail(`--filters entry ${i} (${e.name}): "expect" must be a list of {"text"|"no_text"|"announced"|"pressed"|"not_pressed"|"focused"|"in_view": "..."}`);
+      fail(`--filters entry ${i} (${e.name}): "expect" must be a list of {"text"|"no_text"|"announced"|"pressed"|"not_pressed"|"focused"|"in_view": "..."} or {"number": 7748, "unit": "seconds"}`);
     if (!e.device && steps.some((s: object) => 'tap' in s)) fail(`--filters entry ${i} (${e.name}): "tap" needs a touch screen; add "device": "phone", or use "click"`);
     let name = `filter-${slug(String(e.name))}`;
     while (seen.has(name)) name += '-x';
@@ -179,6 +182,10 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   const outDir = path.join(runDir, 'screenshots', loopDir);
   const shots: Shot[] = [{ name: 'full', steps: [] }, ...(a.filters ? readFiltersFile(a.filters) : [])];
 
+  const facts = readFacts(runDir); // before signing in, so a broken file stops here
+  const profile = path.join(runDir, 'data-profile.md');
+  const profileText = fs.existsSync(profile) ? fs.readFileSync(profile, 'utf8') : '';
+
   watchSleep((m) => say(`warning: ${m}`)); // stops on exit
   const session = await openEmbedSession({ viewUrl: a['view-url'], secrets, say, debug });
   const manifest: ManifestEntry[] = [];
@@ -210,6 +217,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       // Some apps close a tooltip after a few seconds, so don't wait long after the step that opened it.
       if (last) await page.waitForTimeout('tap' in last || 'hover' in last ? Math.min(settleMs, 1_000) : settleMs);
 
+      if (facts && shot.name === 'full') checks.push(await numbersAreFacts(app, facts, profileText));
       // Read everything before capturePhone, which can resize and scroll the app.
       const aria = shot.device || shot.name === 'full' ? await ariaTree(app) : null;
       const layout = shot.device ? await layoutWarnings(app, PHONE.viewport.width) : null;

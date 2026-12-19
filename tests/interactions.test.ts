@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { chromium, type Browser, type Frame, type Page } from 'playwright';
-import { recordErrors, runCheck, type Check } from '../tools/lib/checks.ts';
+import { numbersAreFacts, recordErrors, runCheck, type Check } from '../tools/lib/checks.ts';
 import { runStep } from '../tools/lib/embed-session.ts';
+import type { Fact } from '../tools/lib/facts.ts';
 import { ariaTree, capturePhone, layoutWarnings, PHONE } from '../tools/lib/phone.ts';
 import { readFiltersFile, runSteps, shotHeight } from '../tools/screenshot.ts';
 import { tmpDir } from './helpers.ts';
@@ -37,6 +38,9 @@ test('filters.json: device, tap, hover, key and expect', () => {
   assert.throws(() => read({ name: 'd' }), /steps/);
   assert.throws(() => read({ name: 'd', expect: [{ txt: 'a' }] }), /expect.*in_view/);
   assert.throws(() => read({ name: 'd', expect: [] }), /expect/);
+  assert.equal(read({ name: 'n', expect: [{ number: 7748, unit: 'seconds' }, { number: 0 }, { number: 1, unit: null }] }).length, 1);
+  for (const bad of [{ number: '7748' }, { number: 1, unit: 2 }, { unit: 'seconds' }, { number: 1, text: 'a' }])
+    assert.throws(() => read({ name: 'd', expect: [bad] }), /"number": 7748, "unit": "seconds"/, JSON.stringify(bad));
   assert.throws(() => read({ name: 'd', steps: [{ expect: [{ text: 'a', pressed: 'b' }] }] }), /steps/);
 });
 
@@ -58,6 +62,58 @@ test('text checks see what a sighted user sees', async () => {
   assert.ok(await ok(app, { announced: 'row 4' }));
   assert.ok(!(await ok(app, { announced: 'One' })));
   assert.match((await runCheck(app, { text: 'Mile 26' }, 0)).found, /closest text: "Mile 20/);
+});
+
+test('number checks take any usual form, and say what was closest', async () => {
+  const { app } = await open(`<p>Won in <b>2:09</b>:08, <b>12</b><small>%</small> faster</p><p><span>Men</span><span style="margin-left:6px">111</span></p>
+    <svg width="200" height="40"><text x="5" y="20">4:56</text></svg><div hidden>186 women</div>`);
+  for (const check of [{ number: 7748, unit: 'seconds' }, { number: 0.12, unit: '%' }, { number: 111, unit: 'runners' }, { number: 296, unit: 'seconds' }]) {
+    const r = await runCheck(app, check, 0);
+    assert.ok(r.ok, r.found);
+  }
+  const wrong = await runCheck(app, { number: 7749, unit: 'seconds' }, 0);
+  assert.deepEqual([wrong.ok, wrong.found], [false, 'closest number: 2:09:08 in "Won in 2:09:08, 12% faster Men 111"']);
+  assert.ok(!(await ok(app, { number: 186 })), 'hidden');
+  assert.match((await runCheck((await open('<p>None</p>')).app, { number: 1 }, 0)).found, /no numbers on screen/);
+});
+
+const fact = (claim: string, value: number | string, unit: string | null = null, caveat: string | null = null): Fact => ({ id: 'F1', kind: 'insight', claim, value, unit, check: null, caveat });
+const FACTS = [fact('Meb Keflezighi won', 7748, 'seconds'), fact('26 of 111 men did not finish', 0.234, '%'), fact('34 of 186 women did not finish', 34, 'runners', 'The last split is 0.2 miles'), fact('The race was on', '2012-01-14')];
+const PROFILE = '# Profile\n\n297 runners over 26.2 miles.\n\n1. **Of 237 finishers**, 10 ran miles 14–26 faster than miles 1–13; 227 ran slower.\n5. More\n';
+
+test('numbers on the first screen: the marathon app\'s wrong headline is caught, though its footer is right', async () => {
+  const page = (counts: string) => open(`<h1>2012 Olympic Marathon Trials</h1>
+    <p>Of the 237 runners who completed all 26.2 miles, only 10 ran miles 14–26 faster than miles 1–13 — 227 slowed down. (${counts})</p>
+    <p>Won in 2:09:08. 23% of men stopped. The last 0.2 miles count.</p><footer>297 runners (111 men, 186 women)</footer>`);
+  const right = await numbersAreFacts((await page('111 men and 186 women started; 26 men and 34 women did not finish.')).app, FACTS, PROFILE);
+  assert.deepEqual(right, { check: { numbers_are_facts: true }, ok: true, found: '19 numbers, all known' });
+  const { app } = await page('2708 men and 4607 women started; 413 men and 503 women did not finish.');
+  assert.ok(await ok(app, { text: '111 men' }), 'the check that missed it');
+  const wrong = await numbersAreFacts(app, FACTS, PROFILE);
+  assert.equal(wrong.ok, false);
+  assert.deepEqual(wrong.found.match(/\d+ in "/g), ['2708 in "', '4607 in "', '413 in "', '503 in "']);
+  assert.match(wrong.found, /slowed down\. \(2708 men and 4607 women/);
+});
+
+test('numbers in charts, tables, controls, axes and below the first screen are not statements', async () => {
+  const { app } = await open(`<svg width="200" height="40"><text x="5" y="20">901</text></svg><table><tr><td>902</td></tr></table>
+    <div role="grid">903</div><div role="img" aria-label="x">904</div><div role="listbox"><div role="option">905</div></div>
+    <select><option>906</option></select><input value="907"><code>908</code><div class="x-axis"><span>909</span></div>
+    <div class="chart-legend">910</div><div id="yAxis">911</div><span class="axis-label">912</span><div hidden>913</div>
+    <p>Covid-19 and 3D</p><div style="height:3000px"></div><p>914 below</p>`);
+  assert.deepEqual(await numbersAreFacts(app, [], ''), { check: { numbers_are_facts: true }, ok: true, found: '0 numbers, all known' });
+  // screenshot.ts often sizes the capture to the whole app. The first screen must not grow with it.
+  const tall = await open('<div style="height:1500px"></div><p>917 below</p>', { viewport: { width: 1600, height: 3000 } });
+  assert.ok((await numbersAreFacts(tall.app, [], '')).ok);
+  const note = await open('<p class="axis-note">Axis starts at 915</p><button>Show 916</button>');
+  assert.deepEqual((await numbersAreFacts(note.app, [], '')).found.match(/\d+ in/g), ['915 in', '916 in']);
+});
+
+test('at most 10 unknown numbers are listed, and a numbered list in the profile proves nothing', async () => {
+  const { app } = await open(`<p>${Array.from({ length: 12 }, (_, i) => `${301 + i} things`).join(', ')}</p><p>5 races</p>`);
+  const r = await numbersAreFacts(app, [], PROFILE);
+  assert.equal(r.found.match(/ in "/g)!.length, 10);
+  assert.match(r.found, /and 3 more$/);
 });
 
 test('pressed, focused and key', async () => {

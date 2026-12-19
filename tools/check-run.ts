@@ -39,12 +39,13 @@ export function checkRun(runDir: string): { problems: string[]; notes: string[] 
 
   const run = readJson(at('run.json'));
   const skipped = run?.status === 'skipped';
+  const blocked = run?.status === 'blocked'; // no loop ever passed the Gates, so nothing was published
   if (!run) problems.push('run.json is missing or not valid JSON');
   else {
-    const needValue = [...ALWAYS, ...(skipped ? ['skip_reason'] : PUBLISHED)];
+    const needValue = [...ALWAYS, ...(skipped || blocked ? ['skip_reason'] : PUBLISHED)];
     const missing = [...ALWAYS, 'skip_reason', ...PUBLISHED].filter((f) => (needValue.includes(f) ? run[f] == null : !(f in run)));
     if (missing.length) problems.push(`run.json has no ${missing.join(', ')}`);
-    if (run.status != null && !skipped && run.status !== 'published') problems.push(`run.json status is "${run.status}", not published or skipped`);
+    if (run.status != null && !skipped && !blocked && run.status !== 'published') problems.push(`run.json status is "${run.status}", not published, blocked or skipped`);
   }
   if (skipped) return { problems, notes };
 
@@ -56,7 +57,8 @@ export function checkRun(runDir: string): { problems: string[]; notes: string[] 
     if (p.open) problems.push(`phases.log: ${name} has a START but no END`);
     else if (seconds < SHORTEST_PHASE_S) problems.push(`phases.log: ${name} took ${seconds} s, so START was not written before the work`);
   }
-  for (const f of ['handover.md', 'handover-check.md']) if (!fs.existsSync(at(f))) problems.push(`${f} is missing`);
+  for (const f of blocked ? ['handover.md'] : ['handover.md', 'handover-check.md']) if (!fs.existsSync(at(f))) problems.push(`${f} is missing`);
+  if (blocked) return { problems, notes };
 
   const final = readJson(at('screenshots', 'final', 'manifest.json'));
   if (!Array.isArray(final)) problems.push('screenshots/final/manifest.json is missing or not valid: take the final screenshots');
@@ -80,7 +82,10 @@ export function checkRun(runDir: string): { problems: string[]; notes: string[] 
     const old = final.filter((e) => !(Date.parse(e.taken_at) > latest)).map((e) => e.file);
     if (old.length) problems.push(`final screenshots not taken after the loops' (copied, or no taken_at): ${old.join(', ')}`);
 
-    const checks = final.flatMap((e) => e.checks ?? []);
+    const all: any[] = final.flatMap((e) => e.checks ?? []);
+    const isNumbers = (c: any) => c.check?.numbers_are_facts === true;
+    for (const c of all.filter((c) => isNumbers(c) && !c.ok)) problems.push(`the published app states numbers ${c.found}`);
+    const checks = all.filter((c) => !isNumbers(c));
     const failed = checks.filter((c) => !c.ok).length;
     if (failed) notes.push(`${failed} of ${checks.length} final interaction checks failed`);
   }

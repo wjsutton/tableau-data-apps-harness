@@ -23,6 +23,8 @@ runs/<run-id>/
   handover-check.md         # a Critic's check of every claim in handover.md
   performance.json          # latest timings; performance-01.json ... one per loop, performance-final.json after a republish
   vds-queries.jsonl         # live queries each tool run made (stats.json, vds_queries)
+  facts.json                # Facts about the dataset (facts.json)
+  gates/                    # Gate reports, one per attempt, and log.md (Data Gate)
   logs/                     # copied Claude transcripts (*.jsonl)
   sessions.txt              # Claude session IDs of this build, one per line (Run tools)
   phases.log                # phase times (Run tools)
@@ -55,7 +57,7 @@ npx tsx tools/check-run.ts --run <run-id>
 
 - `start` makes the run folder, writes `runs/.current` and prints `started_at`. It refuses a run ID that exists. The other `run.ts` commands act on the run in `runs/.current`.
 - `phase` adds a line with the current time to `phases.log`. `NN` is two digits; `00` is valid. `start` and `phase` add `CLAUDE_CODE_SESSION_ID` to `sessions.txt` if it isn't there yet.
-- `seed` copies an earlier run's `style-guide.md` and `app/` into this run, and its `app/` and `.twbx` into `tmp/loop-00/` (iterate route).
+- `seed` copies an earlier run's `style-guide.md`, `app/` and `data/*.tdsx` into this run, and its `app/` and `.twbx` into `tmp/loop-00/` (iterate route). The Data Gate checks against that `.tdsx`.
 - `save-loop` replaces `tmp/loop-NN/app/` with a copy of `app/`, and leaves the `.twbx` there alone.
 - `finalise` copies the one `.twbx` in `tmp/loop-NN/` to the run folder and replaces `app/` with `tmp/loop-NN/app/`.
 - `finish` deletes `runs/.current`.
@@ -65,9 +67,10 @@ Each exits 1 with a one-line reason, changing nothing, if its sources are missin
 `check-run.ts` runs after save-stats and before the commit. It prints one line per problem and exits 1, or `run record is complete` and exits 0. It checks that:
 
 - `sessions.txt` lists at least one session, and each has `logs/<id>.jsonl` and is in `stats.json` `sessions`. If one isn't, run `npx tsx tools/stats/save-stats.ts --run <run-id> --transcript <its .jsonl>`;
-- `run.json` has every field below, `models` included. A published run may have null only in `skip_reason` and `harness_version.tag`; a skipped run needs `skip_reason`, and may have null in the fields about the build;
-- for a published run, every phase in `phases.log` has a START and an END at least 5 s apart;
-- for a published run, `handover.md`, `handover-check.md`, the `.twbx` and `app/` exist, and `screenshots/final/manifest.json` covers `full` and every entry of `interactions.json`, all taken after every loop's screenshots, so copies are caught.
+- `run.json` has every field below, `models` included. A published run may have null only in `skip_reason` and `harness_version.tag`; a skipped or blocked run needs `skip_reason`, and may have null in the fields about publishing;
+- for a published or blocked run, every phase in `phases.log` has a START and an END at least 5 s apart;
+- for a published run, `handover.md`, `handover-check.md`, the `.twbx` and `app/` exist, and `screenshots/final/manifest.json` covers `full` and every entry of `interactions.json`, all taken after every loop's screenshots, so copies are caught;
+- for a published run, the final `full` image states no number that is missing from `facts.json` and `data-profile.md` (facts.json). A blocked run needs only `handover.md`.
 
 Failed interaction checks in the final manifest are printed as a `note:` and don't fail it.
 
@@ -75,7 +78,7 @@ Failed interaction checks in the final manifest are printed as a `note:` and don
 
 - File: `inbox/index.md`. Markdown table; columns in this order:
   `ID | Week | Type | Source | Brief | Topic check | Status | Run ID | Published URL | Posted | Notes`
-- Statuses: `queued` → `building` → `published` → `posted` → `reviewed`, or `skipped` (reason in Notes). This supersedes PRD §6.1's `retro-due`/`done`.
+- Statuses: `queued` → `building` → `published` → `posted` → `reviewed`, or `skipped` (reason in Notes), or `blocked` (built, but no loop passed the Gates, so nothing was published; what still fails in Notes). This supersedes PRD §6.1's `retro-due`/`done`.
 - Topic check: `ok` or `flagged: <reason> — suggested angle: <angle or "none">; suggested replacement: <x>`. Written only by the topic-check workflow, which tracks what it wrote in `inbox/.topic-check-state.json` (workflow-only; never edit it). Any hand edit to a Topic check cell is reset and rescanned. The coordinator builds only rows whose cell is exactly `ok`. Edits to Type, Source, Brief or Notes trigger a rescan; Status edits don't.
 - The build picks the **first** row with `Status = queued` and `Topic check = ok`.
 - The harness writes Status, Run ID and Published URL. The social repo's workflow (via Will) sets `posted`.
@@ -108,7 +111,7 @@ Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names 
   "loops": 2,
   "best_loop": 2,
   "critic_scores": [{"loop": 1, "score": 71, "band": "On the Right Track", "ethics_cap": false}],
-  "stop_reason": "passed | max_loops | error",
+  "stop_reason": "passed | max_loops | blocked | error",
   "published_url": "https://.../views/...",
   "published_at": "2026-12-15T07:42:00Z",
   "started_at": "...", "finished_at": "...",
@@ -123,6 +126,8 @@ Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names 
 `model` is the configured alias. `models` is what each role really ran on: `tools/stats/save-stats.ts` adds it from the transcripts, here and in `stats.json`. Compare runs on `models`.
 
 `stop_reason`: `passed` means the published loop met every target in `harness/config.yaml` (score, interactions, query time, load time); `max_loops` means the loops ran out first.
+
+`status` is `published`, `skipped` or `blocked`. `blocked` (with the same `stop_reason`) means no loop passed the Gates: the live app is untouched, `published_url`, `published_at` and `best_loop` are null, and `skip_reason` says what still failed.
 
 `critic_scores` are in-loop and **never the score of record** (PRD §8).
 
@@ -159,14 +164,14 @@ Top-level `score` (0–100), `band` and `ethics_cap_applied` (bool) must be pres
   "by_agent": [{"agent": "coordinator|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
                 "cache_read_tokens": 0, "cache_write_tokens": 0, "est_cost_usd": 0.0, "elapsed_s": 0}],
   "by_phase": [{"phase": "brief|data|design|build|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}],
-  "vds_queries": {"total": 0, "by_tool": [{"tool": "screenshot|perf|local-app", "loop": "01", "queries": 0}]},
+  "vds_queries": {"total": 0, "by_tool": [{"tool": "screenshot|perf|local-app|data-gate", "loop": "01", "queries": 0}]},
   "sessions": ["<session id>"]
 }
 ```
 
 Cache hit rate = cache_read / (input + cache_read + cache_write). Runs before the Scout was merged into the Builder also have a `scout` agent and phase. `sessions` are the sessions counted. Phases are found from `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`).
 
-`vds_queries` totals `vds-queries.jsonl`. `screenshot.ts`, `perf.ts` and `local-app.ts` each add one line per run that queried Tableau: `{"at": "<ISO time>", "tool", "loop": "<NN>" | "final" | null, "queries"}`. A query is one `POST .../vizql-data-service/query-datasource`, which is what each `queryAsync` sends; refused ones count, and so do runs that fail part-way. `null` means nothing was recorded, not 0. Queries made through the Tableau MCP (coordinator, Builder, Critic) are not in it.
+`vds_queries` totals `vds-queries.jsonl`. `screenshot.ts`, `perf.ts`, `local-app.ts` and `data-gate.ts` each add one line per run that queried Tableau: `{"at": "<ISO time>", "tool", "loop": "<NN>" | "final" | null, "queries"}`. A query is one `POST .../vizql-data-service/query-datasource`, which is what each `queryAsync` sends; refused ones count, and so do runs that fail part-way. `null` means nothing was recorded, not 0. Queries made through the Tableau MCP (coordinator, Builder, Critic) are not in it.
 
 ## harness-map.json
 
@@ -206,6 +211,7 @@ npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [-
 - `{"announced": "..."}`: text now in an `aria-live` region (or `status`, `alert`, `log`, `output`).
 - `{"pressed": <control>}` / `{"not_pressed": <control>}`: `aria-pressed`, `aria-selected`, `aria-checked` or checked. A control with no such state fails both.
 - `{"focused": <control>}`: keyboard focus is on it.
+- `{"number": 7748, "unit": "seconds"}`: the screen shows this value in any usual form. The rules are in "facts.json".
 - `{"in_view": <control, heading or exact text>}`: it is on the screen without scrolling: at least half of it (or half a screen of something big) is inside the app frame's own viewport, its middle is not covered (by a sticky header, say), and it has stopped moving. Use it for jump links and anything that should scroll. A heading with that name is judged before other matches, and a link within the page only if nothing else matches, so name the section's visible heading. Without a heading, the same text elsewhere on the screen can pass: read `found`, which says what was judged. An entry with `in_view` runs and is shot at most 1000 high, whatever `--height` says, because in a capture that fits the whole app everything is in view.
 
 Text drawn on a canvas can't be read. Check those interactions through the tooltip, the DOM or the image.
@@ -233,11 +239,99 @@ Exit codes: 0 ok; 1 error, reason on stderr; 2 images written but `full.png` sti
 npx tsx tools/local-app.ts --run <run-id> [--filters <file>] [--datasource <LUID>] [--engine hyper|vds] [--width 1600] [--height 1000]
 ```
 
-For the Builder, before it publishes. Runs the code in `app/` in a headless browser with a stand-in for the Extensions API (`initializeAsync`, `workbook.getAllDataSourcesAsync`, `worksheetContent.worksheet.getDataSourcesAsync`, `queryAsync`) and answers each query, with its options, from the published extract: the one `.tdsx` in the run's `data/`, opened in a local Hyper. That costs no VDS quota and takes milliseconds. A refused query is a failed check.
+For the Builder, before it publishes. Runs the code in `app/` in a headless browser with a stand-in for the Extensions API (`initializeAsync`, `workbook.getAllDataSourcesAsync`, `worksheetContent.worksheet.getDataSourcesAsync`, `queryAsync`, `readMetadataAsync`) and answers each query, with its options, from the published extract: the one `.tdsx` in the run's `data/`, opened in a local Hyper. That costs no VDS quota and takes milliseconds. A refused query is a failed check. The data source has the name in `queries.json` (`datasource.name`), or "local" without one, and an `id` that is not the LUID, as in Tableau. Field roles come from the extract's columns (a number is a MEASURE, anything else a DIMENSION), or with `--engine vds` from Tableau.
 
-Hyper answers plain queries on a single table: SUM, AVG, MEDIAN, COUNT, COUNTD, MIN, MAX, STDEV and VAR, `disaggregate`, `rowLimit`, sorting, and SET, QUANTITATIVE_NUMERICAL, QUANTITATIVE_DATE and TOP filters, context filters included. Anything else (a calculation, a date function such as YEAR, a MATCH or relative DATE filter, two TOP filters, a date-and-time column) is "can't check locally". With `--datasource` that query goes to Tableau, once however often it is asked; without it, it is a failed check. `--engine vds` sends every query to Tableau: use it for a run with no `.tdsx`, such as `iterate`. Either way the last line says how many queries Tableau got, and `vds-queries.jsonl` records them. It always runs the run's `interactions.json`, if there is one yet; `--filters` adds the Builder's own file, in the same format (a repeated name gets `-2`). Replaces `runs/<id>/tmp/local/` with `full.png` and one image per entry. It says nothing about speed or about problems that only happen inside Tableau, so it doesn't replace the screenshot run. Exit 0 ok; 1 error; 3 a check failed.
+Hyper answers plain queries on a single table: SUM, AVG, MEDIAN, COUNT, COUNTD, MIN, MAX, STDEV and VAR, `disaggregate`, `rowLimit`, sorting, and SET, QUANTITATIVE_NUMERICAL, QUANTITATIVE_DATE and TOP filters, context filters included. Anything else (a calculation, a date function such as YEAR, a MATCH or relative DATE filter, two TOP filters, a date-and-time column) is "can't check locally". That query goes to Tableau, once however often it is asked, using `--datasource` or else `datasource.luid` in `queries.json`; with neither, it is a failed check. `--engine vds` sends every query to Tableau: use it for a run with no `.tdsx`, such as `iterate`. Either way the last line says how many queries Tableau got, and `vds-queries.jsonl` records them. It always runs the run's `interactions.json`, if there is one yet; `--filters` adds the Builder's own file, in the same format (a repeated name gets `-2`). Replaces `runs/<id>/tmp/local/` with `full.png` and one image per entry. It says nothing about speed or about problems that only happen inside Tableau, so it doesn't replace the screenshot run. Exit 0 ok; 1 error; 3 a check failed.
 
-If the app has a `content/queries.json`, every query in it is dry-run first (Data Gate tier 3): its own `options`, then the rows against its `expect`. If one is wrong, the command prints one line per issue and exits 3 without loading the app.
+If the app has a `content/queries.json`, `src/queries.js` is first brought up to date with it, then every query in it is dry-run (Data Gate tier 3): its own `options`, then the rows against its `expect`. If one is wrong, the command prints one line per issue and exits 3 without loading the app.
+
+## queries.json
+
+`content/queries.json` holds every query the app runs. The Builder writes it, before any chart code. Types: `tools/lib/queries.ts`.
+
+```json
+{"datasource": {"luid": "f0010f3b-...", "name": "marathon-mile-splits data", "dimensions": ["mile_number"]},
+ "queries": [
+   {"name": "splits",
+    "fields": [{"fieldCaption": "name"}, {"fieldCaption": "mile_number"}, {"fieldCaption": "split_time_seconds", "function": "SUM"}],
+    "filters": [], "options": {},
+    "expect": {"uniqueKey": ["name", "mile_number"], "controlTotals": ["split_time_seconds"]}}]}
+```
+
+- `fields` and `filters` are in VDS query shape, the same as `query-datasource`. `options` takes only `disaggregate` and `rowLimit`.
+- `datasource.name` is the published name: the app finds its data source by it, because the `id` Tableau gives an app is not the LUID.
+- `datasource.dimensions` lists the number fields that are categories (a mile marker, a year, a rating), not amounts. Tableau gives every number the role MEASURE, so the app has to say. A number not listed needs a `function` in every query's `fields`, unless the query has `allowDisaggregate`. A listed one may be grouped by, counted, or given MIN or MAX, but not summed or averaged.
+- `expect`: `uniqueKey`, `minRows`, `maxRows`, `rowsEqualDistinct` (one column), `maxNullRate` (0 to 1, every column), `controlTotals` (field captions) and `allowDisaggregate` (the reason, as text: needed for `"disaggregate": true`). `uniqueKey` and `rowsEqualDistinct` use the result's column names. An unknown key fails tier 1, because a misspelled one would turn a check off without a word.
+- **Top N.** Tableau applies context filters, then picks the top N, then applies the other filters. So in a query with a TOP filter, every other filter must say `"context": true` (filter first, then find the top N) or `"context": false` (find the top N, then filter: fewer may be left). A TOP filter doesn't sort: add `sortPriority`. Or sort, and set `rowLimit` and `expect.maxRows` to N: every filter then comes first.
+
+Three files in `content/src/` belong to the harness; the Builder never edits them:
+
+| File | What it is |
+|---|---|
+| `dataLayer.js` | Copy of `tools/app/dataLayer.js`. The only file that may call `queryAsync` or `readMetadataAsync`. Gives the app `getData("<name>")`, a promise of the rows |
+| `queries.js` | `queries.json` as a script, because a packaged app can't fetch its own files |
+| `tableau.extensions.*.js` | Tableau's library, from the scaffold |
+
+`npx tsx tools/data-layer.ts install --run <run-id>` writes the first two, and the Data Gate rewrites `queries.js` whenever `queries.json` changes. `index.html` loads the library, `queries.js`, `dataLayer.js`, then the app's own scripts.
+
+On every load `dataLayer.js` refuses a query that breaks `expect` (`uniqueKey`, `minRows`, `maxRows`), returns no rows (unless `minRows` is 0), fills its own `rowLimit` without being a sorted top N, sets `disaggregate` without `allowDisaggregate`, or uses an amount with no `function`. It then sets `data-app-state="error"` and shows the message. With `maxRows` set it asks for one row more, so a result that was cut short fails instead of looking complete.
+
+## facts.json
+
+```json
+{"facts": [
+  {"id": "Q1", "kind": "quality", "claim": "The data has 7,315 rows", "value": 7315, "unit": "rows",
+   "check": {"fields": [{"fieldCaption": "name", "function": "COUNT"}]}, "caveat": null},
+  {"id": "F3", "kind": "insight", "claim": "Meb Keflezighi won the men's race in 2:09:08", "value": 7748, "unit": "seconds",
+   "check": {"fields": [{"fieldCaption": "elapsed_time_seconds", "function": "MIN"}], "filters": []}, "caveat": null}]}
+```
+
+`check` is a query in VDS shape (`fields`, `filters`, `options`) that returns one cell, the value. With `"count": "rows"` the value is the number of rows it returns. It is `null` only if a query can't express it; `script` then says what works it out: a script in the run folder, or for a quality Fact `tools/quality-facts.ts`. `unit` decides which forms of the number match: use `seconds`, `minutes`, `%`, `USD` and so on, or a plain word such as `runners`. Types: `tools/lib/facts.ts`.
+
+`npx tsx tools/quality-facts.ts --run <run-id> --grain <field,field>` writes the quality Facts from the extract: row count, distinct values of each grain field, repeated rows on the grain, filled values per column, and SUM, MIN and MAX of each number. It replaces the quality Facts already there and leaves the insight Facts alone.
+
+**Numbers on the first screen.** If the run has a `facts.json`, every number the app states in words on its first screen must be in a Fact (its value, claim or caveat) or in `data-profile.md`. The first screen is the top 1000 px at most, however tall the capture. Numbers inside charts, tables, grids, axes, legends, form controls and SVG don't count: they are data, not statements. Buttons and labels do count. The check compares values, not what they count: "7,315 runners" passes if 7,315 is the row count, so a Critic still has to read the words. `local-app.ts` fails on one that isn't, `screenshot.ts` records it in the manifest as `{"numbers_are_facts": true}`, and `check-run.ts` reports it.
+
+`npx tsx tools/truth-checks.ts --run <run-id> --facts F1,F3` adds an entry named `facts` to `interactions.json`, with a `{"number": 7748, "unit": "seconds"}` check for each Fact the app shows. It replaces an earlier `facts` entry. A `number` check passes if the screen shows that value in any usual form: `7748`, `7,748`, `2:09:08`, `129 min`, `12%` for 0.12 or 12, or rounded to the places shown. Whole numbers under 100 must be exact, or "10" would stand for any average near 10. Units must agree: a bare `12` isn't 12%, and `2:09:08` needs a unit of time. Quality Facts for SUM, MIN and MAX have no unit, so a time shown as `2:09:08` needs an insight Fact in seconds.
+
+## Data Gate
+
+```
+npx tsx tools/data-gate.ts --run <run-id> [--loop NN] [--tier 1|2|3|4] [--trigger save]
+```
+
+Checks the app's queries on this computer, cheapest tier first, and stops at the first tier that fails. `--tier` is the last tier to run (default 4). `--loop` defaults to the loop of the last `START build NN` in `phases.log`, or `00`.
+
+| Tier | Checks |
+|---|---|
+| 1. Static | `queries.json` is valid, has no unknown keys and names this run's data source; `disaggregate` has its reason; only `dataLayer.js` queries Tableau, and it is unchanged; no literal array of more than 20 rows in the app's code; no secrets; `index.html` loads the scripts in order |
+| 2. Schema | fields exist (the closest name is suggested); functions suit the type; amounts in `fields`, or ranked by a TOP filter, have a function; query names are unique; no field twice in a query; filters beside a TOP filter say `context` |
+| 3. Dry run | each query runs with its own options, and its rows meet `expect` |
+| 4. Reconcile | for each query that names them, `controlTotals` against a grand total with the same filters, and against the quality Facts; `rowsEqualDistinct` against the source's own distinct count |
+
+Tiers 3 and 4 run on Hyper ("Local app"). A query Hyper can't translate is asked of Tableau once, using `datasource.luid`, and counted. Answers are kept in `gates/cache.json` by query and options, so an unchanged query isn't run again, and changing only `expect` costs nothing. `gates/metadata.json` keeps the field names and types. Both start again if the extract changes. A run with no `.tdsx` in `data/` can't be checked (exit 1).
+
+Failures print one line per issue, `- <query>: <problem>. <fix>.`, at most 10. Exit 0 passed; 1 error, such as no answer from Tableau, which is not an attempt and leaves no report; 3 failed.
+
+`--trigger save` is for the save hook: it stops at tier 2 and leaves out what can't be true yet in a half-written app (the script tags).
+
+Every attempt writes `gates/data-<NN>-<n>.json` and a line in `gates/log.md`; nothing is overwritten:
+
+```json
+{"gate": "data", "loop": "02", "attempt": 1, "trigger": "run|save", "at": "<ISO time>", "app_hash": "<sha256 of content/>",
+ "passed": false, "tier": 3, "issues": [{"query": "runners", "problem": "...", "fix": "..."}],
+ "query_hashes": {"runners": "..."}, "engine": "hyper", "vds_queries": 0}
+```
+
+`tier` is the last tier reached. A pass at tier 4 for the current `app_hash` is what a publish needs. `<n>` counts every report in the loop, `attempt` only those with `"trigger": "run"`. `gate_attempts` in `harness/config.yaml` is how many a loop gets: after that many failures the command says to stop, and the loop ends with no publish.
+
+### Publish check
+
+```
+npx tsx tools/publish-check.ts --run <run-id> --twbx <file>
+```
+
+Run it on the `.twbx` before every `publish-workbook`. Exit 0 if a tier 4 pass in `gates/` has the `app_hash` of the app inside the file, 1 with the reason if not. Any loop's pass counts, so an earlier loop can be published again. A change after the pass, however small, needs a new pass and a new package.
 
 ## Tableau Public workbook
 

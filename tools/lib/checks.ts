@@ -2,6 +2,8 @@
 // and errors thrown in the app's own frame.
 import type { Frame, Page } from 'playwright';
 import { APP_PATH, control, NAME_SHIM } from './embed-session.ts';
+import type { Fact } from './facts.ts';
+import { closest, matchesShown, matchesValue, numbersIn, type ShownNumber } from './numbers.ts';
 
 export type Check =
   | { text: string }
@@ -10,10 +12,11 @@ export type Check =
   | { pressed: string }
   | { not_pressed: string }
   | { focused: string }
-  | { in_view: string };
+  | { in_view: string }
+  | { number: number; unit?: string | null };
 
 export interface CheckResult {
-  check: unknown; // the check, the step that could not be done, or {"no_errors": true}
+  check: unknown; // the check, the step that could not be done, {"no_errors": true} or {"numbers_are_facts": true}
   ok: boolean;
   found: string;
 }
@@ -23,6 +26,7 @@ const POLL_MS = 5_000;
 
 export function isCheck(c: any): c is Check {
   const keys = Object.keys(c ?? {});
+  if (keys.includes('number')) return Number.isFinite(c.number) && keys.every((k) => ['number', 'unit'].includes(k)) && (c.unit == null || typeof c.unit === 'string');
   return keys.length === 1 && KINDS.includes(keys[0]) && typeof c[keys[0]] === 'string' && !!c[keys[0]].trim();
 }
 
@@ -37,10 +41,18 @@ export async function runCheck(app: Frame, check: Check, pollMs = POLL_MS): Prom
 }
 
 async function look(app: Frame, check: Check): Promise<{ ok: boolean; found: string }> {
-  if ('text' in check) return matchText(await app.evaluate(visibleText), check.text);
+  if ('text' in check) return matchText(await app.evaluate(visibleText, {}), check.text);
   if ('no_text' in check) {
-    const r = matchText(await app.evaluate(visibleText), check.no_text);
+    const r = matchText(await app.evaluate(visibleText, {}), check.no_text);
     return r.ok ? { ok: false, found: r.found } : { ok: true, found: 'not on screen' };
+  }
+  if ('number' in check) {
+    const text = await app.evaluate(visibleText, { spaced: true });
+    const shown = numbersIn(text);
+    const hit = shown.find((n) => matchesValue(n, check.number, check.unit));
+    if (hit) return { ok: true, found: around(text, hit) };
+    const near = closest(shown, check.number, check.unit);
+    return { ok: false, found: near ? `closest number: ${around(text, near)}` : 'no numbers on screen' };
   }
   if ('announced' in check) {
     const said = await app.evaluate(() =>
@@ -122,6 +134,31 @@ async function inView(app: Frame, name: string): Promise<{ ok: boolean; found: s
   }, name);
 }
 
+// Data and controls, not statements. An "axis-note" is a statement, so only names that end in axis or legend, or name a part of one, count.
+const NOT_WORDS = 'svg,canvas,table,[role=grid],[role=table],[role=img],[role=figure],[role=listbox],select,datalist,input,option,textarea,code,pre,style,script';
+const AXIS_OR_LEGEND = '(axis|axes|legend)([-_]{0,2}(labels?|ticks?|items?))?$';
+
+/** Is every number the first screen states in words in a Fact, or in data-profile.md? */
+export async function numbersAreFacts(app: Frame, facts: Fact[], profileText: string): Promise<CheckResult> {
+  // A numbered list in the profile doesn't make 1, 2 and 3 true.
+  const sources = [profileText.replace(/^\s*(?:#+ *)?\d{1,2}[.)]\s/gm, ''), ...facts.flatMap((f) => [f.claim, f.caveat ?? '', typeof f.value === 'string' ? f.value : ''])];
+  const known = sources.flatMap(numbersIn);
+  const isKnown = (n: ShownNumber) => facts.some((f) => typeof f.value === 'number' && matchesValue(n, f.value, f.unit)) || known.some((k) => matchesShown(n, k));
+  const text = await app.evaluate(visibleText, { spaced: true, firstScreen: true, notWords: NOT_WORDS, axisOrLegend: AXIS_OR_LEGEND });
+  const shown = numbersIn(text);
+  const wrong = shown.filter((n) => !isKnown(n));
+  const list = wrong.slice(0, 10).map((n) => around(text, n)).join(' | ') + (wrong.length > 10 ? ` | and ${wrong.length - 10} more` : '');
+  return { check: { numbers_are_facts: true }, ok: !wrong.length, found: wrong.length ? `not in facts.json or data-profile.md: ${list}` : `${shown.length} numbers, all known` };
+}
+
+/** The number and a few words each side: 2708 in "did not finish. (2708 men and 4607 women". */
+function around(text: string, n: ShownNumber): string {
+  const before = text.slice(Math.max(0, n.at - 25), n.at).replace(n.at > 25 ? /^\S*\s/ : '', '');
+  const end = n.at + n.text.length;
+  const after = text.slice(end, end + 25).replace(text.length > end + 25 ? /\s\S*$/ : '', '');
+  return `${n.text.trim()} in "${(before + n.text + after).replace(/\s+/g, ' ').trim()}"`;
+}
+
 /** Case-insensitive, with whitespace collapsed. On a miss, quote the closest text: "Fade +12" finds "Fade +14 s". */
 export function matchText(shown: string, want: string): { ok: boolean; found: string } {
   const text = shown.replace(/\s+/g, ' ').trim();
@@ -134,16 +171,30 @@ export function matchText(shown: string, want: string): { ok: boolean; found: st
   return { ok, found: text ? `${ok ? '' : n > 2 ? 'closest text: ' : 'nothing like it; the visible text starts: '}"${text.slice(at, at + Math.max(120, w.length))}"` : 'no text' };
 }
 
+interface TextOptions {
+  spaced?: boolean; // put a space where a gap on screen separates two texts, so "Men" beside "111" isn't a name, "Men111"
+  firstScreen?: boolean; // only text that starts above the bottom of the viewport, or of 1000 px when a capture is sized to fit the whole app
+  notWords?: string; // a selector to leave out
+  axisOrLegend?: string; // a pattern for class names and IDs to leave out
+}
+
 /** Runs in the page: the text a sighted user can see. Playwright's isVisible() and innerText both include sr-only text. */
-function visibleText(): string {
+function visibleText({ spaced, firstScreen, notWords, axisOrLegend }: TextOptions): string {
   const blockOf = (n: Node) => {
     let e = n.parentElement;
     while (e && getComputedStyle(e).display === 'inline') e = e.parentElement;
     return e;
   };
-  const seen = (n: Node): boolean => {
+  const names = axisOrLegend ? new RegExp(axisOrLegend, 'i') : null;
+  const leftOut = (n: Node): boolean => {
+    for (let e = n.parentElement; e; e = e.parentElement) {
+      if ((notWords && e.matches(notWords)) || (names && [...e.classList, e.id].some((name) => names.test(name)))) return true;
+    }
+    return false;
+  };
+  const seen = (n: Node): { l: number; t: number; r: number; b: number }[] => {
     const parent = n.parentElement;
-    if (!parent?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return false;
+    if (!parent?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return [];
     const range = document.createRange();
     range.selectNodeContents(n);
     let boxes = [...range.getClientRects()].map((r) => ({
@@ -154,26 +205,30 @@ function visibleText(): string {
       const s = getComputedStyle(e);
       if (skipStatic && s.position === 'static') continue;
       skipStatic = s.position === 'absolute';
-      if (/^rect\(([01]px,? ?){4}\)$/.test(s.clip) || /^inset\((50|100)%/.test(s.clipPath)) return false;
+      if (/^rect\(([01]px,? ?){4}\)$/.test(s.clip) || /^inset\((50|100)%/.test(s.clipPath)) return [];
       if (/hidden|clip/.test(s.overflow) && s.display !== 'inline') {
         const c = e.getBoundingClientRect();
         boxes = boxes.map((b) => ({ l: Math.max(b.l, c.left), t: Math.max(b.t, c.top), r: Math.min(b.r, c.right), b: Math.min(b.b, c.bottom) }));
       }
       if (s.position === 'fixed') break;
     }
-    return boxes.some((b) => b.r - b.l > 1 && b.b - b.t > 1);
+    return boxes.filter((b) => b.r - b.l > 1 && b.b - b.t > 1);
   };
   let out = '';
   let last: Element | null = null;
+  let right = 0;
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     if (n.nodeName === 'BR') out += ' ';
     if (n.nodeType !== Node.TEXT_NODE) continue;
     if (!n.textContent!.trim()) { out += ' '; continue; }
-    if (!seen(n)) continue;
+    if (leftOut(n)) { last = null; continue; }
+    const boxes = seen(n);
+    if (!boxes.length || (firstScreen && boxes.every((b) => b.t >= Math.min(innerHeight, 1000)))) continue;
     const block = blockOf(n);
-    out += (block === last ? '' : ' ') + n.textContent;
+    out += (block === last && !(spaced && boxes[0].l - right > 1) ? '' : ' ') + n.textContent;
     last = block;
+    right = boxes.at(-1)!.r;
   }
   return out;
 }

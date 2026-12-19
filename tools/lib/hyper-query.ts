@@ -38,6 +38,7 @@ const AGGREGATES: Record<string, (column: string) => string> = {
 const OPTIONS = ['disaggregate', 'rowLimit'];
 const SAME_TYPE = /^(TEXT|BIG_INT|INT|SMALL_INT|DOUBLE|NUMERIC.*|BOOL|DATE)$/;
 const NUMBER = /^(BIG_INT|INT|SMALL_INT|DOUBLE|NUMERIC.*)$/;
+export const isNumberType = (type: string) => NUMBER.test(type);
 
 const quote = (name: string) => `"${name.replaceAll('"', '""')}"`;
 
