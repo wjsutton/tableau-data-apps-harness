@@ -230,10 +230,12 @@ Exit codes: 0 ok; 1 error, reason on stderr; 2 images written but `full.png` sti
 ## Local app
 
 ```
-npx tsx tools/local-app.ts --run <run-id> --datasource <LUID> [--filters <file>] [--width 1600] [--height 1000]
+npx tsx tools/local-app.ts --run <run-id> [--filters <file>] [--datasource <LUID>] [--engine hyper|vds] [--width 1600] [--height 1000]
 ```
 
-For the Builder, before it publishes. Runs the code in `app/` in a headless browser with a stand-in for the Extensions API (`initializeAsync`, `workbook.getAllDataSourcesAsync`, `worksheetContent.worksheet.getDataSourcesAsync`, `queryAsync`) and sends each query, with its options, to the published data source, so the data is real and a query Tableau refuses is a failed check. It always runs the run's `interactions.json`, if there is one yet; `--filters` adds the Builder's own file, in the same format (a repeated name gets `-2`). Replaces `runs/<id>/tmp/local/` with `full.png` and one image per entry. It says nothing about speed or about problems that only happen inside Tableau, so it doesn't replace the screenshot run. Exit 0 ok; 1 error; 3 a check failed.
+For the Builder, before it publishes. Runs the code in `app/` in a headless browser with a stand-in for the Extensions API (`initializeAsync`, `workbook.getAllDataSourcesAsync`, `worksheetContent.worksheet.getDataSourcesAsync`, `queryAsync`) and answers each query, with its options, from the published extract: the one `.tdsx` in the run's `data/`, opened in a local Hyper. That costs no VDS quota and takes milliseconds. A refused query is a failed check.
+
+Hyper answers plain queries on a single table: SUM, AVG, MEDIAN, COUNT, COUNTD, MIN, MAX, STDEV and VAR, `disaggregate`, `rowLimit`, sorting, and SET, QUANTITATIVE_NUMERICAL and QUANTITATIVE_DATE filters. Anything else (a calculation, a date function such as YEAR, a TOP, MATCH or relative DATE filter, a date-and-time column) is "can't check locally". With `--datasource` that query goes to Tableau, once however often it is asked; without it, it is a failed check. `--engine vds` sends every query to Tableau: use it for a run with no `.tdsx`, such as `iterate`. Either way the last line says how many queries Tableau got, and `vds-queries.jsonl` records them. It always runs the run's `interactions.json`, if there is one yet; `--filters` adds the Builder's own file, in the same format (a repeated name gets `-2`). Replaces `runs/<id>/tmp/local/` with `full.png` and one image per entry. It says nothing about speed or about problems that only happen inside Tableau, so it doesn't replace the screenshot run. Exit 0 ok; 1 error; 3 a check failed.
 
 ## Tableau Public workbook
 

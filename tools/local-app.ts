@@ -1,7 +1,8 @@
-// Try the app in app/ before publishing: the real code, the real published data, no Tableau page around it.
-//   npx tsx tools/local-app.ts --run <run-id> --datasource <LUID> [--filters <file>] [--width 1600] [--height 1000]
-// Stands in for Tableau's Extensions API and sends every queryAsync to the data source, so a query Tableau would refuse
-// fails here too. Always runs the run's interactions.json; --filters adds the builder's own file in the same format. Writes full.png and one image per entry to
+// Try the app in app/ before publishing: the real code on the run's own data, no Tableau page around it.
+//   npx tsx tools/local-app.ts --run <run-id> [--filters <file>] [--datasource <LUID>] [--engine hyper|vds] [--width 1600] [--height 1000]
+// Stands in for Tableau's Extensions API and answers every queryAsync from the published extract, in a local Hyper, which
+// costs no VDS quota. --datasource lets it ask Tableau the queries Hyper can't translate; --engine vds asks Tableau them all.
+// Always runs the run's interactions.json; --filters adds the builder's own file in the same format. Writes full.png and one image per entry to
 // runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
 // Exit codes: 0 ok; 1 error; 3 a check failed (images are still written).
 import * as fs from 'node:fs';
@@ -11,9 +12,11 @@ import { fileURLToPath } from 'node:url';
 import { chromium, type Browser } from 'playwright';
 import { recordErrors, type CheckResult } from './lib/checks.ts';
 import { fail, RUN_ID_RE, waitForData } from './lib/embed-session.ts';
+import { CannotTranslate, findExtract, HyperEngine, type Rows } from './lib/hyper-query.ts';
 import { PHONE } from './lib/phone.ts';
 import { scrub } from './lib/secrets.ts';
 import { readTableauEnv, TableauRest } from './lib/tableau-rest.ts';
+import { recordVds } from './lib/vds-log.ts';
 import { readFiltersFile, runSteps, shotHeight } from './screenshot.ts';
 import { dotEnvSettings } from './with-env.mjs';
 
@@ -123,37 +126,70 @@ export async function tryApp({ browser, content, shots, query, outDir, width = 1
   return results;
 }
 
-async function main(): Promise<number> {
+type Ask = (query: unknown, options?: unknown) => Promise<Rows>;
+
+/** Live answers from the published data source, for --engine vds and for queries Hyper can't translate. */
+async function openVds(luid: string): Promise<Vds> {
+  Object.assign(process.env, dotEnvSettings());
+  const rest = new TableauRest(readTableauEnv());
+  await rest.signIn();
+  return { ask: (q, options) => rest.queryDatasource(luid, q, options) as ReturnType<Ask>, secret: rest.token ?? '', close: () => rest.signOut() };
+}
+
+export interface Vds {
+  ask: Ask;
+  secret: string;
+  close: () => Promise<void>;
+}
+
+export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log as (m: string) => void, connect = openVds } = {}): Promise<number> {
   const { values: a } = parseArgs({
-    options: { run: { type: 'string' }, datasource: { type: 'string' }, filters: { type: 'string' }, width: { type: 'string', default: '1600' }, height: { type: 'string', default: '1000' } },
+    args: argv,
+    options: { run: { type: 'string' }, engine: { type: 'string', default: 'hyper' }, datasource: { type: 'string' }, filters: { type: 'string' }, width: { type: 'string', default: '1600' }, height: { type: 'string', default: '1000' } },
   });
   if (!a.run || !RUN_ID_RE.test(a.run)) fail('--run <run-id> is required');
-  if (!a.datasource || !/^[0-9a-f-]{36}$/i.test(a.datasource)) fail('--datasource needs the LUID of the published data source (data-profile.md)');
-  const runDir = path.join('runs', a.run);
+  if (a.engine !== 'hyper' && a.engine !== 'vds') fail('--engine is hyper or vds');
+  if (a.datasource ? !/^[0-9a-f-]{36}$/i.test(a.datasource) : a.engine === 'vds') fail('--datasource needs the LUID of the published data source (data-profile.md)');
+  const runDir = path.join(root, 'runs', a.run);
   const content = contentDir(runDir);
   const shots = localShots(runDir, a.filters);
 
-  Object.assign(process.env, dotEnvSettings());
-  const rest = new TableauRest(readTableauEnv());
-  const answers = new Map<string, Promise<unknown>>(); // every shot reloads the app, so ask Tableau once per query
-  const query = (q: unknown, options?: unknown) => {
+  let vds: Promise<Vds> | undefined; // sign in only if a query needs Tableau
+  let live = 0;
+  const askTableau: Ask = async (q, options) => {
+    const { ask } = await (vds ??= connect(a.datasource!));
+    live++;
+    return ask(q, options);
+  };
+  const hyper = a.engine === 'hyper' ? await HyperEngine.open(findExtract(runDir)) : null;
+  const askHyper: Ask = (q, options) => hyper!.query(q, options).catch((err: Error) => {
+    if (!(err instanceof CannotTranslate) || !a.datasource) throw err;
+    say(`${err.message}; asked Tableau instead`);
+    return askTableau(q, options);
+  });
+  const answers = new Map<string, ReturnType<Ask>>(); // every shot reloads the app, so ask once per query
+  const query: Ask = (q, options) => {
     const key = JSON.stringify([q, options]);
-    if (!answers.has(key)) answers.set(key, rest.queryDatasource(a.datasource!, q, options));
+    if (!answers.has(key)) answers.set(key, (hyper ? askHyper : askTableau)(q, options));
     return answers.get(key)!;
   };
-  const browser = await chromium.launch();
+  const clean = async (m: string) => scrub(m, [(await vds?.catch(() => undefined))?.secret ?? '']);
+
+  let browser: Browser | undefined;
   try {
-    await rest.signIn();
+    browser = await chromium.launch();
     const outDir = path.join(runDir, 'tmp', 'local');
     const results = await tryApp({ browser, content, shots, query, outDir, width: Number(a.width), height: Number(a.height) });
     const checks = results.flatMap((r) => r.checks.map((c) => ({ ...c, file: r.file })));
     const failed = checks.filter((c) => !c.ok);
-    for (const c of failed) console.log(scrub(`failed in ${c.file}: ${JSON.stringify(c.check)}, found ${c.found}`, [rest.token ?? '']));
-    console.log(`${results.length} image(s) in ${outDir.replaceAll('\\', '/')}; ${checks.length - failed.length} of ${checks.length} checks passed; ${answers.size} different queries`);
+    for (const c of failed) say(await clean(`failed in ${c.file}: ${JSON.stringify(c.check)}, found ${c.found}`));
+    say(`${results.length} image(s) in ${path.relative(root, outDir).replaceAll('\\', '/')}; ${checks.length - failed.length} of ${checks.length} checks passed; ${answers.size} different queries on ${a.engine}, ${live} sent to Tableau`);
     return failed.length ? 3 : 0;
   } finally {
-    await browser.close();
-    await rest.signOut();
+    await browser?.close();
+    await hyper?.close();
+    recordVds(runDir, { tool: 'local-app', loop: null, queries: live });
+    await (await vds?.catch(() => undefined))?.close();
   }
 }
 

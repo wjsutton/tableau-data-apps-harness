@@ -1,12 +1,13 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import * as path from 'node:path';
 import { chromium, type Browser } from 'playwright';
 import { TableauRest } from '../tools/lib/tableau-rest.ts';
-import { contentDir, localShots, tryApp } from '../tools/local-app.ts';
+import { contentDir, localShots, main, tryApp, type Vds } from '../tools/local-app.ts';
 import { tmpDir } from './helpers.ts';
 
 let browser: Browser;
@@ -79,6 +80,50 @@ test("localShots runs the run's interactions.json, then the builder's own file",
   assert.deepEqual(names(), [['full', undefined], ['filter-men', 'theirs']]);
   assert.deepEqual(names(own), [['full', undefined], ['filter-men', 'theirs'], ['filter-men-2', 'mine'], ['filter-extra', 'b']]);
   assert.deepEqual(names(interactions), [['full', undefined], ['filter-men', 'theirs']], 'the same file twice runs once');
+});
+
+// The command itself, on the six runners of the parity fixture. Nothing here reaches Tableau.
+const noHyper = spawnSync('python3', ['-c', 'import tableauhyperapi']).status ? 'python3 has no tableauhyperapi' : false;
+const LUID = '00000000-0000-0000-0000-000000000000';
+const RUNNERS = (options: string) => `
+  tableau.extensions.initializeAsync().then(async () => {
+    const [ds] = await tableau.extensions.workbook.getAllDataSourcesAsync();
+    const { data } = await ds.queryAsync({ fields: [{ fieldCaption: 'name' }] }${options});
+    document.getElementById('out').textContent = data.length + ' runners';
+    document.documentElement.dataset.appState = 'ready';
+  }).catch(() => { document.documentElement.dataset.appState = 'error'; });`;
+
+function cliRun(script: string, queries?: object[]) {
+  const root = tmpDir('local-app-');
+  const { runDir } = run(script);
+  const to = path.join(root, 'runs', 'r1');
+  fs.cpSync(runDir, to, { recursive: true });
+  fs.mkdirSync(path.join(to, 'data'));
+  const made = spawnSync('python3', ['-B', 'tools/make_tdsx.py', 'tests/fixtures/hyper-parity/splits.csv', path.join(to, 'data', 'splits.tdsx')], { encoding: 'utf8' });
+  assert.equal(made.status, 0, made.stderr);
+  fs.writeFileSync(path.join(to, 'interactions.json'), JSON.stringify([{ name: 'count', expect: [{ text: '6 runners' }] }]));
+  if (queries) fs.writeFileSync(path.join(contentDir(to), 'queries.json'), JSON.stringify({ queries }));
+  const said: string[] = [];
+  const asked: unknown[] = [];
+  const connect = async (): Promise<Vds> => ({ ask: async (...args) => { asked.push(args); return { data: [{ pace: 1 }] }; }, secret: 'tok', close: async () => {} });
+  return { to, said, asked, go: (...args: string[]) => main(['--run', 'r1', ...args], { root, say: (m) => said.push(m), connect }) };
+}
+
+test("the marathon's loop-3 bug fails locally, on Hyper, without asking Tableau", { skip: noHyper }, async () => {
+  const good = cliRun(RUNNERS(''));
+  assert.equal(await good.go(), 0, good.said.join('\n'));
+  assert.match(good.said.at(-1)!, /1 different queries on hyper, 0 sent to Tableau/);
+  const bad = cliRun(RUNNERS(', { disaggregate: true }'));
+  assert.equal(await bad.go(), 3);
+  assert.match(bad.said[0], /"6 runners"/);
+  assert.deepEqual([good.asked, bad.asked], [[], []]);
+});
+
+test('--engine vds asks Tableau every query, and needs --datasource', { skip: noHyper }, async () => {
+  const r = cliRun(RUNNERS(''));
+  await assert.rejects(r.go('--engine', 'vds'), /--datasource needs the LUID/);
+  assert.equal(await r.go('--engine', 'vds', '--datasource', LUID), 3); // the stand-in always answers one row
+  assert.equal(r.asked.length, 1);
 });
 
 test('contentDir needs exactly one app', () => {
