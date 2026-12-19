@@ -1,7 +1,7 @@
 // Try the app in app/ before publishing: the real code, the real published data, no Tableau page around it.
 //   npx tsx tools/local-app.ts --run <run-id> --datasource <LUID> [--filters <file>] [--width 1600] [--height 1000]
 // Stands in for Tableau's Extensions API and sends every queryAsync to the data source, so a query Tableau would refuse
-// fails here too. --filters takes the same file as tools/screenshot.ts. Writes full.png and one image per entry to
+// fails here too. Always runs the run's interactions.json; --filters adds the builder's own file in the same format. Writes full.png and one image per entry to
 // runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
 // Exit codes: 0 ok; 1 error; 3 a check failed (images are still written).
 import * as fs from 'node:fs';
@@ -44,6 +44,19 @@ export function contentDir(runDir: string): string {
     }
   if (found.length !== 1) fail(`expected one app/<App Name>/Packages/<id>/content/index.html in the run folder, found ${found.length}`);
   return path.dirname(path.join(runDir, found[0]));
+}
+
+/** The plain load, the run's own interactions.json if the coordinator has written it, then the builder's --filters file. */
+export function localShots(runDir: string, filters?: string): ReturnType<typeof readFiltersFile> {
+  const interactions = path.join(runDir, 'interactions.json');
+  const files = [...(fs.existsSync(interactions) ? [interactions] : []), ...(filters && path.resolve(filters) !== path.resolve(interactions) ? [filters] : [])];
+  const shots: ReturnType<typeof readFiltersFile> = [{ name: 'full', steps: [] }];
+  for (const shot of files.flatMap(readFiltersFile)) {
+    let name = shot.name;
+    for (let n = 2; shots.some((s) => s.name === name); n++) name = `${shot.name}-${n}`; // each entry keeps its own image
+    shots.push({ ...shot, name });
+  }
+  return shots;
 }
 
 export interface LocalOptions {
@@ -118,7 +131,7 @@ async function main(): Promise<number> {
   if (!a.datasource || !/^[0-9a-f-]{36}$/i.test(a.datasource)) fail('--datasource needs the LUID of the published data source (data-profile.md)');
   const runDir = path.join('runs', a.run);
   const content = contentDir(runDir);
-  const shots = [{ name: 'full', steps: [] }, ...(a.filters ? readFiltersFile(a.filters) : [])];
+  const shots = localShots(runDir, a.filters);
 
   Object.assign(process.env, dotEnvSettings());
   const rest = new TableauRest(readTableauEnv());

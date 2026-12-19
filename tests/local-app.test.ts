@@ -6,7 +6,7 @@ import type { AddressInfo } from 'node:net';
 import * as path from 'node:path';
 import { chromium, type Browser } from 'playwright';
 import { TableauRest } from '../tools/lib/tableau-rest.ts';
-import { contentDir, tryApp } from '../tools/local-app.ts';
+import { contentDir, localShots, tryApp } from '../tools/local-app.ts';
 import { tmpDir } from './helpers.ts';
 
 let browser: Browser;
@@ -62,6 +62,23 @@ test("queryAsync's options reach the query function, as they reach Tableau", asy
   const query = async (_q: unknown, options: unknown) => { asked.push(options); return { data: [] }; };
   await tryApp({ browser, content: contentDir(runDir), shots: [{ name: 'full', steps: [] }], query, outDir, settleMs: 0 });
   assert.deepEqual(asked, [{ disaggregate: true }, undefined]);
+});
+
+test("localShots runs the run's interactions.json, then the builder's own file", () => {
+  const runDir = tmpDir();
+  const own = path.join(runDir, 'tmp', 'mine.json');
+  const interactions = path.join(runDir, 'interactions.json');
+  const entry = (name: string, text: string) => ({ name, expect: [{ text }] });
+  const names = (filters?: string) => localShots(runDir, filters).map((s) => [s.name, (s.expect?.[0] as any)?.text]);
+  fs.mkdirSync(path.dirname(own));
+  fs.writeFileSync(own, JSON.stringify([entry('men', 'mine'), entry('extra', 'b')]));
+  assert.deepEqual(names(), [['full', undefined]]);
+  assert.deepEqual(names(own), [['full', undefined], ['filter-men', 'mine'], ['filter-extra', 'b']]);
+
+  fs.writeFileSync(interactions, JSON.stringify([entry('men', 'theirs')]));
+  assert.deepEqual(names(), [['full', undefined], ['filter-men', 'theirs']]);
+  assert.deepEqual(names(own), [['full', undefined], ['filter-men', 'theirs'], ['filter-men-2', 'mine'], ['filter-extra', 'b']]);
+  assert.deepEqual(names(interactions), [['full', undefined], ['filter-men', 'theirs']], 'the same file twice runs once');
 });
 
 test('contentDir needs exactly one app', () => {

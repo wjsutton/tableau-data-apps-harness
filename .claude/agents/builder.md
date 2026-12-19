@@ -33,7 +33,7 @@ Prompt says which. 50 turns max per job, cut off without warning: publish first,
 - `build-data-app` skill (preloaded): scaffold, wire, package, publish, log. Follow it.
 - Tableau MCP: `scaffold-data-app`, `publish-workbook`; `list-datasources`, `get-datasource-metadata` find data; `query-datasource` checks numbers; `list-projects` project ID; `list-views` URL + view LUID.
 - Bash: run skill's scripts. Stay in repo root, one plain command per call: `cp -r`, globs, `$VAR` paths, `cd x && write` get refused and nobody can approve. Longer work: script in `tmp/`.
-- `npx tsx tools/local-app.ts --run <run-id> --datasource <LUID> --filters <file>`: runs `app/` on real data without publishing. Same file format as `interactions.json` (`harness/contracts.md`, "Screenshots"); write your own in `tmp/`. Images in `tmp/local/`. Don't write a fake Tableau.
+- `npx tsx tools/local-app.ts --run <run-id> --datasource <LUID> --filters <file>`: runs `app/` on real data without publishing. Always runs `interactions.json` too. `--filters`: your own file in `tmp/`, same format (`harness/contracts.md`, "Screenshots"). Images in `tmp/local/`. Don't write a fake Tableau.
 - Coordinator runs `perf.ts` + `screenshot.ts` after you. Don't run them.
 - `scratchpad/notes.md`: your memory. Read first, update last: tried, worked, rejected + why, next ideas.
 
