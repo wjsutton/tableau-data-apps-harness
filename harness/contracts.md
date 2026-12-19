@@ -318,12 +318,12 @@ Failures print one line per issue, `- <query>: <problem>. <fix>.`, at most 10. E
 Every attempt writes `gates/data-<NN>-<n>.json` and a line in `gates/log.md`; nothing is overwritten:
 
 ```json
-{"gate": "data", "loop": "02", "attempt": 1, "trigger": "run|save", "at": "<ISO time>", "app_hash": "<sha256 of content/>",
+{"gate": "data", "loop": "02", "attempt": 1, "trigger": "run|check|save", "at": "<ISO time>", "app_hash": "<sha256 of content/>",
  "passed": false, "tier": 3, "issues": [{"query": "runners", "problem": "...", "fix": "..."}],
  "query_hashes": {"runners": "..."}, "engine": "hyper", "vds_queries": 0}
 ```
 
-`tier` is the last tier reached. A pass at tier 4 for the current `app_hash` is what a publish needs. `<n>` counts every report in the loop, `attempt` only those with `"trigger": "run"`. `gate_attempts` in `harness/config.yaml` is how many a loop gets: after that many failures the command says to stop, and the loop ends with no publish.
+`tier` is the last tier reached. A pass at tier 4 for the current `app_hash` is what a publish needs. `<n>` counts every report in the loop, `attempt` only full runs (`"trigger": "run"`): a run with a lower `--tier` is a `check`, which the Builder may do as often as it likes. `gate_attempts` in `harness/config.yaml` is how many a loop gets: after that many failures the command says to stop, and the loop ends with no publish.
 
 ### Publish check
 

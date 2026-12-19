@@ -142,7 +142,7 @@ Open a terminal in this repository, enter `claude`, then enter `/data-app` with 
 1. Adds a `queued` row to `inbox/index.md` and copies any data file into `inbox/data/`. If the same source is already in the inbox, it uses that row.
 2. Runs the topic check. The harness builds only topics that are not political or sensitive. If the check flags your item, `/data-app` shows the reason and a suggested neutral angle, and does not build it.
 3. Runs the build. If the inbox holds several queued items, it asks which to build, then builds them one after another. With one item it asks nothing.
-4. Reads the inbox row again. `published` means the build is complete, and `/data-app` gives you the run folder and the published address. `skipped` means it could not build, with the reason in the Notes column.
+4. Reads the inbox row again. `published` means the build is complete, and `/data-app` gives you the run folder and the published address. `skipped` means it could not build, with the reason in the Notes column. `blocked` means it built, but no loop passed the Data Gate, so nothing was published.
 
 Builds run in series, not in parallel. They share one `runs/.current` marker, one `Data App` workbook and one set of speed measurements, so two at once would overwrite each other.
 

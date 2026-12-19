@@ -34,16 +34,32 @@ The scripts in `vendor/tableau-data-app/scripts/` are Tableau's own. Run them wi
    <datasources><datasource caption='NAME' name='sqlproxy.harness' /></datasources>
    ```
 
-   The app then queries with `ds.queryAsync({fields: [...]})`, the same query shape as `query-datasource`.
-3. **Write the app** in `app/`:
+3. **Write the queries before any chart code.** Put every query the app runs in `content/queries.json`, by name. The format is in `harness/contracts.md`, "queries.json":
+
+   ```json
+   {"datasource": {"luid": "...", "name": "<published name>", "dimensions": ["mile_number"]},
+    "queries": [{"name": "splits",
+      "fields": [{"fieldCaption": "name"}, {"fieldCaption": "mile_number"}, {"fieldCaption": "split_time_seconds", "function": "SUM"}],
+      "expect": {"uniqueKey": ["name", "mile_number"], "controlTotals": ["split_time_seconds"]}}]}
+   ```
+
+   - Tableau calls every number a measure. List the ones that are categories (a mile marker, a year) in `dimensions`; give every other number a `function`, or Tableau groups by it.
+   - Say what one row is with `uniqueKey`, and use `maxRows`, `controlTotals` and `rowsEqualDistinct` wherever they fit: they are what catches a wrong query.
+   - Leave out `"disaggregate": true`. It returns one row per source record, even for a few descriptive fields: an app once counted 2,708 men where there were 111.
+   - Top N: a TOP filter picks its N **before** the other filters, unless those say `"context": true`. Every filter beside a TOP filter must state `context`.
+
+   Then run `npx tsx tools/data-layer.ts install --run <run-id>`, which adds `src/dataLayer.js` and `src/queries.js`. Load both in `index.html`, straight after Tableau's library, and delete the starter's own script, which queries Tableau directly. Then run `npx tsx tools/data-gate.ts --run <run-id> --tier 3`, as often as you need: it doesn't use up the loop's tries. Start the charts only when it passes.
+4. **Write the app** in `app/`. It gets its data with `const rows = await getData("splits")` and nothing else: no `queryAsync`, no Tableau calls (`dataLayer.js` starts Tableau itself), no rows typed into the code, and no edits to the files `install` wrote. `index.html` loads Tableau's library, `src/queries.js`, `src/dataLayer.js`, then your scripts. If `getData` fails it has already shown the error and set `data-app-state` to `error`, so don't set `ready` after it.
    - **Fast.** Queries under `target_query_s` and the app's share of the load (files, API setup, query, drawing) under `target_app_s` (`harness/config.yaml`). Ask Tableau for the fewest rows and fields the first view needs, as one query where possible (a calculated field per column can return one row per item instead of one per measurement), and fetch the rest after drawing.
    - **Testable.** Give every control an accessible name (`<label>` or `aria-label`): the screenshot tool works them by that name. Set `data-app-state` on `<html>` to `loading`, `ready` or `error`, so the tools know when the data has drawn.
+   - **True.** Every number the first screen states in words must be in `data-profile.md` or a Fact in `facts.json`; `local-app.ts` fails on any other. Numbers in charts and tables are data and don't count.
    - **Honest.** If a calculation leaves data out (such as stopped miles or outliers), say so next to every number, name or ranking it affects.
    - **Complete.** Handle loading, empty and error states.
 
-   Try it with `npx tsx tools/local-app.ts --run <run-id>` before packaging. It runs the app's code on the published extract, on this computer, and reports page errors and any refused query. A query it "can't check locally" needs `--datasource <LUID>` too, and uses Tableau's hourly quota.
-4. **Package** with `package_twbx.py "<run>/app/<App Name>" <run>/tmp/loop-NN/<slug>.twbx` (NN = the loop number in your prompt; make the folder first), then run `npx tsx tools/run.ts save-loop NN`, which copies `app/` to `tmp/loop-NN/app/` so any loop can be republished later. Everything under `Packages/` ships, so delete starter files the app doesn't use. Check each `⚠` warning: a credit link is fine, and Tableau's own library can set off the "secret-looking keys" one if you inline it.
-5. **Publish** with `publish-workbook`: `workbookFilePath` = that `.twbx`, `projectId` = the `cloud_project` from `harness/config.yaml` (look it up with `list-projects`), `name` = `Data App`, `overwrite: true`. The fixed name is deliberate: the project holds one app at a time, so each publish replaces the previous app. Then find the published view with `list-views` and record its URL and LUID.
-6. **Log** in `build-log.md` (append a `## Loop NN` section), which the coordinator reads to test the app: what changed, the queries you verified, each control's accessible name and options, every chart interaction (hover, click, tap, keys) and what it should do, the `.twbx` path, published URL, view LUID, and anything that failed and how you worked round it.
+   Try it with `npx tsx tools/local-app.ts --run <run-id>` before packaging. It runs the app's code on the published extract, on this computer, and reports page errors and any refused query. A query it "can't check locally" goes to Tableau and uses its hourly quota.
+5. **Pass the Data Gate**: `npx tsx tools/data-gate.ts --run <run-id>`. It checks the queries, then adds up their totals against the source. Fix what it names and run it again. If it says `STOP`, this loop has used its tries: don't package or publish, and reply with what still fails. Any change to the app after a pass, however small, needs a new pass.
+6. **Package** with `package_twbx.py "<run>/app/<App Name>" <run>/tmp/loop-NN/<slug>.twbx` (NN = the loop number in your prompt; make the folder first), then run `npx tsx tools/run.ts save-loop NN`, which copies `app/` to `tmp/loop-NN/app/` so any loop can be republished later. Everything under `Packages/` ships, so delete starter files the app doesn't use. Check each `⚠` warning: a credit link is fine, and Tableau's own library can set off the "secret-looking keys" one if you inline it.
+7. **Publish** only if `npx tsx tools/publish-check.ts --run <run-id> --twbx <that .twbx>` says OK. Use `publish-workbook`: `workbookFilePath` = that `.twbx`, `projectId` = the `cloud_project` from `harness/config.yaml` (look it up with `list-projects`), `name` = `Data App`, `overwrite: true`. The fixed name is deliberate: the project holds one app at a time, so each publish replaces the previous app. Then find the published view with `list-views` and record its URL and LUID.
+8. **Log** in `build-log.md` (append a `## Loop NN` section), which the coordinator reads to test the app: what changed, the queries you verified, each control's accessible name and options, every chart interaction (hover, click, tap, keys) and what it should do, the `.twbx` path, published URL, view LUID, and anything that failed and how you worked round it.
 
-**To republish loop NN:** publish `tmp/loop-NN/<slug>.twbx` exactly as in step 5 and log it.
+**To republish loop NN:** publish `tmp/loop-NN/<slug>.twbx` exactly as in step 7 and log it. It needs no new Data Gate pass: the one it had still counts.

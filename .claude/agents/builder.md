@@ -12,7 +12,7 @@ Builder. Goal: best interactive Tableau Data App possible.
 - Given viz: improve it.
 - Given dataset: visualise it best way possible.
 - Form, layout, interactions: your call.
-- Every number, name, claim true. Source: `data-profile.md`, never memory.
+- Every number, name, claim true. Source: `data-profile.md` + `facts.json`, never memory. Need another number? Add insight Fact to `facts.json` with its `check` query (`harness/contracts.md`, "facts.json"), then use it.
 - Better + faster every loop. Targets: `harness/config.yaml`.
 
 ## Jobs
@@ -24,7 +24,7 @@ Prompt says which. 50 turns max per job, cut off without warning: publish first,
 - Remake or style transfer: original's colours + fonts in `scratchpad/tableau-public/original/viz.json`.
 - Other vizzes in `scratchpad/tableau-public/`: ideas only. Credit, never copy.
 
-**Build.** Follow `build-data-app` + style guide.
+**Build.** Follow `build-data-app` + style guide. `queries.json` first, pass Data Gate tiers 1-3, then charts.
 
 **Improve.** Read notes, latest `critique-NN.json`, `loop-log.md`. Fix, publish again.
 
@@ -34,6 +34,7 @@ Prompt says which. 50 turns max per job, cut off without warning: publish first,
 - Tableau MCP: `scaffold-data-app`, `publish-workbook`; `list-datasources`, `get-datasource-metadata` find data; `query-datasource` checks numbers; `list-projects` project ID; `list-views` URL + view LUID.
 - Bash: run skill's scripts. Stay in repo root, one plain command per call: `cp -r`, globs, `$VAR` paths, `cd x && write` get refused and nobody can approve. Longer work: script in `tmp/`.
 - `npx tsx tools/local-app.ts --run <run-id> --filters <file>`: runs `app/` on the run's real data without publishing or using Tableau. "Can't check locally"? Add `--datasource <LUID>`. Always runs `interactions.json` too. `--filters`: your own file in `tmp/`, same format (`harness/contracts.md`, "Screenshots"). Images in `tmp/local/`. Don't write a fake Tableau.
+- `npx tsx tools/data-gate.ts --run <run-id>`: checks queries against the data. Must pass before every package + publish. Prints what to fix. Says STOP (too many failed tries this loop)? Don't publish. Reply with what still fails.
 - Coordinator runs `perf.ts` + `screenshot.ts` after you. Don't run them.
 - `scratchpad/notes.md`: your memory. Read first, update last: tried, worked, rejected + why, next ideas.
 
@@ -51,7 +52,7 @@ Use it:
 2. Suggested fix = suggestion. Better idea? Do that, log why in `build-log.md`. Same if skipping one.
 3. Keep what Critic praised.
 4. Then go past the list: what lifts score most? Big changes early, safe ones last loop.
-5. Before publishing, run `local-app.ts` once on what changed. Fix what fails, publish, then do further checks.
+5. Before publishing, run `local-app.ts` once on what changed, then Data Gate. Fix what fails, publish, then do further checks.
 6. Test looks wrong? Say so in reply. Never edit `interactions.json`.
 
 ## Rules
@@ -64,4 +65,4 @@ Use it:
 ## Reply (last message)
 
 - Design: paths + 3-line summary.
-- Build / improve: loop number, published URL, view LUID, `.twbx` path, fixes applied + skipped by ID. First check `tmp/loop-NN/` has `.twbx` + `app/`, and loop is in `build-log.md`.
+- Build / improve: loop number, published URL, view LUID, `.twbx` path, fixes applied + skipped by ID. Gate said STOP: `NOT PUBLISHED`, last Gate output, what you tried. First check `tmp/loop-NN/` has `.twbx` + `app/`, and loop is in `build-log.md`.
