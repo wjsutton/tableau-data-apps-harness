@@ -1,0 +1,124 @@
+// Work every Fact in facts.json out again from the run's extract, and with --story check the Story Detective's documents.
+//   npx tsx tools/check-facts.ts --run <run-id> [--story]
+// A Fact's "check" query runs in a local Hyper. A Fact with a "script" instead: the script is run, and the last line it prints
+// must be a JSON object of Fact IDs and values, such as {"F7": 10}. Makes no Tableau query.
+// Contract: harness/contracts.md "facts.json" and "story/".
+// Exit codes: 0 all right; 1 error; 3 a Fact or document is wrong (one line each).
+import { spawnSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { parseArgs } from 'node:util';
+import { fileURLToPath } from 'node:url';
+import { readFacts, runFactCheck, type Fact } from './lib/facts.ts';
+import { CannotTranslate, findExtract, HyperEngine } from './lib/hyper-query.ts';
+import { around, unknownNumbers } from './lib/known-numbers.ts';
+import { matchesValue, numbersIn } from './lib/numbers.ts';
+import { RUN_ID_RE } from './stats/save-stats.ts';
+
+const SCRIPT_TIMEOUT_MS = 120_000;
+export const DOCUMENTS = ['01_domain_brief.md', '02_audience_profile.md', '03_question_map.md', '04_sceptic_report.md', '06_story_brief.md'];
+export const SUMMARY = /^\*\*Audience summary:\*\* \S.*$/;
+
+const places = (n: number) => /e-(\d+)$/.exec(`${n}`) ? 20 : (`${n}`.split('.')[1] ?? '').length;
+/** Equal at the places the Fact gives: 23.4 for 23.42. A whole number must be exact unless the answer rounds to it. */
+const same = (said: number | string, got: unknown) => (typeof said === 'number'
+  ? got !== null && got !== '' && Math.abs(Number(got) - said) <= 0.5 * 10 ** -places(said) + 1e-9 * Math.abs(said)
+  : `${got}` === said);
+
+/** Run a script once and read the values it prints. */
+function runScript(runDir: string, script: string): Record<string, unknown> | string {
+  const file = path.resolve(runDir, script);
+  if (!file.startsWith(path.resolve(runDir) + path.sep) || !file.endsWith('.py') || !fs.existsSync(file)) return `there is no script ${script} in the run folder`;
+  const { status, stdout, stderr, error } = spawnSync('python3', ['-B', '-X', 'utf8', file], { cwd: runDir, encoding: 'utf8', timeout: SCRIPT_TIMEOUT_MS });
+  if (error || status !== 0) return `${script} failed: ${error?.message ?? stderr.trim().split('\n').at(-1)}`;
+  try {
+    const values = JSON.parse(stdout.trim().split('\n').at(-1)!);
+    if (values && typeof values === 'object' && !Array.isArray(values)) return values;
+  } catch { /* said below */ }
+  return `the last line ${script} prints is not a JSON object of Fact IDs and values`;
+}
+
+/** One line per Fact that is wrong, and how many couldn't be worked out again here. */
+export async function checkFacts(runDir: string, facts: Fact[], engine: HyperEngine): Promise<{ issues: string[]; unchecked: string[] }> {
+  const issues: string[] = [];
+  const unchecked: string[] = [];
+  const scripts = new Map<string, ReturnType<typeof runScript>>();
+  const seen = new Set<string>();
+  for (const f of facts) {
+    const add = (problem: string) => issues.push(`- ${f.id}: ${problem}`);
+    if (seen.has(f.id)) add('another Fact has this ID');
+    seen.add(f.id);
+    if (f.kind !== 'quality' && f.kind !== 'insight') add(`its kind is "${f.kind}", not insight or quality`);
+    const stated = typeof f.value === 'number' ? numbersIn(f.claim ?? '').some((n) => matchesValue(n, f.value as number, f.unit)) : !!f.claim?.includes(f.value);
+    if (!stated) add(`its claim doesn't state its value, ${f.value}${f.unit ? ` ${f.unit}` : ''}: "${f.claim}"`);
+
+    let got: unknown;
+    if (f.check) {
+      try {
+        got = await runFactCheck((query, options) => engine.query(query, options), f.check);
+      } catch (err) {
+        add(err instanceof CannotTranslate ? `its check can't run on this computer (${err.message}). Use a script instead` : `its check failed: ${(err as Error).message}`);
+        continue;
+      }
+    } else if (f.script?.startsWith('tools/')) {
+      unchecked.push(f.id); // a quality Fact no query can express
+      continue;
+    } else if (f.script) {
+      if (!scripts.has(f.script)) scripts.set(f.script, runScript(runDir, f.script));
+      const values = scripts.get(f.script)!;
+      if (typeof values === 'string') { add(values); continue; }
+      if (!(f.id in values)) { add(`${f.script} prints no value for it`); continue; }
+      got = values[f.id];
+    } else {
+      add('it has neither a check nor a script');
+      continue;
+    }
+    if (!same(f.value, got)) add(`it says ${f.value}, but the data gives ${got}`);
+  }
+  return { issues, unchecked };
+}
+
+/** Are the documents all there, and is every number in the story brief a Fact? Lines with a [web: ...] source are left to the reader. */
+export function checkStory(runDir: string, facts: Fact[]): string[] {
+  const read = (file: string) => (fs.existsSync(path.join(runDir, file)) ? fs.readFileSync(path.join(runDir, file), 'utf8').replaceAll('\r\n', '\n') : '');
+  const issues = DOCUMENTS.filter((d) => !read(`story/${d}`).trim()).map((d) => `- story/${d}: it is missing or empty`);
+  const profile = read('story/02_audience_profile.md');
+  if (profile.trim() && !SUMMARY.test(profile.split('\n')[0])) issues.push('- story/02_audience_profile.md: its first line is not "**Audience summary:** <one line>"');
+
+  const brief = read('story/06_story_brief.md');
+  const own = brief.split('\n').filter((line) => !/\[web\b/.test(line)).join('\n').replace(/^\s*(?:#+ *)?(?:Story )?\d{1,2}[.):]\s/gim, '');
+  issues.push(...unknownNumbers(own, facts, read('data-profile.md')).unknown.map((n) => `- story/06_story_brief.md: no Fact says ${around(own, n)}`));
+  const cited = new Set([...brief.matchAll(/\b[FQ]\d+\b/g)].map((m) => m[0]));
+  if (brief.trim() && ![...cited].some((id) => id.startsWith('F'))) issues.push('- story/06_story_brief.md: it cites no insight Facts, such as [F3]');
+  for (const id of cited) if (!facts.some((f) => f.id === id)) issues.push(`- story/06_story_brief.md: it cites ${id}, which facts.json doesn't have`);
+  return issues;
+}
+
+export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log as (m: string) => void } = {}): Promise<number> {
+  const { values: a } = parseArgs({ args: argv, options: { run: { type: 'string' }, story: { type: 'boolean', default: false } } });
+  if (!a.run || !RUN_ID_RE.test(a.run)) throw new Error('--run <run-id> is required');
+  const runDir = path.join(root, 'runs', a.run);
+  const facts = readFacts(runDir);
+  if (!facts) throw new Error('the run has no facts.json');
+  const engine = await HyperEngine.open(findExtract(runDir));
+  try {
+    const { issues, unchecked } = await checkFacts(runDir, facts, engine);
+    if (a.story) issues.push(...checkStory(runDir, facts));
+    const left = unchecked.length ? `; not worked out again: ${unchecked.join(', ')}` : '';
+    if (!issues.length) {
+      say(`OK: ${facts.length - unchecked.length} Facts match the data${a.story ? ', and the story documents are complete' : ''}${left}`);
+      return 0;
+    }
+    say(`FAIL: ${issues.length} issue${issues.length === 1 ? '' : 's'}${left}\n${issues.join('\n')}`);
+    return 3;
+  } finally {
+    await engine.close();
+  }
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().then((code) => { process.exitCode = code; }, (err: Error) => {
+    console.error(`[check-facts] ${err.message}`);
+    process.exitCode = 1;
+  });
+}

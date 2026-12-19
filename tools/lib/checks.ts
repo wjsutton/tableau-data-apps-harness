@@ -3,7 +3,8 @@
 import type { Frame, Page } from 'playwright';
 import { APP_PATH, control, NAME_SHIM } from './embed-session.ts';
 import type { Fact } from './facts.ts';
-import { closest, matchesShown, matchesValue, numbersIn, type ShownNumber } from './numbers.ts';
+import { around, unknownNumbers } from './known-numbers.ts';
+import { closest, matchesValue, numbersIn } from './numbers.ts';
 
 export type Check =
   | { text: string }
@@ -140,23 +141,10 @@ const AXIS_OR_LEGEND = '(axis|axes|legend)([-_]{0,2}(labels?|ticks?|items?))?$';
 
 /** Is every number the first screen states in words in a Fact, or in data-profile.md? */
 export async function numbersAreFacts(app: Frame, facts: Fact[], profileText: string): Promise<CheckResult> {
-  // A numbered list in the profile doesn't make 1, 2 and 3 true.
-  const sources = [profileText.replace(/^\s*(?:#+ *)?\d{1,2}[.)]\s/gm, ''), ...facts.flatMap((f) => [f.claim, f.caveat ?? '', typeof f.value === 'string' ? f.value : ''])];
-  const known = sources.flatMap(numbersIn);
-  const isKnown = (n: ShownNumber) => facts.some((f) => typeof f.value === 'number' && matchesValue(n, f.value, f.unit)) || known.some((k) => matchesShown(n, k));
   const text = await app.evaluate(visibleText, { spaced: true, firstScreen: true, notWords: NOT_WORDS, axisOrLegend: AXIS_OR_LEGEND });
-  const shown = numbersIn(text);
-  const wrong = shown.filter((n) => !isKnown(n));
+  const { shown, unknown: wrong } = unknownNumbers(text, facts, profileText);
   const list = wrong.slice(0, 10).map((n) => around(text, n)).join(' | ') + (wrong.length > 10 ? ` | and ${wrong.length - 10} more` : '');
-  return { check: { numbers_are_facts: true }, ok: !wrong.length, found: wrong.length ? `not in facts.json or data-profile.md: ${list}` : `${shown.length} numbers, all known` };
-}
-
-/** The number and a few words each side: 2708 in "did not finish. (2708 men and 4607 women". */
-function around(text: string, n: ShownNumber): string {
-  const before = text.slice(Math.max(0, n.at - 25), n.at).replace(n.at > 25 ? /^\S*\s/ : '', '');
-  const end = n.at + n.text.length;
-  const after = text.slice(end, end + 25).replace(text.length > end + 25 ? /\s\S*$/ : '', '');
-  return `${n.text.trim()} in "${(before + n.text + after).replace(/\s+/g, ' ').trim()}"`;
+  return { check: { numbers_are_facts: true }, ok: !wrong.length, found: wrong.length ? `not in facts.json or data-profile.md: ${list}` : `${shown} numbers, all known` };
 }
 
 /** Case-insensitive, with whitespace collapsed. On a miss, quote the closest text: "Fade +12" finds "Fade +14 s". */
