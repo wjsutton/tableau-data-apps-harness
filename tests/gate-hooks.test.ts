@@ -77,12 +77,14 @@ test("saving a good query says nothing; a Gate that can't run doesn't stop the a
   assert.deepEqual([good.status, good.stderr], [0, '']);
 });
 
-test('a build publishes only a .twbx that passed the Data Gate', () => {
+test('a build publishes only a .twbx that passed both Gates', () => {
   const r = build();
   r.pack();
   assert.deepEqual(r.publish()[0], 'deny');
   assert.match(r.publish()[1], /^Don't publish: the Data Gate hasn't passed the app in this \.twbx\. Run npx tsx tools\/data-gate\.ts --run r1/);
   writeReport(r.runDir, { gate: 'data', loop: '01', attempt: 1, trigger: 'run', at: '2026-12-19T10:00:00Z', app_hash: appHash(r.content), passed: true, tier: 4, issues: [], query_hashes: {}, engine: 'hyper', vds_queries: 0 });
+  assert.match(r.publish()[1], /^Don't publish: the Accessibility Gate hasn't passed the app/);
+  writeReport(r.runDir, { gate: 'a11y', loop: '01', attempt: 1, trigger: 'run', at: '2026-12-19T10:00:00Z', app_hash: appHash(r.content), interactions_hash: null, passed: true, issues: [], feedback: [], states: ['full'], not_reached: [], not_checked: [], reused: null });
   assert.equal(r.publish(), null);
   assert.equal(r.publish('runs/r1/splits.twbx'), null, 'a relative path');
   assert.equal(r.publish('')[0], 'deny');

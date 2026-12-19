@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" data-app-state="ready">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A canvas chart</title>
+<style>
+body { margin: 16px; background: #fff; color: #222; font: 16px sans-serif; }
+svg, canvas { max-width: 100%; }
+</style>
+</head>
+<body>
+<main>
+<h1>A canvas chart</h1>
+<canvas width="400" height="200"></canvas>
+<script>const c = document.querySelector("canvas").getContext("2d"); c.fillStyle = "#1f4e79"; [60, 90, 140].forEach((h, i) => c.fillRect(30 + i * 90, 200 - h, 60, h));</script>
+</main>
+</body>
+</html>

@@ -25,7 +25,7 @@ runs/<run-id>/
   vds-queries.jsonl         # live queries each tool run made (stats.json, vds_queries)
   facts.json                # Facts about the dataset (facts.json)
   story/                    # the Story Detective's documents, scripts and draft charts (story/)
-  gates/                    # Gate reports, one per attempt, and log.md (Data Gate)
+  gates/                    # Gate reports, one per attempt, and log.md (Data Gate, Accessibility Gate)
   logs/                     # copied Claude transcripts (*.jsonl)
   sessions.txt              # Claude session IDs of this build, one per line (Run tools)
   phases.log                # phase times (Run tools)
@@ -227,7 +227,7 @@ An uncaught error, unhandled rejection or console error in the app's own frame i
 
 Each load waits for the app's `<html data-app-state="ready">` (or, if the app doesn't set it, until the word "Loading" is gone); an app that stays loading or reports `error` is an error. Data Apps only load with an embed token, which the tool signs itself from the connected app settings. If the app is taller than the capture, stderr says which `--height` to rerun with. If the computer sleeps during a run, stderr says for about how long: timeouts and failures around then are not Tableau's fault, so rerun.
 
-**Phone** (`"device": "phone"`) is 390 x 844, 2x, touch. The image is the whole app if a taller screen moves nothing. Otherwise it is the screen as the steps left it, and `screens` lists images of the app from the top, one per screen. It also warns about horizontal overflow, content that can't be scrolled to, and controls under 24 x 24 CSS px (WCAG 2.2, 2.5.8; links inside a sentence are exempt, the spacing exception isn't applied). These are warnings, not failures.
+**Phone** (`"device": "phone"`) is 390 x 844, 2x, touch. The image is the whole app if a taller screen moves nothing. Otherwise it is the screen as the steps left it, and `screens` lists images of the app from the top, one per screen. It also warns about horizontal overflow, content that can't be scrolled to, and controls under 24 x 24 CSS px (WCAG 2.2, 2.5.8; links inside a sentence are exempt, the spacing exception isn't applied). These are warnings, not failures. `full` and phone images also go through the Accessibility Gate's checks, on the published app: the results are in `accessibility`, and stderr warns of those that would block.
 
 Writes to `runs/<id>/screenshots/<loop-NN|final>/`: `full.png`, `filter-<name>.png`, `filter-<name>-screen-2.png` and on, `<image>.aria.yml` for `full` and each phone image (the accessibility tree, then descriptions and canvases without a role, which the tree leaves out), and `manifest.json`:
 
@@ -235,6 +235,7 @@ Writes to `runs/<id>/screenshots/<loop-NN|final>/`: `full.png`, `filter-<name>.p
 [{file, taken_at: "<ISO time>", method: "playwright", filters: <steps or null>, blank_check: {...},
   checks: [{check: <the check or step>, ok, found}],
   aria: "full.aria.yml",                                      full and phone
+  accessibility: [{blocks: true, issue: "..."}],              full and phone
   device: "phone", layout_warnings: ["..."], screens: ["..."]}]   phone; screens only if there is more than one image
 ```
 
@@ -248,7 +249,7 @@ npx tsx tools/local-app.ts --run <run-id> [--filters <file>] [--datasource <LUID
 
 For the Builder, before it publishes. Runs the code in `app/` in a headless browser with a stand-in for the Extensions API (`initializeAsync`, `workbook.getAllDataSourcesAsync`, `worksheetContent.worksheet.getDataSourcesAsync`, `queryAsync`, `readMetadataAsync`) and answers each query, with its options, from the published extract: the one `.tdsx` in the run's `data/`, opened in a local Hyper. That costs no VDS quota and takes milliseconds. A refused query is a failed check. The data source has the name in `queries.json` (`datasource.name`), or "local" without one, and an `id` that is not the LUID, as in Tableau. Field roles come from the extract's columns (a number is a MEASURE, anything else a DIMENSION), or with `--engine vds` from Tableau.
 
-Hyper answers plain queries on a single table: SUM, AVG, MEDIAN, COUNT, COUNTD, MIN, MAX, STDEV and VAR, `disaggregate`, `rowLimit`, sorting, and SET, QUANTITATIVE_NUMERICAL, QUANTITATIVE_DATE and TOP filters, context filters included. Anything else (a calculation, a date function such as YEAR, a MATCH or relative DATE filter, two TOP filters, a date-and-time column) is "can't check locally". That query goes to Tableau, once however often it is asked, using `--datasource` or else `datasource.luid` in `queries.json`; with neither, it is a failed check. `--engine vds` sends every query to Tableau: use it for a run with no `.tdsx`, such as `iterate`. Either way the last line says how many queries Tableau got, and `vds-queries.jsonl` records them. It always runs the run's `interactions.json`, if there is one yet; `--filters` adds the Builder's own file, in the same format (a repeated name gets `-2`). Replaces `runs/<id>/tmp/local/` with `full.png` and one image per entry. It says nothing about speed or about problems that only happen inside Tableau, so it doesn't replace the screenshot run. Exit 0 ok; 1 error; 3 a check failed.
+Hyper answers plain queries on a single table: SUM, AVG, MEDIAN, COUNT, COUNTD, MIN, MAX, STDEV and VAR, `disaggregate`, `rowLimit`, sorting, and SET, QUANTITATIVE_NUMERICAL, QUANTITATIVE_DATE and TOP filters, context filters included. Anything else (a calculation, a date function such as YEAR, a MATCH or relative DATE filter, two TOP filters, a date-and-time column) is "can't check locally". That query goes to Tableau, once however often it is asked, using `--datasource` or else `datasource.luid` in `queries.json`; with neither, it is a failed check. `--engine vds` sends every query to Tableau: use it for a run with no `.tdsx`, such as `iterate`. Either way the last line says how many queries Tableau got, and `vds-queries.jsonl` records them. It always runs the run's `interactions.json`, if there is one yet; `--filters` adds the Builder's own file, in the same format (a repeated name gets `-2`). Every state also goes through the Accessibility Gate's checks ("Accessibility Gate"). Replaces `runs/<id>/tmp/local/` with `full.png` and one image per entry. It says nothing about speed or about problems that only happen inside Tableau, so it doesn't replace the screenshot run. Exit 0 ok; 1 error; 3 a check failed, accessibility included.
 
 If the app has a `content/queries.json`, `src/queries.js` is first brought up to date with it, then every query in it is dry-run (Data Gate tier 3): its own `options`, then the rows against its `expect`. If one is wrong, the command prints one line per issue and exits 3 without loading the app.
 
@@ -352,13 +353,55 @@ Every attempt writes `gates/data-<NN>-<n>.json` and a line in `gates/log.md`; no
 
 `tier` is the last tier reached. A pass at tier 4 for the current `app_hash` is what a publish needs. `<n>` counts every report in the loop, `attempt` only full runs (`"trigger": "run"`): a run with a lower `--tier` is a `check`, which the Builder may do as often as it likes. `gate_attempts` in `harness/config.yaml` is how many a loop gets: after that many failures the command says to stop, and the loop ends with no publish.
 
+## Accessibility Gate
+
+```
+npx tsx tools/a11y-gate.ts --run <run-id> [--loop NN]
+```
+
+Checks the app against WCAG 2.2 AA, as far as a machine can tell. It runs the app as `local-app.ts` does, in the default load and every state in `interactions.json`, each at its own size (1600 x 1000, or the phone for a phone entry) and again at 390 px wide. The default load is also checked at 320 px. `local-app.ts` makes the same checks and writes a report too, as a `check`, which uses up no tries. If any pass in `gates/` is for the same app and the same `interactions.json`, the Gate accepts it and runs nothing.
+
+| Check | WCAG | Blocks? |
+|---|---|---|
+| axe-core's WCAG 2.0 to 2.2 A and AA rules | several | `critical` and `serious` |
+| Marks (SVG shapes, coloured cells, HTML bars) have 3:1 contrast with the background, by fill or outline | 1.4.11 | yes, except a graded colour scale and marks with `data-a11y-context` |
+| Text in charts and their cells has 4.5:1, or 3:1 if large, against what is behind it | 1.4.3 | yes |
+| Every chart, canvas included, has a name and a text alternative | 1.1.1 | yes |
+| Series are told apart by more than colour; no two look alike to someone with deuteranopia or protanopia | 1.4.1 | no |
+| At 320 px the page doesn't scroll sideways, and boxes that do have a name | 1.4.10 | yes |
+| Controls are at least 24 x 24 CSS px (a label counts; links in a sentence are exempt; the spacing exception isn't applied) | 2.5.8 | yes, except marks in a chart |
+
+- **A chart** is an `svg` or `canvas` of at least 80 x 40 px, a table whose cells are coloured by value, or five or more empty coloured HTML boxes together. Smaller ones count as icons.
+- **Name:** `aria-label`, `aria-labelledby`, `<title>`, `figcaption` or `caption`, on the chart or the `figure`, `role="img"` or `role="group"` around it. For HTML bars, a heading will do.
+- **Text alternative:** at least 40 characters from `aria-describedby`, `aria-details`, `aria-description`, `<desc>` or a `figcaption`, other than the name; or a table in the same `figure`, `section`, `article` or group; or cells or bars whose values are there as text.
+- **`data-a11y-context="<reason>"`**, on a mark or a group around it, says the marks are only background. With a reason they are reported but don't block; with none they do.
+- **A graded colour scale** is more than 8 colours, or 4 or more running from light to dark within one hue, or 5 or more within two. WCAG exempts heat maps.
+- Left out: gridlines, ticks, and shapes whose class or ID names an axis, grid, band, background or the like.
+- Long runs of alike siblings (30 or more table rows) are sampled for axe. The contrast of chart cells is measured on all of them.
+
+Failures print one line per issue, `- <element>: <rule>: <measured>. <fix>. [<states>]`, at most 10, then what is worth fixing but doesn't block. Exit 0 passed; 1 error, such as a wrong query, which is not an attempt; 3 failed. An app that doesn't load fails. A state whose steps fail is listed as not reached, and doesn't block.
+
+Every run writes `gates/a11y-<NN>-<n>.json` and a line in `gates/log.md`:
+
+```json
+{"gate": "a11y", "loop": "02", "attempt": 1, "trigger": "run|check", "at": "<ISO time>", "app_hash": "<sha256 of content/>",
+ "interactions_hash": "<or null>", "passed": false,
+ "issues": [{"element": "rect.bar in svg", "rule": "1.4.11 contrast of marks", "measured": "...", "fix": "...", "blocks": true, "states": ["full"]}],
+ "feedback": [], "states": ["full", "filter-men"], "not_reached": [], "not_checked": ["canvas: contrast and colours inside a canvas"],
+ "reused": null}
+```
+
+`feedback` has the issues that don't block, and `not_checked` what no check could measure: both are for the Critic. `reused` names the report a pass rests on. `gate_attempts` applies to each Gate separately.
+
+## Publishing
+
 ### Publish check
 
 ```
 npx tsx tools/publish-check.ts --run <run-id> --twbx <file>
 ```
 
-Run it on the `.twbx` before every `publish-workbook`. Exit 0 if a tier 4 pass in `gates/` has the `app_hash` of the app inside the file, 1 with the reason if not. Any loop's pass counts, so an earlier loop can be published again. A change after the pass, however small, needs a new pass and a new package.
+Run it on the `.twbx` before every `publish-workbook`. Exit 0 if `gates/` has a tier 4 pass of the Data Gate and a pass of the Accessibility Gate with the `app_hash` of the app inside the file, 1 with the reason if not. Any loop's pass counts, so an earlier loop can be published again. A change after the pass, however small, needs a new pass and a new package.
 
 ### Gate hooks
 

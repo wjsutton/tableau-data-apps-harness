@@ -14,6 +14,7 @@
     "perf": "tsx tools/perf.ts"
   },
   "dependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "playwright": "^1.49.0",
     "pngjs": "^7.0.0",
     "tsx": "^4.19.0",

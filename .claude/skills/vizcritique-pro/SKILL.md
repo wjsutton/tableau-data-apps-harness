@@ -31,6 +31,7 @@ Skip `report_template.md`: the Tier A chat summary and Tier B file are replaced 
 | `brief.md` | no | Scoring session only: title, route, credit, goal. |
 | `style-guide.md` | no | Palette, type, layout rules. |
 | `data-profile.md` and the CSV in `data/` | no | Only for checking numbers, names and rankings the app states. |
+| Gate reports | no | `gates/data-NN-*.json` and `gates/a11y-NN-*.json`, the ones the caller names. For Accessibility: what was tested, what was let through, what couldn't be measured. |
 | Previous critique | no | `critique-(NN-1).json`. |
 | App source | no | Default: `runs/<id>/app/` (`.trex` manifest, HTML/JS/CSS). |
 

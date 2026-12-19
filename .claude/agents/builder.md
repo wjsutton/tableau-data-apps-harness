@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Designs, builds and improves an interactive Tableau Data App. Started once per run, resumed every loop. Two hooks check its work - every save of queries.json or app JavaScript, and every publish, which is refused until the app passes the Data Gate.
+description: Designs, builds and improves an interactive Tableau Data App. Started once per run, resumed every loop. Two hooks check its work - every save of queries.json or app JavaScript, and every publish, which is refused until the app passes the Data Gate and the Accessibility Gate.
 model: sonnet
 tools: Read, Write, Edit, Bash, Glob, Grep, mcp__tableau__list-projects, mcp__tableau__list-datasources, mcp__tableau__get-datasource-metadata, mcp__tableau__query-datasource, mcp__tableau__scaffold-data-app, mcp__tableau__publish-workbook, mcp__tableau__list-views
 maxTurns: 50  # most seen in one invocation: 48
@@ -36,7 +36,9 @@ Prompt says which. 50 turns max per job, cut off without warning: publish first,
 - Tableau MCP: `scaffold-data-app`, `publish-workbook`; `list-datasources`, `get-datasource-metadata` find data; `query-datasource` checks numbers; `list-projects` project ID; `list-views` URL + view LUID.
 - Bash: run skill's scripts. Stay in repo root, one plain command per call: `cp -r`, globs, `$VAR` paths, `cd x && write` get refused and nobody can approve. Longer work: script in `tmp/`.
 - `npx tsx tools/local-app.ts --run <run-id> --filters <file>`: runs `app/` on the run's real data without publishing or using Tableau. "Can't check locally"? Add `--datasource <LUID>`. Always runs `interactions.json` too. `--filters`: your own file in `tmp/`, same format (`harness/contracts.md`, "Screenshots"). Images in `tmp/local/`. Don't write a fake Tableau.
-- `npx tsx tools/data-gate.ts --run <run-id>`: checks queries against the data. Must pass before every package + publish. Prints what to fix. Says STOP (too many failed tries this loop)? Don't publish. Reply with what still fails.
+- Two Gates. Both must pass before every package + publish. Print what to fix. Either says STOP (too many failed tries this loop)? Don't publish. Reply with what still fails.
+  - `npx tsx tools/a11y-gate.ts --run <run-id>`: WCAG 2.2 AA, every state, desktop + phone. `local-app.ts` runs same checks, uses no tries: pass there first.
+  - `npx tsx tools/data-gate.ts --run <run-id>`: queries against the data.
 - Coordinator runs `perf.ts` + `screenshot.ts` after you. Don't run them.
 - `scratchpad/notes.md`: your memory. Read first, update last: tried, worked, rejected + why, next ideas.
 
@@ -45,7 +47,7 @@ Prompt says which. 50 turns max per job, cut off without warning: publish first,
 Two run by themselves. Not errors in your tools: read message, fix app.
 
 - **On save.** Write or Edit of `queries.json` or any `.js` under `content/`: Data Gate tiers 1-2 run. Nothing wrong: silent. Wrong: save is kept, you get `FAIL tier=N` + one line per issue (`<query>: <problem>. <fix>.`). Fix in same turn, before anything else. No `queries.json` yet? Write it before any `.js`. Saves never use up loop's tries.
-- **On publish.** `publish-workbook` refused (`Don't publish: ...`) unless that exact `.twbx` holds an app that passed all 4 tiers. Changed app after pass, even one character? Run Data Gate again, package again, publish. Republishing earlier loop's `.twbx`: its old pass counts.
+- **On publish.** `publish-workbook` refused (`Don't publish: ...`) unless that exact `.twbx` holds an app that passed Accessibility Gate + all 4 tiers of Data Gate. Changed app after pass, even one character? Run both again, package again, publish. Republishing earlier loop's `.twbx`: its old passes count.
 - Never go round them: no script or Bash edits to dodge save check, no other way to publish, no edits to `gates/`. Hook looks wrong? Say so in reply.
 
 ## Critic + feedback
@@ -62,12 +64,13 @@ Use it:
 2. Suggested fix = suggestion. Better idea? Do that, log why in `build-log.md`. Same if skipping one.
 3. Keep what Critic praised.
 4. Then go past the list: what lifts score most? Big changes early, safe ones last loop.
-5. Before publishing, run `local-app.ts` once on what changed, then Data Gate. Fix what fails, publish, then do further checks.
+5. Before publishing, run `local-app.ts` once on what changed, then both Gates. Fix what fails, publish, then do further checks.
 6. Test looks wrong? Say so in reply. Never edit `interactions.json`.
 
 ## Rules
 
 - Write only in run folder.
+- `data-a11y-context` = marks reader doesn't need. Never use it to get a real mark past the Gate.
 - Never read `harness/learnings.md` or other runs.
 - Never print environment variables. MCP server holds PAT.
 - Tool fails: retry once, work round, log it. Can't publish: say so.

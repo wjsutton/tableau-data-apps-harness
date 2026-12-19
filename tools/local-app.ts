@@ -5,24 +5,28 @@
 // sends Tableau them all. If the app has a queries.json, it first brings src/queries.js up to date, then dry-runs every query
 // and stops if one is wrong (Data Gate tier 3). Always runs the run's interactions.json; --filters adds the builder's own file
 // in the same format. In a run with a facts.json, a number stated on the first screen that is in neither it nor
-// data-profile.md fails. Writes full.png and one image per entry to runs/<id>/tmp/local/. It can't show speed, or problems that
-// only happen inside Tableau.
+// data-profile.md fails. Every state also goes through the Accessibility Gate's checks, at its own size and a phone's, and the
+// result is kept in gates/ (tools/a11y-gate.ts accepts a pass from here). Writes full.png and one image per entry to
+// runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
 // Exit codes: 0 ok; 1 error; 3 a check failed (images are still written, unless the dry run stopped it).
+import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { chromium, type Browser } from 'playwright';
+import { chromium, type Browser, type Page } from 'playwright';
 import { syncQueries } from './data-layer.ts';
 import { numbersAreFacts, recordErrors, type CheckResult } from './lib/checks.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { dryRun, formatIssues } from './lib/dry-run.ts';
 import { fail, RUN_ID_RE, waitForData } from './lib/embed-session.ts';
 import { readFacts, type Fact } from './lib/facts.ts';
+import { Audit, formatA11y } from './lib/gate/a11y.ts';
+import { buildLoop, readA11yReports, writeReport, type A11yReport } from './lib/gate/report.ts';
 import { openVds } from './lib/gate/source.ts';
 import { CannotTranslate, findExtract, HyperEngine, isNumberType, type HyperTable } from './lib/hyper-query.ts';
 import { PHONE } from './lib/phone.ts';
-import type { Ask, Options, QueriesFile } from './lib/queries.ts';
+import { appHash, type Ask, type Options, type QueriesFile } from './lib/queries.ts';
 import { scrub } from './lib/secrets.ts';
 import { recordVds } from './lib/vds-log.ts';
 import { readFiltersFile, runSteps, shotHeight } from './screenshot.ts';
@@ -64,6 +68,8 @@ export function localShots(runDir: string, filters?: string): ReturnType<typeof 
   return shots;
 }
 
+type LocalShot = ReturnType<typeof readFiltersFile>[number];
+
 export interface LocalOptions {
   browser: Browser;
   content: string;
@@ -73,6 +79,8 @@ export interface LocalOptions {
   sourceName?: string;
   facts?: Fact[] | null; // with these, every number the first screen states must be one of them, or in profileText
   profileText?: string;
+  onShot?: (page: Page, shot: LocalShot, checks: CheckResult[]) => Promise<void>; // after its image is saved, so it may resize the page
+  parallel?: number; // shots at a time
   outDir: string;
   width?: number;
   height?: number;
@@ -81,12 +89,12 @@ export interface LocalOptions {
 }
 
 /** Load the app afresh for each shot, do its steps and checks, and save an image. */
-export async function tryApp({ browser, content, shots, query, metadata = async () => ({ data: [] }), sourceName = 'local', facts, profileText = '', outDir, width = 1600, height = 1000, settleMs = 500, timeoutMs = 60_000 }: LocalOptions): Promise<{ file: string; checks: CheckResult[] }[]> {
+export async function tryApp({ browser, content, shots, query, metadata = async () => ({ data: [] }), sourceName = 'local', facts, profileText = '', onShot, parallel = 1, outDir, width = 1600, height = 1000, settleMs = 500, timeoutMs = 60_000 }: LocalOptions): Promise<{ file: string; checks: CheckResult[] }[]> {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
   const root = path.resolve(content);
   const results: { file: string; checks: CheckResult[] }[] = [];
-  for (const shot of shots) {
+  const one = async (shot: LocalShot, at: number) => {
     const context = await browser.newContext(shot.device ? PHONE : { viewport: { width, height: shotHeight(shot, height) } });
     try {
       const page = await context.newPage();
@@ -127,11 +135,16 @@ export async function tryApp({ browser, content, shots, query, metadata = async 
       const errors = [...new Set([...refused, ...await errorsIn(app)])];
       if (errors.length) checks.push({ check: { no_errors: true }, ok: false, found: errors.join(' | ') });
       await page.screenshot({ path: path.join(outDir, `${shot.name}.png`), fullPage: !shot.steps.length && !shot.expect });
-      results.push({ file: `${shot.name}.png`, checks });
+      results[at] = { file: `${shot.name}.png`, checks };
+      await onShot?.(page, shot, checks);
     } finally {
       await context.close();
     }
-  }
+  };
+  const queue = [...shots.entries()];
+  await Promise.all(Array.from({ length: parallel }, async () => {
+    for (let next = queue.shift(); next; next = queue.shift()) await one(next[1], next[0]);
+  }));
   return results;
 }
 
@@ -142,7 +155,24 @@ const hyperMetadata = ({ columns }: HyperTable) => ({
 
 export type Vds = Awaited<ReturnType<typeof openVds>>;
 
-export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log as (m: string) => void, connect = openVds } = {}): Promise<number> {
+/** Says which interactions.json an Accessibility Gate report went through. */
+export function interactionsHash(runDir: string): string | null {
+  const file = path.join(runDir, 'interactions.json');
+  return fs.existsSync(file) ? createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 16) : null;
+}
+
+/** Put what the Audit found in gates/. Only a11y-gate.ts's own runs are attempts. */
+function reportA11y(runDir: string, loop: string, trigger: A11yReport['trigger'], app_hash: string, audit: Audit): void {
+  const earlier = readA11yReports(runDir, loop).filter((r) => r.trigger === 'run').length;
+  writeReport(runDir, {
+    gate: 'a11y', loop, attempt: earlier + (trigger === 'run' ? 1 : 0), trigger, at: new Date().toISOString(), app_hash, interactions_hash: interactionsHash(runDir),
+    passed: audit.passed, issues: audit.blocking, feedback: audit.feedback, states: audit.states, not_reached: audit.notReached, not_checked: [...audit.unread], reused: null,
+  });
+}
+
+interface MainOptions { root?: string; say?: (m: string) => void; connect?: typeof openVds; trigger?: A11yReport['trigger']; loop?: string }
+
+export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log, connect = openVds, trigger = 'check', loop }: MainOptions = {}): Promise<number> {
   const { values: a } = parseArgs({
     args: argv,
     options: { run: { type: 'string' }, engine: { type: 'string', default: 'hyper' }, datasource: { type: 'string' }, filters: { type: 'string' }, width: { type: 'string', default: '1600' }, height: { type: 'string', default: '1000' } },
@@ -199,13 +229,24 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
       }
     }
     browser = await chromium.launch();
+    const audit = new Audit();
+    const hash = appHash(content); // before the run: a save while it goes makes another app
+    const onShot = async (page: Page, shot: LocalShot, checks: CheckResult[]) => {
+      const missed = checks.find(({ check, ok }) => !ok && Object.keys(check as object).some((k) => ['loads_and_runs', 'select', 'fill', 'click', 'tap', 'hover', 'key'].includes(k)));
+      if (!missed) await audit.check(page, shot.name, { phone: !!shot.device, reflow: shot.name === 'full' });
+      else if (shot.name !== 'full') audit.notReached.push(shot.name);
+      else audit.add([{ element: 'the app', rule: 'loads', measured: `it did not load, so nothing could be checked: ${missed.found}`, fix: 'Fix that first', blocks: true }], shot.name);
+    };
     const outDir = path.join(runDir, 'tmp', 'local');
-    const results = await tryApp({ browser, content, shots, query, metadata, sourceName: app?.datasource?.name, facts, profileText, outDir, width: Number(a.width), height: Number(a.height) });
+    const results = await tryApp({ browser, content, shots, query, metadata, sourceName: app?.datasource?.name, facts, profileText, onShot, parallel: 4, outDir, width: Number(a.width), height: Number(a.height) });
     const checks = results.flatMap((r) => r.checks.map((c) => ({ ...c, file: r.file })));
     const failed = checks.filter((c) => !c.ok);
     for (const c of failed) say(await clean(`failed in ${c.file}: ${JSON.stringify(c.check)}, found ${c.found}`));
     say(`${results.length} image(s) in ${path.relative(root, outDir).replaceAll('\\', '/')}; ${checks.length - failed.length} of ${checks.length} checks passed; ${answers.size} different queries on ${a.engine}, ${live} sent to Tableau`);
-    return failed.length ? 3 : 0;
+    reportA11y(runDir, loop ?? buildLoop(runDir), trigger, hash, audit);
+    say(await clean(formatA11y(audit.blocking, audit.feedback)));
+    if (audit.notReached.length) say(`Not checked for accessibility, because a step failed: ${audit.notReached.join(', ')}`);
+    return failed.length || !audit.passed ? 3 : 0;
   } finally {
     await browser?.close();
     await hyper?.close();

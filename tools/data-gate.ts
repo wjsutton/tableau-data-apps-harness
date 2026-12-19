@@ -5,35 +5,22 @@
 // Runs on the published extract in a local Hyper; a query that can't be translated costs one Tableau query.
 // Every attempt is kept in runs/<id>/gates/. Contract: harness/contracts.md "Data Gate".
 // Exit codes: 0 passed; 1 error, which is not an attempt; 3 failed.
-import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { parse } from 'yaml';
 import { syncQueries } from './data-layer.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { dryRun, formatIssues, type Issue, type Tier } from './lib/dry-run.ts';
 import { readFacts } from './lib/facts.ts';
 import { reconcile } from './lib/gate/reconcile.ts';
-import { readReports, writeReport } from './lib/gate/report.ts';
+import { buildLoop, readReports, stopMessage, writeReport } from './lib/gate/report.ts';
 import { checkSchema } from './lib/gate/schema.ts';
 import { GateSource, openVds, type Connect } from './lib/gate/source.ts';
 import { checkStatic, readQueries } from './lib/gate/static.ts';
 import { appHash, queryHash, type AppQuery } from './lib/queries.ts';
 import { scrub } from './lib/secrets.ts';
 import { recordVds } from './lib/vds-log.ts';
-import { parsePhasesLog } from './stats/phases.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
-
-const CONFIG = fileURLToPath(new URL('../harness/config.yaml', import.meta.url));
-
-/** The loop being built: the last `START build NN` in phases.log. */
-function buildLoop(runDir: string): string {
-  const file = path.join(runDir, 'phases.log');
-  const events = fs.existsSync(file) ? parsePhasesLog(fs.readFileSync(file, 'utf8')) : [];
-  const build = events.filter((e) => e.kind === 'START' && e.phase === 'build' && e.loop !== null).at(-1);
-  return String(build?.loop ?? 0).padStart(2, '0');
-}
 
 export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log as (m: string) => void, connect = openVds as Connect } = {}): Promise<number> {
   const { values: a } = parseArgs({ args: argv, options: { run: { type: 'string' }, loop: { type: 'string' }, tier: { type: 'string', default: '4' }, trigger: { type: 'string', default: 'run' } } });
@@ -90,8 +77,8 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   }
   say(formatIssues(issues, tier));
   const failures = earlier.filter((r) => !r.passed).length + 1;
-  const allowed: number = parse(fs.readFileSync(CONFIG, 'utf8')).gate_attempts;
-  if (trigger === 'run' && failures >= allowed) say(`STOP: ${failures} failed attempts in loop ${loop}, and a loop gets ${allowed}. Don't publish this loop. Reply with what still fails.`);
+  const stop = trigger === 'run' ? stopMessage(failures, loop) : null;
+  if (stop) say(stop);
   return 3;
 }
 

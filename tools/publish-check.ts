@@ -1,17 +1,16 @@
-// May this .twbx be published? Only if the Data Gate passed all four tiers on exactly the files inside it.
+// May this .twbx be published? Only if the Data Gate (all four tiers) and the Accessibility Gate passed exactly the files inside it.
 //   npx tsx tools/publish-check.ts --run <run-id> --twbx <file>
 // Contract: harness/contracts.md "Publish check". Exit codes: 0 yes; 1 no, with the reason.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { readReports } from './lib/gate/report.ts';
+import { readA11yReports, readReports } from './lib/gate/report.ts';
 import { twbxHash } from './lib/twbx-hash.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
 
 /** Why not, or null if it may. Any loop's pass counts: republishing an earlier loop sends the same files again. */
 export function refusal(runDir: string, twbx: string): string | null {
-  const gate = `npx tsx tools/data-gate.ts --run ${path.basename(runDir)}`;
   if (!fs.existsSync(twbx)) return `there is no file ${twbx}`;
   let hash: string;
   try {
@@ -19,15 +18,23 @@ export function refusal(runDir: string, twbx: string): string | null {
   } catch (err) {
     return `${path.basename(twbx)} can't be read: ${(err as Error).message}`;
   }
-  const own = readReports(runDir).filter((r) => r.app_hash === hash);
-  if (own.some((r) => r.passed && r.tier === 4)) return null;
-  if (own.some((r) => !r.passed)) return `the Data Gate failed this app. Fix what it names, run ${gate}, then package again`;
-  return `the Data Gate hasn't passed the app in this .twbx. Run ${gate}, and package after it passes: any change since then makes it a new app`;
+  const gates = [
+    { name: 'Data Gate', tool: 'data-gate.ts', reports: readReports(runDir).map((r) => ({ ...r, passed: r.passed && r.tier === 4, failed: !r.passed })) },
+    { name: 'Accessibility Gate', tool: 'a11y-gate.ts', reports: readA11yReports(runDir).map((r) => ({ ...r, failed: !r.passed })) },
+  ];
+  for (const { name, tool, reports } of gates) {
+    const own = reports.filter((r) => r.app_hash === hash);
+    if (own.some((r) => r.passed)) continue;
+    const run = `npx tsx tools/${tool} --run ${path.basename(runDir)}`;
+    if (own.some((r) => r.failed)) return `the ${name} failed this app. Fix what it names, run ${run}, then package again`;
+    return `the ${name} hasn't passed the app in this .twbx. Run ${run}, and package after it passes: any change since then makes it a new app`;
+  }
+  return null;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values: a } = parseArgs({ options: { run: { type: 'string' }, twbx: { type: 'string' } } });
   const no = !a.run || !RUN_ID_RE.test(a.run) || !a.twbx ? 'usage: publish-check.ts --run <run-id> --twbx <file>' : refusal(path.join('runs', a.run), a.twbx);
-  console.log(no ? `Don't publish: ${no}.` : 'OK to publish: the Data Gate passed this app');
+  console.log(no ? `Don't publish: ${no}.` : 'OK to publish: both Gates passed this app');
   process.exitCode = no ? 1 : 0;
 }

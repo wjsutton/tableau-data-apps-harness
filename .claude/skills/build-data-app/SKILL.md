@@ -55,11 +55,22 @@ The scripts in `vendor/tableau-data-app/scripts/` are Tableau's own. Run them wi
    - **True.** Every number the first screen states in words must be in `data-profile.md` or a Fact in `facts.json`; `local-app.ts` fails on any other. Numbers in charts and tables are data and don't count.
    - **Honest.** If a calculation leaves data out (such as stopped miles or outliers), say so next to every number, name or ranking it affects.
    - **Complete.** Handle loading, empty and error states.
+   - **Accessible.** The Accessibility Gate blocks a publish on any of these, in every state and at phone width:
+     - Text has at least 4.5:1 contrast (3:1 from 24px, or 18.66px bold), in charts and table cells too. `#767676` is the palest grey that passes on white. On coloured cells, use black or white, whichever has more contrast.
+     - Marks have at least 3:1 against the background, by fill or outline. Marks faded only to show context need `data-a11y-context="<why>"` on them or their group, and the Critic judges the reason. The pale end of a heat map's colour scale is allowed.
+     - Every chart has a name (`role="img"` and `aria-label`, or a `figure` with a `figcaption`; `role="group"` if parts of it take focus) and a text alternative: `aria-describedby` pointing at a sentence or two with what it shows, or a table of its data in the same section. Pop-up charts too. Keep both true when the chart changes. A canvas needs them all the more.
+     - Controls are at least 24 x 24 px. A checkbox's label counts, so pad the label.
+     - At 320 px wide the page doesn't scroll sideways. A box that does has `role="region"`, an `aria-label` and `tabindex="0"`.
+     - `<html lang>`, a `<title>` and a name for every control, as axe-core checks.
 
-   Try it with `npx tsx tools/local-app.ts --run <run-id>` before packaging. It runs the app's code on the published extract, on this computer, and reports page errors and any refused query. A query it "can't check locally" goes to Tableau and uses its hourly quota.
-5. **Pass the Data Gate**: `npx tsx tools/data-gate.ts --run <run-id>`. It checks the queries, then adds up their totals against the source. Fix what it names and run it again. If it says `STOP`, this loop has used its tries: don't package or publish, and reply with what still fails. Any change to the app after a pass, however small, needs a new pass.
+     It only warns about colour used alone (label series directly, or name them in the legend) and colours that look alike to red-green colour-blind people. Fix those too: the Critic sees them.
+
+   Try it with `npx tsx tools/local-app.ts --run <run-id>` before packaging. It runs the app's code on the published extract, on this computer, and reports page errors, any refused query, and what the Accessibility Gate would say. A query it "can't check locally" goes to Tableau and uses its hourly quota.
+5. **Pass both Gates.** Fix what each names and run it again. If either says `STOP`, this loop has used its tries: don't package or publish, and reply with what still fails. Any change to the app after a pass, however small, needs both again.
+   - **Accessibility Gate** first: `npx tsx tools/a11y-gate.ts --run <run-id>`. If `local-app.ts` has just passed the same app, it takes a second. `local-app.ts` uses up no tries, so get to `PASS accessibility` there.
+   - **Data Gate**: `npx tsx tools/data-gate.ts --run <run-id>`. It checks the queries, then adds up their totals against the source.
 6. **Package** with `package_twbx.py "<run>/app/<App Name>" <run>/tmp/loop-NN/<slug>.twbx` (NN = the loop number in your prompt; make the folder first), then run `npx tsx tools/run.ts save-loop NN`, which copies `app/` to `tmp/loop-NN/app/` so any loop can be republished later. Everything under `Packages/` ships, so delete starter files the app doesn't use. Check each `⚠` warning: a credit link is fine, and Tableau's own library can set off the "secret-looking keys" one if you inline it.
 7. **Publish** only if `npx tsx tools/publish-check.ts --run <run-id> --twbx <that .twbx>` says OK. Use `publish-workbook`: `workbookFilePath` = that `.twbx`, `projectId` = the `cloud_project` from `harness/config.yaml` (look it up with `list-projects`), `name` = `Data App`, `overwrite: true`. The fixed name is deliberate: the project holds one app at a time, so each publish replaces the previous app. Then find the published view with `list-views` and record its URL and LUID.
 8. **Log** in `build-log.md` (append a `## Loop NN` section), which the coordinator reads to test the app: what changed, the queries you verified, each control's accessible name and options, every chart interaction (hover, click, tap, keys) and what it should do, the `.twbx` path, published URL, view LUID, and anything that failed and how you worked round it.
 
-**To republish loop NN:** publish `tmp/loop-NN/<slug>.twbx` exactly as in step 7 and log it. It needs no new Data Gate pass: the one it had still counts.
+**To republish loop NN:** publish `tmp/loop-NN/<slug>.twbx` exactly as in step 7 and log it. It needs no new passes: the ones it had still count.

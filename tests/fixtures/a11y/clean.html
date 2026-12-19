@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-app-state="ready">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who slowed down most</title>
+<style>
+body { margin: 16px; background: #fff; color: #222; font: 16px sans-serif; }
+svg, canvas { max-width: 100%; }
+button, select { min-height: 32px; min-width: 48px; font: inherit; }
+.scroll { overflow-x: auto; }
+td, th { padding: 8px 16px; white-space: nowrap; }
+.box { display: inline-block; height: 14px; background: #1f4e79; }
+.name { display: inline-block; width: 100px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Who slowed down most</h1>
+<p><button type="button" id="women">Women</button> <label>Runner <select><option>All</option><option>Meb</option></select></label></p>
+<figure>
+<figcaption>Slowdown by group, in seconds a mile</figcaption>
+<svg viewBox="0 0 400 200" width="400" height="200" role="img" aria-label="Slowdown by group" aria-describedby="summary">
+  <line x1="10" x2="390" y1="100" y2="100" stroke="#eee"/>
+  <rect class="bar" x="30" y="110" width="60" height="60" fill="#1f4e79"/>
+  <text x="60" y="190" text-anchor="middle" font-size="14" fill="#333">Men</text>
+  <rect class="bar" x="120" y="80" width="60" height="90" fill="#1f4e79"/>
+  <text x="150" y="190" text-anchor="middle" font-size="14" fill="#333">Women</text>
+  <rect class="bar" x="210" y="30" width="60" height="140" fill="#1f4e79"/>
+  <text x="240" y="190" text-anchor="middle" font-size="14" fill="#333">Juniors</text>
+  <rect class="bar" x="300" y="60" width="60" height="110" fill="#1f4e79"/>
+  <text x="330" y="190" text-anchor="middle" font-size="14" fill="#333">Masters</text>
+</svg>
+<p id="summary">Men slowed by 21 seconds a mile after halfway, and women by 22 seconds a mile.</p>
+</figure>
+<section aria-label="Pace by mile">
+<svg viewBox="0 0 400 200" width="400" height="200" role="img" aria-label="Pace by mile" aria-describedby="summary">
+  <path d="M20 160 L200 120 L380 140" fill="none" stroke="#c2570c" stroke-width="3"/>
+  <path d="M20 120 L200 90 L380 95" fill="none" stroke="#1f4e79" stroke-width="3"/>
+  <g data-a11y-context="Every other runner, only to show the range"><path d="M20 100 L200 60 L380 90" fill="none" stroke="#ddd"/></g>
+  <text x="340" y="165" font-size="14" fill="#c2570c">Men</text><text x="330" y="80" font-size="14" fill="#1f4e79">Women</text>
+</svg>
+</section>
+<div class="scroll" role="region" aria-label="Pace table, scrolls sideways" tabindex="0">
+<table>
+<caption>Seconds a mile</caption>
+<tr><th scope="col">Runner</th><th scope="col">Mile 1</th><th scope="col">Mile 2</th><th scope="col">Mile 3</th><th scope="col">Mile 4</th><th scope="col">Mile 5</th><th scope="col">Mile 6</th></tr>
+<tr><th scope="row">Runner 1</th><td style="background:#fff5eb;color:#222">300</td><td style="background:#fdd9b4;color:#222">311</td><td style="background:#fdb97d;color:#222">322</td><td style="background:#f5924a;color:#222">333</td><td style="background:#e8782a;color:#222">344</td><td style="background:#a63603;color:#fff">355</td></tr>
+<tr><th scope="row">Runner 2</th><td style="background:#fdb97d;color:#222">307</td><td style="background:#f5924a;color:#222">318</td><td style="background:#e8782a;color:#222">329</td><td style="background:#a63603;color:#fff">340</td><td style="background:#fff5eb;color:#222">351</td><td style="background:#fdd9b4;color:#222">362</td></tr>
+<tr><th scope="row">Runner 3</th><td style="background:#e8782a;color:#222">314</td><td style="background:#a63603;color:#fff">325</td><td style="background:#fff5eb;color:#222">336</td><td style="background:#fdd9b4;color:#222">347</td><td style="background:#fdb97d;color:#222">358</td><td style="background:#f5924a;color:#222">369</td></tr>
+<tr><th scope="row">Runner 4</th><td style="background:#fff5eb;color:#222">321</td><td style="background:#fdd9b4;color:#222">332</td><td style="background:#fdb97d;color:#222">343</td><td style="background:#f5924a;color:#222">354</td><td style="background:#e8782a;color:#222">365</td><td style="background:#a63603;color:#fff">376</td></tr>
+<tr><th scope="row">Runner 5</th><td style="background:#fdb97d;color:#222">328</td><td style="background:#f5924a;color:#222">339</td><td style="background:#e8782a;color:#222">350</td><td style="background:#a63603;color:#fff">361</td><td style="background:#fff5eb;color:#222">372</td><td style="background:#fdd9b4;color:#222">383</td></tr>
+</table>
+</div>
+<div class="bars">
+<h2>Finishers</h2>
+<p><span class="name">Men 85</span><span class="box" style="width:85px"></span></p>
+<p><span class="name">Women 152</span><span class="box" style="width:152px"></span></p>
+<p><span class="name">Boys 60</span><span class="box" style="width:60px"></span></p>
+<p><span class="name">Girls 71</span><span class="box" style="width:71px"></span></p>
+<p><span class="name">Open 110</span><span class="box" style="width:110px"></span></p>
+</div>
+</main>
+</body>
+</html>

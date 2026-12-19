@@ -27,7 +27,8 @@
 // {"number": 7748, "unit": "seconds"} in any usual form. An error in the app's own frame is a failed check too, and
 // so, in a run with a facts.json, is a number stated on the first screen of full that is in neither it nor
 // data-profile.md. A phone shot is the whole app if it can be captured without changing the layout, otherwise one
-// image per screen (-screen-2, -screen-3 ...); phone layout problems are warnings.
+// image per screen (-screen-2, -screen-3 ...); phone layout problems are warnings, and so is what the Accessibility Gate's
+// checks (lib/gate/a11y.ts) find on full and the phone shots.
 // Exit codes: 0 ok; 1 error (reason on stderr); 2 images written but the full screenshot still looks blank;
 // 3 images written but a check failed.
 
@@ -40,6 +41,7 @@ import { checkPng, type BlankCheck } from './lib/blank-check.ts';
 import { isCheck, numbersAreFacts, recordErrors, runCheck, type Check, type CheckResult } from './lib/checks.ts';
 import { fail, openApp, openEmbedSession, RUN_ID_RE, runStep, waitForData, type Step } from './lib/embed-session.ts';
 import { readFacts } from './lib/facts.ts';
+import { Audit, a11yLine } from './lib/gate/a11y.ts';
 import { ariaTree, capturePhone, layoutWarnings, PHONE } from './lib/phone.ts';
 import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
@@ -65,6 +67,7 @@ interface ManifestEntry {
   screens?: string[]; // the rest of a phone shot that needs more than one image
   aria?: string;
   layout_warnings?: string[];
+  accessibility?: { blocks: boolean; issue: string }[]; // the Accessibility Gate's checks, on the published app
 }
 
 let verbose = false;
@@ -221,9 +224,13 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       // Read everything before capturePhone, which can resize and scroll the app.
       const aria = shot.device || shot.name === 'full' ? await ariaTree(app) : null;
       const layout = shot.device ? await layoutWarnings(app, PHONE.viewport.width) : null;
+      // The embed can differ from local-app.ts, which has been through every state. Nothing here stops the run (PRD decision 5).
+      const audit = new Audit();
+      const audited = shot.device || shot.name === 'full';
       const errors = await errorsIn(app);
       if (errors.length) checks.push({ check: { no_errors: true }, ok: false, found: [...new Set(errors)].join(' | ') });
       const now = await shoot();
+      if (audited) await audit.checkFrame(page, app, shot.name).catch((err: Error) => say(`warning: ${shot.name}: no accessibility check: ${err.message.split('\n')[0]}`));
       if (last && !hasChecks && before?.equals(now)) fail(`${shot.name}: the steps changed nothing on screen`);
       const [png, ...screens] = shot.device ? await capturePhone(page, app, now) : [now];
       const takenAt = new Date().toISOString();
@@ -248,9 +255,11 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
         ...(screens.length && { screens: screens.map((_, i) => `${shot.name}-screen-${i + 2}.png`) }),
         ...(aria && { aria: `${shot.name}.aria.yml` }),
         ...(layout && { layout_warnings: layout }),
+        ...(audit.states.length && { accessibility: audit.issues.map((i) => ({ blocks: i.blocks, issue: a11yLine(i).slice(2) })) }),
       });
       say(`${shot.name}.png (${check.reason})${screens.length ? ` + ${screens.length} more screen(s)` : ''}`);
       layout?.forEach((w) => say(`warning: ${shot.name}: ${w}`));
+      audit.blocking.slice(0, 10).forEach((i) => say(`warning: accessibility: ${a11yLine(i).slice(2)}`));
       for (const c of checks.filter((c) => !c.ok)) say(`check failed: ${shot.name}: ${JSON.stringify(c.check)}: ${c.found}`);
       await context.close();
     }

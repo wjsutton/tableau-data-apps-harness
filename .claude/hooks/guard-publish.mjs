@@ -1,4 +1,5 @@
-// PreToolUse hook on publish-workbook: a build may publish only a .twbx whose app passed the Data Gate.
+// PreToolUse hook on publish-workbook: a build may publish only a .twbx whose app passed the Data Gate and the
+// Accessibility Gate.
 // The check is tools/publish-check.ts. If it can't run, the publish is refused too.
 import { buildRun, readInput, runTool } from './gate-run.mjs';
 

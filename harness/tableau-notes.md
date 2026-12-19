@@ -50,6 +50,7 @@ Context filters, then TOP N, then every other filter (number filters included), 
 - Outside origins must be declared in the manifest, or the CSP blocks them (reported).
 - Height in `vh` follows the embed, so each taller capture made the app taller: 1,675, 2,147, then 2,478 px (A).
 - One load reported an error and the next worked with no change. The cause wasn't captured (A).
+- The app sits two iframes deep, inside the shadow root of `<tableau-viz>`. axe-core can be aimed at that frame alone, and needs no query of its own: two page loads cost 2 VDS queries in all. It found the same on the published marathon app as on the local copy (20 Dec 2026; MCP 8.2.4 pinned but not used).
 - A Data App loads only with an embed token. `get-view-image` can return Tableau's sign-in page as a valid-looking image (reported, `contracts.md`).
 
 ### Speed: tag A, one app, 5 loads each time

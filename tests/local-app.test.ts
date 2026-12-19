@@ -9,6 +9,8 @@ import { chromium, type Browser } from 'playwright';
 import { install } from '../tools/data-layer.ts';
 import { TableauRest } from '../tools/lib/tableau-rest.ts';
 import { contentDir, localShots, main, tryApp, type Vds } from '../tools/local-app.ts';
+import { main as a11yGate } from '../tools/a11y-gate.ts';
+import { readA11yReports } from '../tools/lib/gate/report.ts';
 import { tmpDir } from './helpers.ts';
 
 let browser: Browser;
@@ -19,7 +21,7 @@ function run(script: string) {
   const runDir = tmpDir('local-app-');
   const content = path.join(runDir, 'app', 'My App', 'Packages', 'com.x', 'content');
   fs.mkdirSync(path.join(content, 'src'), { recursive: true });
-  fs.writeFileSync(path.join(content, 'index.html'), '<!doctype html><html data-app-state="loading"><body><button>Men</button><p id="out"></p><script src="src/tableau.extensions.1.latest.min.js"></script><script src="src/app.js"></script>');
+  fs.writeFileSync(path.join(content, 'index.html'), '<!doctype html><html lang="en" data-app-state="loading"><title>Splits</title><body><button style="min-width:30px;min-height:30px">Men</button><p id="out"></p><script src="src/tableau.extensions.1.latest.min.js"></script><script src="src/app.js"></script>');
   fs.writeFileSync(path.join(content, 'src', 'tableau.extensions.1.latest.min.js'), 'throw new Error("the real library ran")');
   fs.writeFileSync(path.join(content, 'src', 'app.js'), script);
   return { runDir, outDir: path.join(runDir, 'tmp', 'local') };
@@ -113,7 +115,7 @@ function cliRun(script: string, queries?: object[], datasource?: object) {
 test("the marathon's loop-3 bug fails locally, on Hyper, without asking Tableau", { skip: noHyper }, async () => {
   const good = cliRun(RUNNERS(''));
   assert.equal(await good.go(), 0, good.said.join('\n'));
-  assert.match(good.said.at(-1)!, /1 different queries on hyper, 0 sent to Tableau/);
+  assert.match(good.said.join('\n'), /1 different queries on hyper, 0 sent to Tableau/);
   const bad = cliRun(RUNNERS(', { disaggregate: true }'));
   assert.equal(await bad.go(), 3);
   assert.match(bad.said[0], /"6 runners"/);
@@ -168,14 +170,14 @@ function guardedRun(query: object, datasource: object = { name: 'splits data' })
   const content = contentDir(r.to);
   install(content);
   fs.writeFileSync(path.join(content, 'src', 'queries.js'), 'window.DATA_APP_QUERIES = "out of date"');
-  fs.writeFileSync(path.join(content, 'index.html'), `<!doctype html><html data-app-state="loading"><body><p id="out"></p>${['queries', 'dataLayer', 'app'].map((f) => `<script src="src/${f}.js"></script>`).join('')}`);
+  fs.writeFileSync(path.join(content, 'index.html'), `<!doctype html><html lang="en" data-app-state="loading"><title>Splits</title><body><p id="out"></p>${['queries', 'dataLayer', 'app'].map((f) => `<script src="src/${f}.js"></script>`).join('')}`);
   return r;
 }
 
 test('an app on dataLayer.js finds its data source by name, with src/queries.js brought up to date', { skip: noHyper }, async () => {
   const r = guardedRun({ fields: [{ fieldCaption: 'name' }], expect: { uniqueKey: ['name'], maxRows: 10 } });
   assert.equal(await r.go(), 0, r.said.join('\n'));
-  assert.match(r.said.at(-1)!, /1 different queries on hyper, 0 sent to Tableau/, "the dry run's answer serves the app's rowLimit of 11");
+  assert.match(r.said.join('\n'), /1 different queries on hyper, 0 sent to Tableau/, "the dry run's answer serves the app's rowLimit of 11");
 });
 
 test("an amount with no function fails when the app runs, on the extract's own columns", { skip: noHyper }, async () => {
@@ -202,6 +204,55 @@ test("--engine vds takes the roles from Tableau, once", { skip: noHyper }, async
   assert.equal(await r.go('--engine', 'vds'), 3);
   assert.match(r.said.join('\n'), /"place" has no function/);
   assert.equal(r.asked.filter((a) => a === 'metadata').length, 1);
+});
+
+/** The Accessibility Gate on the same run. */
+const gate = (r: { to: string }, said: string[], ...args: string[]) => a11yGate(['--run', 'r1', ...args], { root: path.resolve(r.to, '..', '..'), say: (m) => said.push(m) });
+const break_ = (r: { to: string }) => fs.appendFileSync(path.join(contentDir(r.to), 'index.html'), '<p style="color:#999;background:#fff">Faint</p>');
+
+test('local-app.ts checks accessibility in every state, and its pass is all the Gate needs', { skip: noHyper }, async () => {
+  const r = cliRun(RUNNERS(''));
+  assert.equal(await r.go(), 0, r.said.join('\n'));
+  assert.match(r.said.join('\n'), /^PASS accessibility/m);
+  assert.deepEqual(readA11yReports(r.to).map((x) => [x.trigger, x.attempt, x.passed, x.states.sort()]), [['check', 0, true, ['filter-count', 'full']]]);
+  const said: string[] = [];
+  assert.equal(await gate(r, said), 0);
+  assert.match(said.join(), /^PASS accessibility: this app already passed \(a11y-00-1\.json\)/);
+  assert.deepEqual(readA11yReports(r.to).map((x) => [x.trigger, x.attempt, x.reused]).at(-1), ['run', 1, 'a11y-00-1.json']);
+  fs.writeFileSync(path.join(r.to, 'interactions.json'), JSON.stringify([{ name: 'other', expect: [{ text: '6' }] }]));
+  assert.equal(await gate(r, said), 0);
+  assert.equal(readA11yReports(r.to).at(-1)!.reused, null, 'new interactions mean states nobody has looked at');
+});
+
+test('an inaccessible app fails local-app.ts without using up a try, and the Gate stops after three', { skip: noHyper }, async () => {
+  const r = cliRun(RUNNERS(''));
+  break_(r);
+  assert.equal(await r.go(), 3);
+  assert.match(r.said.join('\n'), /^FAIL accessibility: 1 issue\n- p "Faint": color-contrast/m);
+  const tries: string[][] = [];
+  for (let n = 0; n < 3; n++) {
+    const said: string[] = [];
+    assert.equal(await gate(r, said, '--loop', '01'), 3);
+    tries.push(said);
+  }
+  assert.deepEqual(tries.map((t) => /STOP: 3 failed attempts in loop 01/.test(t.join('\n'))), [false, false, true]);
+  assert.match(fs.readFileSync(path.join(r.to, 'gates', 'log.md'), 'utf8'), /a11y loop 01 attempt 3: FAILED, 1 issue: color-contrast \(1\.4\.3\) \(a11y-01-3\.json\)/);
+});
+
+test('an app that does not load fails the Gate; a state the steps never reached is only reported', { skip: noHyper }, async () => {
+  const dead = cliRun("document.documentElement.dataset.appState = 'error';");
+  assert.equal(await dead.go(), 3);
+  assert.match(dead.said.join('\n'), /- the app: loads: it did not load, so nothing could be checked/);
+  const r = cliRun(RUNNERS(''));
+  fs.writeFileSync(path.join(r.to, 'interactions.json'), JSON.stringify([{ name: 'gone', device: 'phone', steps: [{ key: 'NoSuchKey' }], expect: [{ text: '6' }] }]));
+  assert.equal(await gate(r, []), 0);
+  assert.deepEqual(readA11yReports(r.to).at(-1)!.not_reached, ['filter-gone']);
+});
+
+test("a wrong query is the Data Gate's business: the Accessibility Gate says so and counts no try", { skip: noHyper }, async () => {
+  const r = cliRun(RUNNERS(''), [{ name: 'runners', fields: [{ fieldCaption: 'name' }], options: { disaggregate: true }, expect: { maxRows: 10 } }]);
+  await assert.rejects(gate(r, []), /could not be run: FAIL tier=3/);
+  assert.equal(readA11yReports(r.to).length, 0);
 });
 
 test('contentDir needs exactly one app', () => {
