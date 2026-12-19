@@ -6,7 +6,7 @@ An experiment: an unattended Claude Code harness that builds Tableau Data Apps f
 
 - `.claude/commands/data-app.md`: the build (`/data-app`). `.claude/commands/refresh.md`: the weekly refresh (`/refresh --week`).
 - `.claude/agents/`: `builder`, `critic`. `.claude/skills/vizcritique-pro/`: the critique rubric. `.claude/skills/build-data-app/`: how it builds and publishes.
-- `.claude/hooks/`: `save-stats.sh` writes `stats.json`, `harness-map.json` and `logs/`; `guard-agents.mjs` stops a build starting the wrong agent; `keep-running.sh` stops an unattended build ending early.
+- `.claude/hooks/`: `save-stats.sh` writes `stats.json`, `harness-map.json` and `logs/`; `guard-agents.mjs` stops a build starting the wrong agent; `data-gate-save.mjs` checks an app's queries on every save; `guard-publish.mjs` stops a build publishing an app that hasn't passed the Data Gate; `keep-running.sh` stops an unattended build ending early.
 - `.githooks/pre-commit`: secrets scan, config check, typecheck and tests.
 - `harness/config.yaml`: thresholds. `harness/learnings.md`: what past runs taught, for `/refresh` only; builds never read it. `harness/CHANGELOG.md`: written by CI. `harness/tableau-notes.md`: how Data Apps, VDS and the Tableau MCP really behave, each note stamped with the versions it was seen on; add to it whenever you learn something.
 - `inbox/index.md` and `inbox/data/`: the queue. `runs/<run-id>/`: one folder per build.

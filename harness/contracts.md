@@ -333,6 +333,17 @@ npx tsx tools/publish-check.ts --run <run-id> --twbx <file>
 
 Run it on the `.twbx` before every `publish-workbook`. Exit 0 if a tier 4 pass in `gates/` has the `app_hash` of the app inside the file, 1 with the reason if not. Any loop's pass counts, so an earlier loop can be published again. A change after the pass, however small, needs a new pass and a new package.
 
+### Gate hooks
+
+Registered in `.claude/settings.json`. Like the agent guard, they act only in sessions listed in the current run's `sessions.txt`; subagents share their session's ID.
+
+| Hook | Fires on | Does |
+|---|---|---|
+| `data-gate-save.mjs` | after Write or Edit of `queries.json` or a `.js` file in the run's `app/.../content/` | Runs the Data Gate with `--trigger save` (tiers 1 and 2). Issues go to the agent that saved (exit 2). If the Gate can't run, the agent carries on |
+| `guard-publish.mjs` | before `publish-workbook` | Runs the publish check on `workbookFilePath` and denies the call with its reason. If the check can't run, it denies too |
+
+Changes made through Bash don't fire the save hook. The publish hook still catches them.
+
 ## Tableau Public workbook
 
 ```

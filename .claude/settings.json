@@ -69,6 +69,28 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-agents.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "mcp__tableau__publish-workbook",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-publish.mjs\"",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/data-gate-save.mjs\"",
+            "timeout": 60
+          }
+        ]
       }
     ],
     "Stop": [

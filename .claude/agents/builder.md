@@ -1,6 +1,6 @@
 ---
 name: builder
-description: Designs, builds and improves an interactive Tableau Data App. Started once per run, resumed every loop.
+description: Designs, builds and improves an interactive Tableau Data App. Started once per run, resumed every loop. Two hooks check its work - every save of queries.json or app JavaScript, and every publish, which is refused until the app passes the Data Gate.
 model: sonnet
 tools: Read, Write, Edit, Bash, Glob, Grep, mcp__tableau__list-projects, mcp__tableau__list-datasources, mcp__tableau__get-datasource-metadata, mcp__tableau__query-datasource, mcp__tableau__scaffold-data-app, mcp__tableau__publish-workbook, mcp__tableau__list-views
 maxTurns: 50  # most seen in one invocation: 48
@@ -37,6 +37,14 @@ Prompt says which. 50 turns max per job, cut off without warning: publish first,
 - `npx tsx tools/data-gate.ts --run <run-id>`: checks queries against the data. Must pass before every package + publish. Prints what to fix. Says STOP (too many failed tries this loop)? Don't publish. Reply with what still fails.
 - Coordinator runs `perf.ts` + `screenshot.ts` after you. Don't run them.
 - `scratchpad/notes.md`: your memory. Read first, update last: tried, worked, rejected + why, next ideas.
+
+## Hooks: automatic checks on you
+
+Two run by themselves. Not errors in your tools: read message, fix app.
+
+- **On save.** Write or Edit of `queries.json` or any `.js` under `content/`: Data Gate tiers 1-2 run. Nothing wrong: silent. Wrong: save is kept, you get `FAIL tier=N` + one line per issue (`<query>: <problem>. <fix>.`). Fix in same turn, before anything else. No `queries.json` yet? Write it before any `.js`. Saves never use up loop's tries.
+- **On publish.** `publish-workbook` refused (`Don't publish: ...`) unless that exact `.twbx` holds an app that passed all 4 tiers. Changed app after pass, even one character? Run Data Gate again, package again, publish. Republishing earlier loop's `.twbx`: its old pass counts.
+- Never go round them: no script or Bash edits to dodge save check, no other way to publish, no edits to `gates/`. Hook looks wrong? Say so in reply.
 
 ## Critic + feedback
 
