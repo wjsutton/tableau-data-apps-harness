@@ -1,7 +1,7 @@
 // File jobs of a build, one `npx` command each: the unattended permission mode refuses cp -r, globs and $VAR paths.
 //   npx tsx tools/run.ts start <run-id>                     new run folder + runs/.current; prints started_at
 //   npx tsx tools/run.ts phase <START|END> <phase> [loop]   one line in phases.log
-//   npx tsx tools/run.ts seed <earlier-run-id>            style-guide.md, app/ and .twbx -> here and tmp/loop-00/
+//   npx tsx tools/run.ts seed <earlier-run-id>            style-guide.md, app/, .twbx and .tdsx -> here and tmp/loop-00/
 //   npx tsx tools/run.ts save-loop <NN>                     app/ -> tmp/loop-NN/app/
 //   npx tsx tools/run.ts finalise <NN>                      tmp/loop-NN/ -> <slug>.twbx and app/
 //   npx tsx tools/run.ts finish                             delete runs/.current
@@ -70,7 +70,10 @@ export function main(argv: string[], repoRoot = process.cwd(), env: NodeJS.Proce
     replaceDir(path.join(from, 'app'), path.join(runDir, 'app')); // the Builder improves this copy
     fs.copyFileSync(path.join(from, built[0]), path.join(loop00, built[0]));
     fs.copyFileSync(path.join(from, 'style-guide.md'), path.join(runDir, 'style-guide.md'));
-    return `copied ${args[0]} into app/ and tmp/loop-00/`;
+    const data = path.join(from, 'data');
+    const extracts = fs.existsSync(data) ? fs.readdirSync(data).filter((f) => f.endsWith('.tdsx')) : [];
+    for (const f of extracts) fs.copyFileSync(path.join(data, f), path.join(runDir, 'data', f)); // the Data Gate checks against it
+    return `copied ${args[0]} into app/, data/ and tmp/loop-00/`;
   }
 
   const loop = command === 'phase' ? args[2] : args[0];

@@ -110,7 +110,10 @@ test('seed copies an earlier run into app/ and loop 00, and changes nothing if p
   assert.throws(() => r.run('seed', 'old'), /style-guide/);
   assert.equal(fs.existsSync(path.join(r.dir, 'tmp')), false);
   fs.writeFileSync(path.join(old, 'style-guide.md'), 'guide');
+  fs.mkdirSync(path.join(old, 'data'));
+  for (const f of ['x.tdsx', 'x.csv']) fs.writeFileSync(path.join(old, 'data', f), 'data');
   r.run('seed', 'old');
   assert.deepEqual(['app/a.js', 'tmp/loop-00/app/a.js', 'tmp/loop-00/old.twbx', 'style-guide.md'].map(r.read), ['x', 'x', 'zip', 'guide']);
+  assert.deepEqual(fs.readdirSync(path.join(r.dir, 'data')), ['x.tdsx']); // what the Data Gate checks against
   assert.throws(() => r.run('seed', '../old'), /no run called/);
 });

@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { inflateRawSync } from 'node:zlib';
+import { zipEntries } from './lib/zip.ts';
 import { saveImage } from './public-image.ts';
 
 const HOST = 'https://public.tableau.com';
@@ -30,19 +30,7 @@ export function parseVizUrl(url: string): { workbook: string; view: string } {
 /** The .twb XML from a downloaded workbook. The download is a zip even though its name ends in .twb; older ones can be plain XML. */
 export function twbFrom(file: Buffer): string {
   if (file.readUInt32LE(0) !== 0x04034b50) return file.toString('utf8');
-  const end = file.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
-  let at = file.readUInt32LE(end + 16);
-  for (let i = file.readUInt16LE(end + 10); i > 0; i--) {
-    const nameLength = file.readUInt16LE(at + 28);
-    const name = file.toString('utf8', at + 46, at + 46 + nameLength);
-    if (name.toLowerCase().endsWith('.twb')) {
-      const local = file.readUInt32LE(at + 42);
-      const start = local + 30 + file.readUInt16LE(local + 26) + file.readUInt16LE(local + 28);
-      const data = file.subarray(start, start + file.readUInt32LE(at + 20));
-      return (file.readUInt16LE(at + 10) === 0 ? data : inflateRawSync(data)).toString('utf8');
-    }
-    at += 46 + nameLength + file.readUInt16LE(at + 30) + file.readUInt16LE(at + 32);
-  }
+  for (const [name, read] of zipEntries(file)) if (name.toLowerCase().endsWith('.twb')) return read().toString('utf8');
   throw new Error('no .twb in the download');
 }
 
