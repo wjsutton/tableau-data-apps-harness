@@ -91,6 +91,10 @@ export function checkStory(runDir: string, facts: Fact[]): string[] {
   const headings = brief.split('\n').filter((line) => line.startsWith('#')).join('\n').replaceAll('’', "'").toLowerCase();
   const wanted = fs.existsSync(path.join(runDir, 'data/source/unpacked')) ? [...HEADINGS, 'What the original answers'] : HEADINGS;
   if (brief.trim()) issues.push(...wanted.filter((h) => !headings.includes(h.toLowerCase())).map((h) => `- story/06_story_brief.md: it has no "${h}" heading`));
+  // The detective has no web access, so each page it cites has to be in the researcher's notes, and as the same kind of source.
+  const sources = (text: string) => new Set([...text.matchAll(/\[(web(?: search)?): *(https?:\/\/[^\s,\]]+)/g)].map((m) => `${m[1]}: ${m[2]}`));
+  const research = sources(read('story/00_research.md'));
+  for (const d of DOCUMENTS) for (const s of sources(read(`story/${d}`))) if (!research.has(s)) issues.push(`- story/${d}: story/00_research.md has no [${s}]`);
   const own = brief.split('\n').filter((line) => !/\[web\b/.test(line)).join('\n').replace(/^\s*(?:#+ *)?(?:Story )?\d{1,2}[.):]\s/gim, '');
   issues.push(...unknownNumbers(own, facts, read('data-profile.md')).unknown.map((n) => `- story/06_story_brief.md: no Fact says ${around(own, n)}`));
   const cited = new Set([...brief.matchAll(/\b[FQ]\d+\b/g)].map((m) => m[0]));

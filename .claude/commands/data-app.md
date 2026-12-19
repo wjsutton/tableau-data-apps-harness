@@ -3,7 +3,7 @@ description: Add a Tableau Public viz or data file to the inbox, or take what is
 argument-hint: "[<Tableau Public URL | data file> [--data <file>] [--brief \"<text>\"] ...] | [inbox-id]"
 ---
 
-You are the coordinator for one unattended build. You are the only orchestrator: you start the Story Detective, the Builder and the Critics, and they talk to each other only through files in the run folder. Hand each agent **paths**, never pasted file content. Nobody is watching: when something is ambiguous, choose the most likely option and write down why.
+You are the coordinator for one unattended build. You are the only orchestrator: you start the Researcher, the Story Detective, the Builder and the Critics, and they talk to each other only through files in the run folder. Hand each agent **paths**, never pasted file content. Nobody is watching: when something is ambiguous, choose the most likely option and write down why.
 
 Exact formats (run ID, folder layout, inbox columns, `run.json`, `critique-NN.json`, `phases.log`, screenshot CLI) are in `harness/contracts.md`. Read it now, with `harness/config.yaml` (thresholds). Never read `harness/learnings.md` or pass it on: it is for improving the harness, not for builds.
 
@@ -85,11 +85,13 @@ Add each finding to `facts.json` as an insight Fact (`F1`, `F2`..., with a `chec
 
 Skip if `detective` is `off`: do "Checked findings" above, and record `"detective": "off"` in `run.json`. An **iterate** run skips it too, unless the row's Brief asks for new stories: record `off`.
 
-Start one `detective` agent with this prompt and nothing else:
+Start one `researcher` agent and, when it has finished, one `detective` agent, each with this prompt and nothing else:
 
 > Run folder: `runs/<run-id>`. Goal: <goal>. <For a remake or style transfer: "The original viz is unpacked in `data/source/`." For a remake add: "Its subject sets the scope.">
 
-Then run `npx tsx tools/check-facts.ts --run <run-id> --story` yourself. If it fails, send the same agent its output once (SendMessage). Check too that `data-profile.md` still has the published name, LUID and fields.
+The researcher reads the web and writes `story/00_research.md`. If it fails, note it in `build-log.md` and start the detective anyway: it works from the data alone.
+
+Then run `npx tsx tools/check-facts.ts --run <run-id> --story` yourself. If it fails, send the detective its output once (SendMessage). Check too that `data-profile.md` still has the published name, LUID and fields.
 
 The detective **failed** if it replies `STORY FAILED`, if it stopped at its turn limit with `story/06_story_brief.md` or the Facts missing, or if `check-facts.ts` still fails after that one try. Then take any Fact `check-facts.ts` calls wrong out of `facts.json`, move `story/` to `scratchpad/story-failed/`, do "Checked findings" above, and record `"detective": "failed"` with the reason in `build-log.md`. Otherwise record `"used"`. Never start a second detective.
 

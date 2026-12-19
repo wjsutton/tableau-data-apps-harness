@@ -3,7 +3,7 @@ pass_threshold: 95        # aim for 100; a build only stops early at this score 
 max_loops: 3              # Builder <-> Critic loops per run; all are used until every target is met
 detective: on             # on: the Story Detective finds the stories and Facts before the design; off: the coordinator's own checked findings
 detective_minutes: 30     # its time budget; its turn limit is maxTurns in .claude/agents/detective.md
-detective_searches: 10    # web searches, over two rounds
+research_searches: 10     # web searches the researcher makes before the detective starts
 gate_attempts: 3          # failed tries at a Gate (tools/data-gate.ts) per loop; after that the loop ends with no publish
 score_noise: 3            # two critics can differ by this much on the same build
 target_query_s: 1         # query time, p75 of 5 cold loads (tools/perf.ts query_time)

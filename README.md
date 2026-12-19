@@ -57,7 +57,8 @@ Purple boxes are Claude agents. Grey boxes are files and scripts. The editable s
 | Agent | Job |
 |---|---|
 | Coordinator | It starts the other agents and runs the test tools. It decides when the loops stop. |
-| Story Detective | It researches the subject, decides what the public would want to know, and tests how far the data can be trusted. It writes the stories worth telling, with a number behind each that can be checked again. |
+| Researcher | It reads about the subject on the web and writes what it finds, with a source for each claim. No other agent uses the web. |
+| Story Detective | It decides what the public would want to know, and tests how far the data can be trusted. It writes the stories worth telling, with a number behind each that can be checked again. |
 | Builder | It makes the style guide, then builds and publishes the Data App. It uses the corrections to improve the Data App. |
 | Critic | It examines the screenshots, the test results and the code. It does not operate the Data App. |
 
@@ -213,7 +214,7 @@ node scripts/ci/validate-config.mjs
 | Path | Contents |
 |---|---|
 | `.claude/commands/` | The instructions for adding and building items (`data-app.md`) and for the weekly improvement (`refresh.md`). |
-| `.claude/agents/` | The instructions for the Story Detective, the Builder and the Critic. |
+| `.claude/agents/` | The instructions for the Researcher, the Story Detective, the Builder and the Critic. |
 | `.claude/skills/build-data-app/` | The instructions to build and publish a Data App. |
 | `.claude/skills/vizcritique-pro/` | The instructions to score a Data App. The scoring rules are in `vendor/vizcritique-pro/`. |
 | `vendor/tableau-data-app/` | Scripts from Tableau. The Builder uses them to prepare a Data App, connect its data and make the `.twbx` file. |

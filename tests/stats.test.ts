@@ -54,6 +54,7 @@ const PHASES = [
 
 test('normalizeAgent maps subagent types to harness roles', () => {
   assert.equal(normalizeAgent('builder'), 'builder');
+  assert.equal(normalizeAgent('researcher'), 'researcher');
   assert.equal(normalizeAgent('detective'), 'detective');
   assert.equal(normalizeAgent('Critic'), 'critic');
   assert.equal(normalizeAgent('tableau-scout'), 'scout');

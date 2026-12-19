@@ -79,7 +79,7 @@ export function cacheHitRate(t: TokenTotals): number {
 
 const round = (n: number, dp: number) => Math.round(n * 10 ** dp) / 10 ** dp;
 const secs = (ms: number) => Math.round(ms / 1000);
-const AGENT_ORDER: AgentRole[] = ['coordinator', 'scout', 'detective', 'builder', 'critic'];
+const AGENT_ORDER: AgentRole[] = ['coordinator', 'scout', 'researcher', 'detective', 'builder', 'critic'];
 
 export function computeStats(runId: string, modelAlias: string, data: Collected, spans: PhaseSpan[]): Stats {
   const windows = loopWindows(spans);

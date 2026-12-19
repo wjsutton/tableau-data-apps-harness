@@ -32,6 +32,8 @@
       "Bash(unzip:*)",
       "ToolSearch",
       "SendMessage",
+      "WebSearch",
+      "WebFetch",
       "Bash(zip:*)",
       "Bash(python3:*)",
       "Bash(rm runs/.current)"

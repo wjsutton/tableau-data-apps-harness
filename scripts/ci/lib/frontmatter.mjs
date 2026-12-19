@@ -62,7 +62,7 @@ export const CONFIG_RULES = {
   max_loops: (v) => (Number.isInteger(v) && v >= 1) || 'must be an integer ≥ 1',
   detective: (v) => v === 'on' || v === 'off' || 'must be on or off',
   detective_minutes: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',
-  detective_searches: (v) => (Number.isInteger(v) && v >= 0) || 'must be an integer, 0 or more',
+  research_searches: (v) => (Number.isInteger(v) && v >= 0) || 'must be an integer, 0 or more',
   gate_attempts: (v) => (Number.isInteger(v) && v >= 1) || 'must be an integer ≥ 1',
   score_noise: (v) => (Number.isFinite(v) && v >= 0) || 'must be a number, 0 or more',
   target_query_s: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',

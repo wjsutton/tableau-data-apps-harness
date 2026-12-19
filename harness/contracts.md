@@ -168,7 +168,7 @@ Top-level `score` (0–100), `band` and `ethics_cap_applied` (bool) must be pres
   "estimate_note": "API-equivalent cost at list Sonnet prices; an estimate, not a bill",
   "totals": {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0,
              "cache_hit_rate": 0.0, "est_cost_usd": 0.0, "elapsed_s": 0},
-  "by_agent": [{"agent": "coordinator|detective|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
+  "by_agent": [{"agent": "coordinator|researcher|detective|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
                 "cache_read_tokens": 0, "cache_write_tokens": 0, "est_cost_usd": 0.0, "elapsed_s": 0}],
   "by_phase": [{"phase": "brief|data|story|design|build|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}],
   "vds_queries": {"total": 0, "by_tool": [{"tool": "screenshot|perf|local-app|data-gate", "loop": "01", "queries": 0}]},
@@ -305,10 +305,11 @@ On every load `dataLayer.js` refuses a query that breaks `expect` (`uniqueKey`, 
 
 ## story/
 
-Written by the `detective` agent, once per run, after the data is published and before the design. `detective: off` in `harness/config.yaml` skips it. `/detective <run-id>` runs it alone, on an earlier run's data in a new folder (`<run-id>-story`).
+Written by the `researcher` agent (`00_research.md`) and then the `detective` agent (the rest), once per run, after the data is published and before the design. `detective: off` in `harness/config.yaml` skips it. `/detective <run-id>` runs it alone, on an earlier run's data in a new folder (`<run-id>-story`).
 
 | File | What it holds | Who reads it |
 |---|---|---|
+| `00_research.md` | What the web says about the subject: the data's origin, layout, benchmarks, events, people and beliefs, each claim tagged with its page. The researcher is the only agent with web access | Detective |
 | `01_domain_brief.md` | The data and its subject, every claim tagged `[data]`, `[web: <URL>, <date>]` (a page it opened), `[web search: <URL>, <date>]` (search results only), `[web+data]` or `[inferred]` | |
 | `02_audience_profile.md` | First line `**Audience summary:** <one line>`, then the profile and 8-12 public questions | Builder; the Critic gets the first line only |
 | `03_question_map.md` | Each question's columns, analysis, feasibility and priority | |
@@ -318,7 +319,7 @@ Written by the `detective` agent, once per run, after the data is published and 
 
 There is no `05`: stage 5's output is `analysis/`, `charts/` and the insight Facts. It also adds "The subject", "Caveats" and "Findings" to `data-profile.md`.
 
-`check-facts.ts --story` fails if a document is missing, the Audience summary isn't the first line, the audience profile cites a Fact, the story brief lacks a heading (Summary, Assumptions, Candidate stories, Questions the data can't answer, Data health, Open questions for Will, and What the original answers if `data/source/unpacked/` exists), or the story brief states a number that is in no Fact and not in `data-profile.md`. Lines with a `[web` tag are left out: a reader has to check those. It can't tell whether the words around a number are true.
+`check-facts.ts --story` fails if a document is missing, the Audience summary isn't the first line, the audience profile cites a Fact, a document cites a page that isn't in `00_research.md` with the same tag, the story brief lacks a heading (Summary, Assumptions, Candidate stories, Questions the data can't answer, Data health, Open questions for Will, and What the original answers if `data/source/unpacked/` exists), or the story brief states a number that is in no Fact and not in `data-profile.md`. Lines with a `[web` tag are left out: a reader has to check those. It can't tell whether the words around a number are true.
 
 ## Data Gate
 

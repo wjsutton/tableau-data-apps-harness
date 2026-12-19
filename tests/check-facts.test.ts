@@ -75,6 +75,7 @@ test('each way a Fact can be wrong has its own line', { skip: noHyper }, async (
 
 const HEADINGS = ['Summary', 'Assumptions', 'Candidate stories', 'Questions the data can’t answer', '5. Data health', 'Open questions for Will'].map((h) => `## ${h}`).join('\n');
 const STORY = {
+  'story/00_research.md': '- A record [web: https://example.org, 2026-12-19]\n- Hot [web search: https://example.org/b, 2026-12-19]\n',
   'story/01_domain_brief.md': 'x', 'story/03_question_map.md': 'x', 'story/04_sceptic_report.md': 'x',
   'story/02_audience_profile.md': '**Audience summary:** Casual runners who want to know how hard a marathon is.\n\nMore.',
   'story/06_story_brief.md': `${HEADINGS}\n## Story 2: pace\n1. Only 6 runners started the 26.2 miles [F1].\n- A world record is 2:00:35 [web: https://example.org, 2026-12-19]\n`,
@@ -95,8 +96,10 @@ test('the story documents: all there, with an Audience summary, and every number
     '- story/06_story_brief.md: no Fact says 7 in "questions for Will Of 7 runners, 6 finished"',
     "- story/06_story_brief.md: it cites F9, which facts.json doesn't have",
   ]);
-  const none = run({ ...STORY, 'story/06_story_brief.md': `${HEADINGS}\nAll well.` });
-  assert.match((await none.go([RUNNERS], '--story'))[1], /it cites no insight Facts/);
+  const none = run({ ...STORY, 'story/06_story_brief.md': `${HEADINGS}\nAll well. [web: https://example.org/b, 2026-12-19]` });
+  const said2 = (await none.go([RUNNERS], '--story'))[1];
+  assert.match(said2, /it cites no insight Facts/);
+  assert.match(said2, /06_story_brief\.md: story\/00_research\.md has no \[web: https:\/\/example\.org\/b\]/);
   await assert.rejects(main(['--run', 'nope'], { root: tmpDir() }), /no facts\.json/);
 });
 

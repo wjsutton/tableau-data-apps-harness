@@ -17,9 +17,10 @@ function guard(tool_input: object, extra: object = {}): string | null {
   return out ? JSON.parse(out).hookSpecificOutput.permissionDecision : null;
 }
 
-test('a build can start only a detective, a builder or a critic, and only from the coordinator', () => {
+test('a build can start only a researcher, a detective, a builder or a critic, and only from the coordinator', () => {
   assert.equal(guard({ to: 'abc', prompt: 'x' }), null); // no run in progress
   fs.writeFileSync(path.join(repo, 'runs', '.current'), 'r1\n');
+  assert.equal(guard({ subagent_type: 'researcher' }), null);
   assert.equal(guard({ subagent_type: 'detective' }), null);
   assert.equal(guard({ subagent_type: 'builder' }), null);
   assert.equal(guard({ subagent_type: 'critic' }), null);
