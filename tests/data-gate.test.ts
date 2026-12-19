@@ -308,6 +308,16 @@ test('queries.js follows queries.json before the app is hashed', { skip: noHyper
   assert.match(r.said[0], /^PASS tier=1: 3 queries, 0 sent to Tableau\. Run it without --tier before you publish$/);
 });
 
+test('trying fewer tiers while writing the queries uses up no attempts', { skip: noHyper }, async () => {
+  const r = gateRun();
+  r.edit((f) => { f.queries[0].fields[0].fieldCaption = 'nmae'; });
+  for (const tier of ['3', '3', '3', '3', '4']) {
+    assert.equal(await r.go('--loop', '02', '--tier', tier), 3);
+    assert.doesNotMatch(r.said.join('\n'), /STOP/);
+  }
+  assert.deepEqual(readReports(r.runDir, '02').map((x) => [x.trigger, x.attempt]), [...Array(4).fill(['check', 0]), ['run', 1]]);
+});
+
 test('a loop gets gate_attempts failures, then is told to stop; saves and other loops do not count', { skip: noHyper }, async () => {
   const r = gateRun();
   fs.writeFileSync(path.join(r.runDir, 'phases.log'), '2026-12-19T10:00:00Z START build 01\n2026-12-19T11:00:00Z END build 01\n2026-12-19T12:00:00Z START build 02\n');

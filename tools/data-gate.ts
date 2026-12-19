@@ -42,6 +42,8 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   if (!/^[1-4]$/.test(a.tier)) throw new Error('--tier is 1, 2, 3 or 4');
   if (a.trigger !== 'run' && a.trigger !== 'save') throw new Error('--trigger is save, or left out');
   const save = a.trigger === 'save';
+  // Only a full run is an attempt at the Gate. Trying tier 3 while writing the queries must not use them up.
+  const trigger = save ? 'save' : a.tier === '4' ? 'run' : 'check';
   const runDir = path.join(root, 'runs', a.run);
   const content = contentDir(runDir);
   const loop = a.loop ?? buildLoop(runDir);
@@ -78,7 +80,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const earlier = readReports(runDir, loop).filter((r) => r.trigger === 'run');
   const queries: AppQuery[] = Array.isArray(file?.queries) ? file.queries.filter((q: any) => q?.name) : [];
   writeReport(runDir, {
-    gate: 'data', loop, attempt: earlier.length + (save ? 0 : 1), trigger: a.trigger, at: new Date().toISOString(), app_hash: appHash(content),
+    gate: 'data', loop, attempt: earlier.length + (trigger === 'run' ? 1 : 0), trigger, at: new Date().toISOString(), app_hash: appHash(content),
     passed, tier, issues, query_hashes: Object.fromEntries(queries.map((q) => [q.name, queryHash(q)])), engine: 'hyper', vds_queries: source?.queries ?? 0,
   });
 
@@ -89,7 +91,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   say(formatIssues(issues, tier));
   const failures = earlier.filter((r) => !r.passed).length + 1;
   const allowed: number = parse(fs.readFileSync(CONFIG, 'utf8')).gate_attempts;
-  if (!save && failures >= allowed) say(`STOP: ${failures} failed attempts in loop ${loop}, and a loop gets ${allowed}. Don't publish this loop. Reply with what still fails.`);
+  if (trigger === 'run' && failures >= allowed) say(`STOP: ${failures} failed attempts in loop ${loop}, and a loop gets ${allowed}. Don't publish this loop. Reply with what still fails.`);
   return 3;
 }
 

@@ -7,8 +7,8 @@ import { TIER_NAMES, type Issue, type Tier } from '../dry-run.ts';
 export interface Report {
   gate: 'data';
   loop: string;
-  attempt: number; // only "run" attempts count
-  trigger: 'run' | 'save';
+  attempt: number; // only "run" counts
+  trigger: 'run' | 'check' | 'save'; // all tiers; fewer, with --tier; the save hook
   at: string;
   app_hash: string;
   passed: boolean;
@@ -42,6 +42,6 @@ export function writeReport(runDir: string, report: Report): string {
   }
   const { at, loop, trigger, attempt, passed, tier, issues } = report;
   const result = passed ? `passed tier ${tier} (${TIER_NAMES[tier]})` : `FAILED tier ${tier} (${TIER_NAMES[tier]}), ${issues.length} issue${issues.length === 1 ? '' : 's'}: ${[...new Set(issues.map((i) => i.query))].join(', ')}`;
-  fs.appendFileSync(path.join(dir, 'log.md'), `- ${at} data loop ${loop} ${trigger === 'run' ? `attempt ${attempt}` : 'save'}: ${result} (${name})\n`);
+  fs.appendFileSync(path.join(dir, 'log.md'), `- ${at} data loop ${loop} ${trigger === 'run' ? `attempt ${attempt}` : trigger}: ${result} (${name})\n`);
   return name;
 }
