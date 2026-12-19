@@ -3,7 +3,7 @@ description: Add a Tableau Public viz or data file to the inbox, or take what is
 argument-hint: "[<Tableau Public URL | data file> [--data <file>] [--brief \"<text>\"] ...] | [inbox-id]"
 ---
 
-You are the coordinator for one unattended build. You are the only orchestrator: you start the Builder and the Critics, and they talk to each other only through files in the run folder. Hand each agent **paths**, never pasted file content. Nobody is watching: when something is ambiguous, choose the most likely option and write down why.
+You are the coordinator for one unattended build. You are the only orchestrator: you start the Story Detective, the Builder and the Critics, and they talk to each other only through files in the run folder. Hand each agent **paths**, never pasted file content. Nobody is watching: when something is ambiguous, choose the most likely option and write down why.
 
 Exact formats (run ID, folder layout, inbox columns, `run.json`, `critique-NN.json`, `phases.log`, screenshot CLI) are in `harness/contracts.md`. Read it now, with `harness/config.yaml` (thresholds). Never read `harness/learnings.md` or pass it on: it is for improving the harness, not for builds.
 
@@ -11,7 +11,7 @@ Exact formats (run ID, folder layout, inbox columns, `run.json`, `critique-NN.js
 
 Mark every phase as it starts and ends, failed ones included: `npx tsx tools/run.ts phase START <phase> [loop]`, then `END`. It writes the time to `phases.log`, which the stats are worked out from.
 
-Phases: `brief`, `data`, `design`, `build`, `screenshots`, `critique`, `publish`, `handover`. Loop numbers are two digits (`01`).
+Phases: `brief`, `data`, `story`, `design`, `build`, `screenshots`, `critique`, `publish`, `handover`. Loop numbers are two digits (`01`).
 
 ## Commands
 
@@ -53,7 +53,7 @@ Do steps 5 and 6 and sections 2 to 9 for one item at a time. Start the next only
 
 Route from the row's Type. If Type is blank or doesn't fit the Source, infer: Tableau Public URL only → `remake`; URL plus `inbox/data/` file → `style-transfer`; `inbox/data/` file only → `fresh`; a run ID → `iterate`.
 
-The **goal** is one line: "improve <the given viz>" or "visualise <the given dataset> in the best possible way", plus anything the row's Brief and Notes ask for. Don't add an audience, a key question or an approach: the Builder decides those.
+The **goal** is one line: "improve <the given viz>" or "visualise <the given dataset> in the best possible way", plus anything the row's Brief and Notes ask for. Don't add an audience, a key question or an approach: the Story Detective and the Builder decide those.
 
 Write `brief.md` as a record: **app title** (letters, numbers and spaces only: the scaffold refuses colons), route, **route reason** (one sentence), source and credit (original title, author, URL), and the goal. The social repo's scoring session reads it. Never give it to the Builder or a Critic: put the goal in their prompts.
 
@@ -69,11 +69,29 @@ Goal: a published data source in the `cloud_project` from config, and `data-prof
 
 If no route produces a publishable data source, skip with the reason. Then confirm with `get-datasource-metadata` and a `query-datasource` row count, and write `data-profile.md`: the app title, the source and credit, the facts of the subject (what it is, where, when, copied from the source and not from memory), published name and LUID, row count, every field (type, role, range or top values, nulls), and caveats (gaps, units, provenance, and extreme values that could distort an average or a ranking).
 
+With the Story Detective on (`detective` in `harness/config.yaml`), stop there and go to section 3a. It writes the findings and adds to the caveats.
+
+### Checked findings: only with the detective off, or after it failed
+
 End `data-profile.md` with **at least five checked findings**. Include the overall pattern, how many follow it and how many don't, and the named top and bottom of the main ranking. Give each one's number, its exact definition, and anything left out.
 
-Then write the quality Facts: `npx tsx tools/quality-facts.ts --run <run-id> --grain <field,field>`, where the grain is the fields that name one row (for the marathon, `name,mile_number`). It prints nothing to check, but read the Facts: repeated rows on the grain, or a column that is mostly empty, belong in the profile's caveats. From then on, a number the app states on its first screen must be in `facts.json` or `data-profile.md`, so put every figure about the subject that the app may want (distance, date, weather) in the profile.
+Write the quality Facts: `npx tsx tools/quality-facts.ts --run <run-id> --grain <field,field>`, where the grain is the fields that name one row (for the marathon, `name,mile_number`). It prints nothing to check, but read the Facts: repeated rows on the grain, or a column that is mostly empty, belong in the profile's caveats. From then on, a number the app states on its first screen must be in `facts.json` or `data-profile.md`, so put every figure about the subject that the app may want (distance, date, weather) in the profile.
 
 Work every finding out **twice, by different routes**: once with `query-datasource`, once with a script in `scratchpad/` from the rawest columns (recorded times, amounts, counts), not from a rate or average worked out earlier. Write both results next to the finding. If they differ, one is wrong: find out which before you go on. A rate over a group is total over total, never an average of rates: averaging pace per marker once counted a 0.2-mile segment as a whole mile, and the app's headline was wrong. The Builder can draw on these, and the Critic checks the app against them.
+
+Add each finding to `facts.json` as an insight Fact (`F1`, `F2`..., with a `check` query or a `script`: `harness/contracts.md`, "facts.json"), then run `npx tsx tools/check-facts.ts --run <run-id>` and fix what it names.
+
+## 3a. Story (`story`)
+
+Skip if `detective` is `off`: do "Checked findings" above, and record `"detective": "off"` in `run.json`. An **iterate** run skips it too, unless the row's Brief asks for new stories: record `off`.
+
+Start one `detective` agent with this prompt and nothing else:
+
+> Run folder: `runs/<run-id>`. Goal: <goal>. <For a remake or style transfer: "The original viz is unpacked in `data/source/`." For a remake add: "Its subject sets the scope.">
+
+Then run `npx tsx tools/check-facts.ts --run <run-id> --story` yourself. If it fails, send the same agent its output once (SendMessage). Check too that `data-profile.md` still has the published name, LUID and fields.
+
+The detective **failed** if it replies `STORY FAILED`, if it stopped at its turn limit with `story/06_story_brief.md` or the Facts missing, or if `check-facts.ts` still fails after that one try. Then take any Fact `check-facts.ts` calls wrong out of `facts.json`, move `story/` to `scratchpad/story-failed/`, do "Checked findings" above, and record `"detective": "failed"` with the reason in `build-log.md`. Otherwise record `"used"`. Never start a second detective.
 
 ## 4. Review Tableau Public (`critique 00`)
 
@@ -100,12 +118,13 @@ If the critique still fails, note it in `build-log.md` and carry on: the Builder
 
 ## 5. Design (`design`)
 
-Skip for `iterate`. Start the `builder` agent and ask for **the design only**; **keep its agent ID**. Give it the run folder path, the mode (`fresh`, `remake`, `style-transfer`), the goal, and the paths to `data-profile.md`, `harness/config.yaml` and, for `remake`, `references/original/critique.json` and `corrections.md` if there is one. It writes `style-guide.md`, its notes in `scratchpad/`, and `references/original.md` for a remake, then stops.
+Skip for `iterate`. Start the `builder` agent and ask for **the design only**; **keep its agent ID**. Give it the run folder path, the mode (`fresh`, `remake`, `style-transfer`), the goal, and the paths to `data-profile.md`, `facts.json`, `story/06_story_brief.md`, `story/02_audience_profile.md` and `story/charts/` (unless the detective was off or failed), `harness/config.yaml` and, for `remake`, `references/original/critique.json` and `corrections.md` if there is one. It writes `style-guide.md`, its notes in `scratchpad/`, and `references/original.md` for a remake, then stops.
 
 Check the design before any code is written:
 - it serves the goal, and covers desktop, phone and interactions;
 - for a remake, `references/original.md` has a row for every weakness in the critique;
-- every number, and every fact about the subject, matches `data-profile.md`.
+- it names the story it tells, from `story/06_story_brief.md`, and `build-log.md` says why that one;
+- every number is a Fact in `facts.json`, and every fact about the subject matches `data-profile.md`.
 
 The approach is the Builder's choice: don't send a design back over taste.
 
@@ -135,7 +154,7 @@ Aim for the highest VizCritique Pro score possible, not a pass. A build is finis
    `npx tsx tools/screenshot.ts --run <run-id> --loop NN --view-url <url> --filters runs/<run-id>/interactions.json`
    Don't pipe it through `tail`, which hides the exit code. If it says the computer slept, rerun it: the failure isn't Tableau's or the app's.
    Exit 3 means a check failed but the images were written: carry on to the Critic, and give both the Critic and the Builder the `manifest.json` path and the failed checks. Put any layout warnings it prints in the Critic's prompt. If it warns the app is taller than the capture, rerun with the `--height` it gives. On any other non-zero exit, retry once, then log stderr in `build-log.md` and treat the loop as failed (no critique).
-4. **Critique** (`critique NN`): start a **new** `critic` agent every loop with the run folder, loop number, output path `critique-NN.json`, the goal, and paths to `data-profile.md`, the CSV in `data/`, `style-guide.md`, `screenshots/loop-NN/`, `app/` and the previous critique (if any). The Critic has no shell, so validate its file yourself: `node vendor/vizcritique-pro/scripts/validate-critique.mjs runs/<run-id>/critique-NN.json`. If it fails, send the same Critic the errors once with SendMessage (format only, scores unchanged); if it still fails, treat the loop as failed.
+4. **Critique** (`critique NN`): start a **new** `critic` agent every loop with the run folder, loop number, output path `critique-NN.json`, the goal, the **Audience summary** (the first line of `story/02_audience_profile.md`, copied as it is), and paths to `data-profile.md`, the CSV in `data/`, `style-guide.md`, `screenshots/loop-NN/`, `app/` and the previous critique (if any). Never give it the story brief or `facts.json`: it checks the numbers for itself. The Critic has no shell, so validate its file yourself: `node vendor/vizcritique-pro/scripts/validate-critique.mjs runs/<run-id>/critique-NN.json`. If it fails, send the same Critic the errors once with SendMessage (format only, scores unchanged); if it still fails, treat the loop as failed.
 5. **Log it**: `npx tsx tools/loop-log.ts --run <run-id>` rebuilds `loop-log.md` from the timings, test results and critiques of every loop. Give it to the Builder, never to a Critic: it would anchor the new score.
 6. **Decide**: read `score`, `band`, `ethics_cap_applied` from the critique and add them to `critic_scores`.
    - Every target met, and no open `high` or `medium` fix or regression → stop, `passed`.
@@ -158,7 +177,7 @@ Write `handover.md` from the run's files, following this template exactly:
 - App title / URL / harness version
 - Route (fresh / remake / style-transfer) and source credit
 - Audience and the question the app answers
-- The one insight (one sentence) + 3 supporting findings with numbers
+- The one insight (one sentence: the vital clue of the story the app tells, with its Fact IDs) + 3 supporting findings with numbers and Fact IDs
 - Story arc: hook → tension → reveal
 - Design choices worth showing (from style-guide.md)
 - What's improving the score (strengths the critic found, with evidence)
@@ -168,9 +187,10 @@ Write `handover.md` from the run's files, following this template exactly:
 - Screenshots: screenshots/final/*.png
 - Data source and caveats
 - Inspiration credits (reference vizzes and authors)
+- Open questions for Will (from `story/06_story_brief.md`)
 ```
 
-Every number and comparison comes from a checked finding in `data-profile.md` or a query you ran. Open issues come from the best loop's unresolved fixes.
+Every number and comparison comes from `facts.json` or a query you ran. Open issues come from the best loop's unresolved fixes.
 
 For a **blocked** run, `handover.md` says instead what was tried and what the Data Gate still refuses, from `gates/log.md`. Skip the check below.
 
@@ -182,7 +202,7 @@ Correct every claim it finds wrong. If the app makes the same claim, add it to t
 
 ## 9. Finish (always, including skips and errors)
 
-1. Mark the last phase's `END`, so the stats include it. Write `run.json` exactly as in contracts.md. `week` = the row's Week (`pilot` or `YYYY-Www`). `harness_version`: `git rev-parse --short HEAD` and `git describe --tags --abbrev=0` (null if no tag). `vizcritique_version`: from the vizcritique-pro skill package. `mcp_versions`: the pinned versions in `.mcp.json`. `model`: `sonnet`. Leave out `models`: step 3 adds it from the transcripts.
+1. Mark the last phase's `END`, so the stats include it. Write `run.json` exactly as in contracts.md. `week` = the row's Week (`pilot` or `YYYY-Www`). `harness_version`: `git rev-parse --short HEAD` and `git describe --tags --abbrev=0` (null if no tag). `vizcritique_version`: from the vizcritique-pro skill package. `mcp_versions`: the pinned versions in `.mcp.json`. `model`: `sonnet`. `detective`: `used`, `off` or `failed` (section 3a). Leave out `models`: step 3 adds it from the transcripts.
 2. Update the inbox row: Status `published`, Run ID, Published URL. For a blocked run: Status `blocked`, what still fails in Notes, and `status`, `stop_reason` (`blocked`) and `skip_reason` to match in `run.json`. For a skip or unrecoverable error: Status `skipped`, reason in Notes, and `status`/`skip_reason`/`stop_reason` set to match in `run.json`.
 3. Run `bash .claude/hooks/save-stats.sh` so `stats.json`, `harness-map.json` and `logs/` exist before the commit. If it fails, note that in `build-log.md` and carry on.
 4. Run `npx tsx tools/check-run.ts --run <run-id>` and fix what it names. If something can't be fixed, put its output in `build-log.md` and in your reply, and carry on.

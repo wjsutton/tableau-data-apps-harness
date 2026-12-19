@@ -101,6 +101,19 @@ test('the CLI gives a one-line error and a non-zero exit', () => {
   assert.match(r.stderr, /^\[run\] no run in progress.*\n$/);
 });
 
+test('copy-data brings an earlier run\'s data and none of its findings', () => {
+  const r = started();
+  const old = path.join(r.repo, 'runs', 'old');
+  fs.mkdirSync(path.join(old, 'data', 'source'), { recursive: true });
+  assert.throws(() => r.run('copy-data', 'older'), /no run called/);
+  fs.writeFileSync(path.join(old, 'data', 'source', 'a.csv'), 'x');
+  for (const f of ['data-profile.md', 'facts.json']) fs.writeFileSync(path.join(old, f), 'found');
+  const before = fs.readdirSync(r.dir).sort();
+  r.run('copy-data', 'old');
+  assert.equal(r.read('data/source/a.csv'), 'x');
+  assert.deepEqual(fs.readdirSync(r.dir).sort(), before);
+});
+
 test('seed copies an earlier run into app/ and loop 00, and changes nothing if part of it is missing', () => {
   const r = started();
   const old = path.join(r.repo, 'runs', 'old');

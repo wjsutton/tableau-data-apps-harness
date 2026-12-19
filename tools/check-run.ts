@@ -11,7 +11,7 @@ import { readSessions, RUN_ID_RE } from './stats/save-stats.ts';
 
 // run.json: every contract field must be there. These must also hold a value; the others may be null.
 const ALWAYS = ['run_id', 'inbox_id', 'week', 'status', 'stop_reason', 'started_at', 'finished_at', 'harness_version', 'model', 'models'];
-const PUBLISHED = ['route', 'route_reason', 'source', 'loops', 'best_loop', 'critic_scores', 'published_url', 'published_at', 'vizcritique_version', 'mcp_versions'];
+const PUBLISHED = ['detective', 'route', 'route_reason', 'source', 'loops', 'best_loop', 'critic_scores', 'published_url', 'published_at', 'vizcritique_version', 'mcp_versions'];
 
 const SHORTEST_PHASE_S = 5; // no phase is this quick: START and END were both written after the work
 
@@ -47,6 +47,8 @@ export function checkRun(runDir: string): { problems: string[]; notes: string[] 
     if (missing.length) problems.push(`run.json has no ${missing.join(', ')}`);
     if (run.status != null && !skipped && !blocked && run.status !== 'published') problems.push(`run.json status is "${run.status}", not published, blocked or skipped`);
   }
+  if (run?.detective != null && !['used', 'off', 'failed'].includes(run.detective)) problems.push(`run.json detective is "${run.detective}", not used, off or failed`);
+  if (run?.detective === 'used' && !fs.existsSync(at('story', '06_story_brief.md'))) problems.push('run.json says the detective was used, but story/06_story_brief.md is missing');
   if (skipped) return { problems, notes };
 
   const phases = fs.existsSync(at('phases.log')) ? phaseSpans(parsePhasesLog(fs.readFileSync(at('phases.log'), 'utf8')), 0) : [];

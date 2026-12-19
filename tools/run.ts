@@ -2,6 +2,7 @@
 //   npx tsx tools/run.ts start <run-id>                     new run folder + runs/.current; prints started_at
 //   npx tsx tools/run.ts phase <START|END> <phase> [loop]   one line in phases.log
 //   npx tsx tools/run.ts seed <earlier-run-id>            style-guide.md, app/, .twbx and .tdsx -> here and tmp/loop-00/
+//   npx tsx tools/run.ts copy-data <earlier-run-id>       data/ -> here (/detective)
 //   npx tsx tools/run.ts save-loop <NN>                     app/ -> tmp/loop-NN/app/
 //   npx tsx tools/run.ts finalise <NN>                      tmp/loop-NN/ -> <slug>.twbx and app/
 //   npx tsx tools/run.ts finish                             delete runs/.current
@@ -11,11 +12,11 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readCurrentRun, readSessions, RUN_ID_RE } from './stats/save-stats.ts';
 
-const PHASES = ['brief', 'data', 'design', 'build', 'screenshots', 'critique', 'publish', 'handover'];
+const PHASES = ['brief', 'data', 'story', 'design', 'build', 'screenshots', 'critique', 'publish', 'handover'];
 const FOLDERS = ['data', 'app', 'references', 'scratchpad', 'screenshots', 'logs'];
-const USAGE = 'usage: run.ts start <run-id> | phase <START|END> <phase> [loop] | seed <earlier-run-id> | save-loop <NN> | finalise <NN> | finish';
+const USAGE = 'usage: run.ts start <run-id> | phase <START|END> <phase> [loop] | seed <earlier-run-id> | copy-data <earlier-run-id> | save-loop <NN> | finalise <NN> | finish';
 /** Fewest and most arguments of each command. */
-const ARGS = new Map([['start', [1, 1]], ['phase', [2, 3]], ['seed', [1, 1]], ['save-loop', [1, 1]], ['finalise', [1, 1]], ['finish', [0, 0]]]);
+const ARGS = new Map([['start', [1, 1]], ['phase', [2, 3]], ['seed', [1, 1]], ['copy-data', [1, 1]], ['save-loop', [1, 1]], ['finalise', [1, 1]], ['finish', [0, 0]]]);
 
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const hasFiles = (dir: string) => fs.existsSync(dir) && fs.readdirSync(dir).length > 0;
@@ -59,9 +60,14 @@ export function main(argv: string[], repoRoot = process.cwd(), env: NodeJS.Proce
   const runDir = path.join(repoRoot, 'runs', id);
   if (!fs.existsSync(runDir)) throw new Error(`runs/.current names ${id}, but runs/${id}/ does not exist`);
 
+  const from = path.join(repoRoot, 'runs', args[0] ?? '');
+  if ((command === 'seed' || command === 'copy-data') && (!RUN_ID_RE.test(args[0]) || !fs.existsSync(from))) throw new Error(`no run called "${args[0]}"`);
+  if (command === 'copy-data') {
+    if (!hasFiles(path.join(from, 'data'))) throw new Error(`runs/${args[0]}/data/ is missing or empty`);
+    replaceDir(path.join(from, 'data'), path.join(runDir, 'data')); // the data only: none of what that run found
+    return `copied ${args[0]}'s data/`;
+  }
   if (command === 'seed') {
-    const from = path.join(repoRoot, 'runs', args[0]);
-    if (!RUN_ID_RE.test(args[0]) || !fs.existsSync(from)) throw new Error(`no run called "${args[0]}"`);
     const built = fs.readdirSync(from).filter((f) => f.endsWith('.twbx'));
     if (!hasFiles(path.join(from, 'app')) || built.length !== 1 || !fs.existsSync(path.join(from, 'style-guide.md')))
       throw new Error(`runs/${args[0]}/ needs app/, style-guide.md and one .twbx`);

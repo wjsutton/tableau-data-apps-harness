@@ -9,7 +9,7 @@ import { tmpDir } from './helpers.ts';
 
 const ID = '2026-12-15-001-test-run';
 const RUN = {
-  run_id: ID, inbox_id: '001', week: 'pilot', route: 'fresh', route_reason: 'r', source: 's', status: 'published', skip_reason: null,
+  run_id: ID, inbox_id: '001', week: 'pilot', detective: 'off', route: 'fresh', route_reason: 'r', source: 's', status: 'published', skip_reason: null,
   loops: 1, best_loop: 1, critic_scores: [], stop_reason: 'passed', published_url: 'https://x.test', published_at: 't', started_at: 't', finished_at: 't',
   harness_version: { sha: 'a', tag: null }, vizcritique_version: '0.1.0', mcp_versions: {}, model: 'sonnet', models: { coordinator: ['m'] },
 };
@@ -137,6 +137,18 @@ test('a published run needs its workbook and app source', () => {
   r.rm('x.twbx');
   r.rm('app/main.js');
   fails(r, /\.twbx/, /app\//);
+});
+
+test('run.json says what became of the detective, and its story is there if it was used', () => {
+  const r = complete();
+  r.write('run.json', { ...RUN, detective: 'used' });
+  fails(r, /story\/06_story_brief\.md is missing/);
+  r.write('story/06_story_brief.md', 'x');
+  fails(r);
+  r.write('run.json', { ...RUN, detective: 'failed' });
+  fails(r);
+  r.write('run.json', { ...RUN, detective: 'on' });
+  fails(r, /detective is "on", not used, off or failed/);
 });
 
 test('a skipped run needs only run.json and its sessions', () => {

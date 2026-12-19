@@ -24,6 +24,7 @@ runs/<run-id>/
   performance.json          # latest timings; performance-01.json ... one per loop, performance-final.json after a republish
   vds-queries.jsonl         # live queries each tool run made (stats.json, vds_queries)
   facts.json                # Facts about the dataset (facts.json)
+  story/                    # the Story Detective's documents, scripts and draft charts (story/)
   gates/                    # Gate reports, one per attempt, and log.md (Data Gate)
   logs/                     # copied Claude transcripts (*.jsonl)
   sessions.txt              # Claude session IDs of this build, one per line (Run tools)
@@ -49,6 +50,7 @@ Run from the repo root. Unattended, `npx` commands are allowed but `cp -r`, glob
 npx tsx tools/run.ts start <run-id>
 npx tsx tools/run.ts phase <START|END> <phase> [NN]
 npx tsx tools/run.ts seed <earlier-run-id>
+npx tsx tools/run.ts copy-data <earlier-run-id>
 npx tsx tools/run.ts save-loop <NN>
 npx tsx tools/run.ts finalise <NN>
 npx tsx tools/run.ts finish
@@ -58,6 +60,7 @@ npx tsx tools/check-run.ts --run <run-id>
 - `start` makes the run folder, writes `runs/.current` and prints `started_at`. It refuses a run ID that exists. The other `run.ts` commands act on the run in `runs/.current`.
 - `phase` adds a line with the current time to `phases.log`. `NN` is two digits; `00` is valid. `start` and `phase` add `CLAUDE_CODE_SESSION_ID` to `sessions.txt` if it isn't there yet.
 - `seed` copies an earlier run's `style-guide.md`, `app/` and `data/*.tdsx` into this run, and its `app/` and `.twbx` into `tmp/loop-00/` (iterate route). The Data Gate checks against that `.tdsx`.
+- `copy-data` replaces this run's `data/` with a copy of an earlier run's, and nothing else from it (`/detective`).
 - `save-loop` replaces `tmp/loop-NN/app/` with a copy of `app/`, and leaves the `.twbx` there alone.
 - `finalise` copies the one `.twbx` in `tmp/loop-NN/` to the run folder and replaces `app/` with `tmp/loop-NN/app/`.
 - `finish` deletes `runs/.current`.
@@ -70,7 +73,8 @@ Each exits 1 with a one-line reason, changing nothing, if its sources are missin
 - `run.json` has every field below, `models` included. A published run may have null only in `skip_reason` and `harness_version.tag`; a skipped or blocked run needs `skip_reason`, and may have null in the fields about publishing;
 - for a published or blocked run, every phase in `phases.log` has a START and an END at least 5 s apart;
 - for a published run, `handover.md`, `handover-check.md`, the `.twbx` and `app/` exist, and `screenshots/final/manifest.json` covers `full` and every entry of `interactions.json`, all taken after every loop's screenshots, so copies are caught;
-- for a published run, the final `full` image states no number that is missing from `facts.json` and `data-profile.md` (facts.json). A blocked run needs only `handover.md`.
+- for a published run, the final `full` image states no number that is missing from `facts.json` and `data-profile.md` (facts.json). A blocked run needs only `handover.md`;
+- `detective` in `run.json` is `used`, `off` or `failed`, and if it is `used`, `story/06_story_brief.md` exists.
 
 Failed interaction checks in the final manifest are printed as a `note:` and don't fail it.
 
@@ -103,6 +107,7 @@ Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names 
   "run_id": "2026-12-15-001-marathon-splits",
   "inbox_id": "001",
   "week": "pilot",
+  "detective": "used",
   "route": "remake",
   "route_reason": "Source is a Tableau Public URL with no new dataset",
   "source": "https://public.tableau.com/...",
@@ -126,6 +131,8 @@ Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names 
 `model` is the configured alias. `models` is what each role really ran on: `tools/stats/save-stats.ts` adds it from the transcripts, here and in `stats.json`. Compare runs on `models`.
 
 `stop_reason`: `passed` means the published loop met every target in `harness/config.yaml` (score, interactions, query time, load time); `max_loops` means the loops ran out first.
+
+`detective` is `used`, `off` (switched off in `harness/config.yaml`, or an iterate run) or `failed` (the coordinator fell back to its own checked findings). Runs before v1.1.0 don't have it.
 
 `status` is `published`, `skipped` or `blocked`. `blocked` (with the same `stop_reason`) means no loop passed the Gates: the live app is untouched, `published_url`, `published_at` and `best_loop` are null, and `skip_reason` says what still failed.
 
@@ -161,9 +168,9 @@ Top-level `score` (0–100), `band` and `ethics_cap_applied` (bool) must be pres
   "estimate_note": "API-equivalent cost at list Sonnet prices; an estimate, not a bill",
   "totals": {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0,
              "cache_hit_rate": 0.0, "est_cost_usd": 0.0, "elapsed_s": 0},
-  "by_agent": [{"agent": "coordinator|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
+  "by_agent": [{"agent": "coordinator|detective|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
                 "cache_read_tokens": 0, "cache_write_tokens": 0, "est_cost_usd": 0.0, "elapsed_s": 0}],
-  "by_phase": [{"phase": "brief|data|design|build|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}],
+  "by_phase": [{"phase": "brief|data|story|design|build|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}],
   "vds_queries": {"total": 0, "by_tool": [{"tool": "screenshot|perf|local-app|data-gate", "loop": "01", "queries": 0}]},
   "sessions": ["<session id>"]
 }
@@ -286,13 +293,32 @@ On every load `dataLayer.js` refuses a query that breaks `expect` (`uniqueKey`, 
    "check": {"fields": [{"fieldCaption": "elapsed_time_seconds", "function": "MIN"}], "filters": []}, "caveat": null}]}
 ```
 
-`check` is a query in VDS shape (`fields`, `filters`, `options`) that returns one cell, the value. With `"count": "rows"` the value is the number of rows it returns. It is `null` only if a query can't express it; `script` then says what works it out: a script in the run folder, or for a quality Fact `tools/quality-facts.ts`. `unit` decides which forms of the number match: use `seconds`, `minutes`, `%`, `USD` and so on, or a plain word such as `runners`. Types: `tools/lib/facts.ts`.
+`check` is a query in VDS shape (`fields`, `filters`, `options`) that returns one cell, the value. With `"count": "rows"` the value is the number of rows it returns. It is `null` only if one query cell can't express it. `script` then names what works it out: a Python script in the run folder, such as `story/analysis/halves.py`, whose **last printed line** is a JSON object of Fact IDs and values (`{"F7": 10, "F8": 4.2}`), run with the run folder as the current folder; or, for a quality Fact, `tools/quality-facts.ts`. The `claim` states the value. `unit` decides which forms of the number match: use `seconds`, `minutes`, `%`, `USD` and so on, or a plain word such as `runners`. Types: `tools/lib/facts.ts`.
 
 `npx tsx tools/quality-facts.ts --run <run-id> --grain <field,field>` writes the quality Facts from the extract: row count, distinct values of each grain field, repeated rows on the grain, filled values per column, and SUM, MIN and MAX of each number. It replaces the quality Facts already there and leaves the insight Facts alone.
+
+`npx tsx tools/check-facts.ts --run <run-id> [--story]` works every Fact out again on the extract, in Hyper or by its script, and compares at the places the Fact gives. It also wants each claim to state its value. It makes no Tableau query, so a `check` that Hyper can't translate has to be a script. One line per issue; exit 0 all right, 1 error, 3 something is wrong. `--story` also checks the documents (next section).
 
 **Numbers on the first screen.** If the run has a `facts.json`, every number the app states in words on its first screen must be in a Fact (its value, claim or caveat) or in `data-profile.md`. The first screen is the top 1000 px at most, however tall the capture. Numbers inside charts, tables, grids, axes, legends, form controls and SVG don't count: they are data, not statements. Buttons and labels do count. The check compares values, not what they count: "7,315 runners" passes if 7,315 is the row count, so a Critic still has to read the words. `local-app.ts` fails on one that isn't, `screenshot.ts` records it in the manifest as `{"numbers_are_facts": true}`, and `check-run.ts` reports it.
 
 `npx tsx tools/truth-checks.ts --run <run-id> --facts F1,F3` adds an entry named `facts` to `interactions.json`, with a `{"number": 7748, "unit": "seconds"}` check for each Fact the app shows. It replaces an earlier `facts` entry. A `number` check passes if the screen shows that value in any usual form: `7748`, `7,748`, `2:09:08`, `129 min`, `12%` for 0.12 or 12, or rounded to the places shown. Whole numbers under 100 must be exact, or "10" would stand for any average near 10. Units must agree: a bare `12` isn't 12%, and `2:09:08` needs a unit of time. Quality Facts for SUM, MIN and MAX have no unit, so a time shown as `2:09:08` needs an insight Fact in seconds.
+
+## story/
+
+Written by the `detective` agent, once per run, after the data is published and before the design. `detective: off` in `harness/config.yaml` skips it. `/detective <run-id>` runs it alone, on an earlier run's data in a new folder (`<run-id>-story`).
+
+| File | What it holds | Who reads it |
+|---|---|---|
+| `01_domain_brief.md` | The data and its subject, every claim tagged `[data]`, `[web: <URL>, <date>]`, `[web+data]` or `[inferred]` | |
+| `02_audience_profile.md` | First line `**Audience summary:** <one line>`, then the profile and 8-12 public questions | Builder; the Critic gets the first line only |
+| `03_question_map.md` | Each question's columns, analysis, feasibility and priority | |
+| `04_sceptic_report.md` | Checks rated OK, Caveat or Blocks the claim | |
+| `analysis/*.py`, `charts/*.svg` and `.png` | The scripts behind the Facts, and draft charts (`npx tsx tools/svg-png.ts <folder>` makes the PNGs) | Builder (charts) |
+| `06_story_brief.md` | 3-5 ranked stories with Fact IDs, questions the data can't answer, data health, open questions for Will | Builder; the coordinator, for the handover |
+
+There is no `05`: stage 5's output is `analysis/`, `charts/` and the insight Facts. It also adds "The subject", "Caveats" and "Findings" to `data-profile.md`.
+
+`check-facts.ts --story` fails if a document is missing, the Audience summary isn't the first line, or the story brief states a number that is in no Fact and not in `data-profile.md`. Lines with a `[web` tag are left out: a reader has to check those.
 
 ## Data Gate
 

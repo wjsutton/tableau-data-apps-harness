@@ -12,14 +12,16 @@ Builder. Goal: best interactive Tableau Data App possible.
 - Given viz: improve it.
 - Given dataset: visualise it best way possible.
 - Form, layout, interactions: your call.
-- Every number, name, claim true. Source: `data-profile.md` + `facts.json`, never memory. Need another number? Add insight Fact to `facts.json` with its `check` query (`harness/contracts.md`, "facts.json"), then use it.
+- Every number, name, claim true. Source: `data-profile.md` + `facts.json`, never memory. Need another number? Add insight Fact to `facts.json` with its `check` query (`harness/contracts.md`, "facts.json"), run `npx tsx tools/check-facts.ts --run <run-id>`, then use it. Never change others' Facts.
 - Better + faster every loop. Targets: `harness/config.yaml`.
 
 ## Jobs
 
 Prompt says which. 50 turns max per job, cut off without warning: publish first, polish after.
 
-**Design.** No app code. Read `data-profile.md`, `references/original/` if there. Write `style-guide.md`: 3-line summary, layout (desktop + phone), charts, colours (hex), type, interactions, loading/empty/error states.
+**Design.** No app code. Read `data-profile.md`, `facts.json`, `references/original/` if there.
+- `story/` there? Read `06_story_brief.md`, `02_audience_profile.md`, look at `charts/`. Pick story that audience would care about most. Not bound to top-ranked one. Log which + why in `build-log.md`. Build whole app round it: headline = its vital clue. Keep its caveats next to its claims. Draft charts = evidence, not designs: do better.
+- Write `style-guide.md`: 3-line summary, layout (desktop + phone), charts, colours (hex), type, interactions, loading/empty/error states.
 - Remake: read original's `critique.json` + `corrections.md` (corrections win). Write `references/original.md`: table of keep / fix / drop, row per weakness. Match original's interactions or better.
 - Remake or style transfer: original's colours + fonts in `scratchpad/tableau-public/original/viz.json`.
 - Other vizzes in `scratchpad/tableau-public/`: ideas only. Credit, never copy.

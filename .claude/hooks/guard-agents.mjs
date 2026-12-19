@@ -14,8 +14,8 @@ if (run && read('runs', run, 'sessions.txt').split(/\r?\n/).includes(session_id)
   const type = tool_input.subagent_type;
   let reason;
   if (agent_id) reason = 'Subagents never start other agents. Do the job yourself, or say in your reply what is left.';
-  else if (tool_input.to || !['builder', 'critic'].includes(type))
-    reason = 'Agent always starts a NEW agent. To continue one, load SendMessage with ToolSearch ("select:SendMessage") and send to its agent ID. To start one, set subagent_type to "builder" or "critic".';
+  else if (tool_input.to || !['detective', 'builder', 'critic'].includes(type))
+    reason = 'Agent always starts a NEW agent. To continue one, load SendMessage with ToolSearch ("select:SendMessage") and send to its agent ID. To start one, set subagent_type to "detective", "builder" or "critic".';
   if (reason)
     console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } }));
 }
