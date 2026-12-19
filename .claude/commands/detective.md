@@ -6,13 +6,13 @@ argument-hint: "<run-id>"
 Run the Story Detective by itself on the data of `$ARGUMENTS`, then stop. You are the coordinator: hand the agent paths, never pasted content. Don't build, query Tableau, publish, commit, or touch the inbox. Stay in the repo root and run one plain command per call.
 
 1. If `runs/<run-id>/data/` doesn't exist, say so and stop. If `runs/.current` exists, a build may be in progress: say which, and stop.
-2. Make a new run folder, so the earlier run stays as it was and its findings stay out of sight. Its ID is `<UK date>-<inbox id>-<slug>-story` (`TZ=Europe/London date +%F`; inbox id and slug from the earlier run ID), with `-2`, `-3` and so on if that exists. Run `npx tsx tools/run.ts start <new-id>`, then `npx tsx tools/run.ts copy-data <run-id>`.
+2. Make a new run folder, so the earlier run stays as it was and its findings stay out of sight. Its ID is `<UK date>-<inbox id>-<slug>-story` (`TZ=Europe/London date +%F`; inbox id and slug from the earlier run ID). If that exists, add `-2`, `-3` and so on; don't read or change the folder that is there. Run `npx tsx tools/run.ts start <new-id>`, then `npx tsx tools/run.ts copy-data <run-id>`.
 3. Write the new folder's `data-profile.md` from the earlier run's, with **only**: app title, source and credit, published data source (name and LUID), row count, what was cleaned, and the field table without ranges or values. Leave out everything that run found: subject facts, caveats, findings. If you aren't sure whether a line is a finding, leave it out.
-4. `npx tsx tools/run.ts phase START story`. Start one `detective` agent with this prompt and nothing else:
+4. `npx tsx tools/run.ts phase START story`. Start one `detective` agent with this prompt and nothing else (leave out the last sentence if there is no `data/source/unpacked/`):
 
-   > Run folder: `runs/<new-id>`. Goal: find the stories in this dataset that the general public would care about most. <For a Tableau Public remake: "The original viz is unpacked in `data/source/`; its subject sets the scope.">
+   > Run folder: `runs/<new-id>`. Goal: find the stories in this dataset that the general public would care about most. The original viz is unpacked in `data/source/`; its subject sets the scope.
 
 5. Run `npx tsx tools/check-facts.ts --run <new-id> --story` yourself. If it fails, send the same agent its output once, with SendMessage (load it with ToolSearch, `select:SendMessage`). Then `npx tsx tools/run.ts phase END story`.
-6. `bash .claude/hooks/save-stats.sh`, then `npx tsx tools/run.ts finish`. Do this even if the detective failed.
+6. `bash .claude/hooks/save-stats.sh`, then `npx tsx tools/run.ts finish`. Do this even if the detective failed. It adds The subject, Caveats and Findings to `data-profile.md`: that is its job, so leave them.
 
 Reply with the new folder, the Audience summary, the stories in order, what `check-facts.ts` says, the time and estimated cost from `stats.json`, and the paths of the documents to review, `story/06_story_brief.md` first.

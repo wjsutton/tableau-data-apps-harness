@@ -27,7 +27,7 @@ function run(files: Record<string, string> = {}) {
   };
   write('data-profile.md', 'The race is 26.2 miles.');
   for (const [file, text] of Object.entries(files)) write(file, text);
-  fs.mkdirSync(path.join(runDir, 'data'));
+  fs.mkdirSync(path.join(runDir, 'data'), { recursive: true });
   fs.copyFileSync(tdsx, path.join(runDir, 'data', 'splits.tdsx'));
   const go = async (facts: Fact[], ...args: string[]) => {
     writeFacts(runDir, facts);
@@ -73,25 +73,29 @@ test('each way a Fact can be wrong has its own line', { skip: noHyper }, async (
   for (const script of ['story/analysis/none.py', '../../evil.py', 'data/splits.tdsx']) await wrong(/- F2: there is no script/, scripted({ script }));
 });
 
+const HEADINGS = ['Summary', 'Assumptions', 'Candidate stories', 'Questions the data can’t answer', '5. Data health', 'Open questions for Will'].map((h) => `## ${h}`).join('\n');
 const STORY = {
   'story/01_domain_brief.md': 'x', 'story/03_question_map.md': 'x', 'story/04_sceptic_report.md': 'x',
   'story/02_audience_profile.md': '**Audience summary:** Casual runners who want to know how hard a marathon is.\n\nMore.',
-  'story/06_story_brief.md': '# 1. The wall\n\n## Story 2: pace\n1. Only 6 runners started the 26.2 miles [F1].\n- A world record is 2:00:35 [web: https://example.org, 2026-12-19]\n',
+  'story/06_story_brief.md': `${HEADINGS}\n## Story 2: pace\n1. Only 6 runners started the 26.2 miles [F1].\n- A world record is 2:00:35 [web: https://example.org, 2026-12-19]\n`,
 };
 
 test('the story documents: all there, with an Audience summary, and every number a Fact', { skip: noHyper }, async () => {
   const good = run(STORY);
   assert.deepEqual(await good.go([RUNNERS], '--story'), [0, 'OK: 1 Facts match the data, and the story documents are complete']);
-  const bad = run({ ...STORY, 'story/02_audience_profile.md': '# Audience', 'story/04_sceptic_report.md': ' ', 'story/06_story_brief.md': 'Of 7 runners, 6 finished [F1, F9].' });
+  const bad = run({ ...STORY, 'story/02_audience_profile.md': '# Audience\n\nThey think few finish (F1).', 'story/04_sceptic_report.md': ' ', 'story/06_story_brief.md': `${HEADINGS.replace('## 5. Data health\n', '')}\nOf 7 runners, 6 finished [F1, F9].`, 'data/source/unpacked/a.twb': 'x' });
   const [code, said] = await bad.go([RUNNERS], '--story');
   assert.equal(code, 3);
   assert.deepEqual(said.split('\n').slice(1), [
     '- story/04_sceptic_report.md: it is missing or empty',
     '- story/02_audience_profile.md: its first line is not "**Audience summary:** <one line>"',
-    '- story/06_story_brief.md: no Fact says 7 in "Of 7 runners, 6 finished"',
+    '- story/02_audience_profile.md: it cites Facts, but what people want to know is decided before any results',
+    '- story/06_story_brief.md: it has no "Data health" heading',
+    '- story/06_story_brief.md: it has no "What the original answers" heading',
+    '- story/06_story_brief.md: no Fact says 7 in "questions for Will Of 7 runners, 6 finished"',
     "- story/06_story_brief.md: it cites F9, which facts.json doesn't have",
   ]);
-  const none = run({ ...STORY, 'story/06_story_brief.md': 'All well.' });
+  const none = run({ ...STORY, 'story/06_story_brief.md': `${HEADINGS}\nAll well.` });
   assert.match((await none.go([RUNNERS], '--story'))[1], /it cites no insight Facts/);
   await assert.rejects(main(['--run', 'nope'], { root: tmpDir() }), /no facts\.json/);
 });

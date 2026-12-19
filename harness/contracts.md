@@ -309,7 +309,7 @@ Written by the `detective` agent, once per run, after the data is published and 
 
 | File | What it holds | Who reads it |
 |---|---|---|
-| `01_domain_brief.md` | The data and its subject, every claim tagged `[data]`, `[web: <URL>, <date>]`, `[web+data]` or `[inferred]` | |
+| `01_domain_brief.md` | The data and its subject, every claim tagged `[data]`, `[web: <URL>, <date>]` (a page it opened), `[web search: <URL>, <date>]` (search results only), `[web+data]` or `[inferred]` | |
 | `02_audience_profile.md` | First line `**Audience summary:** <one line>`, then the profile and 8-12 public questions | Builder; the Critic gets the first line only |
 | `03_question_map.md` | Each question's columns, analysis, feasibility and priority | |
 | `04_sceptic_report.md` | Checks rated OK, Caveat or Blocks the claim | |
@@ -318,7 +318,7 @@ Written by the `detective` agent, once per run, after the data is published and 
 
 There is no `05`: stage 5's output is `analysis/`, `charts/` and the insight Facts. It also adds "The subject", "Caveats" and "Findings" to `data-profile.md`.
 
-`check-facts.ts --story` fails if a document is missing, the Audience summary isn't the first line, or the story brief states a number that is in no Fact and not in `data-profile.md`. Lines with a `[web` tag are left out: a reader has to check those.
+`check-facts.ts --story` fails if a document is missing, the Audience summary isn't the first line, the audience profile cites a Fact, the story brief lacks a heading (Summary, Assumptions, Candidate stories, Questions the data can't answer, Data health, Open questions for Will, and What the original answers if `data/source/unpacked/` exists), or the story brief states a number that is in no Fact and not in `data-profile.md`. Lines with a `[web` tag are left out: a reader has to check those. It can't tell whether the words around a number are true.
 
 ## Data Gate
 

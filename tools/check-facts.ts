@@ -17,6 +17,7 @@ import { RUN_ID_RE } from './stats/save-stats.ts';
 
 const SCRIPT_TIMEOUT_MS = 120_000;
 export const DOCUMENTS = ['01_domain_brief.md', '02_audience_profile.md', '03_question_map.md', '04_sceptic_report.md', '06_story_brief.md'];
+const HEADINGS = ['Summary', 'Assumptions', 'Candidate stories', "Questions the data can't answer", 'Data health', 'Open questions for Will'];
 export const SUMMARY = /^\*\*Audience summary:\*\* \S.*$/;
 
 const places = (n: number) => /e-(\d+)$/.exec(`${n}`) ? 20 : (`${n}`.split('.')[1] ?? '').length;
@@ -84,8 +85,12 @@ export function checkStory(runDir: string, facts: Fact[]): string[] {
   const issues = DOCUMENTS.filter((d) => !read(`story/${d}`).trim()).map((d) => `- story/${d}: it is missing or empty`);
   const profile = read('story/02_audience_profile.md');
   if (profile.trim() && !SUMMARY.test(profile.split('\n')[0])) issues.push('- story/02_audience_profile.md: its first line is not "**Audience summary:** <one line>"');
+  if (/\bF\d+\b/.test(profile)) issues.push('- story/02_audience_profile.md: it cites Facts, but what people want to know is decided before any results');
 
   const brief = read('story/06_story_brief.md');
+  const headings = brief.split('\n').filter((line) => line.startsWith('#')).join('\n').replaceAll('’', "'").toLowerCase();
+  const wanted = fs.existsSync(path.join(runDir, 'data/source/unpacked')) ? [...HEADINGS, 'What the original answers'] : HEADINGS;
+  if (brief.trim()) issues.push(...wanted.filter((h) => !headings.includes(h.toLowerCase())).map((h) => `- story/06_story_brief.md: it has no "${h}" heading`));
   const own = brief.split('\n').filter((line) => !/\[web\b/.test(line)).join('\n').replace(/^\s*(?:#+ *)?(?:Story )?\d{1,2}[.):]\s/gim, '');
   issues.push(...unknownNumbers(own, facts, read('data-profile.md')).unknown.map((n) => `- story/06_story_brief.md: no Fact says ${around(own, n)}`));
   const cited = new Set([...brief.matchAll(/\b[FQ]\d+\b/g)].map((m) => m[0]));
