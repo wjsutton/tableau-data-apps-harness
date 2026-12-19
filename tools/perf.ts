@@ -8,7 +8,8 @@
 // cleared, so they may be warm. Times are taken inside the page's frames, not from this script's polling.
 // --click names a button, tab or text that changes the view; without it the two interaction metrics are left out.
 // This is a lab test on one machine and network. Core Web Vitals are defined on real users' visits at p75.
-// Writes runs/<id>/performance.json, and with --loop the same file as performance-<loop>.json. Exit codes: 0 measured, whatever the ratings; 1 error (reason on stderr).
+// Writes runs/<id>/performance.json, and with --loop the same file as performance-<loop>.json. Adds the VDS queries its loads made
+// to runs/<id>/vds-queries.jsonl. Exit codes: 0 measured, whatever the ratings; 1 error (reason on stderr).
 
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -21,6 +22,7 @@ import { clsOf, firstViewQueries, METRICS, PHASES, summarise, tbtOf, type Sample
 import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
 import { parseViewUrl } from './lib/tableau-rest.ts';
+import { countVds, recordVds } from './lib/vds-log.ts';
 
 let verbose = false;
 const secrets: string[] = [];
@@ -136,7 +138,7 @@ async function firstAnsweredQuery(page: Page, app: Frame): Promise<{ sent: numbe
   return null;
 }
 
-/** One cold load, and the click if there is one. prepare() lets a check slow something down on purpose. */
+/** One cold load, and the click if there is one. prepare() runs before the page opens: to count queries, or to let a check slow something down on purpose. */
 export async function measure(
   session: EmbedSession,
   o: { width: number; height: number; timeoutMs: number; click?: string; prepare?: (page: Page) => Promise<void>; inspect?: (page: Page) => Promise<void> },
@@ -272,13 +274,15 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   });
   const session = await openEmbedSession({ viewUrl: a['view-url'], secrets, say, debug, portWaitMs: 300_000 });
   const samples: Sample[] = [];
+  let queries = 0;
+  const prepare = async (page: Page) => countVds(page, () => queries++);
   const warnings = new Set<string>();
   const measuredAt = new Date().toISOString();
   const chromium = session.browser.version();
   try {
     for (let i = 1; i <= wanted; i++) {
       try {
-        const { sample, warnings: w } = await measure(session, { width, height, timeoutMs, click: a.click });
+        const { sample, warnings: w } = await measure(session, { width, height, timeoutMs, click: a.click, prepare });
         samples.push(sample);
         w.forEach((m) => warnings.add(m));
         say(`load ${i}/${wanted}: data drawn after ${sample.metrics.data_ready?.toFixed(2)} s, query ${sample.metrics.query_time?.toFixed(2) ?? '-'} s`);
@@ -289,9 +293,10 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   } finally {
     await session.close();
     stopWatch();
+    recordVds(runDir, { tool: 'perf', loop: a.loop ?? null, queries });
   }
   warnings.forEach((w) => say(`warning: ${w}`));
-  if (!samples.length) fail('every load failed, so nothing was written');
+  if (!samples.length) fail(`every load failed, so no timings were written; ${queries} VDS queries`);
 
   const report = summarise(samples);
   const { workbook, sheet } = parseViewUrl(a['view-url']);
@@ -312,7 +317,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   const files = ['performance.json', ...(a.loop ? [`performance-${a.loop}.json`] : [])];
   for (const f of files) fs.writeFileSync(path.join(runDir, f), text);
   process.stdout.write(table(report) + '\n');
-  say(`wrote ${files.join(' and ')} in runs/${a.run} from ${samples.length} of ${wanted} loads`);
+  say(`wrote ${files.join(' and ')} in runs/${a.run} from ${samples.length} of ${wanted} loads; ${queries} VDS queries`);
   return 0;
 }
 

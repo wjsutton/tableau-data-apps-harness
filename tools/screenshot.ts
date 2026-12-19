@@ -8,7 +8,7 @@
 // (lib/embed-session.ts) and renders the view in Playwright chromium with the Embedding API v3 <tableau-viz> on
 // http://localhost:8765/, which the connected app's domain allowlist must allow.
 // Writes runs/<id>/screenshots/<loop-NN|final>/{full,filter-<name>}.png + manifest.json, and <image>.aria.yml (the
-// accessibility tree) for full and each phone shot.
+// accessibility tree) for full and each phone shot. Adds the VDS queries its loads made to runs/<id>/vds-queries.jsonl.
 //
 // Why not Tableau's own "Query View Image"? For a Data App it returned Tableau's sign-in page as a valid image.
 //
@@ -40,6 +40,7 @@ import { fail, openApp, openEmbedSession, RUN_ID_RE, runStep, waitForData, type 
 import { ariaTree, capturePhone, layoutWarnings, PHONE } from './lib/phone.ts';
 import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
+import { countVds, recordVds } from './lib/vds-log.ts';
 
 const SCREEN_HEIGHT = 1000;
 
@@ -174,17 +175,20 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   if (!a.loop) fail('--loop <NN|final> is required');
   if (!a['view-url']) fail('--view-url is required');
   const width = Number(a.width), height = Number(a.height), settleMs = Number(a['settle-ms']), timeoutMs = Number(a['timeout-ms']);
-  const outDir = path.join(process.cwd(), 'runs', a.run, 'screenshots', loopDirName(a.loop));
+  const runDir = path.join(process.cwd(), 'runs', a.run), loopDir = loopDirName(a.loop);
+  const outDir = path.join(runDir, 'screenshots', loopDir);
   const shots: Shot[] = [{ name: 'full', steps: [] }, ...(a.filters ? readFiltersFile(a.filters) : [])];
 
   watchSleep((m) => say(`warning: ${m}`)); // stops on exit
   const session = await openEmbedSession({ viewUrl: a['view-url'], secrets, say, debug });
   const manifest: ManifestEntry[] = [];
   let fullPng: Buffer | null = null;
+  let queries = 0;
   try {
     fs.mkdirSync(outDir, { recursive: true });
     for (const shot of shots) {
       const context = await session.browser.newContext(shot.device ? PHONE : { viewport: { width, height: shotHeight(shot, height) }, deviceScaleFactor: 1 });
+      countVds(context, () => queries++);
       const page = await context.newPage();
       page.setDefaultTimeout(timeoutMs);
       page.on('console', (m) => debug(`browser console ${m.type()}: ${m.text().slice(0, 300)}`));
@@ -245,11 +249,12 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   } finally {
     if (manifest.length) fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
     await session.close();
+    recordVds(runDir, { tool: 'screenshot', loop: loopDir.replace('loop-', ''), queries });
   }
 
   const bad = manifest.filter((m) => !m.blank_check.ok).map((m) => m.file);
   if (bad.length) say(`warning: still blank or half-drawn: ${bad.join(', ')}`);
-  say(`wrote ${manifest.length} screenshot(s) + manifest.json to ${path.relative(process.cwd(), outDir)}`);
+  say(`wrote ${manifest.length} screenshot(s) + manifest.json to ${path.relative(process.cwd(), outDir)}; ${queries} VDS queries`);
   const checks = manifest.flatMap((m) => m.checks);
   const failed = checks.filter((c) => !c.ok).length;
   if (checks.length) say(`checks: ${checks.length - failed} passed, ${failed} failed`);

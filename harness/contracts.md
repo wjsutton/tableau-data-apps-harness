@@ -22,6 +22,7 @@ runs/<run-id>/
   handover.md  stats.json  run.json  harness-map.json
   handover-check.md         # a Critic's check of every claim in handover.md
   performance.json          # latest timings; performance-01.json ... one per loop, performance-final.json after a republish
+  vds-queries.jsonl         # live queries each tool run made (stats.json, vds_queries)
   logs/                     # copied Claude transcripts (*.jsonl)
   sessions.txt              # Claude session IDs of this build, one per line (Run tools)
   phases.log                # phase times (Run tools)
@@ -158,11 +159,14 @@ Top-level `score` (0–100), `band` and `ethics_cap_applied` (bool) must be pres
   "by_agent": [{"agent": "coordinator|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
                 "cache_read_tokens": 0, "cache_write_tokens": 0, "est_cost_usd": 0.0, "elapsed_s": 0}],
   "by_phase": [{"phase": "brief|data|design|build|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}],
+  "vds_queries": {"total": 0, "by_tool": [{"tool": "screenshot|perf|local-app", "loop": "01", "queries": 0}]},
   "sessions": ["<session id>"]
 }
 ```
 
 Cache hit rate = cache_read / (input + cache_read + cache_write). Runs before the Scout was merged into the Builder also have a `scout` agent and phase. `sessions` are the sessions counted. Phases are found from `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`).
+
+`vds_queries` totals `vds-queries.jsonl`. `screenshot.ts`, `perf.ts` and `local-app.ts` each add one line per run that queried Tableau: `{"at": "<ISO time>", "tool", "loop": "<NN>" | "final" | null, "queries"}`. A query is one `POST .../vizql-data-service/query-datasource`, which is what each `queryAsync` sends; refused ones count, and so do runs that fail part-way. `null` means nothing was recorded, not 0. Queries made through the Tableau MCP (coordinator, Builder, Critic) are not in it.
 
 ## harness-map.json
 

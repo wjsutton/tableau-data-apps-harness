@@ -16,6 +16,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scrub } from '../lib/secrets.ts';
+import { readVds } from '../lib/vds-log.ts';
 import { collectSessions, findSessionFiles, type SessionFiles } from './transcripts.ts';
 import { parsePhasesLog, phaseSpans } from './phases.ts';
 import { computeStats } from './compute.ts';
@@ -180,7 +181,7 @@ export async function main(): Promise<void> {
   }
 
   const stats = computeStats(runId, modelAlias(repoRoot), data, spans);
-  writeJson(path.join(runDir, 'stats.json'), { ...stats, sessions: sessions.map((s) => path.basename(s.main, '.jsonl')) });
+  writeJson(path.join(runDir, 'stats.json'), { ...stats, vds_queries: readVds(runDir), sessions: sessions.map((s) => path.basename(s.main, '.jsonl')) });
 
   // 4. Harness map, with the version run.json recorded. Loops: run.json if written yet, else the highest loop in phases.log.
   let loops: number | null = null;

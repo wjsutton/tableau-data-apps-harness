@@ -8,6 +8,7 @@ import { loopWindows, parsePhasesLog, phaseSpans } from '../tools/stats/phases.t
 import { computeStats, priceFor } from '../tools/stats/compute.ts';
 import { parseAgentFile } from '../tools/stats/harness-map.ts';
 import { scrub } from '../tools/lib/secrets.ts';
+import { recordVds } from '../tools/lib/vds-log.ts';
 import { agentCall, asst, tmpDir, userLine, writeSession } from './helpers.ts';
 
 const D = (t: string) => `2026-12-15T${t}Z`;
@@ -185,6 +186,8 @@ test('save-stats end to end: copies scrubbed logs, writes stats.json and harness
   fs.writeFileSync(path.join(repo, 'runs', '.current'), runId + '\n');
   fs.writeFileSync(path.join(repo, 'runs', runId, 'phases.log'), PHASES + '\n');
   fs.writeFileSync(path.join(repo, 'runs', runId, 'run.json'), JSON.stringify({ run_id: runId, loops: 2, model: 'sonnet' }));
+  recordVds(path.join(repo, 'runs', runId), { tool: 'screenshot', loop: '01', queries: 14 });
+  recordVds(path.join(repo, 'runs', runId), { tool: 'perf', loop: '01', queries: 5 });
   fs.mkdirSync(path.join(repo, '.claude', 'agents'), { recursive: true });
   fs.writeFileSync(path.join(repo, '.claude', 'agents', 'builder.md'), '---\nname: builder\nmodel: sonnet\nskills: [dataviz]\nmcpServers: [tableau]\n---\n');
   fs.writeFileSync(path.join(repo, '.claude', 'agents', 'broken.md'), '---\nname: [unclosed\n---\n');
@@ -202,6 +205,7 @@ test('save-stats end to end: copies scrubbed logs, writes stats.json and harness
   assert.equal(stats.run_id, runId);
   assert.deepEqual(stats.sessions, ['sess-1']); // no sessions.txt: everything in logs/
   assert.equal(stats.totals.output_tokens, 722);
+  assert.deepEqual(stats.vds_queries, { total: 19, by_tool: [{ tool: 'screenshot', loop: '01', queries: 14 }, { tool: 'perf', loop: '01', queries: 5 }] });
   const run = JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8'));
   assert.equal(run.run_id, runId);
   assert.deepEqual(run.models.builder, ['claude-sonnet-5-5']);
@@ -282,4 +286,5 @@ test('save-stats with sessions.txt ignores other sessions and counts only listed
   const stats = JSON.parse(fs.readFileSync(path.join(runDir, 'stats.json'), 'utf8'));
   assert.deepEqual(stats.sessions, ['sess-1']);
   assert.equal(stats.totals.output_tokens, 722);
+  assert.equal(stats.vds_queries, null); // nothing was counted, which is not the same as 0
 });
