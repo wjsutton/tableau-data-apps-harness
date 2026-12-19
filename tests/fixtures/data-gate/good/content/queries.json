@@ -1,0 +1,22 @@
+{
+  "datasource": { "luid": "00000000-0000-4000-8000-000000000001", "name": "splits fixture", "dimensions": ["mile_number"] },
+  "queries": [
+    {
+      "name": "runners",
+      "fields": [{ "fieldCaption": "name" }, { "fieldCaption": "gender" }, { "fieldCaption": "place" }],
+      "options": {},
+      "expect": { "uniqueKey": ["name"], "maxRows": 10, "rowsEqualDistinct": "name" }
+    },
+    {
+      "name": "splits",
+      "fields": [{ "fieldCaption": "name" }, { "fieldCaption": "mile_number" }, { "fieldCaption": "split_time_seconds", "function": "SUM" }],
+      "expect": { "uniqueKey": ["name", "mile_number"], "controlTotals": ["split_time_seconds"], "maxNullRate": 0 }
+    },
+    {
+      "name": "men",
+      "fields": [{ "fieldCaption": "name" }, { "fieldCaption": "split_time_seconds", "function": "SUM" }],
+      "filters": [{ "field": { "fieldCaption": "gender" }, "filterType": "SET", "values": ["Male"] }],
+      "expect": { "uniqueKey": ["name"], "controlTotals": ["split_time_seconds"], "rowsEqualDistinct": "name" }
+    }
+  ]
+}

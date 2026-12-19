@@ -73,9 +73,10 @@ test('harness/config.yaml in the repo is valid', () => {
 });
 
 test('config: missing keys and bad types', () => {
-  const errs = validateConfig('pass_threshold: 180\nmax_loops: 0\ncloud_project: Will\n');
+  const errs = validateConfig('pass_threshold: 180\nmax_loops: 0\ngate_attempts: 1.5\ncloud_project: Will\n');
   assert.ok(errs.some((e) => /pass_threshold/.test(e)));
   assert.ok(errs.some((e) => /max_loops/.test(e)));
+  assert.ok(errs.some((e) => /"gate_attempts" must be an integer/.test(e)));
   assert.ok(errs.some((e) => /missing required key "target_query_s"/.test(e)));
   assert.ok(errs.some((e) => /missing required key "site"/.test(e)));
   assert.match(validateConfig('a: 1\n  bad: indent')[0], /does not parse/);

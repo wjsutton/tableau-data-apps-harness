@@ -60,6 +60,7 @@ export function validateSkill(text, dirName) {
 export const CONFIG_RULES = {
   pass_threshold: (v) => (Number.isFinite(v) && v >= 0 && v <= 100) || 'must be a number 0–100',
   max_loops: (v) => (Number.isInteger(v) && v >= 1) || 'must be an integer ≥ 1',
+  gate_attempts: (v) => (Number.isInteger(v) && v >= 1) || 'must be an integer ≥ 1',
   score_noise: (v) => (Number.isFinite(v) && v >= 0) || 'must be a number, 0 or more',
   target_query_s: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',
   target_app_s: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',

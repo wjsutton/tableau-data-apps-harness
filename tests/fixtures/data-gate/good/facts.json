@@ -1,0 +1,6 @@
+{"facts": [
+  {"id": "Q1", "kind": "quality", "claim": "The data has 130 rows", "value": 130, "unit": "rows",
+   "check": {"fields": [{"fieldCaption": "name", "function": "COUNT"}]}, "caveat": null},
+  {"id": "Q2", "kind": "quality", "claim": "The splits add up to 40,641 seconds", "value": 40641, "unit": "seconds",
+   "check": {"fields": [{"fieldCaption": "split_time_seconds", "function": "SUM"}]}, "caveat": null}
+]}
