@@ -1,11 +1,14 @@
-// May this .twbx be published? Only if the Data Gate (all four tiers) and the Accessibility Gate passed exactly the files inside it.
+// May this .twbx be published? Only if the Data Gate (all four tiers) and the Accessibility Gate passed exactly the files inside it,
+// and its loop (tmp/loop-NN/ in the path) can still test it.
 //   npx tsx tools/publish-check.ts --run <run-id> --twbx <file>
+//   npx tsx tools/publish-check.ts --hash --twbx <file>      only prints the app's hash, for log-publish.mjs
 // Contract: harness/contracts.md "Publish check". Exit codes: 0 yes; 1 no, with the reason.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { readA11yReports, readReports } from './lib/gate/report.ts';
+import { tooLate } from './lib/live-tests.ts';
 import { twbxHash } from './lib/twbx-hash.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
 
@@ -29,12 +32,16 @@ export function refusal(runDir: string, twbx: string): string | null {
     if (own.some((r) => r.failed)) return `the ${name} failed this app. Fix what it names, run ${run}, then package again`;
     return `the ${name} hasn't passed the app in this .twbx. Run ${run}, and package after it passes: any change since then makes it a new app`;
   }
-  return null;
+  const loop = path.resolve(twbx).replaceAll('\\', '/').match(/\/tmp\/loop-(\d\d)\//)?.[1];
+  return loop ? tooLate(runDir, loop, () => hash) : null;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { values: a } = parseArgs({ options: { run: { type: 'string' }, twbx: { type: 'string' } } });
-  const no = !a.run || !RUN_ID_RE.test(a.run) || !a.twbx ? 'usage: publish-check.ts --run <run-id> --twbx <file>' : refusal(path.join('runs', a.run), a.twbx);
-  console.log(no ? `Don't publish: ${no}.` : 'OK to publish: both Gates passed this app');
-  process.exitCode = no ? 1 : 0;
+  const { values: a } = parseArgs({ options: { run: { type: 'string' }, twbx: { type: 'string' }, hash: { type: 'boolean' } } });
+  if (a.hash) console.log(twbxHash(fs.readFileSync(a.twbx ?? '')));
+  else {
+    const no = !a.run || !RUN_ID_RE.test(a.run) || !a.twbx ? 'usage: publish-check.ts --run <run-id> --twbx <file>' : refusal(path.join('runs', a.run), a.twbx);
+    console.log(no ? `Don't publish: ${no}.` : 'OK to publish: both Gates passed this app');
+    process.exitCode = no ? 1 : 0;
+  }
 }

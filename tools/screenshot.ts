@@ -9,7 +9,8 @@
 // http://localhost:8765/, which the connected app's domain allowlist must allow.
 // Writes runs/<id>/screenshots/<loop-NN|final>/{full,filter-<name>}.png + manifest.json, and <image>.aria.yml (the
 // accessibility tree) for full and each phone shot. Adds the VDS queries its loads made to runs/<id>/vds-queries.jsonl,
-// and its own start and end to phases.log.
+// and its own start and end to phases.log. A loop gets test_attempts finished runs (exit 0 or 3; harness/config.yaml), then
+// this refuses to start: it counts them in vds-queries.jsonl, with the app each one looked at. `final` has no limit.
 //
 // Why not Tableau's own "Query View Image"? For a Data App it returned Tableau's sign-in page as a valid image.
 //
@@ -44,6 +45,7 @@ import { isCheck, numbersAreFacts, recordErrors, runCheck, type Check, type Chec
 import { fail, openApp, openEmbedSession, RUN_ID_RE, runStep, waitForData, type Step } from './lib/embed-session.ts';
 import { readFacts } from './lib/facts.ts';
 import { Audit, a11yLine } from './lib/gate/a11y.ts';
+import { lastPublish, testAttempts, testsUsed } from './lib/live-tests.ts';
 import { ariaTree, capturePhone, fitHeight, layoutWarnings, PHONE } from './lib/phone.ts';
 import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
@@ -190,16 +192,26 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   const outDir = path.join(runDir, 'screenshots', loopDir);
   const shots: Shot[] = [{ name: 'full', steps: [] }, ...(a.filters ? readFiltersFile(a.filters) : [])];
 
+  const loop = loopDir.replace('loop-', '');
+  if (loop !== 'final' && testsUsed(runDir, loop))
+    fail(`loop ${loop} has used its ${testAttempts()} live tests, so this one wasn't started. The app the last one looked at is the loop's work: publish nothing more in it, and keep what is left to fix for the next loop`);
+  const appHash = lastPublish(runDir)?.app_hash ?? null; // the app that is live now
+
   const facts = readFacts(runDir); // before signing in, so a broken file stops here
   const profile = path.join(runDir, 'data-profile.md');
   const profileText = fs.existsSync(profile) ? fs.readFileSync(profile, 'utf8') : '';
 
-  watchSleep((m) => say(`warning: ${m}`)); // stops on exit
+  let slept = false;
+  watchSleep((m) => { // stops on exit
+    slept = true;
+    say(`warning: ${m}`);
+  });
   const started = new Date();
   const session = await openEmbedSession({ viewUrl: a['view-url'], secrets, say, debug });
   const manifest: ManifestEntry[] = [];
   let fullPng: Buffer | null = null;
   let queries = 0;
+  let finished = false;
   let height = Number(a.height ?? SCREEN_HEIGHT);
   const load = async (shot: Shot) => {
     const context = await session.browser.newContext(shot.device ? PHONE : { viewport: { width, height: shotHeight(shot, height) }, deviceScaleFactor: 1 });
@@ -285,13 +297,14 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       for (const c of checks.filter((c) => !c.ok)) say(`check failed: ${shot.name}: ${JSON.stringify(c.check)}: ${c.found}`);
       if (!share) await context.close();
     }
+    finished = !slept && manifest[0].blank_check.ok; // full comes first
   } finally {
     const order = (m: ManifestEntry) => shots.findIndex((s) => `${s.name}.png` === m.file);
     manifest.sort((x, y) => order(x) - order(y));
     if (manifest.length) fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
     await session.close();
-    recordVds(runDir, { tool: 'screenshot', loop: loopDir.replace('loop-', ''), queries });
-    recordPhase(runDir, 'screenshots', loopDir.replace('loop-', ''), started);
+    recordVds(runDir, { tool: 'screenshot', loop, queries, finished, app_hash: appHash });
+    recordPhase(runDir, 'screenshots', loop, started);
   }
 
   const bad = manifest.filter((m) => !m.blank_check.ok).map((m) => m.file);
@@ -301,6 +314,10 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   const failed = checks.filter((c) => !c.ok).length;
   if (checks.length) say(`checks: ${checks.length - failed} passed, ${failed} failed`);
   if (!manifest[0].blank_check.ok && failed) say(`${failed} check(s) also failed (see above); exit 2 takes precedence`);
+  if (loop !== 'final')
+    say(!finished ? "this run doesn't count as one of the loop's live tests: put right what stopped it, then run it again"
+      : testsUsed(runDir, loop) ? `that was loop ${loop}'s last live test: publish nothing more in it`
+      : `loop ${loop} has another live test left`);
   return !manifest[0].blank_check.ok ? 2 : failed ? 3 : 0;
 }
 

@@ -5,6 +5,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { readLines } from './lib/live-tests.ts';
 import { readFiltersFile } from './screenshot.ts';
 import { parsePhasesLog, phaseSpans, TOOL_PHASES } from './stats/phases.ts';
 import { readSessions, RUN_ID_RE } from './stats/save-stats.ts';
@@ -23,18 +24,6 @@ function readJson(file: string): any {
     return null;
   }
 }
-
-/** Objects of a .jsonl file, without its blank and broken lines. */
-const readLines = (file: string): any[] =>
-  fs.existsSync(file)
-    ? fs.readFileSync(file, 'utf8').split('\n').flatMap((line) => {
-        try {
-          return [JSON.parse(line)];
-        } catch {
-          return [];
-        }
-      })
-    : [];
 
 export function checkRun(runDir: string): { problems: string[]; notes: string[] } {
   const problems: string[] = [];

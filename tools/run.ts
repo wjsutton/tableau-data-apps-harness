@@ -5,13 +5,17 @@
 //   npx tsx tools/run.ts phase <START|END> <phase> [loop]   one line in phases.log
 //   npx tsx tools/run.ts seed <earlier-run-id>            style-guide.md, app/, .twbx and .tdsx -> here and tmp/loop-00/
 //   npx tsx tools/run.ts copy-data <earlier-run-id>       data/ -> here (/detective)
-//   npx tsx tools/run.ts save-loop <NN>                     app/ -> tmp/loop-NN/app/
+//   npx tsx tools/run.ts save-loop <NN>                     app/ -> tmp/loop-NN/app/. Once the loop has no live test left,
+//                                                           refuses any app but the one the last test looked at
 //   npx tsx tools/run.ts finalise <NN>                      tmp/loop-NN/ -> <slug>.twbx and app/
 //   npx tsx tools/run.ts finish                             delete runs/.current
 // All but `start` act on the run in runs/.current. Contract: harness/contracts.md "Run tools".
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { contentDir } from './lib/content-dir.ts';
+import { tooLate } from './lib/live-tests.ts';
+import { appHash } from './lib/queries.ts';
 import { TOOL_PHASES } from './stats/phases.ts';
 import { projectTranscriptDir, readCurrentRun, readSessions, RUN_ID_RE } from './stats/save-stats.ts';
 
@@ -125,6 +129,8 @@ export function main(argv: string[], repoRoot = process.cwd(), env: NodeJS.Proce
   const saved = path.join(runDir, 'tmp', `loop-${loop}`);
   if (command === 'save-loop') {
     if (!hasFiles(app)) throw new Error(`runs/${id}/app/ is missing or empty`);
+    const late = tooLate(runDir, loop!, () => appHash(contentDir(runDir)));
+    if (late) throw new Error(late);
     replaceDir(app, path.join(saved, 'app'));
     return `saved app/ to tmp/loop-${loop}/app/`;
   }

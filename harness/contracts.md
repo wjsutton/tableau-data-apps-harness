@@ -22,7 +22,7 @@ runs/<run-id>/
   handover.md  stats.json  run.json  harness-map.json
   handover-check.md         # a Critic's check of every claim in handover.md
   performance.json          # latest timings; performance-01.json ... one per loop, performance-final.json after a republish
-  publishes.jsonl           # every publish of the app: time, loop and name (Publishing)
+  publishes.jsonl           # every publish of the app: time, loop, name and app hash (Publishing)
   vds-queries.jsonl         # live queries each tool run made (stats.json, vds_queries)
   facts.json                # Facts about the dataset (facts.json)
   story/                    # the Story Detective's documents, scripts and draft charts (story/)
@@ -63,7 +63,7 @@ npx tsx tools/check-run.ts --run <run-id>
 - `phase` adds a line with the current time to `phases.log`. `NN` is two digits; `00` is valid. It refuses `perf` and `screenshots`: `perf.ts` and `screenshot.ts` add their own START and END when they finish, failed runs included, with no loop number for `final`. `start` and `phase` add `CLAUDE_CODE_SESSION_ID` to `sessions.txt` if it isn't there yet.
 - `seed` copies an earlier run's `style-guide.md`, `app/` and `data/*.tdsx` into this run, and its `app/` and `.twbx` into `tmp/loop-00/` (iterate route). The Data Gate checks against that `.tdsx`.
 - `copy-data` replaces this run's `data/` with a copy of an earlier run's, and nothing else from it (`/detective`).
-- `save-loop` replaces `tmp/loop-NN/app/` with a copy of `app/`, and leaves the `.twbx` there alone.
+- `save-loop` replaces `tmp/loop-NN/app/` with a copy of `app/`, and leaves the `.twbx` there alone. Once the loop has no live test left, it refuses any app but the one the last test looked at (Live tests).
 - `finalise` copies the one `.twbx` in `tmp/loop-NN/` to the run folder and replaces `app/` with `tmp/loop-NN/app/`.
 - `finish` deletes `runs/.current`.
 
@@ -186,7 +186,7 @@ The `check-critique.mjs` hook checks the file each time the Critic saves it, and
 
 Cache hit rate = cache_read / (input + cache_read + cache_write). `cache_write_tokens` is its 5-minute and 1-hour writes added up: a subagent with 5-minute writes isn't getting the cache `.claude/settings.json` asks for. Subagents also have `restarts`, the times one was continued with SendMessage inside that loop (the message that starts its work in a loop doesn't count, nor does a new agent); `most_turns`, its longest job in API responses; and `max_turns`, the limit on that now (null if its file sets none). Runs before the Scout was merged into the Builder also have a `scout` agent and phase. `sessions` are the sessions counted. Phases are found from `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`). `perf` and `screenshots` can fall inside a `build`, so the phases can add up to more than the run.
 
-`vds_queries` totals `vds-queries.jsonl`. `screenshot.ts`, `perf.ts`, `local-app.ts` and `data-gate.ts` each add one line per run that queried Tableau: `{"at": "<ISO time>", "tool", "loop": "<NN>" | "final" | null, "queries"}`. A query is one `POST .../vizql-data-service/query-datasource`, which is what each `queryAsync` sends; refused ones count, and so do runs that fail part-way. `null` means nothing was recorded, not 0. Queries made through the Tableau MCP (coordinator, Builder, Critic) are not in it.
+`vds_queries` totals `vds-queries.jsonl`. `screenshot.ts`, `perf.ts`, `local-app.ts` and `data-gate.ts` each add one line per run that queried Tableau: `{"at": "<ISO time>", "tool", "loop": "<NN>" | "final" | null, "queries"}`. A query is one `POST .../vizql-data-service/query-datasource`, which is what each `queryAsync` sends (`screenshot.ts` lines also have `finished` and `app_hash`: Live tests); refused ones count, and so do runs that fail part-way. `null` means nothing was recorded, not 0. Queries made through the Tableau MCP (coordinator, Builder, Critic) are not in it.
 
 ## harness-map.json
 
@@ -447,7 +447,19 @@ Every run writes `gates/a11y-<NN>-<n>.json` and a line in `gates/log.md`:
 npx tsx tools/publish-check.ts --run <run-id> --twbx <file>
 ```
 
-Run it on the `.twbx` before every `publish-workbook`. Exit 0 if `gates/` has a tier 4 pass of the Data Gate and a pass of the Accessibility Gate with the `app_hash` of the app inside the file, 1 with the reason if not. Any loop's pass counts, so an earlier loop can be published again. A change after the pass, however small, needs a new pass and a new package.
+Run it on the `.twbx` before every `publish-workbook`. Exit 0 if `gates/` has a tier 4 pass of the Data Gate and a pass of the Accessibility Gate with the `app_hash` of the app inside the file, 1 with the reason if not. Any loop's pass counts, so an earlier loop can be published again. A change after the pass, however small, needs a new pass and a new package. For a `.twbx` in `tmp/loop-NN/`, it also refuses an app that loop can no longer test (Live tests). `--hash --twbx <file>` only prints the app's hash.
+
+### Live tests
+
+A live test is one `screenshot.ts` run that finished: exit 0 or 3, the app not blank, and the computer awake throughout. A loop gets `test_attempts` of them; `screenshot.ts` then refuses to start, except for `--loop final`. Each `screenshot` line in `vds-queries.jsonl` has `finished`, and `app_hash`, the app that was live when the run began (from the last line of `publishes.jsonl`; null if that has none).
+
+Once a loop has used its tests, `save-loop` and the publish check refuse any app but the one the last test looked at, so nothing untested can become that loop's work. If nothing recorded which app that was, they don't refuse.
+
+```
+npx tsx tools/tested-check.ts --run <run-id> --loop <NN>
+```
+
+The coordinator runs it before it sends a loop to the Critic. Exit 0 if the run's last publish is from that loop, the loop's last test finished on that same app, and `tmp/loop-NN/` still holds it (`app/` and the `.twbx`). Otherwise it prints `Not ready: <reason>` and exits 1.
 
 ### Gate hooks
 
@@ -458,7 +470,7 @@ Registered in `.claude/settings.json`. Like the agent guard, they act only in se
 | `data-gate-save.mjs` | after Write or Edit of `queries.json` or a `.js` file in the run's `app/.../content/` | Runs the Data Gate with `--trigger save` (tiers 1 and 2). Issues go to the agent that saved (exit 2). If the Gate can't run, the agent carries on |
 | `guard-names.mjs` | before `publish-workbook` and `publish-datasource` | With `HARNESS_PROTECT` set, denies the names in it (separated by `;`, ignoring case and spacing), and a publish with no name, in every session. In a test run (`test-mode` in the run folder), denies every workbook name but `Data App test`, and every data source name that doesn't end in ` test data` |
 | `guard-publish.mjs` | before `publish-workbook` | Runs the publish check on `workbookFilePath` and denies the call with its reason. If the check can't run, it denies too |
-| `log-publish.mjs` | after a `publish-workbook` that worked | Adds `{"at": "<ISO time>", "loop": "03", "workbook": "Data App"}` to `publishes.jsonl`. `loop` comes from `tmp/loop-NN/` in the path, and is null without it |
+| `log-publish.mjs` | after a `publish-workbook` that worked | Adds `{"at": "<ISO time>", "loop": "03", "workbook": "Data App", "app_hash": "<hash>"}` to `publishes.jsonl`. `loop` comes from `tmp/loop-NN/` in the path, and is null without it; `app_hash` is null if the file can't be read |
 
 Changes made through Bash don't fire the save hook. The publish hook still catches them.
 
@@ -543,6 +555,6 @@ Prints a table and writes `runs/<id>/performance.json`, and with `--loop` the sa
 npx tsx tools/loop-log.ts --run <run-id>
 ```
 
-A loop can be tested up to `test_attempts` times, counted in finished `screenshot.ts` runs (`vds-queries.jsonl` has a line for each): the test results go back to the Builder, and a retest with the same `--loop` replaces that loop's timings and screenshots. The Critic sees only the last. So run this after each test and again after the critique.
+A loop can be tested up to `test_attempts` times, and `screenshot.ts` keeps count (Live tests): the test results go back to the Builder, and a retest with the same `--loop` replaces that loop's timings and screenshots. The Critic sees only the last. So run this after each test and again after the critique.
 
 Writes `runs/<id>/loop-log.md` from `performance-NN.json`, `critique-NN.json` and `screenshots/loop-NN/manifest.json`: one table row per loop (score, query time, data drawn, the app's share of the load, failed checks), then each loop's domain scores, fixes, regressions, failed checks and load phases. It is rebuilt each time, so never edit it. Anything missing shows as "not measured", "no critique" or "not tested". The original's score is not in it. The Builder reads it; a Critic never does.
