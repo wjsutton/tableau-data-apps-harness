@@ -143,6 +143,48 @@ test('HARNESS_PROTECT refuses a publish over a live app or its data, under any s
   for (const input of [named(), named(''), '{']) assert.equal(publish(input, live).status, 2, 'no name that can be checked');
   for (const name of ['Data App v1.1.0 test', 'marathon-mile-splits v1.1.0 test data']) assert.deepEqual([publish(named(name), live).status, publish(named(name), live).stderr], [0, '']);
   for (const off of [undefined, '', ' ; ']) assert.equal(publish(named('Data App'), off).status, 0);
+test('a domain score that falls a point needs a regression or a reason that names it', () => {
+  const root = tmpDir('critique-drop-');
+  const dir = path.join(root, 'runs', 'r1');
+  fs.mkdirSync(dir, { recursive: true });
+  const example = JSON.parse(fs.readFileSync('vendor/vizcritique-pro/examples/critique-02.json', 'utf8'));
+  const headline = 'Headline check: "Women fade less": holds for 152 of 152, true.';
+  const score = (name: string) => example.domains.find((d: any) => d.domain_name === name).score;
+  /** An earlier critique whose named domains scored this much more. */
+  const earlier = (file: string, more: Record<string, number>) => fs.writeFileSync(path.join(dir, file), JSON.stringify({ domains: example.domains.map((d: any) => ({ ...d, score: d.score + (more[d.domain_name] ?? 0) })) }));
+  const save = (file: string, change: object = {}) => {
+    fs.writeFileSync(path.join(dir, file), JSON.stringify({ ...example, regressions: [], notes: headline, ...change }));
+    return spawnSync(process.execPath, ['.claude/hooks/check-critique.mjs'], { input: JSON.stringify({ cwd: root, tool_input: { file_path: `runs/r1/${file}` } }), env: { ...process.env, CLAUDE_PROJECT_DIR: root }, encoding: 'utf8' });
+  };
+  const LAYOUT = 'Layout and Hierarchy', CHARTS = 'Chart Usage';
+  assert.equal(save('critique-02.json').status, 0, 'nothing to compare with');
+  earlier('critique-01.json', { [LAYOUT]: 0.5, [CHARTS]: -1 });
+  assert.equal(save('critique-02.json').status, 0, 'half a point, and a rise');
+
+  earlier('critique-01.json', { [LAYOUT]: 1, [CHARTS]: 2 });
+  const drop = save('critique-02.json');
+  assert.equal(drop.status, 2);
+  assert.ok(drop.stderr.includes(`${LAYOUT} fell from ${score(LAYOUT) + 1} to ${score(LAYOUT)}.`), drop.stderr);
+  assert.ok(drop.stderr.includes(`${CHARTS} fell from ${score(CHARTS) + 2} to ${score(CHARTS)}.`), drop.stderr);
+  const both = save('critique-02.json', { notes: '' });
+  assert.match(both.stderr, /Headline check[^]*Layout and Hierarchy fell/, 'both problems at once, so one rewrite is enough');
+
+  const worse = { severity: 'medium', description: 'layout and hierarchy: 400px of empty space under the short card' };
+  const one = save('critique-02.json', { regressions: [worse] });
+  assert.equal(one.status, 2, 'a regression explains only the domain it names');
+  assert.doesNotMatch(one.stderr, /Layout and Hierarchy fell/);
+  assert.equal(save('critique-02.json', { regressions: [worse], notes: `${headline} No regression: ${CHARTS}: the last critique missed the cut axis.` }).status, 0);
+  assert.equal(save('critique-02.json', { regressions: [worse], notes: `${headline} No regression: ${CHARTS}:` }).status, 2, 'no reason given');
+
+  earlier('critique-00.json', { [LAYOUT]: 3 });
+  earlier('critique-01.json', {});
+  assert.equal(save('critique-02.json').status, 0, 'only the latest earlier critique counts');
+  fs.rmSync(path.join(dir, 'critique-01.json')); // a loop that was never published has none
+  assert.match(save('critique-02.json').stderr, /Layout and Hierarchy fell/);
+  fs.writeFileSync(path.join(dir, 'critique-01.json'), '{');
+  assert.equal(save('critique-02.json').status, 0, "an unreadable earlier critique isn't this Critic's fault");
+});
+
   const { hooks } = JSON.parse(fs.readFileSync('.claude/settings.json', 'utf8'));
   const both = hooks.PreToolUse.find((h: any) => /guard-names\.mjs/.test(h.hooks[0].command)).matcher.split('|');
   assert.deepEqual(both, ['mcp__tableau__publish-workbook', 'mcp__tableau__publish-datasource']);
