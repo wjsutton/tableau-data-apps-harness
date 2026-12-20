@@ -33,5 +33,6 @@ test('loopLog puts speed, tests and critique side by side, and says what is miss
   assert.match(log, /\| final\* \| no critique \| 0\.80 s/);
   assert.match(log, /Fix F1 \(high, Layout\): Too small/);
   assert.match(log, /Earlier fix F1: not fixed/);
+  assert.match(log, /A missed speed target is reported, but doesn't cause another loop/);
   assert.match(log, /Failed check in full\.png: \{"text":"Women"\}/);
 });

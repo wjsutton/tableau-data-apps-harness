@@ -50,7 +50,7 @@ export function loopLog(runDir: string, config: { pass_threshold: number; target
   return [
     '# Loop log',
     '',
-    `Written by \`tools/loop-log.ts\`; don't edit it. Targets: score ${config.pass_threshold}, query ${config.target_query_s} s, app's share ${config.target_app_s} s. Times are p75 of cold loads. "App's share" is data drawn minus Tableau's own load, the part the app can change. * = a timing warning below says how far to trust the times.`,
+    `Written by \`tools/loop-log.ts\`; don't edit it. Targets: score ${config.pass_threshold}, query ${config.target_query_s} s, app's share ${config.target_app_s} s. Times are p75 of cold loads. "App's share" is data drawn minus Tableau's own load, the part the app can change. A missed speed target is reported, but doesn't cause another loop. * = a timing warning below says how far to trust the times.`,
     '',
     "| Loop | Score | Query | Data drawn | App's share | Failed checks |",
     '|---|---|---|---|---|---|',

@@ -73,14 +73,14 @@ The weekly improvement writes lessons in `harness/learnings.md`. Builds never re
 
 ## Targets
 
-The harness aims for the highest score it can reach. It stops before loop three only when the Data App meets every target below and all high and medium corrections are done.
+The harness aims for the highest score it can reach. It stops before loop three only when the Data App meets the first two targets below and all high and medium corrections are done. Speed is measured and reported, but a slow Data App does not cause another loop.
 
 | Target | Value |
 |---|---|
 | VizCritique Pro score | 95 or more, out of 100 |
 | Interaction tests | All tests pass |
 | Query time | Less than 1 second |
-| Load time of the Data App | Less than 3 seconds |
+| Load time of the Data App | Less than 4 seconds |
 
 Load time leaves out the 5 to 6 seconds Tableau takes before the Data App starts. A build cannot change that.
 
@@ -217,7 +217,7 @@ To run an earlier version beside this one:
 
 The table shows how each version scored, as an average across the builds of a week. To run the weekly improvement, enter `/refresh --week <YYYY-Www>`.
 
-| Version | Weeks | Builds | VizCritique Pro score (target 95+) | Interaction tests passed | Query time (target under 1 s) | App load time (target under 3 s) |
+| Version | Weeks | Builds | VizCritique Pro score (target 95+) | Interaction tests passed | Query time (target under 1 s) | App load time (target under 4 s) |
 |---|---|---|---|---|---|---|
 | v1.0.0 | not run yet | | | | | |
 

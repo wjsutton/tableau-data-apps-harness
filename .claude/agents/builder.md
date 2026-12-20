@@ -77,7 +77,7 @@ You say `READY FOR CRITIC`, coordinator submits that version. New Critic scores 
 - `loop-log.md`: speed, tests, scores, every loop.
 
 Use it:
-1. Order: failed tests, missed speed targets, fixes by severity, regressions.
+1. Order: failed tests, fixes by severity, regressions, then speed. Missed speed target never forces another loop: take cheap wins (smaller query, fewer files), don't rebuild for it.
 2. Suggested fix = suggestion. Better idea? Do that, log why in `build-log.md`. Same if skipping one.
 3. Keep what Critic praised.
 4. Then go past the list: what lifts score most? Big changes early, safe ones last loop. Last loop + Data Gate fails? One fix, then go back to earlier loop's `queries.json` + code that reads it (Gate prints path). Keep your other improvements.

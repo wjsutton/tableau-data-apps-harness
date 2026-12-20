@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { clsOf, firstViewQueries, METRICS, percentile, rate, spread, summarise, tbtOf, worst, type Sample } from '../tools/lib/perf-metrics.ts';
 import { chromium } from 'playwright';
-import { isQuery, main, measure, table } from '../tools/perf.ts';
+import { isQuery, main, measure, parseSelect, table } from '../tools/perf.ts';
 
 const sample = (metrics: Sample['metrics'], phases: Sample['phases'] = {}): Sample => ({ metrics, phases, queries: 1, query_kb: null });
 
@@ -88,28 +88,40 @@ test('bad arguments are refused before anything is opened', async () => {
   await assert.rejects(main(['--run', 'x']), /--view-url/);
   await assert.rejects(main(['--run', 'x', '--view-url', 'https://x.test/views/a/b', '--samples', '0']), /--samples/);
   await assert.rejects(main(['--run', 'x', '--view-url', 'https://x.test/views/a/b', '--loop', '1']), /--loop/);
+  await assert.rejects(main(['--run', 'x', '--view-url', 'https://x.test/views/a/b', '--click', 'a', '--select', 'b=c']), /not both/);
+  await assert.rejects(main(['--run', 'x', '--view-url', 'https://x.test/views/a/b', '--select', 'Gender']), /--select needs/);
   await assert.rejects(main(['--run', 'no-such-run', '--view-url', 'https://x.test/views/a/b']), /no run folder/);
 });
 
-test('a click that changes nothing is told apart from one that changes the view', async () => {
-  // A stand-in for the embed page and the app in it: one query, then two buttons, of which only Women does anything.
+test('a dropdown is named as label=option', () => {
+  assert.deepEqual(parseSelect(' Pace = 4:43 = fastest'), { select: 'Pace', value: '4:43 = fastest' });
+});
+
+test('a click or a choice that changes nothing is told apart from one that changes the view', async () => {
+  // A stand-in for the embed page and the app in it: one query, then two buttons, of which only Women does anything, and a dropdown.
   const embed = `<iframe src="/hosted_external_content/app"></iframe><script>
     window.__vizReady = true;
     addEventListener('message', (e) => e.data.verbId && e.source.postMessage({ msgType: 'command-response', commandGuid: e.data.msgGuid }, '*'));</script>`;
-  const app = `<html data-app-state="loading"><body><button>Men</button><button onclick="document.querySelector('p').textContent = '186 women'">Women</button><p></p><script>
+  const app = `<html data-app-state="loading"><body><button>Men</button><button onclick="document.querySelector('p').textContent = '186 women'">Women</button><label>Runner <select onchange="if (this.value === 'Meb') document.querySelector('p').textContent = 'Meb, 2:09:08'"><option>All<option>None<option>Meb</select></label><p></p><script>
     addEventListener('message', () => { document.querySelector('p').textContent = '111 men'; document.documentElement.dataset.appState = 'ready'; });
     onload = () => parent.postMessage({ msgType: 'command', verbId: 'query-datasource', msgGuid: 'q1' }, '*');</script></body></html>`;
   const browser = await chromium.launch();
   try {
-    const run = (click: string) => measure({ browser, close: async () => {} }, {
-      width: 800, height: 600, timeoutMs: 20_000, click,
+    const run = (action: Parameters<typeof measure>[1]['action']) => measure({ browser, close: async () => {} }, {
+      width: 800, height: 600, timeoutMs: 20_000, action,
       prepare: (page) => page.route('**/*', (r) => r.fulfill({ contentType: 'text/html', body: r.request().url().includes('hosted_external_content') ? app : embed })).then(() => {}),
     });
-    const men = await run('Men');
+    const men = await run({ click: 'Men' });
     assert.deepEqual([men.idleClick, men.sample.metrics.interaction_update], [true, undefined]);
-    const women = await run('Women');
+    const women = await run({ click: 'Women' });
     assert.equal(women.idleClick, false);
     assert.ok(women.sample.metrics.interaction_update! > 0, JSON.stringify(women));
+    const none = await run({ select: 'Runner', value: 'None' });
+    assert.deepEqual([none.idleClick, none.sample.metrics.interaction_update], [true, undefined]);
+    const meb = await run({ select: 'Runner', value: 'Meb' });
+    assert.equal(meb.idleClick, false);
+    assert.ok(meb.sample.metrics.interaction_update! > 0, JSON.stringify(meb));
+    await assert.rejects(run({ select: 'Runner', value: 'Ryan' }), (err: any) => err.noControl && /choosing "Ryan" in "Runner" failed/.test(err.message));
   } finally {
     await browser.close();
   }

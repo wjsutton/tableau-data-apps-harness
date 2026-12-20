@@ -134,7 +134,7 @@ Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names 
 
 `model` is the configured alias. `models` is what each role really ran on: `tools/stats/save-stats.ts` adds it from the transcripts, here and in `stats.json`. Compare runs on `models`.
 
-`stop_reason`: `passed` means the published loop met every target in `harness/config.yaml` (score, interactions, query time, load time); `max_loops` means the loops ran out first.
+`stop_reason`: `passed` means the published loop scored `pass_threshold` or more with no ethics cap, and every interaction check passed; `max_loops` means the loops ran out first. Speed doesn't count: `loop-log.md` and `handover.md` report it. Runs before v1.1.0 needed the speed targets too.
 
 `detective` is `used`, `off` (switched off in `harness/config.yaml`, or an iterate run) or `failed` (the coordinator fell back to its own checked findings). Runs before v1.1.0 don't have it.
 
@@ -504,10 +504,11 @@ A step is a `hover` or a `click`. Its target is `[x, y]` in `full.png` pixels, o
 `tools/perf.ts` CLI:
 
 ```
-npx tsx tools/perf.ts --run <run-id> --view-url <url> [--loop NN|final] [--samples 5] [--click "<button, tab or text>"]
+npx tsx tools/perf.ts --run <run-id> --view-url <url> [--loop NN|final] [--samples 5]
+  [--click "<button, tab or text>" | --select "<dropdown>=<option>"]
 ```
 
-Opens the app the same way as the screenshot tool, in a new browser context for each sample (cold cache), and times it from inside the page. `--click` also times one click that changes the view; without it the two `interaction_*` metrics are left out. If the click changes nothing in the first load, it stops there with exit 1 and no timings. The build runs it every loop and compares `query_time` and the app's share of the load (`data_ready` minus `tableau_load` in each load), both p75, with `target_query_s` and `target_app_s` (`tools/loop-log.ts` does the sum); the ratings never change the exit code. Exit 0 if at least one load was measured, 1 on error. If port 8765 is busy it retries for 5 minutes.
+Opens the app the same way as the screenshot tool, in a new browser context for each sample (cold cache), and times it from inside the page. `--click` also times one click that changes the view, and `--select` one choice in a dropdown, named by its label; without either the two `interaction_*` metrics are left out, and `--select` leaves out `interaction_inp`, because the browser counts no key or click for it. If the control can't be worked, or changes nothing, in the first load, it stops there with exit 1 and no timings. The build runs it every loop and compares `query_time` and the app's share of the load (`data_ready` minus `tableau_load` in each load), both p75, with `target_query_s` and `target_app_s` (`tools/loop-log.ts` does the sum); the ratings never change the exit code. Exit 0 if at least one load was measured, 1 on error. If port 8765 is busy it retries for 5 minutes.
 
 Prints a table and writes `runs/<id>/performance.json`, and with `--loop` the same file as `performance-<loop>.json`. Times are in seconds; CLS has no unit. If the computer slept during the run, stderr and `warnings` say so: rerun before trusting the times.
 
@@ -516,7 +517,7 @@ Prints a table and writes `runs/<id>/performance.json`, and with `--loop` the sa
   "run_id": "...", "view": "<workbook>/<sheet>", "measured_at": "<ISO time>",
   "test_type": "lab", "note": "...",
   "environment": {"chromium": "...", "platform": "...", "cpu": "...", "viewport": {"width": 1600, "height": 1000}},
-  "samples_requested": 5, "click": "Women", "warnings": [],
+  "samples_requested": 5, "click": "Women", "select": null, "warnings": [],
   "overall": {"rating": "good|needs improvement|poor", "because": ["<metric id>"],
               "by_owner": {"tableau": "...", "app": "...", "both": "..."}},
   "metrics": [{"id": "query_time", "label": "...", "unit": "s", "owner": "tableau|app|both",

@@ -7,8 +7,9 @@ research_searches: 10     # web searches the researcher makes before the detecti
 gate_attempts: 3          # failed tries at a Gate (tools/data-gate.ts) per loop; after that the loop ends with no publish
 test_attempts: 2          # live test runs per loop (one run = one finished tools/screenshot.ts; perf.ts and dry runs don't count), so the Builder can fix what the first finds before the Critic sees the app
 score_noise: 3            # two critics can differ by this much on the same build
+# Speed is measured and reported every loop, but missing a speed target never causes another loop.
 target_query_s: 1         # query time, p75 of 5 cold loads (tools/perf.ts query_time)
-target_app_s: 3           # the app's share of the load, p75: data drawn minus Tableau's own load (loop-log.md). Tableau alone takes 5-6 s, so a target for the whole load can't be met
+target_app_s: 4           # the app's share of the load, p75: data drawn minus Tableau's own load (loop-log.md). Tableau alone takes 5-6 s, so a target for the whole load can't be met
 cloud_project: Will       # Tableau Cloud project; only one Data App lives there at a time
 site: tilpulsebeta        # Tableau Cloud site
 model: sonnet             # coordinator and every subagent
