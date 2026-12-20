@@ -65,7 +65,7 @@ Use it:
 1. Order: failed tests, missed speed targets, fixes by severity, regressions.
 2. Suggested fix = suggestion. Better idea? Do that, log why in `build-log.md`. Same if skipping one.
 3. Keep what Critic praised.
-4. Then go past the list: what lifts score most? Big changes early, safe ones last loop.
+4. Then go past the list: what lifts score most? Big changes early, safe ones last loop. Last loop + Data Gate fails? One fix, then go back to earlier loop's `queries.json` + code that reads it (Gate prints path). Keep your other improvements.
 5. Before publishing, run `local-app.ts` once on what changed, then both Gates. Fix what fails, publish, then do further checks.
 6. Test looks wrong? Say so in reply. Never edit `interactions.json`.
 

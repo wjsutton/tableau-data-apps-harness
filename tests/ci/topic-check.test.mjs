@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { runTopicCheck, dataPaths, dataSample, parseVerdict, INBOX, STATE, PROMPT } from '../../scripts/ci/topic-check.mjs';
 import { parseInbox, setRowCell } from '../../scripts/ci/lib/inbox-table.mjs';
 
@@ -146,4 +147,14 @@ test('parseVerdict accepts JSON with surrounding text and rejects bad verdicts',
   assert.equal(parseVerdict('```json\n{"verdict":"ok","reason":""}\n```').verdict, 'ok');
   assert.throws(() => parseVerdict('{"verdict":"maybe"}'), /bad verdict/);
   assert.throws(() => parseVerdict('nothing'), /no JSON/);
+});
+
+test('without a key it says skipped and changes nothing, except on GitHub, where that is an error', () => {
+  const root = repo();
+  const run = (env) => spawnSync(process.execPath, ['scripts/ci/topic-check.mjs', '--root', root], { encoding: 'utf8', env: { PATH: process.env.PATH, SystemRoot: process.env.SystemRoot, ...env } });
+  const before = readFileSync(join(root, INBOX), 'utf8');
+  const local = run({});
+  assert.deepEqual([local.status, /^skipped: ANTHROPIC_API_KEY is not set/.test(local.stdout)], [0, true], local.stderr);
+  assert.equal(readFileSync(join(root, INBOX), 'utf8'), before);
+  assert.equal(run({ GITHUB_ACTIONS: 'true' }).status, 1);
 });

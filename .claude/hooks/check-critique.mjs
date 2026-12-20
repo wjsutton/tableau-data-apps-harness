@@ -1,0 +1,18 @@
+// PostToolUse hook on Write, set in .claude/agents/critic.md so it applies to that agent only.
+// Checks the format of a critique as it is saved. Exit 2 hands the errors to the Critic, which has no shell to check for itself.
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+const { cwd, tool_input } = JSON.parse(readFileSync(0, 'utf8'));
+const file = resolve(cwd ?? root, tool_input?.file_path ?? '');
+if (/^runs\/[^/]+\/(critique-\d\d|references\/original\/critique)\.json$/.test(relative(root, file).replaceAll('\\', '/'))) {
+  const validator = fileURLToPath(new URL('../../vendor/vizcritique-pro/scripts/validate-critique.mjs', import.meta.url));
+  const { status, stdout, stderr } = spawnSync(process.execPath, [validator, file], { encoding: 'utf8', timeout: 20_000 });
+  if (status !== 0) {
+    console.error(`The critique was saved, but its format is wrong. Fix it and write the file again, with the same scores:\n${`${stdout ?? ''}${stderr ?? ''}`.trim()}`);
+    process.exitCode = status === null ? 1 : 2;
+  }
+}

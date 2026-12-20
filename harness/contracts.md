@@ -151,7 +151,7 @@ VizCritique Pro `viz_critique_report/1` (see `vendor/vizcritique-pro/`) plus:
 }
 ```
 
-Top-level `score` (0–100), `band` and `ethics_cap_applied` (bool) must be present; the coordinator decides on those three. `score`/`band` must equal upstream's `overall_score`/`tier` (six upstream tiers). Upstream's own `ethics_cap_applied` object is renamed `ethics_cap` (`{triggered, cap_ceiling, raw_overall_score}`). `vizcritique_version` is required (PRD §9).
+The `check-critique.mjs` hook checks the format each time the Critic saves the file, and hands it any errors. Top-level `score` (0–100), `band` and `ethics_cap_applied` (bool) must be present; the coordinator decides on those three. `score`/`band` must equal upstream's `overall_score`/`tier` (six upstream tiers). Upstream's own `ethics_cap_applied` object is renamed `ethics_cap` (`{triggered, cap_ceiling, raw_overall_score}`). `vizcritique_version` is required (PRD §9).
 
 - Fix IDs: unfinished fixes keep their ID across loops; new fixes continue the numbering. `fixes` is `[]` when nothing is worth changing. `location` is relative to the run folder (`app/...`). `area` is one of the 7 rubric domains or "Ethics and Privacy". `fixes` may be `[]` when no app code is available (social repo scoring session).
 - Failure: with no usable screenshot the critic writes no file and ends with `NO_CRITIQUE: <reason>`; the coordinator runs `vendor/vizcritique-pro/scripts/validate-critique.mjs` on the file and sends format errors back to the same critic once. A missing file, or one that still fails, is a failed loop.
@@ -192,7 +192,7 @@ As PRD §11, filled from agent frontmatter and `stats.json`.
 npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [--filters filters.json]
 ```
 
-`--filters` file: a list of entries, one image each. Every entry starts from a fresh load and needs a `name` and at least one of `steps`, `device` and `expect`:
+`--filters` file: a list of entries, one image each. Every entry starts from a fresh load, except that entries with no steps (and no `device` or `in_view`) share the load of `full`, because they change nothing. Each needs a `name` and at least one of `steps`, `device` and `expect`:
 
 ```json
 [{"name": "men", "steps": [{"select": "Gender", "value": "Male"}]},
@@ -214,22 +214,22 @@ npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [-
 
 **Checks** are retried for 5 seconds:
 
-- `{"text": "..."}` / `{"no_text": "..."}`: text a sighted user can see, tooltips and SVG included, below the fold too, but not text scrolled out of sight inside a scrolling box. Part of the text is enough; case is ignored and whitespace is collapsed. Visually hidden (sr-only) text and values typed into fields don't count. Check for text that appears nowhere else, such as in a hint.
+- `{"text": "..."}` / `{"no_text": "..."}`: text a sighted user can see, tooltips and SVG included, below the fold too, but not text scrolled out of sight inside a scrolling box. Part of the text is enough; case is ignored and whitespace is collapsed. Visually hidden (sr-only) text and values typed into fields don't count. Check for text that appears nowhere else, such as in a hint. The accessible name of something on show counts too, such as an icon button's ("Close runner detail"): `found` says when that is what matched.
 - `{"announced": "..."}`: text now in an `aria-live` region (or `status`, `alert`, `log`, `output`).
 - `{"pressed": <control>}` / `{"not_pressed": <control>}`: `aria-pressed`, `aria-selected`, `aria-checked` or checked. A control with no such state fails both.
 - `{"focused": <control>}`: keyboard focus is on it.
 - `{"number": 7748, "unit": "seconds"}`: the screen shows this value in any usual form. The rules are in "facts.json".
-- `{"in_view": <control, heading or exact text>}`: it is on the screen without scrolling: at least half of it (or half a screen of something big) is inside the app frame's own viewport, its middle is not covered (by a sticky header, say), and it has stopped moving. Use it for jump links and anything that should scroll. A heading with that name is judged before other matches, and a link within the page only if nothing else matches, so name the section's visible heading. Without a heading, the same text elsewhere on the screen can pass: read `found`, which says what was judged. An entry with `in_view` runs and is shot at most 1000 high, whatever `--height` says, because in a capture that fits the whole app everything is in view.
+- `{"in_view": <control, heading or exact text>}`: it is on the screen without scrolling: at least half of it (or half a screen of something big) is inside the app frame's own viewport, its middle is not covered (by a sticky header, say), and it has stopped moving. Use it for jump links and anything that should scroll. A heading with that name is judged before other matches, and a link within the page only if nothing else matches, so name the section's visible heading. Without a heading, the same text elsewhere on the screen can pass: read `found`, which says what was judged. An entry with `in_view` runs and is shot at most 1000 high, because in a capture that fits the whole app everything is in view.
 
 Text drawn on a canvas can't be read. Check those interactions through the tooltip, the DOM or the image.
 
 An uncaught error, unhandled rejection or console error in the app's own frame is a failed check on any image, `full` included (`{"no_errors": true}`); Tableau's frames are ignored. In an entry with checks, a step that can't be done is a failed check and the later ones are marked not run. Without checks, a step that can't be done, or steps that change nothing on screen, stop the run with exit 1.
 
-Each load waits for the app's `<html data-app-state="ready">` (or, if the app doesn't set it, until the word "Loading" is gone); an app that stays loading or reports `error` is an error. Data Apps only load with an embed token, which the tool signs itself from the connected app settings. If the app is taller than the capture, stderr says which `--height` to rerun with. If the computer sleeps during a run, stderr says for about how long: timeouts and failures around then are not Tableau's fault, so rerun.
+Each load waits for the app's `<html data-app-state="ready">` (or, if the app doesn't set it, until the word "Loading" is gone); an app that stays loading or reports `error` is an error. Data Apps only load with an embed token, which the tool signs itself from the connected app settings. The capture is made as tall as the app (at most 12,000 px); `--height` fixes it instead. An app that grows with the screen can't be fitted, and stderr says how much is missing. If the computer sleeps during a run, stderr says for about how long: timeouts and failures around then are not Tableau's fault, so rerun.
 
 **Phone** (`"device": "phone"`) is 390 x 844, 2x, touch. The image is the whole app if a taller screen moves nothing. Otherwise it is the screen as the steps left it, and `screens` lists images of the app from the top, one per screen. It also warns about horizontal overflow, content that can't be scrolled to, and controls under 24 x 24 CSS px (WCAG 2.2, 2.5.8; links inside a sentence are exempt, the spacing exception isn't applied). These are warnings, not failures. `full` and phone images also go through the Accessibility Gate's checks, on the published app: the results are in `accessibility`, and stderr warns of those that would block.
 
-Writes to `runs/<id>/screenshots/<loop-NN|final>/`: `full.png`, `filter-<name>.png`, `filter-<name>-screen-2.png` and on, `<image>.aria.yml` for `full` and each phone image (the accessibility tree, then descriptions and canvases without a role, which the tree leaves out), and `manifest.json`:
+Writes to `runs/<id>/screenshots/<loop-NN|final>/`: `full.png`, `filter-<name>.png`, `filter-<name>-screen-2.png` and on, `<image>.aria.yml` for `full` and each phone image (the accessibility tree, then descriptions and canvases without a role, which the tree leaves out; long lists are cut to their first items, so that the file can be read in one go), and `manifest.json`:
 
 ```
 [{file, taken_at: "<ISO time>", method: "playwright", filters: <steps or null>, blank_check: {...},
@@ -303,6 +303,8 @@ On every load `dataLayer.js` refuses a query that breaks `expect` (`uniqueKey`, 
 **Numbers on the first screen.** If the run has a `facts.json`, every number the app states in words on its first screen must be in a Fact (its value, claim or caveat) or in `data-profile.md`. The first screen is the top 1000 px at most, however tall the capture. Numbers inside charts, tables, grids, axes, legends, form controls and SVG don't count: they are data, not statements. Buttons and labels do count. The check compares values, not what they count: "7,315 runners" passes if 7,315 is the row count, so a Critic still has to read the words. `local-app.ts` fails on one that isn't, `screenshot.ts` records it in the manifest as `{"numbers_are_facts": true}`, and `check-run.ts` reports it.
 
 `npx tsx tools/truth-checks.ts --run <run-id> --facts F1,F3` adds an entry named `facts` to `interactions.json`, with a `{"number": 7748, "unit": "seconds"}` check for each Fact the app shows. It replaces an earlier `facts` entry. A `number` check passes if the screen shows that value in any usual form: `7748`, `7,748`, `2:09:08`, `129 min`, `12%` for 0.12 or 12, or rounded to the places shown. Whole numbers under 100 must be exact, or "10" would stand for any average near 10. Units must agree: a bare `12` isn't 12%, and `2:09:08` needs a unit of time. Quality Facts for SUM, MIN and MAX have no unit, so a time shown as `2:09:08` needs an insight Fact in seconds.
+
+`npx tsx tools/compare-facts.ts <run-a> <run-b>` compares the Facts of two runs on the same dataset. It is for Will only: no agent in a build reads another run. It says first if the data differs, going by the quality Facts. Two Facts are the same claim if their `check` asks the same query, whatever the order, aliases or IDs. Insight Facts and scripted ones with no query in common are paired by value and wording, and listed as possible matches to check by eye. It shows the pairs whose values differ, the claims only one run made, and how many agree. Values are compared by the rules for `number` checks above. It reads only the two `facts.json` files and writes nothing; exit 0 whatever the differences, 1 bad input.
 
 ## story/
 
@@ -462,7 +464,7 @@ A step is a `hover` or a `click`. Its target is `[x, y]` in `full.png` pixels, o
 npx tsx tools/perf.ts --run <run-id> --view-url <url> [--loop NN|final] [--samples 5] [--click "<button, tab or text>"]
 ```
 
-Opens the app the same way as the screenshot tool, in a new browser context for each sample (cold cache), and times it from inside the page. `--click` also times one click that changes the view; without it the two `interaction_*` metrics are left out. The build runs it every loop and compares `query_time` and the app's share of the load (`data_ready` minus `tableau_load` in each load), both p75, with `target_query_s` and `target_app_s` (`tools/loop-log.ts` does the sum); the ratings never change the exit code. Exit 0 if at least one load was measured, 1 on error. If port 8765 is busy it retries for 5 minutes.
+Opens the app the same way as the screenshot tool, in a new browser context for each sample (cold cache), and times it from inside the page. `--click` also times one click that changes the view; without it the two `interaction_*` metrics are left out. If the click changes nothing in the first load, it stops there with exit 1 and no timings. The build runs it every loop and compares `query_time` and the app's share of the load (`data_ready` minus `tableau_load` in each load), both p75, with `target_query_s` and `target_app_s` (`tools/loop-log.ts` does the sum); the ratings never change the exit code. Exit 0 if at least one load was measured, 1 on error. If port 8765 is busy it retries for 5 minutes.
 
 Prints a table and writes `runs/<id>/performance.json`, and with `--loop` the same file as `performance-<loop>.json`. Times are in seconds; CLS has no unit. If the computer slept during the run, stderr and `warnings` say so: rerun before trusting the times.
 

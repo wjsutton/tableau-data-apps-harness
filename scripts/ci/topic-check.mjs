@@ -12,7 +12,8 @@
 // Topic check cell is cleared.
 //
 // Usage: node scripts/ci/topic-check.mjs [--root .] [--full] [--dry-run]
-// Env: ANTHROPIC_API_KEY (required unless nothing needs scanning), TOPIC_CHECK_MODEL (optional).
+// Env: ANTHROPIC_API_KEY, TOPIC_CHECK_MODEL (optional). Without a key it prints "skipped", changes nothing and exits 0,
+// except on GitHub, where a missing secret is an error if a row needs scanning.
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { join, resolve, extname } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -173,6 +174,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const args = process.argv.slice(2);
   const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
   const root = resolve(opt('--root') ?? '.');
+  if (!process.env.ANTHROPIC_API_KEY && !process.env.GITHUB_ACTIONS) {
+    console.log('skipped: ANTHROPIC_API_KEY is not set. Screen the new rows with inbox/topic-check.md instead.');
+    process.exit(0);
+  }
   const r = await runTopicCheck({ root, full: args.includes('--full') });
   for (const k of r.reset) console.log(`::warning::Row ${k}: Topic check was not written by this workflow; reset and rescanned.`);
   for (const s of r.scanned) console.log(`scanned ${s}`);

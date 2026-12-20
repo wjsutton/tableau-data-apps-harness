@@ -5,6 +5,7 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { parsePhasesLog } from '../../stats/phases.ts';
+import { contentDir } from '../content-dir.ts';
 import { TIER_NAMES, type Issue, type Tier } from '../dry-run.ts';
 import type { A11yIssue } from './a11y.ts';
 
@@ -79,6 +80,17 @@ export function buildLoop(runDir: string): string {
   const events = fs.existsSync(file) ? parsePhasesLog(fs.readFileSync(file, 'utf8')) : [];
   const build = events.filter((e) => e.kind === 'START' && e.phase === 'build' && e.loop !== null).at(-1);
   return String(build?.loop ?? 0).padStart(2, '0');
+}
+
+/** In the last loop there is no later one to fix a data change in, so say where the last queries that passed are. */
+export function lastLoopAdvice(runDir: string, loop: string): string | null {
+  if (Number(loop) !== parse(fs.readFileSync(CONFIG, 'utf8')).max_loops) return null;
+  for (let n = Number(loop) - 1; n >= 0; n--) {
+    const saved = path.join(runDir, 'tmp', `loop-${String(n).padStart(2, '0')}`);
+    const file = fs.existsSync(path.join(saved, 'app')) ? path.join(contentDir(saved), 'queries.json') : '';
+    if (file && fs.existsSync(file)) return `This is the last loop. If one fix doesn't clear this, go back to the queries of loop ${saved.slice(-2)}, with the code that reads them: ${path.relative(path.dirname(path.dirname(runDir)), file).replaceAll('\\', '/')}`;
+  }
+  return null;
 }
 
 /** What to say after this many failed attempts in a loop, if it has used them all. Each Gate has its own count. */

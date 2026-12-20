@@ -334,6 +334,18 @@ test('a loop gets gate_attempts failures, then is told to stop; saves and other 
   assert.match(lf(r.gates('log.md')).split('\n')[1], / data loop 02 save: FAILED tier 1 \(static\), 1 issue: queries\.json \(data-02-1\.json\)$/);
 });
 
+test('in the last loop, a failure says where the last queries that passed are', { skip: noHyper }, async () => {
+  const r = gateRun();
+  fs.cpSync(path.join(r.runDir, 'app'), path.join(r.runDir, 'tmp', 'loop-01', 'app'), { recursive: true });
+  r.write('queries.json', '{');
+  await r.go('--loop', '02');
+  assert.doesNotMatch(r.said.join('\n'), /last loop/);
+  await r.go('--loop', '03');
+  assert.match(r.said.at(-1)!, /^This is the last loop\..* loop 01, .*: runs\/r1\/tmp\/loop-01\/app\/Splits\/Packages\/com\.x\/content\/queries\.json$/);
+  await r.go('--loop', '03', '--trigger', 'save');
+  assert.doesNotMatch(r.said.join('\n'), /last loop/);
+});
+
 test('--trigger save stops at tier 2, without the script tags, and starts Hyper only for a new extract', { skip: noHyper }, async () => {
   const r = gateRun();
   r.write('index.html', '<!doctype html><p>half written</p>');

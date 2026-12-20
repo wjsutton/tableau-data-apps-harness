@@ -81,7 +81,7 @@ Order of work, to keep each critique independent:
 1. Score all 7 domains and run ethics from the screenshots (plus brief and style guide) **before** opening the previous critique or the app source.
 2. Then read the previous critique: fill `previous_fixes_verified` and `regressions` from screenshot evidence. Never change a domain score after reading it.
 3. Then read the app source to place `fixes`.
-4. Write the file. Without a shell, stop there: the coordinator validates it. With one, run `node vendor/vizcritique-pro/scripts/validate-critique.mjs <output>`. Fix and re-run once if it fails (this is upstream's V1 to V4 gate). If it still fails, rename the file to `<output>.invalid.json` and end with `INVALID_CRITIQUE: <errors>`.
+4. Write the file. Without a shell, a hook validates it as you save: fix what it names and write the file again. With one, run `node vendor/vizcritique-pro/scripts/validate-critique.mjs <output>`. Fix and re-run once if it fails (this is upstream's V1 to V4 gate). If it still fails, rename the file to `<output>.invalid.json` and end with `INVALID_CRITIQUE: <errors>`.
 
 Final message (one line): `<output path> score=<score> band=<band> ethics_cap_applied=<bool>`.
 

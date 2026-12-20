@@ -142,7 +142,7 @@ async function firstAnsweredQuery(page: Page, app: Frame): Promise<{ sent: numbe
 export async function measure(
   session: EmbedSession,
   o: { width: number; height: number; timeoutMs: number; click?: string; prepare?: (page: Page) => Promise<void>; inspect?: (page: Page) => Promise<void> },
-): Promise<{ sample: Sample; warnings: string[] }> {
+): Promise<{ sample: Sample; warnings: string[]; idleClick: boolean }> {
   const context = await session.browser.newContext({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: 1 });
   try {
     const page = await context.newPage();
@@ -197,6 +197,7 @@ export async function measure(
     }
     await o.inspect?.(page);
 
+    let idleClick = false;
     if (o.click) {
       await runStep(app, { click: o.click }).catch((err: Error) => fail(`could not click "${o.click}": ${err.message.split('\n')[0]}`));
       // Done once nothing has changed for 1 s and no query is still running.
@@ -212,9 +213,10 @@ export async function measure(
       const { click, inp, changed, painted } = after.own;
       if (inp !== null) metrics.interaction_inp = inp / 1000;
       if (quiet && click && painted && changed > click) metrics.interaction_update = Math.max(secs(click, painted), (inp ?? 0) / 1000);
-      else warnings.push(`the click on "${o.click}" ${quiet ? 'changed nothing in the DOM' : 'never settled'}, so its update time is left out`);
+      else idleClick = quiet;
+      if (metrics.interaction_update === undefined) warnings.push(`the click on "${o.click}" ${quiet ? 'changed nothing in the DOM' : 'never settled'}, so its update time is left out`);
     }
-    return { sample: { metrics, phases, queries: initial?.count ?? 0, query_kb: queryKb }, warnings };
+    return { sample: { metrics, phases, queries: initial?.count ?? 0, query_kb: queryKb }, warnings, idleClick };
   } finally {
     await context.close();
   }
@@ -277,12 +279,17 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   let queries = 0;
   const prepare = async (page: Page) => countVds(page, () => queries++);
   const warnings = new Set<string>();
+  let idle = false;
   const measuredAt = new Date().toISOString();
   const chromium = session.browser.version();
   try {
     for (let i = 1; i <= wanted; i++) {
       try {
-        const { sample, warnings: w } = await measure(session, { width, height, timeoutMs, click: a.click, prepare });
+        const { sample, warnings: w, idleClick } = await measure(session, { width, height, timeoutMs, click: a.click, prepare });
+        if (idleClick && i === 1) {
+          idle = true; // stop now: four more loads would time nothing
+          break;
+        }
         samples.push(sample);
         w.forEach((m) => warnings.add(m));
         say(`load ${i}/${wanted}: data drawn after ${sample.metrics.data_ready?.toFixed(2)} s, query ${sample.metrics.query_time?.toFixed(2) ?? '-'} s`);
@@ -295,6 +302,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     stopWatch();
     recordVds(runDir, { tool: 'perf', loop: a.loop ?? null, queries });
   }
+  if (idle) fail(`the click on "${a.click}" changed nothing on the page. Is it already selected? Give --click a control that changes the view, or leave it out; no timings were written, ${queries} VDS queries`);
   warnings.forEach((w) => say(`warning: ${w}`));
   if (!samples.length) fail(`every load failed, so no timings were written; ${queries} VDS queries`);
 

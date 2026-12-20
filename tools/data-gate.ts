@@ -13,7 +13,7 @@ import { contentDir } from './lib/content-dir.ts';
 import { dryRun, formatIssues, type Issue, type Tier } from './lib/dry-run.ts';
 import { readFacts } from './lib/facts.ts';
 import { reconcile } from './lib/gate/reconcile.ts';
-import { buildLoop, readReports, stopMessage, writeReport } from './lib/gate/report.ts';
+import { buildLoop, lastLoopAdvice, readReports, stopMessage, writeReport } from './lib/gate/report.ts';
 import { checkSchema } from './lib/gate/schema.ts';
 import { GateSource, openVds, type Connect } from './lib/gate/source.ts';
 import { checkStatic, readQueries } from './lib/gate/static.ts';
@@ -79,6 +79,8 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const failures = earlier.filter((r) => !r.passed).length + 1;
   const stop = trigger === 'run' ? stopMessage(failures, loop) : null;
   if (stop) say(stop);
+  const advice = trigger === 'run' && !stop ? lastLoopAdvice(runDir, loop) : null;
+  if (advice) say(advice);
   return 3;
 }
 

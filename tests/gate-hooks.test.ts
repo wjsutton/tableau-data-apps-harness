@@ -103,3 +103,23 @@ test('both hooks are registered', () => {
   assert.match(command('PreToolUse', 'Agent'), /guard-agents\.mjs/);
   assert.match(command('PostToolUse', 'Write|Edit'), /data-gate-save\.mjs/);
 });
+
+test('the Critic is told of a wrong format as it saves; its scores and other files are left alone', () => {
+  const root = tmpDir('critique-');
+  const dir = path.join(root, 'runs', 'r1');
+  fs.mkdirSync(dir, { recursive: true });
+  const save = (name: string, text: string) => {
+    fs.writeFileSync(path.join(dir, name), text);
+    return spawnSync(process.execPath, ['.claude/hooks/check-critique.mjs'], { input: JSON.stringify({ cwd: root, tool_input: { file_path: `runs/r1/${name}` } }), env: { ...process.env, CLAUDE_PROJECT_DIR: root }, encoding: 'utf8' });
+  };
+  const good = fs.readFileSync('vendor/vizcritique-pro/examples/critique-02.json', 'utf8');
+  assert.deepEqual([save('critique-02.json', good).status, save('critique-02.json', good).stderr], [0, '']);
+  const bad = JSON.parse(good);
+  bad.inputs.loop = 2; // the error that cost a round trip
+  const said = save('critique-02.json', JSON.stringify(bad));
+  assert.equal(said.status, 2);
+  assert.match(said.stderr, /its format is wrong[^]*inputs\.loop/);
+  assert.equal(save('critique-02.json', '{').status, 2);
+  assert.equal(save('handover-check.md', 'text').status, 0);
+  assert.match(fs.readFileSync('.claude/agents/critic.md', 'utf8'), /PostToolUse:\s+- matcher: Write\s[^]*check-critique\.mjs/);
+});

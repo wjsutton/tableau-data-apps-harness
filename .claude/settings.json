@@ -28,6 +28,7 @@
       "Bash(ls:*)",
       "Bash(cat:*)",
       "Bash(head:*)",
+      "Bash(grep:*)",
       "Bash(date:*)",
       "Bash(unzip:*)",
       "ToolSearch",

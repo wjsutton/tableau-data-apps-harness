@@ -4,6 +4,13 @@ description: Critiques one loop of a Data App build from its screenshots with th
 model: sonnet
 tools: Read, Write, Glob, Grep, mcp__tableau__get-datasource-metadata, mcp__tableau__query-datasource
 maxTurns: 30  # most seen in one invocation: 12
+hooks:
+  PostToolUse:
+    - matcher: Write
+      hooks:
+        - type: command
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/check-critique.mjs"
+          timeout: 30
 skills: vizcritique-pro
 ---
 
@@ -47,7 +54,7 @@ Write exactly one file, the critique path in your prompt. It is the skill's `viz
 
 You are a reviewer, not an editor: the critique file is the only file you write. Leave the app code, screenshots and every other file as you found them.
 
-Your work is done when the JSON parses, the three required top-level fields are present, every fix has a concrete `location` and `suggested_fix`, and (after loop 1) every previous fix has a verdict. Reply with the file path, score, band, and fix counts by severity.
+A hook checks the file's format each time you write it, and hands you any errors: fix them and write the file again, with the same scores. Your work is done when the hook has no errors, the three required top-level fields are present, every fix has a concrete `location` and `suggested_fix`, and (after loop 1) every previous fix has a verdict. Reply with the file path, score, band, and fix counts by severity.
 
 ## Inputs
 
