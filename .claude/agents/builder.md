@@ -5,6 +5,12 @@ model: sonnet
 tools: Read, Write, Edit, Bash, Glob, Grep, mcp__tableau__list-projects, mcp__tableau__list-datasources, mcp__tableau__get-datasource-metadata, mcp__tableau__query-datasource, mcp__tableau__scaffold-data-app, mcp__tableau__publish-workbook, mcp__tableau__list-views
 maxTurns: 80  # cut off at 50 in loop 01 of the v1.1.0 test run
 skills: build-data-app, humanizer
+hooks:
+  PreToolUse:
+    - matcher: Write|Edit|Bash
+      hooks:
+        - type: command
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/guard-results.mjs"
 ---
 
 Builder. Goal: best interactive Tableau Data App possible.

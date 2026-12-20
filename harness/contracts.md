@@ -463,7 +463,7 @@ The coordinator runs it before it sends a loop to the Critic. Exit 0 if the run'
 
 ### Gate hooks
 
-Registered in `.claude/settings.json`. Like the agent guard, they act only in sessions listed in the current run's `sessions.txt`; subagents share their session's ID.
+Registered in `.claude/settings.json`, except `guard-results.mjs`, which is in `.claude/agents/builder.md` and so acts on the Builder only. Like the agent guard, they act only in sessions listed in the current run's `sessions.txt`; subagents share their session's ID.
 
 | Hook | Fires on | Does |
 |---|---|---|
@@ -471,6 +471,7 @@ Registered in `.claude/settings.json`. Like the agent guard, they act only in se
 | `guard-names.mjs` | before `publish-workbook` and `publish-datasource` | With `HARNESS_PROTECT` set, denies the names in it (separated by `;`, ignoring case and spacing), and a publish with no name, in every session. In a test run (`test-mode` in the run folder), denies every workbook name but `Data App test`, and every data source name that doesn't end in ` test data` |
 | `guard-publish.mjs` | before `publish-workbook` | Runs the publish check on `workbookFilePath` and denies the call with its reason. If the check can't run, it denies too |
 | `log-publish.mjs` | after a `publish-workbook` that worked | Adds `{"at": "<ISO time>", "loop": "03", "workbook": "Data App", "app_hash": "<hash>"}` to `publishes.jsonl`. `loop` comes from `tmp/loop-NN/` in the path, and is null without it; `app_hash` is null if the file can't be read |
+| `guard-results.mjs` | before the Builder's Write, Edit and Bash | In any run folder, denies writing `interactions.json`, `performance*.json`, `vds-queries.jsonl`, `publishes.jsonl` and `screenshots/`, and running `tools/truth-checks.ts`. Reading and copying from them are allowed. A script could still get round the Bash check. It doesn't look at `sessions.txt` |
 
 Changes made through Bash don't fire the save hook. The publish hook still catches them.
 
