@@ -63,7 +63,7 @@ The scripts in `vendor/tableau-data-app/scripts/` are Tableau's own. Run them wi
      - At 320 px wide the page doesn't scroll sideways. A box that does has `role="region"`, an `aria-label` and `tabindex="0"`.
      - `<html lang>`, a `<title>` and a name for every control, as axe-core checks.
 
-     It only warns about colour used alone (label series directly, or name them in the legend) and colours that look alike to red-green colour-blind people. Fix those too: the Critic sees them.
+     It only warns about colour used alone (label series directly, or name them in the legend) and colours that look alike to red-green colour-blind people. Fix those too: nobody after you gets the report.
 
    Try it with `npx tsx tools/local-app.ts --run <run-id>` before packaging. It runs the app's code on the published extract, on this computer, and reports page errors, any refused query, and what the Accessibility Gate would say. A query it "can't check locally" goes to Tableau and uses its hourly quota.
 5. **Pass both Gates.** Fix what each names and run it again. If either says `STOP`, this loop has used its tries: don't package or publish, and reply with what still fails. Any change to the app after a pass, however small, needs both again.

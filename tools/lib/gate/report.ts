@@ -34,7 +34,7 @@ export interface A11yReport extends Attempt {
   feedback: A11yIssue[]; // these don't
   states: string[];
   not_reached: string[]; // a step failed, so the state was never seen
-  not_checked: string[]; // for the Critic
+  not_checked: string[]; // what no check could measure
   reused: string | null; // the report of the same app that this pass rests on
 }
 

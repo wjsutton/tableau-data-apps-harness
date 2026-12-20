@@ -24,7 +24,7 @@ export interface A11yIssue {
 }
 type Found = Omit<A11yIssue, 'states'>;
 
-/** Everything wrong in this state. `unread` gets what no check could judge, for the Critic. */
+/** Everything wrong in this state. `unread` gets what no check could judge. */
 export async function auditState(page: Page, app: Frame, unread: Set<string> = new Set()): Promise<Found[]> {
   const charts = await app.evaluate(readCharts);
   for (const c of charts) for (const what of c.unread) unread.add(`${c.element}: ${what}`);

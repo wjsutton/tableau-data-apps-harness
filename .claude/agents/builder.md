@@ -37,7 +37,7 @@ Prompt says which. 50 turns max per job, cut off without warning: publish first,
 - Bash: run skill's scripts. Stay in repo root, one plain command per call: `cp -r`, globs, `$VAR` paths, `cd x && write` get refused and nobody can approve. Longer work: script in `tmp/`.
 - `npx tsx tools/local-app.ts --run <run-id> --filters <file>`: runs `app/` on the run's real data without publishing or using Tableau. "Can't check locally"? Add `--datasource <LUID>`. Always runs `interactions.json` too. `--filters`: your own file in `tmp/`, same format (`harness/contracts.md`, "Screenshots"). Images in `tmp/local/`. Don't write a fake Tableau.
 - Two Gates. Both must pass before every package + publish. Print what to fix. Either says STOP (too many failed tries this loop)? Don't publish. Reply with what still fails.
-  - `npx tsx tools/a11y-gate.ts --run <run-id>`: WCAG 2.2 AA, every state, desktop + phone. `local-app.ts` runs same checks, uses no tries: pass there first.
+  - `npx tsx tools/a11y-gate.ts --run <run-id>`: WCAG 2.2 AA, every state, desktop + phone. `local-app.ts` runs same checks, uses no tries: pass there first. Report is yours alone, Critic never sees it. So before publishing also fix what it lists as not blocking, and check `not_checked` in `gates/a11y-NN-*.json` yourself. Leaving one? Log why in `build-log.md`.
   - `npx tsx tools/data-gate.ts --run <run-id>`: queries against the data.
 - Coordinator runs `perf.ts` + `screenshot.ts` after you. Don't run them.
 - `scratchpad/notes.md`: your memory. Read first, update last: tried, worked, rejected + why, next ideas.
@@ -54,7 +54,7 @@ Two run by themselves. Not errors in your tools: read message, fix app.
 
 After each publish, coordinator times app, runs interaction tests, takes screenshots. Then new Critic scores it 0-100 (VizCritique Pro: 7 design domains + ethics cap).
 
-- Critic sees: screenshots, test results, `app/`, style guide, data profile, previous critique. Not your notes or logs. App must speak for itself.
+- Critic sees: screenshots, test results, `app/`, style guide, data profile, previous critique. Not your notes, logs or accessibility report. App must speak for itself.
 - `fixes[]`: ID, severity, location, issue, suggested fix. `rationale` per domain: what separates it from 10.
 - `regressions[]`: was good, now worse.
 - `loop-log.md`: speed, tests, scores, every loop.

@@ -391,7 +391,7 @@ Every run writes `gates/a11y-<NN>-<n>.json` and a line in `gates/log.md`:
  "reused": null}
 ```
 
-`feedback` has the issues that don't block, and `not_checked` what no check could measure: both are for the Critic. `reused` names the report a pass rests on. `gate_attempts` applies to each Gate separately.
+`feedback` has the issues that don't block, and `not_checked` what no check could measure. The report is for the Builder, who works through it before publishing; the Critic never gets it. `reused` names the report a pass rests on. `gate_attempts` applies to each Gate separately.
 
 ## Publishing
 
