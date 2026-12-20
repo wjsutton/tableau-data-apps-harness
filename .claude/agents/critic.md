@@ -3,7 +3,7 @@ name: critic
 description: Critiques one loop of a Data App build from its screenshots with the vizcritique-pro skill and writes critique-NN.json. A fresh Critic is started for every loop.
 model: sonnet
 tools: Read, Write, Glob, Grep, mcp__tableau__get-datasource-metadata, mcp__tableau__query-datasource
-maxTurns: 30  # most seen in one invocation: 12
+maxTurns: 45  # most seen in one invocation: 26, in the v1.1.0 test run
 hooks:
   PostToolUse:
     - matcher: Write
