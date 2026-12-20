@@ -4,7 +4,7 @@
 //       [--states states.json]
 // Without --states: writes <out>/full.png, <out>/tile-01.png ... (top to bottom, each at most 1000px high) and manifest.json.
 // With --states: opens the live view, writes <out>/state-<name>.png for each entry and adds them to manifest.json.
-// Each entry starts from a fresh load. A target is [x, y] in full.png pixels, or text on the page:
+// Each entry starts from a fresh load; after one that fails, the rest aren't tried. A target is [x, y] in full.png pixels, or text on the page:
 //   [{"name": "tooltip", "steps": [{"hover": [500, 900]}]},
 //    {"name": "women", "steps": [{"click": [790, 565]}, {"click": "Female"}]}]
 // The image is up to 1000px of the view around the last [x, y]. "changed": false in the manifest means it looks the same as before.
@@ -101,8 +101,8 @@ export async function saveImage(view: string, out: string): Promise<void> {
   console.log(`${img.width}x${img.height}, ${manifest.length} tile(s) in ${out}`);
 }
 
-/** Returns how many states failed. */
-async function saveStates(view: string, out: string, states: State[]): Promise<number> {
+/** Returns how many states failed, those not tried included. */
+export async function saveStates(view: string, out: string, states: State[]): Promise<number> {
   const manifestPath = path.join(out, 'manifest.json');
   if (!fs.existsSync(manifestPath)) throw new Error(`no manifest.json in ${out}: run this without --states first`);
   const manifest: Entry[] = JSON.parse(fs.readFileSync(manifestPath, 'utf8')).filter((e: Entry) => !e.filters);
@@ -110,13 +110,15 @@ async function saveStates(view: string, out: string, states: State[]): Promise<n
   const browser = await chromium.launch();
   let failed = 0;
   try {
-    for (const { name, steps } of states) {
+    for (const [i, { name, steps }] of states.entries()) {
       // As tall as the whole view, so nothing scrolls and full.png pixels are page pixels. The extra width leaves room for tooltips.
       const page = await browser.newPage({ viewport: { width: width + 100, height } });
       page.setDefaultTimeout(15_000);
+      let loaded = false;
       try {
         await page.goto(`${view}?:embed=y&:showVizHome=n&:toolbar=n&:tabs=n`, { waitUntil: 'load', timeout: TIMEOUT_MS });
         await page.locator('.tab-zone').first().waitFor({ state: 'attached', timeout: TIMEOUT_MS });
+        loaded = true;
         const before = await settled(page);
         let y = 0;
         let after = before;
@@ -138,6 +140,11 @@ async function saveStates(view: string, out: string, states: State[]): Promise<n
       } catch (err) {
         failed++;
         console.error(`${name}: ${(err as Error).message.split('\n')[0]}`);
+        if (!loaded) { // each would wait up to 90 s for the same view
+          failed += states.length - i - 1;
+          console.error(`the live view didn't load, so no more states were tried (${failed} of ${states.length} failed): ${view}`);
+          break;
+        }
       } finally {
         await page.close();
       }

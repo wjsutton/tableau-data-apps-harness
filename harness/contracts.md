@@ -497,7 +497,7 @@ npx tsx tools/public-image.ts --viz <Tableau Public URL> --out <dir> [--states s
  {"name": "women", "steps": [{"click": [790, 565]}, {"click": "Female"}]}]
 ```
 
-A step is a `hover` or a `click`. Its target is `[x, y]` in `full.png` pixels, or the exact text of something on the page, such as a filter option. Marks and their labels can't be found by text, so use pixels. `manifest.json` entries are `{file, method: "view-image|playwright", filters: <steps or null>, blank_check, changed}`; `changed` is only on states. Exit 1 if a state failed (the others are still written).
+A step is a `hover` or a `click`. Its target is `[x, y]` in `full.png` pixels, or the exact text of something on the page, such as a filter option. Marks and their labels can't be found by text, so use pixels. `manifest.json` entries are `{file, method: "view-image|playwright", filters: <steps or null>, blank_check, changed}`; `changed` is only on states. Exit 1 if a state failed (the others are still written). If the view itself doesn't load, it stops there: the states after it would each wait 90 s for the same view, so they count as failed.
 
 ## Performance
 
