@@ -31,6 +31,15 @@ test('start creates the run folder and marker, and prints the time', () => {
   assert.equal(r.read('sessions.txt'), 'sess-1\n');
 });
 
+test('start --test marks the run as a test, and only then', () => {
+  const r = started();
+  assert.equal(fs.existsSync(path.join(r.dir, 'test-mode')), false);
+  assert.throws(() => r.run('start', `${ID}-x`, '--tset'), /usage/);
+  assert.equal(fs.existsSync(path.join(r.repo, 'runs', `${ID}-x`)), false);
+  assert.match(r.run('start', `${ID}-test`, '--test'), NOW);
+  assert.match(fs.readFileSync(path.join(r.repo, 'runs', `${ID}-test`, 'test-mode'), 'utf8'), /Data App test/);
+});
+
 test('start refuses an existing run and IDs that leave runs/', () => {
   const r = started();
   assert.throws(() => r.run('start', ID), /already exists/);

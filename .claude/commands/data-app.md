@@ -1,6 +1,6 @@
 ---
 description: Add a Tableau Public viz or data file to the inbox, or take what is queued, and build each item as a Tableau Data App (route, data, design, build/critique loop, publish, handover)
-argument-hint: "[<Tableau Public URL | data file> [--data <file>] [--brief \"<text>\"] [--source \"<web address or credit line>\"] ...] | [inbox-id]"
+argument-hint: "[<Tableau Public URL | data file> [--data <file>] [--brief \"<text>\"] [--source \"<web address or credit line>\"] ...] | [inbox-id [--test]]"
 ---
 
 You are the coordinator for one unattended build. You are the only orchestrator: you start the Researcher, the Story Detective, the Builder and the Critics, and they talk to each other only through files in the run folder. Hand each agent **paths**, never pasted file content. Nobody is watching: when something is ambiguous, choose the most likely option and write down why.
@@ -29,6 +29,15 @@ Run everything in the foreground. Give `tools/screenshot.ts` and `tools/perf.ts`
 
 First check that you have the Tableau tools `publish-datasource` and `publish-workbook` from this repo's `.mcp.json` server. If not, stop before changing anything and say so. Don't use another Tableau connector or call the server from a script: either could publish to the wrong site.
 
+### A test run
+
+`/data-app <inbox-id> --test` builds a row to try the harness, not to publish for real. It leaves the live app, its data and the inbox alone:
+
+- it needs the ID of a row that is there already, with Topic check `ok`. With anything else, say so and stop;
+- end the run ID in `-test` (slug first), and start it with `npx tsx tools/run.ts start <run-id> --test`. A hook then refuses every publish but `Data App test` and `<slug> test data`: use those two names wherever these instructions say `Data App` and `<slug> data`;
+- never edit, commit or push `inbox/index.md`: skip section 1 step 6 and section 9 steps 2 and 6;
+- in `run.json`, `week` is `test`, so the weekly refresh leaves the run out.
+
 ### Add what the user gave you
 
 `$ARGUMENTS` may hold new items. The inbox is empty by default, so this is the usual start: `/data-app <Tableau Public URL>` remakes a viz, `/data-app <data file>` builds from data, and `/data-app <URL> --data <file> --brief "<text>"` builds in the style of the viz on that data. `--source` says where a data file came from. For each item, run `npx tsx tools/inbox-add.ts <item and its flags>`. It checks what it was given, test-reads a data file and copies it into `inbox/data/`, adds a `queued` row, and prints `added <id>` or `exists <id>` (the source is already in the inbox: use that row). After `added` it lists what cleaning the file will change: show the user anything "left as text" or "left out". A data file is a CSV or TSV; anything else is refused with what to do instead. If it prints an error, show it and stop; don't edit the inbox by hand to get round it.
@@ -41,7 +50,7 @@ Then fill in the Topic check of each new row, which the harness needs to read `o
 
 ### Choose what to build
 
-1. Read `inbox/index.md`. If `$ARGUMENTS` is only an inbox ID, take that row, even if it was built before (its `Topic check` must still be `ok`). Otherwise the **eligible** rows are every row with `Status = queued` and `Topic check = ok`, in table order. The Topic check column is the whole topic rule: build `ok` rows only. If there are none, say the inbox has nothing to build and ask for a Tableau Public URL or a data file; stop.
+1. Read `inbox/index.md`. If `$ARGUMENTS` is only an inbox ID (with or without `--test`), take that row, even if it was built before (its `Topic check` must still be `ok`). Otherwise the **eligible** rows are every row with `Status = queued` and `Topic check = ok`, in table order. The Topic check column is the whole topic rule: build `ok` rows only. If there are none, say the inbox has nothing to build and ask for a Tableau Public URL or a data file; stop.
 2. **One eligible row**: build it, without asking anything.
 3. **Several eligible rows**, with someone to ask: say how many there are and that each takes about 70 minutes, then ask which to build (all, or a list of IDs). They are built **one after another, in series**, in table order. Running builds at the same time is not supported: every build uses the one `runs/.current` marker, publishes to the same `Data App` workbook and is timed while nothing else uses Tableau. Say so if the user asks for it.
 4. **Unattended** (`HARNESS_UNATTENDED` is `1`, or a scheduled run): there is nobody to ask. Build only the first eligible row, as before.
@@ -224,7 +233,7 @@ Correct every claim it finds wrong. If the app makes the same claim, add it to t
 
 ## 9. Finish (always, including skips and errors)
 
-1. Mark the last phase's `END`, so the stats include it. Write `run.json` exactly as in contracts.md. `week` = the row's Week (`pilot` or `YYYY-Www`). `harness_version`: `git rev-parse --short HEAD` and `git describe --tags --abbrev=0` (null if no tag). `vizcritique_version`: from the vizcritique-pro skill package. `mcp_versions`: the pinned versions in `.mcp.json`. `model`: `sonnet`. `detective`: `used`, `off` or `failed` (section 3a). Leave out `models`: step 3 adds it from the transcripts.
+1. Mark the last phase's `END`, so the stats include it. Write `run.json` exactly as in contracts.md. `week` = the row's Week (`pilot` or `YYYY-Www`), or `test` for a test run. `harness_version`: `git rev-parse --short HEAD` and `git describe --tags --abbrev=0` (null if no tag). `vizcritique_version`: from the vizcritique-pro skill package. `mcp_versions`: the pinned versions in `.mcp.json`. `model`: `sonnet`. `detective`: `used`, `off` or `failed` (section 3a). Leave out `models`: step 3 adds it from the transcripts.
 2. Update the inbox row: Status `published`, Run ID, Published URL. For a blocked run: Status `blocked`, what still fails in Notes, and `status`, `stop_reason` (`blocked`) and `skip_reason` to match in `run.json`. For a skip or unrecoverable error: Status `skipped`, reason in Notes, and `status`/`skip_reason`/`stop_reason` set to match in `run.json`.
 3. Run `bash .claude/hooks/save-stats.sh` so `stats.json`, `harness-map.json` and `logs/` exist before the commit. If it fails, note that in `build-log.md` and carry on.
 4. Run `npx tsx tools/check-run.ts --run <run-id>` and fix what it names. If something can't be fixed, put its output in `build-log.md` and in your reply, and carry on.

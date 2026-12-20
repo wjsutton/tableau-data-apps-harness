@@ -171,10 +171,12 @@ $env:HARNESS_UNATTENDED = "1"; $env:CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS = "0"; 
 
 The first setting stops Claude Code ending an unfinished build. The second removes a 10-minute limit. Without them a build can stop early.
 
-To try a build without replacing a live app or its data, also list their names in `HARNESS_PROTECT`, separated by semicolons. The harness then refuses to publish under those names, so give the build other names to use in the prompt:
+To try a build without touching the live app, its data or the inbox, add `--test` to the ID of an inbox row: `/data-app 001 --test`. The harness then publishes only as `Data App test` and `<slug> test data`, and replaces the last test.
+
+To protect other names as well, list them in `HARNESS_PROTECT`, separated by semicolons. The harness then refuses to publish under those names, in any build:
 
 ```powershell
-$env:HARNESS_PROTECT = "Data App;my-slug data"
+$env:HARNESS_PROTECT = "Sales App;sales data"
 ```
 
 **CAUTION:** Keep the laptop plugged in with the lid open until the build finishes. If the computer sleeps, the build stops and the tests fail.

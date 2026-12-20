@@ -204,3 +204,24 @@ test('HARNESS_PROTECT refuses a publish over a live app or its data, under any s
   const both = hooks.PreToolUse.find((h: any) => /guard-names\.mjs/.test(h.hooks[0].command)).matcher.split('|');
   assert.deepEqual(both, ['mcp__tableau__publish-workbook', 'mcp__tableau__publish-datasource']);
 });
+
+test('a test run publishes only under the test names; other runs and other sessions are left alone', () => {
+  const root = tmpDir('test-mode-');
+  const runDir = path.join(root, 'runs', 'r1');
+  fs.mkdirSync(runDir, { recursive: true });
+  fs.writeFileSync(path.join(runDir, 'sessions.txt'), 'build-session\n');
+  fs.writeFileSync(path.join(root, 'runs', '.current'), 'r1\n');
+  const { HARNESS_PROTECT: _, ...env } = process.env;
+  const publish = (what: 'workbook' | 'datasource', name?: string, session_id = 'build-session') =>
+    spawnSync(process.execPath, ['.claude/hooks/guard-names.mjs'], { input: JSON.stringify({ session_id, tool_name: `mcp__tableau__publish-${what}`, tool_input: { name } }), env: { ...env, CLAUDE_PROJECT_DIR: root }, encoding: 'utf8' });
+  assert.equal(publish('workbook', 'Data App').status, 0, 'not a test run');
+  fs.writeFileSync(path.join(runDir, 'test-mode'), '');
+  for (const name of ['Data App', 'Data App 2', 'x test', undefined]) {
+    const { status, stderr } = publish('workbook', name);
+    assert.equal(status, 2, name);
+    assert.match(stderr, /^Don't publish: this is a test run, so name the workbook "Data App test"/);
+  }
+  for (const name of ['marathon-mile-splits data', 'Data App test', ' test data', undefined]) assert.equal(publish('datasource', name).status, 2, name);
+  assert.deepEqual([publish('workbook', 'Data App test').status, publish('datasource', 'marathon-mile-splits test data').status], [0, 0]);
+  assert.equal(publish('workbook', 'Data App', 'someone-else').status, 0);
+});

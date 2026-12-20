@@ -28,6 +28,7 @@ runs/<run-id>/
   story/                    # the Story Detective's documents, scripts and draft charts (story/)
   gates/                    # Gate reports, one per attempt, and log.md (Data Gate, Accessibility Gate)
   logs/                     # copied Claude transcripts (*.jsonl)
+  test-mode                 # only in a test run (`/data-app <id> --test`)
   sessions.txt              # Claude session IDs of this build, one per line (Run tools)
   phases.log                # phase times (Run tools)
   commentary.md             # Will's, optional, added later
@@ -48,7 +49,7 @@ runs/<run-id>/
 Run from the repo root. Unattended, `npx` commands are allowed but `cp -r`, globs and `$VAR` paths are refused.
 
 ```
-npx tsx tools/run.ts start <run-id>
+npx tsx tools/run.ts start <run-id> [--test]
 npx tsx tools/run.ts phase <START|END> <phase> [NN]
 npx tsx tools/run.ts seed <earlier-run-id>
 npx tsx tools/run.ts copy-data <earlier-run-id>
@@ -58,7 +59,7 @@ npx tsx tools/run.ts finish
 npx tsx tools/check-run.ts --run <run-id>
 ```
 
-- `start` makes the run folder, writes `runs/.current` and prints `started_at`. It refuses a run ID that exists, and a Claude Code older than 2.1.242, which has no `subagentPromptCacheTtl`: a subagent that waits 5 minutes there pays for its whole context again. It reads the version from the session's own transcript, because the `claude` on the PATH can be another one; if it can't tell, it starts. The other `run.ts` commands act on the run in `runs/.current`.
+- `start` makes the run folder, writes `runs/.current` and prints `started_at`. It refuses a run ID that exists, and a Claude Code older than 2.1.242, which has no `subagentPromptCacheTtl`: a subagent that waits 5 minutes there pays for its whole context again. It reads the version from the session's own transcript, because the `claude` on the PATH can be another one; if it can't tell, it starts. `--test` adds the file `test-mode` to the run folder (Publishing, `guard-names.mjs`). The other `run.ts` commands act on the run in `runs/.current`.
 - `phase` adds a line with the current time to `phases.log`. `NN` is two digits; `00` is valid. It refuses `perf` and `screenshots`: `perf.ts` and `screenshot.ts` add their own START and END when they finish, failed runs included, with no loop number for `final`. `start` and `phase` add `CLAUDE_CODE_SESSION_ID` to `sessions.txt` if it isn't there yet.
 - `seed` copies an earlier run's `style-guide.md`, `app/` and `data/*.tdsx` into this run, and its `app/` and `.twbx` into `tmp/loop-00/` (iterate route). The Data Gate checks against that `.tdsx`.
 - `copy-data` replaces this run's `data/` with a copy of an earlier run's, and nothing else from it (`/detective`).
@@ -131,6 +132,8 @@ Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names 
   "models": {"coordinator": ["claude-sonnet-5-5"], "builder": ["claude-sonnet-5-5"], "critic": ["claude-sonnet-5-5"]}
 }
 ```
+
+`week` is the row's Week, or `test` for a test run, which the weekly refresh then leaves out.
 
 `model` is the configured alias. `models` is what each role really ran on: `tools/stats/save-stats.ts` adds it from the transcripts, here and in `stats.json`. Compare runs on `models`.
 
@@ -453,7 +456,7 @@ Registered in `.claude/settings.json`. Like the agent guard, they act only in se
 | Hook | Fires on | Does |
 |---|---|---|
 | `data-gate-save.mjs` | after Write or Edit of `queries.json` or a `.js` file in the run's `app/.../content/` | Runs the Data Gate with `--trigger save` (tiers 1 and 2). Issues go to the agent that saved (exit 2). If the Gate can't run, the agent carries on |
-| `guard-names.mjs` | before `publish-workbook` and `publish-datasource` | Only if `HARNESS_PROTECT` is set: denies the names in it (separated by `;`, ignoring case and spacing), and a publish with no name. Applies to every session, not only a build's |
+| `guard-names.mjs` | before `publish-workbook` and `publish-datasource` | With `HARNESS_PROTECT` set, denies the names in it (separated by `;`, ignoring case and spacing), and a publish with no name, in every session. In a test run (`test-mode` in the run folder), denies every workbook name but `Data App test`, and every data source name that doesn't end in ` test data` |
 | `guard-publish.mjs` | before `publish-workbook` | Runs the publish check on `workbookFilePath` and denies the call with its reason. If the check can't run, it denies too |
 | `log-publish.mjs` | after a `publish-workbook` that worked | Adds `{"at": "<ISO time>", "loop": "03", "workbook": "Data App"}` to `publishes.jsonl`. `loop` comes from `tmp/loop-NN/` in the path, and is null without it |
 
