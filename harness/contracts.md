@@ -17,7 +17,7 @@ runs/<run-id>/
   loop-log.md               # speed, tests and critique of every loop (Loop log)
   scratchpad/               # the Builder's: notes.md, and tableau-public/ fetched for it before the design
   critique-01.json ...      # one per loop, zero-padded
-  interactions.json         # interaction tests, run every loop (Screenshots, --filters)
+  interactions.json         # interaction tests, run every loop (Screenshots, --filters). The coordinator's; the Builder can't edit it
   screenshots/loop-01/ ...  screenshots/final/
   handover.md  stats.json  run.json  harness-map.json
   handover-check.md         # a Critic's check of every claim in handover.md
@@ -451,6 +451,14 @@ Run it on the `.twbx` before every `publish-workbook`. Exit 0 if `gates/` has a 
 
 ### Live tests
 
+The Builder times and tests its own published app, in the same job as the fixes. The coordinator writes `interactions.json`, and runs the live tools only for loop `00`, `--loop final` and a test it has corrected. The Builder ends a loop's job with one of:
+
+| Reply | Means |
+|---|---|
+| `TESTS NEEDED` | `interactions.json` is missing or no longer fits the app. Nothing is published yet. The coordinator updates it and continues the Builder. Always in loop 01, at most once a loop |
+| `READY FOR CRITIC` | The last publish is tested and is the loop's work |
+| `NOT PUBLISHED` | A Gate said `STOP`. An earlier publish of the loop, if it was tested, is the loop's work |
+
 A live test is one `screenshot.ts` run that finished: exit 0 or 3, the app not blank, and the computer awake throughout. A loop gets `test_attempts` of them; `screenshot.ts` then refuses to start, except for `--loop final`. Each `screenshot` line in `vds-queries.jsonl` has `finished`, and `app_hash`, the app that was live when the run began (from the last line of `publishes.jsonl`; null if that has none).
 
 Once a loop has used its tests, `save-loop` and the publish check refuse any app but the one the last test looked at, so nothing untested can become that loop's work. If nothing recorded which app that was, they don't refuse.
@@ -556,6 +564,6 @@ Prints a table and writes `runs/<id>/performance.json`, and with `--loop` the sa
 npx tsx tools/loop-log.ts --run <run-id>
 ```
 
-A loop can be tested up to `test_attempts` times, and `screenshot.ts` keeps count (Live tests): the test results go back to the Builder, and a retest with the same `--loop` replaces that loop's timings and screenshots. The Critic sees only the last. So run this after each test and again after the critique.
+A loop can be tested up to `test_attempts` times, and `screenshot.ts` keeps count (Live tests): the Builder fixes what a test finds, and a retest with the same `--loop` replaces that loop's timings and screenshots. The Critic sees only the last. So run this after each test and again after the critique.
 
 Writes `runs/<id>/loop-log.md` from `performance-NN.json`, `critique-NN.json` and `screenshots/loop-NN/manifest.json`: one table row per loop (score, query time, data drawn, the app's share of the load, failed checks), then each loop's domain scores, fixes, regressions, failed checks and load phases. It is rebuilt each time, so never edit it. Anything missing shows as "not measured", "no critique" or "not tested". The original's score is not in it. The Builder reads it; a Critic never does.

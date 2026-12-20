@@ -270,7 +270,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     list('Says something about everybody else. Count the exceptions to each, or say less:', bigClaims([...words]));
     if (audit.notReached.length) say(`Not checked for accessibility, because a step failed: ${audit.notReached.join(', ')}`);
     const gaps = tests ? untested(tests, { dropdowns: shots.flatMap((s) => offered.get(s.name) ?? []), tooltip }) : [];
-    if (gaps.length) say(`FAIL: interactions.json doesn't test\n${gaps.map((g) => `- ${g}`).join('\n')}\nThe coordinator adds these. A Builder leaves the file alone and says so in its reply.`);
+    if (gaps.length) say(`FAIL: interactions.json doesn't test\n${gaps.map((g) => `- ${g}`).join('\n')}\nThe coordinator adds these. A Builder leaves the file alone and replies TESTS NEEDED, once a loop.`);
     return failed.length || gaps.length || !audit.passed ? 3 : 0;
   } finally {
     await browser?.close();

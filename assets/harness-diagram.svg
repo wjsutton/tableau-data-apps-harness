@@ -100,15 +100,17 @@
 <text x="930" y="872.0" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
 <path d="M432 844.5 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
 <rect x="148" y="922" width="284" height="110" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
-<text x="290.0" y="956.5" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Coordinator</text>
-<text x="290.0" y="976.5" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">commands/data-app.md</text>
-<text x="290.0" y="995.5" font-size="13" fill="#1f1a3d" text-anchor="middle">Tests the published app and gives</text>
-<text x="290.0" y="1013.5" font-size="13" fill="#1f1a3d" text-anchor="middle">the Builder the results</text>
+<text x="290.0" y="956.5" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Builder</text>
+<text x="290.0" y="976.5" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">agents/builder.md</text>
+<text x="290.0" y="995.5" font-size="13" fill="#1f1a3d" text-anchor="middle">Tests its published app, with tests</text>
+<text x="290.0" y="1013.5" font-size="13" fill="#1f1a3d" text-anchor="middle">the Coordinator wrote</text>
 <rect x="468" y="922" width="494" height="110" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
 <text x="482" y="947.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">perf.ts</text>
 <text x="644" y="947.0" font-size="13" fill="#222" text-anchor="start">times the load and the queries</text>
-<text x="482" y="970.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">truth-checks.ts</text>
-<text x="644" y="970.0" font-size="13" fill="#222" text-anchor="start">writes tests from the checked numbers</text>
+<text x="482" y="970.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">guard-results.mjs</text>
+<text x="644" y="970.0" font-size="13" fill="#222" text-anchor="start">stops it editing tests or results</text>
+<rect x="910" y="958.0" width="40" height="16" rx="8" fill="#fff" stroke="#9a5a00"/>
+<text x="930" y="970.0" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
 <text x="482" y="993.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">screenshot.ts</text>
 <text x="644" y="993.0" font-size="13" fill="#222" text-anchor="start">tests interactions, takes screenshots</text>
 <text x="482" y="1016.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">loop-log.ts</text>

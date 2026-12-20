@@ -53,16 +53,16 @@ Each week the harness can also propose changes to itself in a pull request.
 
 ## How the harness works
 
-![How the harness works, with the agent for each step on the left and the code it uses on the right. The Coordinator prepares the data, the Researcher and the Story Detective find the story, the Builder makes the app and must pass two Gates to publish it, the Coordinator tests it and sends the results back to the Builder, then submits the Builder's final version to the Critic, who scores it. Fixes go back to the Builder for up to three loops, then the best version is published.](assets/harness-diagram.png)
+![How the harness works, with the agent for each step on the left and the code it uses on the right. The Coordinator prepares the data, the Researcher and the Story Detective find the story, the Builder makes the app and must pass two Gates to publish it, the Builder tests the published app and fixes what it finds, then the Coordinator submits the Builder's final version to the Critic, who scores it. Fixes go back to the Builder for up to three loops, then the best version is published.](assets/harness-diagram.png)
 
 Each row is one step: the agent on the left, the main code for that step on the right. A hook is a script that runs by itself when an agent does something, so the agent can't skip it. [Find a file](#find-a-file) says which folder each file is in. The editable source is `assets/harness-diagram.svg`.
 
 | Agent | Job |
 |---|---|
-| Coordinator | It starts the other agents, runs the test tools, gives the results to the Builder, and submits the Builder's final version to the Critic. It decides when the loops stop. |
+| Coordinator | It starts the other agents, writes the tests for the app, and submits the Builder's final version to the Critic once it has checked that version was tested. It decides when the loops stop. |
 | Researcher | It reads about the subject on the web and writes what it finds, with a source for each claim. No other agent uses the web. |
 | Story Detective | It decides what the public would want to know, and tests how far the data can be trusted. It writes the stories worth telling, with a number behind each that can be checked again. |
-| Builder | It makes the style guide, then builds and publishes the Data App. It uses the corrections to improve the Data App. |
+| Builder | It makes the style guide, then builds, publishes and tests the Data App. It can't change the tests or their results. It uses the corrections to improve the Data App. |
 | Critic | It examines the screenshots, the test results and the code. It does not operate the Data App. |
 
 For a remake, a Critic gives the original viz a score before the Builder starts.
