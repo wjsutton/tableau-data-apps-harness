@@ -412,6 +412,7 @@ Registered in `.claude/settings.json`. Like the agent guard, they act only in se
 | Hook | Fires on | Does |
 |---|---|---|
 | `data-gate-save.mjs` | after Write or Edit of `queries.json` or a `.js` file in the run's `app/.../content/` | Runs the Data Gate with `--trigger save` (tiers 1 and 2). Issues go to the agent that saved (exit 2). If the Gate can't run, the agent carries on |
+| `guard-names.mjs` | before `publish-workbook` and `publish-datasource` | Only if `HARNESS_PROTECT` is set: denies the names in it (separated by `;`, ignoring case and spacing), and a publish with no name. Applies to every session, not only a build's |
 | `guard-publish.mjs` | before `publish-workbook` | Runs the publish check on `workbookFilePath` and denies the call with its reason. If the check can't run, it denies too |
 
 Changes made through Bash don't fire the save hook. The publish hook still catches them.

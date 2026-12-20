@@ -74,6 +74,15 @@
         ]
       },
       {
+        "matcher": "mcp__tableau__publish-workbook|mcp__tableau__publish-datasource",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-names.mjs\""
+          }
+        ]
+      },
+      {
         "matcher": "mcp__tableau__publish-workbook",
         "hooks": [
           {
