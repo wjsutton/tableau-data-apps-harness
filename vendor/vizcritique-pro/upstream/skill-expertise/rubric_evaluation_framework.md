@@ -30,18 +30,20 @@ overall = (8 × 0.12 × 10) + (8 × 0.12 × 10) + (8 × 0.18 × 10) + (8 × 0.18
        = 80.0
 ```
 
+**Rounding.** Half-point domain scores can produce a one-decimal sum. Round it to the nearest whole number, halves up (79.5 → 80), before any bonus, penalty or ethics cap. The tier is read from the rounded, post-cap number.
+
 ## Score Tiers (Overall 0-100)
 
-Applied to the overall score after ethics-cap enforcement.
+Applied to the overall score after ethics-cap enforcement. Names match `scoring_tiers_and_tone.md`.
 
 | Range | Tier | Meaning |
 |---|---|---|
-| 90-100 | Exemplary | Best-in-class execution. Publishable as a template. |
-| 80-89 | Strong | Meets professional bar with room for sharpening. |
-| 70-79 | Solid | Functional and defensible. Clear gaps but no defects. |
-| 60-69 | Developing | Ships with reservations. Multiple gaps to address. |
-| 50-59 | Needs work | Not ready for stakeholder review. Fix before ship. |
-| 0-49 | Rework | Redesign recommended. Route to viz-planner. |
+| 90-100 | Showcase-Ready | Best-in-class execution. Publishable as a template. |
+| 80-89 | Vizzy Good | Meets professional bar with room for sharpening. |
+| 70-79 | On the Right Track | Functional and defensible. Clear gaps but no defects. |
+| 60-69 | Work in Progress | Ships with reservations. Multiple gaps to address. |
+| 50-59 | Needs a Rework | Not ready for stakeholder review. Fix before ship. |
+| 0-49 | Back to the Drawing Board | Redesign recommended. Route to viz-planner. |
 
 ## Per-Domain Score Anchors
 
@@ -64,7 +66,7 @@ Every domain score cites specific image signals in its rationale. Do not score a
 
 - **Signal citations must be visible in the image.** "Legend uses low-contrast gray" is a citation. "The dashboard feels cluttered" is not.
 - **Confidence flag on ambiguous signals.** If a specific element is ambiguous in the image, flag confidence in the rationale (e.g., "Font size hard to read at this resolution; scoring 6.5 with medium confidence").
-- **XML context sharpens but does not override.** If the workbook is open and XML contradicts the image (e.g., XML shows a bar mark; image looks like a line chart at low resolution), trust the XML for mark-type ground truth and note the resolution issue.
+- **XML context sharpens but does not override.** If the workbook is open and XML contradicts the image (e.g., XML shows a bar mark; image looks like a line chart at low resolution), trust the XML for mark-type ground truth and note the resolution issue. Exception: a data app sheet's XML has no mark type, so the image is the only evidence for it (`data_apps.md`).
 
 ## Domain Reference Files
 
@@ -76,9 +78,9 @@ Every domain has a dedicated reference file with detailed anchors and signals:
 - Domains 5 and 6 → `color_typography_accessibility.md`
 - Domain 7 → `interactive_elements.md`
 
-## Ethics Gatekeeper (Runs First)
+## Ethics Gatekeeper (Phase 4, After Scoring)
 
-Before any domain scoring, run the ethics-and-privacy gatekeeper per `ethics_privacy_gatekeeper.md`. If a violation fires, the overall score is capped:
+The ethics-and-privacy gatekeeper (`ethics_privacy_gatekeeper.md`) runs in SKILL.md Phase 4 (Locked Scoring Order steps 10-11), after per-domain scoring, the weighted overall and any bonus or penalty. If a violation fires, the overall score is capped:
 
 - Critical → 59/100 ceiling.
 - Warning → 79/100 ceiling.
@@ -90,11 +92,11 @@ HC#11 non-override applies.
 
 The framework permits small bonuses and penalties on the overall score for cross-cutting observations:
 
-- **+2 bonus** for a dashboard that solves an ambiguous audience or unclear message via elegant design (rare; usually reserved for scores already in Strong or Exemplary tiers).
+- **+2 bonus** for a dashboard that solves an ambiguous audience or unclear message via elegant design (rare; usually reserved for scores already in Vizzy Good or Showcase-Ready tiers).
 - **-3 penalty** for internal-detail leakage to the end user (surfacing raw calc names, tool template IDs, or debug output on the rendered dashboard).
 - **-5 penalty** for a dashboard that is technically clean but fundamentally misleading in a way the ethics gatekeeper did not flag (rare; usually a domain issue in Chart Usage or Layout).
 
-Bonuses and penalties are recorded in the ethics section of the report and reflected in the final overall score. Apply after ethics cap; the cap is the ceiling regardless.
+Bonuses and penalties are recorded in the ethics section of the report and reflected in the final overall score. Apply them to the rounded weighted overall, clamped to 0-100, before the ethics gatekeeper (SKILL.md Locked Scoring Order step 9). The ethics cap is then applied last; nothing after the cap changes the number.
 
 ## Refuse to Fabricate
 

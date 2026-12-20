@@ -95,9 +95,9 @@ notes: {optional_free_text}
 - **raw_overall_score.** Pre-cap score for transparency. Equal to overall_score when no cap applied.
 - **tier.** Matches the overall_score range per `scoring_tiers_and_tone.md`.
 - **top_strengths / top_recommendations.** Cited in the chat summary and the longform report.
-- **rebuild_handoff_payload.** Boolean routing flags plus per-chart lists. Downstream skills consume based on which flag is true.
+- **rebuild_handoff_payload.** Boolean routing flags plus per-chart lists. Downstream skills consume based on which flag is true. Data app sheets never appear in `route_to_worksheet_builder_per_chart` or `route_to_chart_swap_advisor_per_chart` (`data_apps.md`).
 - **run_metadata.** Operational metadata. `diff_mode: true` when the critique was reused from a prior report on an unchanged dashboard.
-- **notes.** Optional free-text for edge cases.
+- **notes.** Optional free-text for edge cases. When the dashboard holds data apps or extensions, list them here with the not-applicable XML checks and any content-not-readable zones.
 
 ## Downstream Consumer Expectations
 
