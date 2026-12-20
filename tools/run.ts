@@ -1,5 +1,6 @@
 // File jobs of a build, one `npx` command each: the unattended permission mode refuses cp -r, globs and $VAR paths.
-//   npx tsx tools/run.ts start <run-id>                     new run folder + runs/.current; prints started_at
+//   npx tsx tools/run.ts start <run-id>                     new run folder + runs/.current; prints started_at. Refuses a Claude
+//                                                           Code too old to keep a subagent's cache for an hour
 //   npx tsx tools/run.ts phase <START|END> <phase> [loop]   one line in phases.log
 //   npx tsx tools/run.ts seed <earlier-run-id>            style-guide.md, app/, .twbx and .tdsx -> here and tmp/loop-00/
 //   npx tsx tools/run.ts copy-data <earlier-run-id>       data/ -> here (/detective)
@@ -11,11 +12,12 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TOOL_PHASES } from './stats/phases.ts';
-import { readCurrentRun, readSessions, RUN_ID_RE } from './stats/save-stats.ts';
+import { projectTranscriptDir, readCurrentRun, readSessions, RUN_ID_RE } from './stats/save-stats.ts';
 
 const PHASES = ['brief', 'data', 'story', 'design', 'build', 'critique', 'publish', 'handover'];
 const FOLDERS = ['data', 'app', 'references', 'scratchpad', 'screenshots', 'logs'];
 const USAGE = 'usage: run.ts start <run-id> | phase <START|END> <phase> [loop] | seed <earlier-run-id> | copy-data <earlier-run-id> | save-loop <NN> | finalise <NN> | finish';
+const OLDEST_CLAUDE = '2.1.242'; // the first with subagentPromptCacheTtl (.claude/settings.json)
 /** Fewest and most arguments of each command. */
 const ARGS = new Map([['start', [1, 1]], ['phase', [2, 3]], ['seed', [1, 1]], ['copy-data', [1, 1]], ['save-loop', [1, 1]], ['finalise', [1, 1]], ['finish', [0, 0]]]);
 
@@ -28,6 +30,22 @@ function recordSession(runDir: string, env: NodeJS.ProcessEnv): void {
   if (!id || !/^[A-Za-z0-9-]+$/.test(id) || readSessions(runDir)?.includes(id)) return;
   fs.appendFileSync(path.join(runDir, 'sessions.txt'), id + '\n');
 }
+
+/** The Claude Code running this session, from its own transcript: `claude` on the PATH can be another one. Null if it can't be told. */
+export function claudeVersion(repoRoot: string, env: NodeJS.ProcessEnv): string | null {
+  const id = env.CLAUDE_CODE_SESSION_ID ?? '';
+  const file = path.join(projectTranscriptDir(repoRoot, env), `${id}.jsonl`);
+  if (!/^[A-Za-z0-9-]+$/.test(id) || !fs.existsSync(file)) return null;
+  for (const line of fs.readFileSync(file, 'utf8').split('\n').reverse()) {
+    try {
+      const { version } = JSON.parse(line);
+      if (typeof version === 'string') return version;
+    } catch { /* blank, or still being written */ }
+  }
+  return null;
+}
+
+const older = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true }) < 0;
 
 function replaceDir(from: string, to: string): void {
   fs.rmSync(to, { recursive: true, force: true, maxRetries: 3 }); // retries: Windows can hold a file briefly
@@ -46,6 +64,9 @@ export function main(argv: string[], repoRoot = process.cwd(), env: NodeJS.Proce
     if (!RUN_ID_RE.test(id)) throw new Error(`"${id}" is not a valid run ID (letters, numbers, ".", "_" and "-" only)`);
     const runDir = path.join(repoRoot, 'runs', id);
     if (fs.existsSync(runDir)) throw new Error(`runs/${id}/ already exists; add -2, -3 and so on to the run ID`);
+    const version = claudeVersion(repoRoot, env);
+    if (version && older(version, OLDEST_CLAUDE))
+      throw new Error(`this is Claude Code ${version}, and a build needs ${OLDEST_CLAUDE} or later: before that, a subagent that waits 5 minutes pays for its whole context again. Run "claude update", then start again in a new session`);
     for (const f of FOLDERS) fs.mkdirSync(path.join(runDir, f), { recursive: true });
     fs.writeFileSync(marker, id + '\n');
     recordSession(runDir, env);

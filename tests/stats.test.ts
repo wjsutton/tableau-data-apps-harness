@@ -171,6 +171,34 @@ test('computeStats records the model each role really ran on', () => {
   assert.deepEqual(s.models, { coordinator: ['claude-opus-5-5', 'claude-sonnet-5-5'], builder: ['claude-sonnet-5-5'] });
 });
 
+test('each agent has its cache writes, restarts inside a loop and longest job', () => {
+  const sent = (ts: string) => JSON.stringify({ type: 'user', isMeta: true, origin: { kind: 'coordinator' }, timestamp: ts, message: { role: 'user', content: 'go on' } });
+  const turns = (from: number, ...times: string[]) => times.map((t, i) => asst({ id: `b${from + i}`, ts: D(t), cacheWrite: 100, cacheWrite1h: 60 }));
+  const main = writeSession(tmpDir(), [userLine(D('09:00:00')), asst({ id: 'm1', ts: D('09:00:01') })], [
+    {
+      id: 'bbb',
+      meta: { agentType: 'builder' },
+      lines: [
+        JSON.stringify({ type: 'attachment', timestamp: D('08:00:00') }), // copied in from the main session, old time and all
+        userLine(D('10:00:00')), ...turns(1, '10:00:10'), // the design, before any loop
+        sent(D('10:05:10')), ...turns(2, '10:06:00', '10:06:00', '10:07:00'),
+        sent(D('10:08:00')), ...turns(5, '10:09:00'), // a restart
+        sent(D('10:18:10')), ...turns(6, '10:19:00', '10:20:00'),
+      ],
+    },
+    { id: 'ccc', meta: { agentType: 'critic' }, lines: [userLine(D('10:12:00')), asst({ id: 'c1', ts: D('10:13:00') })] },
+    { id: 'ddd', meta: { agentType: 'critic' }, lines: [userLine(D('10:14:00')), asst({ id: 'c2', ts: D('10:14:30') })] },
+  ]);
+  const s = computeStats('r', 'sonnet', collectSessions([findSessionFiles(main)]), phaseSpans(parsePhasesLog(PHASES), Date.parse(D('10:30:00'))), { builder: 150 });
+  const row = (agent: string, loop: number | null) => s.by_agent.find((r) => r.agent === agent && r.loop === loop)!;
+  const jobs = (agent: string, loop: number | null) => { const r = row(agent, loop); return [r.restarts, r.most_turns, r.max_turns]; };
+  assert.deepEqual([jobs('builder', null), jobs('builder', 1), jobs('builder', 2)], [[0, 1, 150], [1, 3, 150], [0, 2, 150]]);
+  assert.deepEqual(jobs('critic', 1), [0, 1, null], 'two new agents are not a restart');
+  assert.equal('restarts' in row('coordinator', null), false);
+  assert.deepEqual([row('builder', 1).cache_write_tokens, row('builder', 1).cache_write_5m_tokens, row('builder', 1).cache_write_1h_tokens], [400, 160, 240]);
+  assert.equal(row('builder', null).elapsed_s, 10, 'the old attachment is not part of its time');
+});
+
 test('collectSessions does not double count the same messages copied twice', () => {
   const dir = tmpDir();
   const main = scenario(dir);
@@ -188,10 +216,10 @@ test('priceFor matches the longest model prefix and defaults to current Sonnet',
 
 test('parseAgentFile reads skills, mcpServers and mcp tools defensively', () => {
   const md = `---\nname: critic\nmodel: sonnet\ntools: Read, Write, mcp__tableau__get-view-image, mcp__tableau-public__search\nskills:\n  - vizcritique-pro\nmcpServers:\n  - tableau\n---\nbody`;
-  assert.deepEqual(parseAgentFile(md, 'x'), { name: 'critic', model: 'sonnet', skills: ['vizcritique-pro'], mcps: ['tableau', 'tableau-public'] });
+  assert.deepEqual(parseAgentFile(md, 'x'), { name: 'critic', model: 'sonnet', maxTurns: null, skills: ['vizcritique-pro'], mcps: ['tableau', 'tableau-public'] });
   assert.equal(parseAgentFile('no frontmatter', 'x'), null);
   assert.equal(parseAgentFile('---\n: : bad: [yaml\n---\n', 'x'), null);
-  assert.deepEqual(parseAgentFile('---\ndescription: hi\n---\n', 'scout'), { name: 'scout', model: null, skills: [], mcps: [] });
+  assert.deepEqual(parseAgentFile('---\ndescription: hi\n---\n', 'scout'), { name: 'scout', model: null, maxTurns: null, skills: [], mcps: [] });
 });
 
 test('scrub removes secret env values and secret-looking strings', () => {

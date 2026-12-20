@@ -58,7 +58,7 @@ npx tsx tools/run.ts finish
 npx tsx tools/check-run.ts --run <run-id>
 ```
 
-- `start` makes the run folder, writes `runs/.current` and prints `started_at`. It refuses a run ID that exists. The other `run.ts` commands act on the run in `runs/.current`.
+- `start` makes the run folder, writes `runs/.current` and prints `started_at`. It refuses a run ID that exists, and a Claude Code older than 2.1.242, which has no `subagentPromptCacheTtl`: a subagent that waits 5 minutes there pays for its whole context again. It reads the version from the session's own transcript, because the `claude` on the PATH can be another one; if it can't tell, it starts. The other `run.ts` commands act on the run in `runs/.current`.
 - `phase` adds a line with the current time to `phases.log`. `NN` is two digits; `00` is valid. It refuses `perf` and `screenshots`: `perf.ts` and `screenshot.ts` add their own START and END when they finish, failed runs included, with no loop number for `final`. `start` and `phase` add `CLAUDE_CODE_SESSION_ID` to `sessions.txt` if it isn't there yet.
 - `seed` copies an earlier run's `style-guide.md`, `app/` and `data/*.tdsx` into this run, and its `app/` and `.twbx` into `tmp/loop-00/` (iterate route). The Data Gate checks against that `.tdsx`.
 - `copy-data` replaces this run's `data/` with a copy of an earlier run's, and nothing else from it (`/detective`).
@@ -171,16 +171,17 @@ The `check-critique.mjs` hook checks the file each time the Critic saves it, and
   "models": {"coordinator": ["claude-sonnet-5-5"]},
   "estimate_note": "API-equivalent cost at list Sonnet prices; an estimate, not a bill",
   "totals": {"input_tokens": 0, "output_tokens": 0, "cache_read_tokens": 0, "cache_write_tokens": 0,
-             "cache_hit_rate": 0.0, "est_cost_usd": 0.0, "elapsed_s": 0},
+             "cache_write_5m_tokens": 0, "cache_write_1h_tokens": 0, "cache_hit_rate": 0.0, "est_cost_usd": 0.0, "elapsed_s": 0},
   "by_agent": [{"agent": "coordinator|researcher|detective|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
-                "cache_read_tokens": 0, "cache_write_tokens": 0, "est_cost_usd": 0.0, "elapsed_s": 0}],
+                "cache_read_tokens": 0, "cache_write_tokens": 0, "cache_write_5m_tokens": 0, "cache_write_1h_tokens": 0,
+                "est_cost_usd": 0.0, "elapsed_s": 0, "restarts": 0, "most_turns": 0, "max_turns": 150}],
   "by_phase": [{"phase": "brief|data|story|design|build|perf|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}],
   "vds_queries": {"total": 0, "by_tool": [{"tool": "screenshot|perf|local-app|data-gate", "loop": "01", "queries": 0}]},
   "sessions": ["<session id>"]
 }
 ```
 
-Cache hit rate = cache_read / (input + cache_read + cache_write). Runs before the Scout was merged into the Builder also have a `scout` agent and phase. `sessions` are the sessions counted. Phases are found from `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`). `perf` and `screenshots` can fall inside a `build`, so the phases can add up to more than the run.
+Cache hit rate = cache_read / (input + cache_read + cache_write). `cache_write_tokens` is its 5-minute and 1-hour writes added up: a subagent with 5-minute writes isn't getting the cache `.claude/settings.json` asks for. Subagents also have `restarts`, the times one was continued with SendMessage inside that loop (the message that starts its work in a loop doesn't count, nor does a new agent); `most_turns`, its longest job in API responses; and `max_turns`, the limit on that now (null if its file sets none). Runs before the Scout was merged into the Builder also have a `scout` agent and phase. `sessions` are the sessions counted. Phases are found from `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`). `perf` and `screenshots` can fall inside a `build`, so the phases can add up to more than the run.
 
 `vds_queries` totals `vds-queries.jsonl`. `screenshot.ts`, `perf.ts`, `local-app.ts` and `data-gate.ts` each add one line per run that queried Tableau: `{"at": "<ISO time>", "tool", "loop": "<NN>" | "final" | null, "queries"}`. A query is one `POST .../vizql-data-service/query-datasource`, which is what each `queryAsync` sends; refused ones count, and so do runs that fail part-way. `null` means nothing was recorded, not 0. Queries made through the Tableau MCP (coordinator, Builder, Critic) are not in it.
 

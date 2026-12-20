@@ -28,6 +28,8 @@ export interface FileTimes {
   file: string;
   agent: AgentRole;
   timestamps: number[]; // every entry with a timestamp, epoch ms, sorted
+  /** A subagent's jobs: its start, then each time the coordinator continued it. Empty for the main session. */
+  jobs: { start: number; turns: number }[];
 }
 
 export interface ParsedTranscript {
@@ -65,6 +67,7 @@ export function parseTranscriptText(text: string, file: string, defaultType: str
   const timestamps: number[] = [];
   const agentToolUses = new Map<string, string>();
   let sessionId: string | null = null;
+  const jobs: { start: number; ids: Set<string> }[] = [];
 
   for (const line of text.split(/\r?\n/)) {
     if (!line.trim()) continue;
@@ -77,10 +80,12 @@ export function parseTranscriptText(text: string, file: string, defaultType: str
     if (!e || typeof e !== 'object') continue;
     if (!sessionId && typeof e.sessionId === 'string') sessionId = e.sessionId;
     const ts = parseTs(e.timestamp);
-    if (ts !== null) timestamps.push(ts);
+    if (ts !== null && e.type !== 'attachment') timestamps.push(ts); // a subagent's copies of the main session's attachments keep their old times
 
     const msg = e.message;
     if (!msg || typeof msg !== 'object') continue;
+    // A message from the coordinator starts a new job, which gets its own maxTurns. One API response is one turn.
+    if (defaultType && ts !== null && (!jobs.length || (e.type === 'user' && e.origin?.kind === 'coordinator'))) jobs.push({ start: ts, ids: new Set() });
 
     // Record which subagent type each Agent/Task tool call started (main transcript).
     if (Array.isArray(msg.content)) {
@@ -100,6 +105,7 @@ export function parseTranscriptText(text: string, file: string, defaultType: str
       defaultType ?? (e.isSidechain && typeof e.attributionAgent === 'string' ? e.attributionAgent : null);
     const cacheWrite = num(u.cache_creation_input_tokens);
     const w1h = num(u.cache_creation?.ephemeral_1h_input_tokens);
+    jobs.at(-1)?.ids.add(id);
     const rec: UsageRecord = {
       messageId: id,
       agent: normalizeAgent(type),
@@ -126,7 +132,7 @@ export function parseTranscriptText(text: string, file: string, defaultType: str
   timestamps.sort((a, b) => a - b);
   return {
     records: [...byId.values()],
-    times: { file, agent: normalizeAgent(defaultType), timestamps },
+    times: { file, agent: normalizeAgent(defaultType), timestamps, jobs: jobs.map((j) => ({ start: j.start, turns: j.ids.size })) },
     agentToolUses,
     sessionId,
   };

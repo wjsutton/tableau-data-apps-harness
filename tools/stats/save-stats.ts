@@ -20,7 +20,7 @@ import { readVds } from '../lib/vds-log.ts';
 import { collectSessions, findSessionFiles, type SessionFiles } from './transcripts.ts';
 import { parsePhasesLog, phaseSpans } from './phases.ts';
 import { computeStats } from './compute.ts';
-import { buildHarnessMap } from './harness-map.ts';
+import { buildHarnessMap, readAgentDefs } from './harness-map.ts';
 
 const log = (m: string) => process.stderr.write(`[save-stats] ${scrub(m)}\n`);
 
@@ -180,7 +180,8 @@ export async function main(): Promise<void> {
     spans = phaseSpans(parsePhasesLog(fs.readFileSync(phasesLog, 'utf8')), lastTs);
   }
 
-  const stats = computeStats(runId, modelAlias(repoRoot), data, spans);
+  const maxTurns = Object.fromEntries(readAgentDefs(repoRoot, log).map((a) => [a.name, a.maxTurns]));
+  const stats = computeStats(runId, modelAlias(repoRoot), data, spans, maxTurns);
   writeJson(path.join(runDir, 'stats.json'), { ...stats, vds_queries: readVds(runDir), sessions: sessions.map((s) => path.basename(s.main, '.jsonl')) });
 
   // 4. Harness map, with the version run.json recorded. Loops: run.json if written yet, else the highest loop in phases.log.

@@ -8,6 +8,7 @@ import type { Stats } from './compute.ts';
 export interface AgentDef {
   name: string;
   model: string | null;
+  maxTurns: number | null;
   skills: string[];
   mcps: string[];
 }
@@ -47,6 +48,7 @@ export function parseAgentFile(text: string, fallbackName: string): AgentDef | n
   return {
     name: typeof fm.name === 'string' ? fm.name : fallbackName,
     model: typeof fm.model === 'string' ? fm.model : null,
+    maxTurns: Number.isInteger(fm.maxTurns) ? fm.maxTurns : null,
     skills: uniq(skills),
     mcps: uniq(mcps),
   };
@@ -77,7 +79,7 @@ function readJson(p: string): any {
   }
 }
 
-function coordinatorDef(repoRoot: string, modelAlias: string): Omit<AgentDef, 'name'> {
+function coordinatorDef(repoRoot: string, modelAlias: string): Omit<AgentDef, 'name' | 'maxTurns'> {
   const settings = readJson(path.join(repoRoot, '.claude', 'settings.json')) ?? {};
   const mcpJson = readJson(path.join(repoRoot, '.mcp.json')) ?? {};
   const skillsDir = path.join(repoRoot, '.claude', 'skills');

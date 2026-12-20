@@ -40,7 +40,9 @@ export interface TokenTotals {
   input_tokens: number;
   output_tokens: number;
   cache_read_tokens: number;
-  cache_write_tokens: number;
+  cache_write_tokens: number; // the two below, added up
+  cache_write_5m_tokens: number;
+  cache_write_1h_tokens: number;
   est_cost_usd: number;
 }
 
@@ -48,6 +50,10 @@ export interface AgentRow extends TokenTotals {
   agent: AgentRole;
   loop: number | null;
   elapsed_s: number;
+  // Not for the coordinator.
+  restarts?: number; // times one of these agents was continued after it had stopped, not counting the first job of the loop
+  most_turns?: number; // in one job
+  max_turns?: number | null; // the limit on that, from its .claude/agents file
 }
 
 export interface Stats {
@@ -62,13 +68,15 @@ export interface Stats {
   by_phase: { phase: string; loop: number | null; elapsed_s: number }[];
 }
 
-const empty = (): TokenTotals => ({ input_tokens: 0, output_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0, est_cost_usd: 0 });
+const empty = (): TokenTotals => ({ input_tokens: 0, output_tokens: 0, cache_read_tokens: 0, cache_write_tokens: 0, cache_write_5m_tokens: 0, cache_write_1h_tokens: 0, est_cost_usd: 0 });
 
 function add(t: TokenTotals, r: UsageRecord): void {
   t.input_tokens += r.input;
   t.output_tokens += r.output;
   t.cache_read_tokens += r.cacheRead;
   t.cache_write_tokens += r.cacheWrite5m + r.cacheWrite1h;
+  t.cache_write_5m_tokens += r.cacheWrite5m;
+  t.cache_write_1h_tokens += r.cacheWrite1h;
   t.est_cost_usd += costOf(r);
 }
 
@@ -81,7 +89,7 @@ const round = (n: number, dp: number) => Math.round(n * 10 ** dp) / 10 ** dp;
 const secs = (ms: number) => Math.round(ms / 1000);
 const AGENT_ORDER: AgentRole[] = ['coordinator', 'scout', 'researcher', 'detective', 'builder', 'critic'];
 
-export function computeStats(runId: string, modelAlias: string, data: Collected, spans: PhaseSpan[]): Stats {
+export function computeStats(runId: string, modelAlias: string, data: Collected, spans: PhaseSpan[], maxTurns: Record<string, number | null> = {}): Stats {
   const windows = loopWindows(spans);
   const key = (a: AgentRole, l: number | null) => `${a}|${l ?? ''}`;
   const rows = new Map<string, AgentRow>();
@@ -119,6 +127,18 @@ export function computeStats(runId: string, modelAlias: string, data: Collected,
     for (const [l, list] of groups) {
       if (list.length < 1) continue;
       row(ft.agent, l).elapsed_s += secs(list[list.length - 1] - list[0]);
+    }
+  }
+
+  for (const ft of data.times) {
+    const seen = new Set<number | null>();
+    for (const job of ft.jobs) {
+      const l = loopAt(job.start, windows);
+      const r = row(ft.agent, l);
+      r.restarts = (r.restarts ?? 0) + (seen.has(l) ? 1 : 0);
+      r.most_turns = Math.max(r.most_turns ?? 0, job.turns);
+      r.max_turns = maxTurns[ft.agent] ?? null;
+      seen.add(l);
     }
   }
 

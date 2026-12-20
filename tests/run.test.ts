@@ -38,6 +38,21 @@ test('start refuses an existing run and IDs that leave runs/', () => {
   assert.equal(fs.existsSync(path.join(r.dir, 'sessions.txt')), false); // no session ID in the environment
 });
 
+test('start refuses a Claude Code too old to keep a subagent cache for an hour, and makes nothing', () => {
+  const repo = tmpDir('harness-run-');
+  const config = tmpDir('claude-config-');
+  const dir = path.join(config, 'projects', path.resolve(repo).replace(/[^A-Za-z0-9]/g, '-'));
+  fs.mkdirSync(dir, { recursive: true });
+  const env = { CLAUDE_CONFIG_DIR: config, CLAUDE_CODE_SESSION_ID: 'sess-1' };
+  const running = (...versions: string[]) => fs.writeFileSync(path.join(dir, 'sess-1.jsonl'), [...versions.map((version) => JSON.stringify({ version })), '{"type":"mode"}', '{"cut'].join('\n'));
+  running('2.1.353', '2.1.209'); // the last one counts: a session can be resumed on another version
+  assert.throws(() => main(['start', ID], repo, env), /Claude Code 2\.1\.209, and a build needs 2\.1\.242/);
+  assert.equal(fs.existsSync(path.join(repo, 'runs')), false);
+  running('2.1.209', '2.1.1000');
+  assert.match(main(['start', ID], repo, env), NOW);
+  assert.match(main(['start', `${ID}-2`], repo, { ...env, CLAUDE_CODE_SESSION_ID: 'no-transcript' }), NOW);
+});
+
 test('phase appends lines the stats parser reads, and records each session once', () => {
   const r = started({ CLAUDE_CODE_SESSION_ID: 'sess-1' });
   r.run('phase', 'START', 'brief');
