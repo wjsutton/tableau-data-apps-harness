@@ -42,10 +42,13 @@ export async function runCheck(app: Frame, check: Check, pollMs = POLL_MS): Prom
 }
 
 async function look(app: Frame, check: Check): Promise<{ ok: boolean; found: string }> {
-  if ('text' in check) return matchText(await app.evaluate(visibleText, {}), check.text);
-  if ('no_text' in check) {
-    const r = matchText(await app.evaluate(visibleText, {}), check.no_text);
-    return r.ok ? { ok: false, found: r.found } : { ok: true, found: 'not on screen' };
+  if ('text' in check || 'no_text' in check) {
+    const want = 'text' in check ? check.text : check.no_text;
+    const shown = matchText(await app.evaluate(visibleText, {}), want);
+    const named = shown.ok ? null : await app.evaluate(nameWith, want);
+    const there = shown.ok || named !== null;
+    const found = named ?? shown.found;
+    return 'text' in check ? { ok: there, found } : there ? { ok: false, found } : { ok: true, found: 'not on screen' };
   }
   if ('number' in check) {
     const text = await app.evaluate(visibleText, { spaced: true });
@@ -157,6 +160,28 @@ export function matchText(shown: string, want: string): { ok: boolean; found: st
   while (n > 2 && !low.includes(w.slice(0, n))) n--;
   const at = n > 2 ? Math.max(0, low.indexOf(w.slice(0, n))) : 0;
   return { ok, found: text ? `${ok ? '' : n > 2 ? 'closest text: ' : 'nothing like it; the visible text starts: '}"${text.slice(at, at + Math.max(120, w.length))}"` : 'no text' };
+}
+
+/** Runs in the page: something on show whose accessible name has this in it, such as an icon button's. Says so, as it isn't text a sighted user can read. */
+function nameWith(want: string): string | null {
+  const flat = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
+  const low = flat(want).toLowerCase();
+  const textOf = (ids: string | null) => flat(ids?.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? '').join(' '));
+  const content = (e: Element): string => { // a control is named by what is inside it, text for screen readers only included
+    if (!e.matches(controls)) return '';
+    const walk = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    const parts: string[] = [];
+    while (walk.nextNode()) if (walk.currentNode.parentElement!.checkVisibility({ visibilityProperty: true }) && !walk.currentNode.parentElement!.closest('[aria-hidden="true"]')) parts.push(walk.currentNode.textContent!);
+    return flat(parts.join(' '));
+  };
+  const controls = 'button,a[href],summary,[role=button],[role=link],[role=tab]';
+  for (const e of document.body.querySelectorAll(`[aria-label],[aria-labelledby],[alt],[title],${controls}`)) {
+    const name = textOf(e.getAttribute('aria-labelledby')) || flat(e.getAttribute('aria-label')) || flat(e.getAttribute('alt')) || content(e) || flat(e.getAttribute('title'));
+    if (!name.toLowerCase().includes(low) || e.closest('[aria-hidden="true"]')) continue;
+    const box = e.getBoundingClientRect();
+    if (box.width > 1 && box.height > 1 && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return `the accessible name of ${e.getAttribute('role') ?? e.tagName.toLowerCase()} "${name.slice(0, 120)}"`;
+  }
+  return null;
 }
 
 interface TextOptions {

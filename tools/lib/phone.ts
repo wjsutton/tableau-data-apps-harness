@@ -5,6 +5,9 @@ import type { Frame, Page } from 'playwright';
 export const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
 const MAX_HEIGHT = 8_000; // chromium can't capture more than 16,384 device pixels
 const MAX_LISTED = 10;
+const MAX_TREE = 75_000; // characters: an agent can read this much in one go
+const MAX_DESCRIBED = 50;
+const MAX_FULL_HEIGHT = 12_000;
 
 /** Runs in the page. Controls under 24 x 24 CSS px, but not links inside a sentence, which WCAG exempts. */
 export function smallTargets(): { element: string; width: number; height: number; inChart: boolean }[] {
@@ -113,18 +116,76 @@ export async function capturePhone(page: Page, app: Frame, asLeft: Buffer): Prom
   }
 }
 
+/** Make the screen as tall as the app, so one image shows it all. Returns the height, and how much still doesn't fit. */
+export async function fitHeight(page: Page, app: Frame, width: number, height: number): Promise<{ height: number; hidden: number }> {
+  // Measured inside the app's frame, which is shorter than the capture: Tableau leaves a margin around it.
+  const below = () => app.evaluate(() => Math.max(0, document.documentElement.scrollHeight - innerHeight));
+  const start = { height, hidden: await below() };
+  let { hidden } = start;
+  let grows = 0; // how much taller the app gets for each pixel of screen: 0.7 if part of it is 70vh
+  for (let i = 0; i < 4 && hidden > 0 && height < MAX_FULL_HEIGHT; i++) {
+    const before = { height, hidden };
+    height = Math.min(Math.ceil(height + hidden / (1 - grows)), MAX_FULL_HEIGHT);
+    await resize(page, width, height);
+    hidden = await below();
+    grows = Math.max(0, 1 + (hidden - before.hidden) / (height - before.height));
+    if (grows > 0.95) { // it would never fit, so leave the app as a reader sees it
+      await resize(page, width, start.height);
+      return start;
+    }
+  }
+  return { height, hidden };
+}
+
+/** Cut an ARIA snapshot to size: of each list, the first few of every role, as many as fit, and how many were left out. */
+export function trimTree(tree: string, limit = MAX_TREE): string {
+  if (tree.length <= limit) return tree;
+  interface Node { line: string; role: string; children: Node[] }
+  const top: Node = { line: '', role: '', children: [] };
+  const open: { indent: number; node: Node }[] = [{ indent: -1, node: top }];
+  for (const line of tree.split('\n')) {
+    const indent = line.search(/\S/);
+    if (indent < 0) continue;
+    while (open.at(-1)!.indent >= indent) open.pop();
+    const node: Node = { line, role: line.match(/^\s*- '?([\w/-]+)/)?.[1] ?? 'line', children: [] };
+    open.at(-1)!.node.children.push(node);
+    open.push({ indent, node });
+  }
+  const render = ({ children }: Node, keep: number): string[] => {
+    const seen = new Map<string, number>();
+    const kept = children.filter((c) => {
+      seen.set(c.role, (seen.get(c.role) ?? 0) + 1);
+      return seen.get(c.role)! <= keep;
+    });
+    const more = [...seen].filter(([, n]) => n > keep).map(([role, n]) => `${n - keep} more ${role}`);
+    return [...kept.flatMap((c) => [c.line, ...render(c, keep)]), ...(more.length ? [`${children[0].line.match(/^\s*/)![0]}# and ${more.join(', ')}`] : [])];
+  };
+  const note = '# Shortened: long lists show only their first items, and "# and N more" says how many are left out.';
+  let out = '';
+  for (const keep of [200, 100, 50, 20, 10, 5, 3, 1]) {
+    out = [note, ...render(top, keep)].join('\n');
+    if (out.length <= limit) return out;
+  }
+  return `${out.slice(0, out.lastIndexOf('\n', limit - 60))}\n# Cut off here: the rest did not fit.`;
+}
+
 /** The app's accessibility tree, plus what ariaSnapshot leaves out: descriptions, and canvases named without a role. */
 export async function ariaTree(app: Frame): Promise<string> {
   const tree = await app.locator('body').ariaSnapshot();
   const extra: string[] = [];
-  for (const el of await app.locator('[aria-describedby], [aria-description]').filter({ visible: true }).all()) {
+  const described = app.locator('[aria-describedby], [aria-description]').filter({ visible: true });
+  const count = await described.count();
+  for (let i = 0; i < Math.min(count, MAX_DESCRIBED); i++) {
+    const el = described.nth(i);
     const text = await el.evaluate((e) =>
       (e.getAttribute('aria-describedby')?.split(/\s+/).map((id) => document.getElementById(id)?.textContent ?? `(no element with id "${id}")`).join(' ') ||
         e.getAttribute('aria-description') || '').replace(/\s+/g, ' ').trim());
     const line = (await el.ariaSnapshot({ depth: 0 })).split('\n')[0].replace(/^- |:$/g, '') || (await el.evaluate((e) => e.tagName.toLowerCase()));
     extra.push(`# ${line} is described by: ${text || '(empty)'}`);
   }
+  if (count > MAX_DESCRIBED) extra.push(`# and ${count - MAX_DESCRIBED} more with a description`);
   for (const label of await app.locator('canvas[aria-label]:not([role])').evaluateAll((all) => all.map((e) => e.getAttribute('aria-label'))))
     extra.push(`# canvas "${label}" has no role`);
-  return [tree, ...(extra.length ? ['', '# Not in the tree above:', ...extra] : [])].join('\n') + '\n';
+  const rest = extra.length ? ['', '# Not in the tree above:', ...extra].join('\n') : '';
+  return `${trimTree(tree, Math.max(MAX_TREE - rest.length, MAX_TREE / 2))}${rest && `\n${rest}`}\n`;
 }

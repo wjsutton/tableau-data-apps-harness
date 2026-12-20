@@ -7,8 +7,8 @@ import { chromium, type Browser, type Frame, type Page } from 'playwright';
 import { numbersAreFacts, recordErrors, runCheck, type Check } from '../tools/lib/checks.ts';
 import { runStep } from '../tools/lib/embed-session.ts';
 import type { Fact } from '../tools/lib/facts.ts';
-import { ariaTree, capturePhone, layoutWarnings, PHONE } from '../tools/lib/phone.ts';
-import { readFiltersFile, runSteps, shotHeight } from '../tools/screenshot.ts';
+import { ariaTree, capturePhone, fitHeight, layoutWarnings, PHONE, trimTree } from '../tools/lib/phone.ts';
+import { readFiltersFile, runSteps, sharesLoad, shotHeight } from '../tools/screenshot.ts';
 import { tmpDir } from './helpers.ts';
 
 let browser: Browser;
@@ -274,4 +274,51 @@ test('the accessibility tree includes descriptions and unnamed canvas roles', as
   assert.match(tree, /- img "Heatmap"/);
   assert.match(tree, /# img "Heatmap" is described by: Slowest at mile 21\./);
   assert.match(tree, /# canvas "Curve" has no role/);
+});
+
+test('text and no_text also match the accessible name of something on show, and say so', async () => {
+  const { app } = await open(`<button aria-label="Close runner detail">x</button><span id="n">Pace by mile</span><svg width="90" height="50" aria-labelledby="n"></svg>
+    <button aria-label="Hidden name" hidden>y</button><button aria-label="Clipped name" style="position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden"></button>
+    <div aria-hidden="true"><button aria-label="Silent name">z</button></div><p>Close up</p>
+    <button><i aria-hidden="true">×</i><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Dismiss panel</span><b hidden>Not named</b></button>`);
+  const close = await runCheck(app, { text: 'close runner detail' }, 0);
+  assert.deepEqual([close.ok, close.found], [true, 'the accessible name of button "Close runner detail"']);
+  assert.equal(await ok(app, { no_text: 'Close runner' }), false);
+  assert.equal((await runCheck(app, { text: 'dismiss panel' }, 0)).found, 'the accessible name of button "Dismiss panel"');
+  for (const name of ['Hidden name', 'Clipped name', 'Silent name', 'Not named']) assert.deepEqual([await ok(app, { text: name }), await ok(app, { no_text: name })], [false, true], name);
+  assert.match((await runCheck(app, { text: 'Close window' }, 0)).found, /^closest text: "Close up/, 'a miss quotes what is on screen');
+});
+
+test('the capture grows to fit the app, and gives up on one that grows with it', async () => {
+  const fit = async (css: string) => {
+    const { page, app } = await open(`<style>body{margin:0}tableau-viz{display:block;${css}}</style><tableau-viz>viz</tableau-viz>`, { viewport: { width: 1600, height: 1000 } });
+    const fitted = await fitHeight(page, app, 1600, 1000);
+    return { ...fitted, screen: page.viewportSize()!.height };
+  };
+  assert.deepEqual(await fit('height:400px'), { height: 1000, hidden: 0, screen: 1000 });
+  assert.deepEqual(await fit('height:2600px'), { height: 2600, hidden: 0, screen: 2600 });
+  const part = await fit('height:calc(70vh + 900px)'); // the marathon app's grid
+  assert.ok(part.hidden === 0 && part.height >= 3000 && part.height < 3010, JSON.stringify(part));
+  assert.deepEqual(await fit('height:200vh'), { height: 1000, hidden: 1000, screen: 1000 });
+});
+
+test('only entries that do nothing share the plain load', () => {
+  const look = { name: 'a', steps: [], expect: [{ text: 'x' }] };
+  assert.equal(sharesLoad(look), true);
+  assert.equal(sharesLoad({ name: 'b', steps: [{ expect: [{ number: 1 }] }] }), true);
+  for (const other of [{ ...look, name: 'full' }, { ...look, device: 'phone' as const }, { ...look, steps: [{ click: 'x' }] }, { ...look, expect: [{ in_view: 'x' }] }])
+    assert.equal(sharesLoad(other), false, JSON.stringify(other));
+});
+
+test('a long accessibility tree is cut to size: the start of each list, and how much was left out', () => {
+  const rows = Array.from({ length: 300 }, (_, i) => `    - row "Runner ${i}":\n${Array.from({ length: 27 }, (_, m) => `      - gridcell "Mile ${m}: 5:0${m % 10}"`).join('\n')}`).join('\n');
+  const tree = `- heading "Splits" [level=1]\n- main:\n  - grid "Pace":\n${rows}\n- contentinfo: Source`;
+  assert.equal(trimTree(tree, tree.length), tree);
+  const cut = trimTree(tree, 20_000);
+  assert.ok(cut.length <= 20_000 && cut.length > 5_000, `${cut.length}`);
+  for (const kept of ['# Shortened', '- heading "Splits"', 'row "Runner 0"', '- contentinfo: Source']) assert.ok(cut.includes(kept), kept);
+  const shown = cut.match(/- row /g)!.length;
+  assert.ok(cut.includes(`    # and ${300 - shown} more row\n`), 'the count adds up');
+  const flat = trimTree(`- text: ${'x'.repeat(5_000)}`, 1_000);
+  assert.ok(flat.length <= 1_000 && /Cut off here/.test(flat));
 });
