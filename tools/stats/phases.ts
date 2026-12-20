@@ -1,4 +1,9 @@
 // Parse runs/<id>/phases.log: lines of `<ISO time> START|END <phase> [loop]` (harness/contracts.md).
+import * as fs from 'node:fs';
+import * as path from 'node:path';
+
+/** Written by tools/perf.ts and tools/screenshot.ts themselves, often inside a `build` phase. The rest are marked with run.ts. */
+export const TOOL_PHASES = ['perf', 'screenshots'];
 
 export interface PhaseEvent {
   time: number; // epoch ms
@@ -35,6 +40,12 @@ export function parsePhasesLog(text: string): PhaseEvent[] {
     out.push({ time, kind, phase: parts[2].toLowerCase(), loop: parseLoop(parts[3]) });
   }
   return out.sort((a, b) => a.time - b.time);
+}
+
+/** Add a tool's own phase, once it is over: a tool that is killed leaves no START without an END. `loop` is "01" or "final", which has no number. */
+export function recordPhase(runDir: string, phase: string, loop: string | null, start: Date, end = new Date()): void {
+  const line = (t: Date, kind: string) => [t.toISOString().replace(/\.\d+Z$/, 'Z'), kind, phase, ...(loop && /^\d\d$/.test(loop) ? [loop] : [])].join(' ') + '\n';
+  fs.appendFileSync(path.join(runDir, 'phases.log'), line(start, 'START') + line(end, 'END'));
 }
 
 /** Pair START/END per (phase, loop). An unmatched START is closed at `fallbackEnd`. */

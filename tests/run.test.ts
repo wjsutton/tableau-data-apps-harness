@@ -54,6 +54,7 @@ test('phase rejects a bad kind, phase or loop and writes nothing', () => {
   const r = started();
   assert.throws(() => r.run('phase', 'BEGIN', 'brief'), /START or END/);
   assert.throws(() => r.run('phase', 'START', 'lunch'), /phase must be/);
+  assert.throws(() => r.run('phase', 'START', 'screenshots', '01'), /write their own phases/);
   assert.throws(() => r.run('phase', 'START', 'build', '1'), /two digits/);
   assert.equal(fs.existsSync(path.join(r.dir, 'phases.log')), false);
 });

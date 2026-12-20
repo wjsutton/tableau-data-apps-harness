@@ -59,7 +59,7 @@ npx tsx tools/check-run.ts --run <run-id>
 ```
 
 - `start` makes the run folder, writes `runs/.current` and prints `started_at`. It refuses a run ID that exists. The other `run.ts` commands act on the run in `runs/.current`.
-- `phase` adds a line with the current time to `phases.log`. `NN` is two digits; `00` is valid. `start` and `phase` add `CLAUDE_CODE_SESSION_ID` to `sessions.txt` if it isn't there yet.
+- `phase` adds a line with the current time to `phases.log`. `NN` is two digits; `00` is valid. It refuses `perf` and `screenshots`: `perf.ts` and `screenshot.ts` add their own START and END when they finish, failed runs included, with no loop number for `final`. `start` and `phase` add `CLAUDE_CODE_SESSION_ID` to `sessions.txt` if it isn't there yet.
 - `seed` copies an earlier run's `style-guide.md`, `app/` and `data/*.tdsx` into this run, and its `app/` and `.twbx` into `tmp/loop-00/` (iterate route). The Data Gate checks against that `.tdsx`.
 - `copy-data` replaces this run's `data/` with a copy of an earlier run's, and nothing else from it (`/detective`).
 - `save-loop` replaces `tmp/loop-NN/app/` with a copy of `app/`, and leaves the `.twbx` there alone.
@@ -72,7 +72,8 @@ Each exits 1 with a one-line reason, changing nothing, if its sources are missin
 
 - `sessions.txt` lists at least one session, and each has `logs/<id>.jsonl` and is in `stats.json` `sessions`. If one isn't, run `npx tsx tools/stats/save-stats.ts --run <run-id> --transcript <its .jsonl>`;
 - `run.json` has every field below, `models` included. A published run may have null only in `skip_reason` and `harness_version.tag`; a skipped or blocked run needs `skip_reason`, and may have null in the fields about publishing;
-- for a published or blocked run, every phase in `phases.log` has a START and an END at least 5 s apart;
+- for a published run, `published_at` is the `at` of the last line of `publishes.jsonl` for `best_loop`;
+- for a published or blocked run, every phase in `phases.log` has a START and an END at least 5 s apart (`perf` and `screenshots` may be shorter), and every `critique-NN.json` has a `critique NN` phase;
 - for a published run, `handover.md`, `handover-check.md`, the `.twbx` and `app/` exist, and `screenshots/final/manifest.json` covers `full` and every entry of `interactions.json`, all taken after every loop's screenshots, so copies are caught;
 - for a published run, the final `full` image states no number that is missing from `facts.json` and `data-profile.md` (facts.json). A blocked run needs only `handover.md`;
 - `detective` in `run.json` is `used`, `off` or `failed`, and if it is `used`, `story/06_story_brief.md` exists.
@@ -171,13 +172,13 @@ The `check-critique.mjs` hook checks the format each time the Critic saves the f
              "cache_hit_rate": 0.0, "est_cost_usd": 0.0, "elapsed_s": 0},
   "by_agent": [{"agent": "coordinator|researcher|detective|builder|critic", "loop": null, "input_tokens": 0, "output_tokens": 0,
                 "cache_read_tokens": 0, "cache_write_tokens": 0, "est_cost_usd": 0.0, "elapsed_s": 0}],
-  "by_phase": [{"phase": "brief|data|story|design|build|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}],
+  "by_phase": [{"phase": "brief|data|story|design|build|perf|screenshots|critique|publish|handover", "loop": null, "elapsed_s": 0}],
   "vds_queries": {"total": 0, "by_tool": [{"tool": "screenshot|perf|local-app|data-gate", "loop": "01", "queries": 0}]},
   "sessions": ["<session id>"]
 }
 ```
 
-Cache hit rate = cache_read / (input + cache_read + cache_write). Runs before the Scout was merged into the Builder also have a `scout` agent and phase. `sessions` are the sessions counted. Phases are found from `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`).
+Cache hit rate = cache_read / (input + cache_read + cache_write). Runs before the Scout was merged into the Builder also have a `scout` agent and phase. `sessions` are the sessions counted. Phases are found from `runs/<id>/phases.log` (`<ISO time> START|END <phase> [loop]`). `perf` and `screenshots` can fall inside a `build`, so the phases can add up to more than the run.
 
 `vds_queries` totals `vds-queries.jsonl`. `screenshot.ts`, `perf.ts`, `local-app.ts` and `data-gate.ts` each add one line per run that queried Tableau: `{"at": "<ISO time>", "tool", "loop": "<NN>" | "final" | null, "queries"}`. A query is one `POST .../vizql-data-service/query-datasource`, which is what each `queryAsync` sends; refused ones count, and so do runs that fail part-way. `null` means nothing was recorded, not 0. Queries made through the Tableau MCP (coordinator, Builder, Critic) are not in it.
 

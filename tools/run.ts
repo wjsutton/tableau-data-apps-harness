@@ -10,9 +10,10 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TOOL_PHASES } from './stats/phases.ts';
 import { readCurrentRun, readSessions, RUN_ID_RE } from './stats/save-stats.ts';
 
-const PHASES = ['brief', 'data', 'story', 'design', 'build', 'screenshots', 'critique', 'publish', 'handover'];
+const PHASES = ['brief', 'data', 'story', 'design', 'build', 'critique', 'publish', 'handover'];
 const FOLDERS = ['data', 'app', 'references', 'scratchpad', 'screenshots', 'logs'];
 const USAGE = 'usage: run.ts start <run-id> | phase <START|END> <phase> [loop] | seed <earlier-run-id> | copy-data <earlier-run-id> | save-loop <NN> | finalise <NN> | finish';
 /** Fewest and most arguments of each command. */
@@ -88,6 +89,7 @@ export function main(argv: string[], repoRoot = process.cwd(), env: NodeJS.Proce
   if (command === 'phase') {
     const [kind, phase] = args;
     if (kind !== 'START' && kind !== 'END') throw new Error(`expected START or END, not "${kind}"`);
+    if (TOOL_PHASES.includes(phase)) throw new Error(`perf.ts and screenshot.ts write their own phases: don't mark "${phase}"`);
     if (!PHASES.includes(phase)) throw new Error(`phase must be one of ${PHASES.join(', ')}, not "${phase}"`);
     const line = [now(), kind, phase, ...(loop ? [loop] : [])].join(' ');
     fs.appendFileSync(path.join(runDir, 'phases.log'), line + '\n');

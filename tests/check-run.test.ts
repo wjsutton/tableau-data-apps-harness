@@ -60,8 +60,8 @@ test('sessions: missing or empty list, uncopied transcript, uncounted session', 
 
 test('phases: not timed, left open, or marked after the work', () => {
   const r = complete();
-  r.write('phases.log', '2026-12-15T09:00:00Z START screenshots 02\n2026-12-15T09:00:00Z END screenshots 02\n2026-12-15T09:10:00Z START handover\n');
-  fails(r, /screenshots 02 took 0 s/, /handover has a START but no END/);
+  r.write('phases.log', '2026-12-15T09:00:00Z START critique 02\n2026-12-15T09:00:00Z END critique 02\n2026-12-15T09:10:00Z START handover\n');
+  fails(r, /critique 02 took 0 s/, /handover has a START but no END/);
   r.rm('phases.log');
   fails(r, /phases\.log is missing/);
 });
@@ -85,6 +85,20 @@ test('the handover and the check of its claims are both there', () => {
   const r = complete();
   r.rm('handover-check.md');
   fails(r, /handover-check\.md is missing/);
+});
+
+test('every critique that was written was timed; tools time themselves, however quick', () => {
+  const r = complete();
+  const log = '2026-12-15T09:00:00Z START build 01\n2026-12-15T09:30:00Z END build 01\n';
+  r.write('critique-01.json', {});
+  r.write('critique-02.json', {});
+  fails(r, /phases\.log has no "critique 01", "critique 02"/);
+  r.write('phases.log', `${log}2026-12-15T09:31:00Z START critique 01\n2026-12-15T09:40:00Z END critique 01\n`);
+  fails(r, /has no "critique 02"/);
+  r.rm('critique-02.json');
+  fails(r);
+  r.write('phases.log', `${log}2026-12-15T09:31:00Z START critique 01\n2026-12-15T09:40:00Z END critique 01\n2026-12-15T09:10:00Z START perf 01\n2026-12-15T09:10:02Z END perf 01\n`);
+  fails(r); // a failed perf.ts can be over in 2 s
 });
 
 test('missing or broken stats.json is reported, not thrown', () => {

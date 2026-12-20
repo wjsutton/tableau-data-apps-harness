@@ -6,7 +6,7 @@ import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { readFiltersFile } from './screenshot.ts';
-import { parsePhasesLog, phaseSpans } from './stats/phases.ts';
+import { parsePhasesLog, phaseSpans, TOOL_PHASES } from './stats/phases.ts';
 import { readSessions, RUN_ID_RE } from './stats/save-stats.ts';
 
 // run.json: every contract field must be there. These must also hold a value; the others may be null.
@@ -75,8 +75,10 @@ export function checkRun(runDir: string): { problems: string[]; notes: string[] 
     const name = p.loop === null ? p.phase : `${p.phase} ${String(p.loop).padStart(2, '0')}`;
     const seconds = (p.end - p.start) / 1000;
     if (p.open) problems.push(`phases.log: ${name} has a START but no END`);
-    else if (seconds < SHORTEST_PHASE_S) problems.push(`phases.log: ${name} took ${seconds} s, so START was not written before the work`);
+    else if (seconds < SHORTEST_PHASE_S && !TOOL_PHASES.includes(p.phase)) problems.push(`phases.log: ${name} took ${seconds} s, so START was not written before the work`);
   }
+  const untimed = fs.readdirSync(runDir).flatMap((f) => f.match(/^critique-(\d\d)\.json$/)?.[1] ?? []).filter((loop) => !phases.some((p) => p.phase === 'critique' && p.loop === Number(loop)));
+  if (phases.length && untimed.length) problems.push(`phases.log has no ${untimed.map((loop) => `"critique ${loop}"`).join(', ')}, so the Critic's time is counted as another phase's`);
   for (const f of blocked ? ['handover.md'] : ['handover.md', 'handover-check.md']) if (!fs.existsSync(at(f))) problems.push(`${f} is missing`);
   if (blocked) return { problems, notes };
 

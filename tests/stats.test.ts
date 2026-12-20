@@ -4,10 +4,11 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { collectSessions, findSessionFiles, normalizeAgent, parseTranscriptText } from '../tools/stats/transcripts.ts';
-import { loopWindows, parsePhasesLog, phaseSpans } from '../tools/stats/phases.ts';
+import { loopWindows, parsePhasesLog, phaseSpans, recordPhase } from '../tools/stats/phases.ts';
 import { computeStats, priceFor } from '../tools/stats/compute.ts';
 import { parseAgentFile } from '../tools/stats/harness-map.ts';
 import { scrub } from '../tools/lib/secrets.ts';
+import { buildLoop } from '../tools/lib/gate/report.ts';
 import { recordVds } from '../tools/lib/vds-log.ts';
 import { agentCall, asst, tmpDir, userLine, writeSession } from './helpers.ts';
 
@@ -90,6 +91,32 @@ test('phases: parse, pair, close open phase, loop windows', () => {
   assert.equal(open.loop, 2);
   const w = loopWindows(spans);
   assert.deepEqual(w.get(1), [Date.parse(D('10:05:00')), Date.parse(D('10:15:00'))]);
+});
+
+test('phases the tools write inside a build leave the build, the loop and the other counts alone', () => {
+  const dir = tmpDir();
+  const log = path.join(dir, 'phases.log');
+  const now = Date.now();
+  const at = (secondsAgo: number) => new Date(Math.floor(now / 1000) * 1000 - secondsAgo * 1000);
+  const mark = (secondsAgo: number, what: string) => fs.appendFileSync(log, `${at(secondsAgo).toISOString()} ${what}\n`);
+  mark(600, 'START build 01');
+  recordPhase(dir, 'perf', '01', at(300), at(210));
+  recordPhase(dir, 'screenshots', '01', at(200), at(140));
+  recordPhase(dir, 'screenshots', '01', at(100), at(70)); // a retest
+  recordPhase(dir, 'screenshots', 'final', at(40), at(30)); // no loop number
+  recordPhase(dir, 'perf', null, at(5));
+  assert.equal(buildLoop(dir), '01', 'the Gates still see the loop being built');
+  fs.appendFileSync(log, `${new Date(now + 5_000).toISOString()} END build 01\n`);
+
+  const spans = phaseSpans(parsePhasesLog(fs.readFileSync(log, 'utf8')), 0);
+  assert.ok(spans.every((s) => !s.open), JSON.stringify(spans));
+  assert.deepEqual([...loopWindows(spans).keys()], [1]);
+  const records = [{ agent: 'builder', timestamp: at(150).getTime(), model: 'claude-sonnet-5-5', input: 1, output: 1, cacheRead: 0, cacheWrite5m: 0, cacheWrite1h: 0 }];
+  const s = computeStats('r', 'sonnet', { records, times: [], mainTimes: [] } as any, spans);
+  assert.deepEqual(s.by_agent.map((a) => [a.agent, a.loop]), [['builder', 1]]);
+  const phase = (name: string, loop: number | null) => s.by_phase.find((p) => p.phase === name && p.loop === loop)!.elapsed_s;
+  assert.ok(phase('build', 1) >= 604 && phase('build', 1) <= 606, 'the build keeps its whole time');
+  assert.deepEqual([phase('perf', 1), phase('screenshots', 1), phase('screenshots', null)], [90, 60 + 30, 10]);
 });
 
 test('computeStats: totals, cache hit rate, cost, per-agent per-loop, phases', () => {

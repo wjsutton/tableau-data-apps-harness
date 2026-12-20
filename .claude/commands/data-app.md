@@ -11,7 +11,7 @@ Exact formats (run ID, folder layout, inbox columns, `run.json`, `critique-NN.js
 
 Mark every phase as it starts and ends, failed ones included: `npx tsx tools/run.ts phase START <phase> [loop]`, then `END`. It writes the time to `phases.log`, which the stats are worked out from.
 
-Phases: `brief`, `data`, `story`, `design`, `build`, `screenshots`, `critique`, `publish`, `handover`. Loop numbers are two digits (`01`).
+Phases: `brief`, `data`, `story`, `design`, `build`, `critique`, `publish`, `handover`. Loop numbers are two digits (`01`). `perf.ts` and `screenshot.ts` write their own times, so don't mark those. End `build NN` before you start `critique NN`: `check-run.ts` fails if a critique was never timed.
 
 ## Commands
 
@@ -143,7 +143,7 @@ Aim for the highest VizCritique Pro score possible, not a pass. A build is finis
    - **`NOT PUBLISHED`**: a Gate still failed after `gate_attempts` tries. The loop ends here, with no publish, timing, screenshots or critique. Give the Builder that Gate's last failed report in `gates/` (`data-NN-*.json` or `a11y-NN-*.json`) as the next loop's first fixes, with the latest critique if there is one. Never publish it yourself.
    - Nothing published and no such reply? It hit its turn limit: continue the same Builder with "pass both Gates, publish what you have now, then log it".
 2. **Time it** straight after every publish, while nothing else is using Tableau: `npx tsx tools/perf.ts --run <run-id> --loop NN --view-url <url> --click "<main toggle>"`. `--click` needs a control that changes the view: the option that isn't selected when the app loads ("Women", if it opens on "Men"). If it says the click changed nothing, name another. If it fails otherwise, retry once, note it in `build-log.md` and carry on: the loop then counts as missing its speed targets. `loop-log.md` (step 4) compares `query_time` and the app's share of the load with the targets. Tableau's own load (`tableau_load`) varies by 1-2 s and isn't the app's: no target covers it.
-3. **Test and screenshot** (`screenshots NN`):
+3. **Test and screenshot**:
    Before loop 01's run, write `interactions.json` in the run folder (the `--filters` format in contracts.md). It tests what the app does, not just how it looks:
    - where the reader ends up after every jump link and row click, with `in_view`: `text` passes even when the page scrolled to the wrong section;
    - every control and chart interaction listed in `build-log.md`, each with an `expect`: toggles, sorting, filters, tooltips, pin and unpin, pop-ups, and how they combine (for example, does a pin survive a re-sort?);

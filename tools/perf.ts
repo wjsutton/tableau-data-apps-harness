@@ -9,7 +9,7 @@
 // --click names a button, tab or text that changes the view; without it the two interaction metrics are left out.
 // This is a lab test on one machine and network. Core Web Vitals are defined on real users' visits at p75.
 // Writes runs/<id>/performance.json, and with --loop the same file as performance-<loop>.json. Adds the VDS queries its loads made
-// to runs/<id>/vds-queries.jsonl. Exit codes: 0 measured, whatever the ratings; 1 error (reason on stderr).
+// to runs/<id>/vds-queries.jsonl, and its own start and end to phases.log. Exit codes: 0 measured, whatever the ratings; 1 error (reason on stderr).
 
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -23,6 +23,7 @@ import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
 import { parseViewUrl } from './lib/tableau-rest.ts';
 import { countVds, recordVds } from './lib/vds-log.ts';
+import { recordPhase } from './stats/phases.ts';
 
 let verbose = false;
 const secrets: string[] = [];
@@ -274,6 +275,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     slept.push(m);
     say(`warning: ${m}`);
   });
+  const started = new Date();
   const session = await openEmbedSession({ viewUrl: a['view-url'], secrets, say, debug, portWaitMs: 300_000 });
   const samples: Sample[] = [];
   let queries = 0;
@@ -301,6 +303,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     await session.close();
     stopWatch();
     recordVds(runDir, { tool: 'perf', loop: a.loop ?? null, queries });
+    recordPhase(runDir, 'perf', a.loop ?? null, started);
   }
   if (idle) fail(`the click on "${a.click}" changed nothing on the page. Is it already selected? Give --click a control that changes the view, or leave it out; no timings were written, ${queries} VDS queries`);
   warnings.forEach((w) => say(`warning: ${w}`));

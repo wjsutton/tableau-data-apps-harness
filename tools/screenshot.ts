@@ -8,7 +8,8 @@
 // (lib/embed-session.ts) and renders the view in Playwright chromium with the Embedding API v3 <tableau-viz> on
 // http://localhost:8765/, which the connected app's domain allowlist must allow.
 // Writes runs/<id>/screenshots/<loop-NN|final>/{full,filter-<name>}.png + manifest.json, and <image>.aria.yml (the
-// accessibility tree) for full and each phone shot. Adds the VDS queries its loads made to runs/<id>/vds-queries.jsonl.
+// accessibility tree) for full and each phone shot. Adds the VDS queries its loads made to runs/<id>/vds-queries.jsonl,
+// and its own start and end to phases.log.
 //
 // Why not Tableau's own "Query View Image"? For a Data App it returned Tableau's sign-in page as a valid image.
 //
@@ -47,6 +48,7 @@ import { ariaTree, capturePhone, fitHeight, layoutWarnings, PHONE } from './lib/
 import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
 import { countVds, recordVds } from './lib/vds-log.ts';
+import { recordPhase } from './stats/phases.ts';
 
 const SCREEN_HEIGHT = 1000;
 
@@ -193,6 +195,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   const profileText = fs.existsSync(profile) ? fs.readFileSync(profile, 'utf8') : '';
 
   watchSleep((m) => say(`warning: ${m}`)); // stops on exit
+  const started = new Date();
   const session = await openEmbedSession({ viewUrl: a['view-url'], secrets, say, debug });
   const manifest: ManifestEntry[] = [];
   let fullPng: Buffer | null = null;
@@ -288,6 +291,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     if (manifest.length) fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
     await session.close();
     recordVds(runDir, { tool: 'screenshot', loop: loopDir.replace('loop-', ''), queries });
+    recordPhase(runDir, 'screenshots', loopDir.replace('loop-', ''), started);
   }
 
   const bad = manifest.filter((m) => !m.blank_check.ok).map((m) => m.file);
