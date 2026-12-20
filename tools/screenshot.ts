@@ -25,7 +25,7 @@
 //     "expect": [{"no_text": "Clear"}]}]
 // Checks: text, no_text, announced (aria-live), pressed, not_pressed, focused, in_view (on the screen without
 // scrolling; the entry is shot at most 1000 high, so a capture of the whole app can't pass it), and
-// {"number": 7748, "unit": "seconds"} in any usual form. An error in the app's own frame is a failed check too, and
+// {"number": 7748, "unit": "seconds"} in any usual form, and {"value": "Gender", "is": "Male"}, what a dropdown has selected. An error in the app's own frame is a failed check too, and
 // so, in a run with a facts.json, is a number stated on the first screen of full that is in neither it nor
 // data-profile.md. A phone shot is the whole app if it can be captured without changing the layout, otherwise one
 // image per screen (-screen-2, -screen-3 ...); phone layout problems are warnings, and so is what the Accessibility Gate's
@@ -116,7 +116,7 @@ export function readFiltersFile(p: string): Shot[] {
       fail(`--filters entry ${i} needs a "name" and "steps" (or a "device" or "expect"); each step is {"select"|"fill": <control>, "value": "..."}, {"click"|"tap"|"hover": <control>, "at": [x, y]} with x and y from 0 to 1, {"key": "Enter"} or {"expect": [<check>]}`);
     if (e.device !== undefined && e.device !== 'phone') fail(`--filters entry ${i} (${e.name}): "device" can only be "phone"`);
     if (e.expect !== undefined && !isExpect(e.expect))
-      fail(`--filters entry ${i} (${e.name}): "expect" must be a list of {"text"|"no_text"|"announced"|"pressed"|"not_pressed"|"focused"|"in_view": "..."} or {"number": 7748, "unit": "seconds"}`);
+      fail(`--filters entry ${i} (${e.name}): "expect" must be a list of {"text"|"no_text"|"announced"|"pressed"|"not_pressed"|"focused"|"in_view": "..."}, {"value": <dropdown>, "is": <option>} or {"number": 7748, "unit": "seconds"}`);
     if (!e.device && steps.some((s: object) => 'tap' in s)) fail(`--filters entry ${i} (${e.name}): "tap" needs a touch screen; add "device": "phone", or use "click"`);
     let name = `filter-${slug(String(e.name))}`;
     while (seen.has(name)) name += '-x';

@@ -6,7 +6,8 @@
 // and stops if one is wrong (Data Gate tier 3). Always runs the run's interactions.json; --filters adds the builder's own file
 // in the same format. In a run with a facts.json, a number stated on the first screen that is in neither it nor
 // data-profile.md fails. Every state also goes through the Accessibility Gate's checks, at its own size and a phone's, and the
-// result is kept in gates/ (tools/a11y-gate.ts accepts a pass from here). Lists words that read as AI's, and claims to count (lib/ai-tells.ts). Writes full.png and one image per entry to
+// result is kept in gates/ (tools/a11y-gate.ts accepts a pass from here). Fails if interactions.json leaves a dropdown or the chart
+// tooltips untested (lib/untested.ts). Lists words that read as AI's, and claims to count (lib/ai-tells.ts). Writes full.png and one image per entry to
 // runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
 // Exit codes: 0 ok; 1 error; 3 a check failed (images are still written, unless the dry run stopped it).
 import { createHash } from 'node:crypto';
@@ -29,6 +30,7 @@ import { CannotTranslate, findExtract, HyperEngine, isNumberType, type HyperTabl
 import { PHONE } from './lib/phone.ts';
 import { appHash, type Ask, type Options, type QueriesFile } from './lib/queries.ts';
 import { scrub } from './lib/secrets.ts';
+import { chartTooltip, dropdowns, untested } from './lib/untested.ts';
 import { recordVds } from './lib/vds-log.ts';
 import { readFiltersFile, runSteps, shotHeight } from './screenshot.ts';
 
@@ -233,12 +235,23 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     const audit = new Audit();
     const hash = appHash(content); // before the run: a save while it goes makes another app
     const words = new Set<string>();
+    // A Gate run leaves this out: the Builder can't edit interactions.json, so it must not cost it a try.
+    const interactions = path.join(runDir, 'interactions.json');
+    const tests = trigger === 'check' && fs.existsSync(interactions) ? readFiltersFile(interactions) : null;
+    const offered = new Map<string, string[]>(); // dropdowns, by shot
+    let tooltip: string | null = null;
     const onShot = async (page: Page, shot: LocalShot, checks: CheckResult[]) => {
       for (const w of await page.evaluate(readWords)) words.add(w);
       const missed = checks.find(({ check, ok }) => !ok && Object.keys(check as object).some((k) => ['loads_and_runs', 'select', 'fill', 'click', 'tap', 'hover', 'key'].includes(k)));
+      if (tests) offered.set(shot.name, await dropdowns(page.mainFrame()));
       if (!missed) await audit.check(page, shot.name, { phone: !!shot.device, reflow: shot.name === 'full' });
       else if (shot.name !== 'full') audit.notReached.push(shot.name);
       else audit.add([{ element: 'the app', rule: 'loads', measured: `it did not load, so nothing could be checked: ${missed.found}`, fix: 'Fix that first', blocks: true }], shot.name);
+      if (tests && !missed && shot.name === 'full') {
+        await page.setViewportSize({ width: Number(a.width), height: Number(a.height) }); // the audit left it narrow
+        await page.waitForTimeout(500);
+        tooltip = await chartTooltip(page, page.mainFrame());
+      }
     };
     const outDir = path.join(runDir, 'tmp', 'local');
     const results = await tryApp({ browser, content, shots, query, metadata, sourceName: app?.datasource?.name, facts, profileText, onShot, parallel: 4, outDir, width: Number(a.width), height: Number(a.height) });
@@ -252,7 +265,9 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     list('Reads as AI. Write these again (not blocking):', aiTells([...words]));
     list('Says something about everybody else. Count the exceptions to each, or say less:', bigClaims([...words]));
     if (audit.notReached.length) say(`Not checked for accessibility, because a step failed: ${audit.notReached.join(', ')}`);
-    return failed.length || !audit.passed ? 3 : 0;
+    const gaps = tests ? untested(tests, { dropdowns: shots.flatMap((s) => offered.get(s.name) ?? []), tooltip }) : [];
+    if (gaps.length) say(`FAIL: interactions.json doesn't test\n${gaps.map((g) => `- ${g}`).join('\n')}\nThe coordinator adds these. A Builder leaves the file alone and says so in its reply.`);
+    return failed.length || gaps.length || !audit.passed ? 3 : 0;
   } finally {
     await browser?.close();
     await hyper?.close();

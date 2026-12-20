@@ -14,6 +14,7 @@ export type Check =
   | { not_pressed: string }
   | { focused: string }
   | { in_view: string }
+  | { value: string; is: string }
   | { number: number; unit?: string | null };
 
 export interface CheckResult {
@@ -28,6 +29,7 @@ const POLL_MS = 5_000;
 export function isCheck(c: any): c is Check {
   const keys = Object.keys(c ?? {});
   if (keys.includes('number')) return Number.isFinite(c.number) && keys.every((k) => ['number', 'unit'].includes(k)) && (c.unit == null || typeof c.unit === 'string');
+  if (keys.includes('value')) return keys.length === 2 && [c.value, c.is].every((v) => typeof v === 'string' && !!v.trim());
   return keys.length === 1 && KINDS.includes(keys[0]) && typeof c[keys[0]] === 'string' && !!c[keys[0]].trim();
 }
 
@@ -71,6 +73,13 @@ async function look(app: Frame, check: Check): Promise<{ ok: boolean; found: str
     await app.waitForTimeout(200); // a smooth scroll can pass the target on its way elsewhere
     const then = await inView(app, check.in_view);
     return then.ok && then.found !== first.found ? { ok: false, found: `still moving: ${then.found}` } : then;
+  }
+  if ('value' in check) {
+    const dropdown = app.getByLabel(check.value).and(app.locator('select')).filter({ visible: true }).first();
+    if (!(await dropdown.count())) return { ok: false, found: 'no dropdown on show with that label' };
+    const selected = await dropdown.evaluate((s) => [...(s as HTMLSelectElement).selectedOptions].map((o) => o.label).join(', '));
+    const flat = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
+    return { ok: flat(selected) === flat(check.is), found: selected ? `"${selected}" is selected` : 'nothing is selected' };
   }
   const name = 'focused' in check ? check.focused : 'pressed' in check ? check.pressed : check.not_pressed;
   const all = control(app, name);
@@ -190,6 +199,9 @@ interface TextOptions {
   notWords?: string; // a selector to leave out
   axisOrLegend?: string; // a pattern for class names and IDs to leave out
 }
+
+/** The text a sighted user can see now. */
+export const shownText = (app: Frame): Promise<string> => app.evaluate(visibleText, {});
 
 /** Runs in the page: the text a sighted user can see. Playwright's isVisible() and innerText both include sr-only text. */
 function visibleText({ spaced, firstScreen, notWords, axisOrLegend }: TextOptions): string {

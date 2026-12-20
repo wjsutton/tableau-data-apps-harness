@@ -255,6 +255,30 @@ test("a wrong query is the Data Gate's business: the Accessibility Gate says so 
   assert.equal(readA11yReports(r.to).length, 0);
 });
 
+test('a dropdown or chart tooltips that interactions.json never tests fail local-app.ts, but cost the Gate no try', { skip: noHyper }, async () => {
+  const r = cliRun(RUNNERS(''));
+  fs.appendFileSync(path.join(contentDir(r.to), 'index.html'), `<label>Gender <select style="min-height:30px"><option>All</option><option>Men</option></select></label><p id="who">All</p>
+    <svg role="img" aria-label="Pace by mile" width="200" height="100"><desc>Runners slow down over the race, most of all after mile 20.</desc><rect x="10" y="10" width="40" height="80" fill="#333"/></svg><p id="tip" style="color:#000"></p>
+    <script>document.querySelector('select').onchange = (e) => { document.getElementById('who').textContent = e.target.value; };
+    document.querySelector('rect').addEventListener('mouseenter', () => { document.getElementById('tip').textContent = 'Mile 1: 4:51'; });</script>`);
+  const write = (...entries: object[]) => fs.writeFileSync(path.join(r.to, 'interactions.json'), JSON.stringify(entries));
+  const gender = { name: 'men', steps: [{ select: 'Gender', value: 'Men' }], expect: [{ text: '6 runners' }] };
+  write({ name: 'count', expect: [{ text: '6 runners' }] });
+  assert.equal(await r.go(), 3);
+  assert.match(r.said.at(-1)!, /^FAIL: interactions\.json doesn't test\n- the dropdown "Gender": .*\n- chart tooltips, such as on "Pace by mile": .*\nThe coordinator adds these/);
+  assert.match(r.said.join('\n'), /^PASS accessibility/m);
+  const said: string[] = [];
+  fs.rmSync(path.join(r.to, 'gates'), { recursive: true });
+  assert.equal(await gate(r, said), 0, said.join('\n'));
+  assert.doesNotMatch(said.join('\n'), /doesn't test/);
+
+  write(gender, { name: 'tip', steps: [{ hover: 'Pace by mile', at: [0.1, 0.5] }], expect: [{ text: 'Mile 1: 4:51' }] });
+  r.said.length = 0;
+  assert.equal(await r.go(), 0, r.said.join('\n'));
+  fs.rmSync(path.join(r.to, 'interactions.json')); // loop 1, before the coordinator has written it
+  assert.equal(await r.go(), 0, r.said.join('\n'));
+});
+
 test('contentDir needs exactly one app', () => {
   assert.throws(() => contentDir(tmpDir()), /found 0/);
 });

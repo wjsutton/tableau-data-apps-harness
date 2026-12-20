@@ -39,6 +39,9 @@ test('filters.json: device, tap, hover, key and expect', () => {
   assert.throws(() => read({ name: 'd', expect: [{ txt: 'a' }] }), /expect.*in_view/);
   assert.throws(() => read({ name: 'd', expect: [] }), /expect/);
   assert.equal(read({ name: 'n', expect: [{ number: 7748, unit: 'seconds' }, { number: 0 }, { number: 1, unit: null }] }).length, 1);
+  assert.equal(read({ name: 'v', expect: [{ value: 'Gender', is: 'Men' }] }).length, 1);
+  for (const bad of [{ value: 'Gender' }, { is: 'Men' }, { value: 'Gender', is: '' }, { value: 'Gender', is: 'Men', text: 'a' }])
+    assert.throws(() => read({ name: 'd', expect: [bad] }), /"value": <dropdown>, "is": <option>/, JSON.stringify(bad));
   for (const bad of [{ number: '7748' }, { number: 1, unit: 2 }, { unit: 'seconds' }, { number: 1, text: 'a' }])
     assert.throws(() => read({ name: 'd', expect: [bad] }), /"number": 7748, "unit": "seconds"/, JSON.stringify(bad));
   assert.throws(() => read({ name: 'd', steps: [{ expect: [{ text: 'a', pressed: 'b' }] }] }), /steps/);
@@ -132,6 +135,20 @@ test('pressed, focused and key', async () => {
   assert.ok(await ok(app, { focused: 'Men' }));
   const wrong = await runCheck(app, { focused: 'Heatmap' }, 0);
   assert.deepEqual([wrong.ok, wrong.found], [false, 'focus is on button "Men"']);
+});
+
+test('value reads what a dropdown has selected, which text cannot', async () => {
+  const { app } = await open(`<label hidden>Gender<select><option>Unseen</option></select></label>
+    <label>Gender <select id="g"><option>All runners</option><option>Men  only</option></select></label>
+    <select aria-label="Bib"></select><input aria-label="Search" value="Men only">`);
+  assert.ok(!(await ok(app, { text: 'All runners' })));
+  assert.ok(await ok(app, { value: 'Gender', is: 'all runners' }));
+  await runStep(app, { select: 'Gender', value: 'Men only' });
+  assert.ok(await ok(app, { value: 'gender', is: 'Men only' }));
+  const found = async (value: string, is: string) => { const r = await runCheck(app, { value, is }, 0); return [r.ok, r.found]; };
+  assert.deepEqual(await found('Gender', 'Men'), [false, '"Men only" is selected'], 'the whole option, or "Men" would match "Women"');
+  assert.deepEqual(await found('Bib', '12'), [false, 'nothing is selected']);
+  for (const name of ['Search', 'Nowhere']) assert.deepEqual(await found(name, 'Men only'), [false, 'no dropdown on show with that label']);
 });
 
 test('a hidden duplicate is passed over for the visible control', async () => {
