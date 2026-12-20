@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -104,6 +104,19 @@ test('changing the data file or the prompt triggers rescans', async () => {
   f = fake();
   await run(root, f.classify);
   assert.equal(f.calls.length, 2);
+});
+
+test("a row whose data file isn't here keeps its verdict, and isn't judged on its name", async () => {
+  const root = repo();
+  await run(root, fake().classify);
+  const before = readFileSync(join(root, INBOX), 'utf8');
+  const state = readFileSync(join(root, STATE), 'utf8');
+  rmSync(join(root, 'inbox/data/votes.csv'));
+  const f = fake();
+  const r = await run(root, f.classify, true);
+  assert.deepEqual([r.unseen, f.calls.length], [['003'], 1]);
+  assert.equal(cells(root)['003'], parseInbox(before).rows.find((x) => x.cells.ID === '003').cells['Topic check']);
+  assert.deepEqual(r.state.rows['003'], JSON.parse(state).rows['003']);
 });
 
 test('status changes by the harness do not trigger a rescan', async () => {

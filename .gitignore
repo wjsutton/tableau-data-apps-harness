@@ -11,3 +11,6 @@ test-results/
 __pycache__/
 docs/
 runs/
+# Data files stay on this computer: the repo is public.
+inbox/data/*
+!inbox/data/.gitkeep

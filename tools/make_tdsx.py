@@ -4,10 +4,12 @@
 
 publish-datasource takes .tds/.tdsx only, and Tableau Cloud needs file data as an extract.
 CSV columns become INT, DOUBLE, DATE or TEXT, whichever fits every non-empty value; empty cells are null.
+It refuses what would publish a useless data source. tools/clean_csv.py turns an ordinary CSV into one this reads correctly.
 Needs: pip install tableauhyperapi
 """
 import csv
 import datetime
+import math
 import os
 import shutil
 import sys
@@ -41,7 +43,13 @@ def csv_to_hyper(source, target, endpoint):
     with open(source, encoding='utf-8-sig', newline='') as f:
         header, *rows = csv.reader(f)
     rows = [r for r in rows if r]
+    odd = next((i for i, r in enumerate(rows, 2) if len(r) != len(header)), None)
+    if odd:
+        raise SystemExit(f'{source}: row {odd} has a different number of cells from the header. Clean it first: tools/clean_csv.py')
     types = [column_type([r[i] for r in rows]) for i in range(len(header))]
+    for i, (name, (_, parse)) in enumerate(zip(header, types)):
+        if parse is float and not all(math.isfinite(float(r[i])) for r in rows if r[i] != ''):
+            raise SystemExit(f'{source}: "{name}" holds NaN or infinity, which no chart can show. Clean it first: tools/clean_csv.py')
     table = TableDefinition(TableName('Extract', 'Extract'),
                             [TableDefinition.Column(name, t(), NULLABLE) for name, (t, _) in zip(header, types)])
     with Connection(endpoint, target, CreateMode.CREATE_AND_REPLACE) as c:
@@ -68,6 +76,8 @@ def main(source, output):
                 table = tables[0]
                 rows = c.execute_scalar_query(f'SELECT COUNT(*) FROM {table}')
                 columns = [(col.name.unescaped, str(col.type)) for col in c.catalog.get_table_definition(table).columns]
+        if not rows or len(columns) < 2:
+            raise SystemExit(f'{source}: {rows} rows and {len(columns)} column(s) is not a dataset. Is it the right file, and separated by commas? tools/clean_csv.py reads other kinds')
         ref = f'[{table.schema_name.name.unescaped}].[{table.name.unescaped}]'
         tds = f"""<?xml version='1.0' encoding='utf-8' ?>
 <datasource formatted-name='federated.harness' inline='true' version='18.1' xmlns:user='http://www.tableausoftware.com/xml/user'>

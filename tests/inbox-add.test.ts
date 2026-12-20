@@ -45,7 +45,10 @@ test('a data file is copied into inbox/data and queued as fresh', () => {
   const root = repo();
   const f = path.join(tmpDir(), 'My Sales.csv');
   fs.writeFileSync(f, 'a,b\n1,2\n');
-  assert.equal(main([f], root, NOW), 'added 003');
+  assert.equal(main([f], root, NOW), 'added 003\n1 row, 2 columns: a, b');
+  assert.equal(main([f], root, NOW), 'exists 003', 'the same file again');
+  fs.writeFileSync(f, 'a,b\n1,3\n');
+  assert.throws(() => main([f], root, NOW), /already exists with other contents/);
   assert.equal(fs.existsSync(path.join(root, 'inbox', 'data', 'My_Sales.csv')), true);
   assert.match(read(root), /\| 003 \| 2026-W51 · adhoc \| fresh \| inbox\/data\/My_Sales\.csv \|/);
 });
@@ -53,8 +56,8 @@ test('a data file is copied into inbox/data and queued as fresh', () => {
 test('a URL with --data is a style-transfer', () => {
   const root = repo();
   const f = path.join(tmpDir(), 'd.csv');
-  fs.writeFileSync(f, 'a\n1\n');
-  main([URL1, '--data', f], root, NOW);
+  fs.writeFileSync(f, 'a;b\n1;2\n');
+  assert.equal(main([URL1, '--data', f], root, NOW), 'added 003\n1 row, 2 columns: a, b\n- separated by semicolons, not commas');
   assert.match(read(root), /\| style-transfer \| https:\/\/public\.tableau\.com\/app\/profile\/someone\/viz\/MyBook\/MyView \+ inbox\/data\/d\.csv \|/);
 });
 
@@ -63,7 +66,24 @@ test('bad input is refused and the inbox is untouched', () => {
   assert.throws(() => main(['https://example.com/viz/a/b'], root, NOW), /not a Tableau Public viz URL/);
   assert.throws(() => main(['nope.csv'], root, NOW), /no such file/);
   assert.throws(() => main([], root, NOW), /usage/);
+  assert.throws(() => main(['https://example.com/a.csv'], root, NOW), /download the file and give me its path/);
+  for (const f of ['a.xlsx', 'a.JSON', 'a.hyper']) assert.throws(() => main([f], root, NOW), /Save it as a CSV first/);
+  assert.throws(() => main(['a.pdf'], root, NOW), /not a data file/);
+  assert.throws(() => main([URL1, '--source', 'x'], root, NOW), /--source goes with a data file/);
+  assert.throws(() => main([URL1, '--data', URL1], root, NOW), /--data needs a file/);
+  const empty = path.join(tmpDir(), 'empty.csv');
+  fs.writeFileSync(empty, 'a,b\n');
+  assert.throws(() => main([empty], root, NOW), /can't use empty\.csv: it has column names but no rows/);
+  assert.equal(fs.existsSync(path.join(root, 'inbox', 'data', 'empty.csv')), false);
   assert.equal(read(root), TABLE);
+});
+
+test('--source goes in Notes, for the Researcher', () => {
+  const root = repo();
+  const f = path.join(tmpDir(), 'd.csv');
+  fs.writeFileSync(f, 'a,b\n1,2\n');
+  main([f, '--source', 'https://example.org/data'], root, NOW);
+  assert.match(read(root), /\| queued \| \| \| \| source: https:\/\/example\.org\/data \|/);
 });
 
 test('isoWeek', () => {

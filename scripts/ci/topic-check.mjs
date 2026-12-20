@@ -8,6 +8,8 @@
 //   - it has no entry in inbox/.topic-check-state.json, or
 //   - its Type/Source/Brief/Notes, its data sample or the prompt changed since the last scan, or
 //   - its Topic check cell differs from what this workflow last wrote (hand edit -> reset + rescan).
+// A row whose data file isn't here is left as it is: git ignores inbox/data/, so only the computer that has the file can
+// screen it, and a verdict from the file's name alone would be a guess.
 // Placeholder rows (Source empty or containing `<`) are never scanned; any value in their
 // Topic check cell is cleared.
 //
@@ -112,17 +114,18 @@ export async function callClaude(system, user, { apiKey = process.env.ANTHROPIC_
 /**
  * Core logic, testable with an injected classifier.
  * @param {{root: string, full?: boolean, classify?: (system: string, user: string) => Promise<object>}} opts
- * @returns {Promise<{text: string, state: object, changed: boolean, scanned: string[], reset: string[], errors: string[]}>}
+ * @returns {Promise<{text: string, state: object, changed: boolean, scanned: string[], unseen: string[], reset: string[], errors: string[]}>}
  */
 export async function runTopicCheck({ root, full = false, classify = callClaude }) {
   const original = readFileSync(join(root, INBOX), 'utf8');
   const prompt = readFileSync(join(root, PROMPT), 'utf8');
   const promptHash = shortHash(prompt);
-  const prev = existsSync(join(root, STATE)) && !full ? JSON.parse(readFileSync(join(root, STATE), 'utf8')) : { rows: {} };
+  const prev = existsSync(join(root, STATE)) ? JSON.parse(readFileSync(join(root, STATE), 'utf8')) : { rows: {} };
   const state = { version: 1, model: MODEL, prompt: promptHash, rows: {} };
 
   let text = original;
   const scanned = [];
+  const unseen = [];
   const reset = [];
   const errors = [];
   const parsed = parseInbox(text);
@@ -140,10 +143,16 @@ export async function runTopicCheck({ root, full = false, classify = callClaude 
       continue;
     }
 
+    if (dataPaths(c.Source).some((p) => !existsSync(join(root, p)))) {
+      if (prev.rows?.[key]) state.rows[key] = prev.rows[key];
+      unseen.push(key);
+      continue;
+    }
+
     const samples = {};
     for (const p of dataPaths(c.Source)) samples[p] = dataSample(root, p);
     const input = shortHash(JSON.stringify([c.Type, c.Source, c.Brief, c.Notes, samples, promptHash]));
-    const last = prev.rows?.[key];
+    const last = full ? undefined : prev.rows?.[key];
 
     if (last && last.input === input && last.cell === current && current !== '') {
       state.rows[key] = last; // unchanged and untouched
@@ -167,7 +176,7 @@ export async function runTopicCheck({ root, full = false, classify = callClaude 
   const prevSerialised = existsSync(join(root, STATE)) ? readFileSync(join(root, STATE), 'utf8') : '';
   const stateText = JSON.stringify(state, null, 2) + '\n';
   const changed = text !== original || stateText !== prevSerialised;
-  return { text, state, stateText, changed, scanned, reset, errors };
+  return { text, state, stateText, changed, scanned, unseen, reset, errors };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
@@ -180,6 +189,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   }
   const r = await runTopicCheck({ root, full: args.includes('--full') });
   for (const k of r.reset) console.log(`::warning::Row ${k}: Topic check was not written by this workflow; reset and rescanned.`);
+  for (const k of r.unseen) console.log(`Row ${k}: its data file isn't here, so its Topic check was left as it is.`);
   for (const s of r.scanned) console.log(`scanned ${s}`);
   for (const e of r.errors) console.log(`::error::Row ${e}`);
   if (!args.includes('--dry-run') && r.changed) {
