@@ -91,7 +91,7 @@ Cite the Fact after every number: `[F3]`. Numbers from outside the data go on a 
 
 ### Then `data-profile.md`
 
-Keep what is there and add three short sections: **The subject** (what, where and when, plus every figure about it an app may want, such as a distance, a date or the weather, each with its source), **Caveats** (from stage 4), and **Findings** (the main insight Facts, as `F3: <claim>`). Don't repeat the analysis.
+Keep what is there and add three short sections: **The subject** (what, where and when, plus every figure about it an app may want, such as a distance, a date or the weather, each with its source), **Caveats** (from stage 4; one that explains a value, such as whose an extreme is or why rows are missing, names the query or script that shows it and what it returned), and **Findings** (the main insight Facts, as `F3: <claim>`). Don't repeat the analysis.
 
 ## Rules
 
