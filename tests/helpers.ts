@@ -1,10 +1,86 @@
+// What more than one test file needs: folders, a browser, and running the harness's tools, hooks and Python scripts.
+import assert from 'node:assert/strict';
+import { execFile, spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { after, before } from 'node:test';
+import type { Browser } from 'playwright';
 
+const made: string[] = [];
+process.on('exit', () => {
+  for (const dir of made) {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 3 });
+    } catch { /* Windows still holds a file: leave it to the temp folder's own clean-up */ }
+  }
+});
+
+/** A new folder, deleted when the test file ends. */
 export function tmpDir(prefix = 'harness-test-'): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  made.push(dir);
+  return dir;
 }
+
+/** One browser for a whole test file. Call at the top of the file, and the result inside a test. */
+export function useBrowser(): () => Browser {
+  let browser: Browser;
+  before(async () => { browser = await (await import('playwright')).chromium.launch(); }); // loaded here, because most files need no browser
+  after(() => browser.close());
+  return () => browser;
+}
+
+/** Runs tools/<name> as a command, in cwd. */
+export const runTool = (name: string, args: string[], { cwd, ...options }: { cwd?: string; env?: NodeJS.ProcessEnv; input?: string } = {}) =>
+  spawnSync(process.execPath, ['--import', import.meta.resolve('tsx'), path.resolve('tools', name), ...args], { cwd, ...options, encoding: 'utf8' });
+
+/** Runs a command without waiting for it, so that a test can run its cases side by side. */
+export const start = (command: string, args: string[], { input = '', ...options }: { input?: string; cwd?: string; env?: NodeJS.ProcessEnv } = {}) =>
+  new Promise<{ status: number | null; stdout: string; stderr: string }>((done) => {
+    const child = execFile(command, args, options, (_, stdout, stderr) => done({ status: child.exitCode, stdout, stderr }));
+    child.stdin!.on('error', () => {}).end(input); // a command that ignores its input may close it first
+  });
+
+/** Runs .claude/hooks/<name>.mjs for the repo at root. A string is sent as it is. */
+export const runHook = (name: string, root: string, input: object | string, env: NodeJS.ProcessEnv = {}) =>
+  spawnSync(process.execPath, [`.claude/hooks/${name}.mjs`], { input: typeof input === 'string' ? input : JSON.stringify(input), env: { ...process.env, CLAUDE_PROJECT_DIR: root, ...env }, encoding: 'utf8' });
+
+/** Why a PreToolUse hook refused the call, or null if it didn't. */
+export function denial({ status, stdout, stderr }: { status: number | null; stdout: string; stderr: string }): string | null {
+  assert.equal(status, 0, stderr);
+  if (!stdout) return null;
+  const { permissionDecision, permissionDecisionReason } = JSON.parse(stdout).hookSpecificOutput;
+  assert.equal(permissionDecision, 'deny');
+  return permissionDecisionReason;
+}
+
+/** Runs a Python script that must work, and returns what it printed. */
+export function python(...args: string[]): string {
+  const { status, stdout, stderr } = spawnSync('python3', ['-B', '-X', 'utf8', ...args], { encoding: 'utf8' });
+  assert.equal(status, 0, stderr);
+  return stdout;
+}
+
+/** For a test's `skip`: why tests on a real extract can't run here, or false. Call it once per file. */
+export const noHyper = () => (spawnSync('python3', ['-c', 'import tableauhyperapi']).status ? 'python3 has no tableauhyperapi' : false);
+
+const MARATHON = 'tests/fixtures/hyper-parity/splits.csv';
+let marathon = '';
+
+/** Packages a CSV as an extract at `to`. The marathon's is made once per test file, then copied. */
+export function makeTdsx(to = path.join(tmpDir('tdsx-'), 'data.tdsx'), csv = MARATHON): string {
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  if (csv !== MARATHON) python('tools/make_tdsx.py', csv, to);
+  else {
+    if (!marathon) python('tools/make_tdsx.py', csv, (marathon = path.join(tmpDir('tdsx-'), 'splits.tdsx')));
+    fs.copyFileSync(marathon, to);
+  }
+  return to;
+}
+
+/** Packages an unpacked app as a .twbx with Tableau's own script. */
+export const packTwbx = (app: string, twbx: string) => python('vendor/tableau-data-app/scripts/package_twbx.py', app, twbx);
 
 export interface AsstOpts {
   id: string;

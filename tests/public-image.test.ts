@@ -5,15 +5,13 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import * as path from 'node:path';
 import { PNG } from 'pngjs';
-import { parseStates, saveStates, viewUrl } from '../tools/public-image.ts';
+import { parseStates, saveStates, viewUrl, type State } from '../tools/public-image.ts';
 import { tmpDir } from './helpers.ts';
 
 const parse = (v: unknown) => parseStates(JSON.stringify(v));
 
 test('the view to open comes from the viz URL, not from its title', () => {
-  const want = 'https://public.tableau.com/views/Book6_519/USA2012OlympicMarathon1MileSplits';
-  assert.equal(viewUrl('https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits'), want);
-  assert.equal(viewUrl(`${want}?:embed=y`), want);
+  assert.equal(viewUrl('https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits'), 'https://public.tableau.com/views/Book6_519/USA2012OlympicMarathon1MileSplits');
   assert.throws(() => viewUrl('USA 2012 Olympic Marathon 1 Mile Splits'), /Invalid URL/);
 });
 
@@ -35,7 +33,7 @@ test('once the live view fails to load, the states after it are not tried', asyn
   fs.writeFileSync(path.join(out, 'full.png'), PNG.sync.write(new PNG({ width: 100, height: 100 })));
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify([{ file: 'tile-01.png', filters: null }]));
   let loads = 0;
-  // The first load works, but has no "Women" to click; the second is cut off.
+  // The first load works, but not its step: no mouse goes there, which fails at once, where text that isn't there takes 15 s. The second load is cut off.
   const server = createServer((req, res) => {
     if (!req.url!.startsWith('/views/')) return void res.writeHead(404).end();
     if (++loads === 1) res.writeHead(200, { 'Content-Type': 'text/html' }).end('<div class="tab-zone">Men</div>');
@@ -43,7 +41,7 @@ test('once the live view fails to load, the states after it are not tried', asyn
   });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   try {
-    const state = (name: string) => ({ name, steps: [{ click: 'Women' }] });
+    const state = (name: string): State => ({ name, steps: [{ hover: [Infinity, 0] }] });
     const failed = await saveStates(`http://127.0.0.1:${(server.address() as AddressInfo).port}/views/a/b`, out, ['a', 'b', 'c', 'd'].map(state));
     assert.equal(failed, 4, 'those not tried count as failed');
     assert.ok(loads === 2 || loads === 3, `a step that fails goes on to the next state, a load that fails stops: ${loads} loads`); // Chromium may retry a cut connection once

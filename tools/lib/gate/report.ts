@@ -3,11 +3,11 @@
 import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { parse } from 'yaml';
 import { parsePhasesLog } from '../../stats/phases.ts';
+import { readConfig } from '../config.ts';
 import { contentDir } from '../content-dir.ts';
 import { TIER_NAMES, type Issue, type Tier } from '../dry-run.ts';
+import { readText } from '../files.ts';
 import type { A11yIssue } from './a11y.ts';
 
 interface Attempt {
@@ -39,8 +39,6 @@ export interface A11yReport extends Attempt {
   not_checked: string[]; // what no check could measure
   reused: string | null; // the report of the same app that this pass rests on
 }
-
-const CONFIG = fileURLToPath(new URL('../../../harness/config.yaml', import.meta.url));
 
 /** A report that can't be read is left out, so it is never a pass and can't stop the Gates either. */
 function read<T>(runDir: string, gate: string, loop: string): (T & { file: string })[] {
@@ -91,15 +89,14 @@ export function writeReport(runDir: string, report: Report | A11yReport): string
 
 /** The loop being built: the last `START build NN` in phases.log. */
 export function buildLoop(runDir: string): string {
-  const file = path.join(runDir, 'phases.log');
-  const events = fs.existsSync(file) ? parsePhasesLog(fs.readFileSync(file, 'utf8')) : [];
+  const events = parsePhasesLog(readText(path.join(runDir, 'phases.log')) ?? '');
   const build = events.filter((e) => e.kind === 'START' && e.phase === 'build' && e.loop !== null).at(-1);
   return String(build?.loop ?? 0).padStart(2, '0');
 }
 
 /** In the last loop there is no later one to fix a data change in, so say where the last queries that passed are. */
 export function lastLoopAdvice(runDir: string, loop: string): string | null {
-  if (Number(loop) !== parse(fs.readFileSync(CONFIG, 'utf8')).max_loops) return null;
+  if (Number(loop) !== readConfig().max_loops) return null;
   for (let n = Number(loop) - 1; n >= 0; n--) {
     const saved = path.join(runDir, 'tmp', `loop-${String(n).padStart(2, '0')}`);
     const file = fs.existsSync(path.join(saved, 'app')) ? path.join(contentDir(saved), 'queries.json') : '';
@@ -110,6 +107,6 @@ export function lastLoopAdvice(runDir: string, loop: string): string | null {
 
 /** What to say after this many failed attempts in a loop, if it has used them all. Each Gate has its own count. */
 export function stopMessage(failures: number, loop: string): string | null {
-  const allowed: number = parse(fs.readFileSync(CONFIG, 'utf8')).gate_attempts;
+  const allowed = readConfig().gate_attempts;
   return failures < allowed ? null : `STOP: ${failures} failed attempts in loop ${loop}, and a loop gets ${allowed}. Don't publish this loop. Reply with what still fails.`;
 }

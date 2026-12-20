@@ -5,10 +5,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { parse } from 'yaml';
+import { runMain } from './lib/cli.ts';
+import { readConfig } from './lib/config.ts';
 import { percentile } from './lib/perf-metrics.ts';
-import { isMain } from './lib/is-main.mjs';
 
+/** Unlike lib/files.ts's, stops at a broken file: a loop must not look unmeasured. */
 const readJson = (file: string): any => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null);
 const NONE = 'not measured';
 
@@ -61,10 +62,10 @@ export function loopLog(runDir: string, config: { pass_threshold: number; target
   ].join('\n');
 }
 
-if (isMain(import.meta.url)) {
+runMain(import.meta.url, () => {
   const { values: a } = parseArgs({ options: { run: { type: 'string' } } });
   const runDir = path.join('runs', a.run ?? '');
   if (!a.run || !fs.existsSync(runDir)) throw new Error('--run needs the ID of an existing run');
-  fs.writeFileSync(path.join(runDir, 'loop-log.md'), loopLog(runDir, parse(fs.readFileSync('harness/config.yaml', 'utf8'))));
-  console.log(`wrote ${runDir.replaceAll('\\', '/')}/loop-log.md`);
-}
+  fs.writeFileSync(path.join(runDir, 'loop-log.md'), loopLog(runDir, readConfig()));
+  return `wrote ${runDir.replaceAll('\\', '/')}/loop-log.md`;
+});

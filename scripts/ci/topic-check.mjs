@@ -19,6 +19,7 @@
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { join, resolve, extname } from 'node:path';
 import { createHash } from 'node:crypto';
+import { parseArgs } from 'node:util';
 import { parseInbox, setRowCell, isPlaceholder, formatVerdict } from './lib/inbox-table.mjs';
 import { isMain } from '../../tools/lib/is-main.mjs';
 
@@ -120,7 +121,8 @@ export async function runTopicCheck({ root, full = false, classify = callClaude 
   const original = readFileSync(join(root, INBOX), 'utf8');
   const prompt = readFileSync(join(root, PROMPT), 'utf8');
   const promptHash = shortHash(prompt);
-  const prev = existsSync(join(root, STATE)) ? JSON.parse(readFileSync(join(root, STATE), 'utf8')) : { rows: {} };
+  const prevText = existsSync(join(root, STATE)) ? readFileSync(join(root, STATE), 'utf8') : '{}';
+  const prev = JSON.parse(prevText);
   const state = { version: 1, model: MODEL, prompt: promptHash, rows: {} };
 
   let text = original;
@@ -143,23 +145,22 @@ export async function runTopicCheck({ root, full = false, classify = callClaude 
       continue;
     }
 
-    if (dataPaths(c.Source).some((p) => !existsSync(join(root, p)))) {
+    const paths = dataPaths(c.Source);
+    if (paths.some((p) => !existsSync(join(root, p)))) {
       if (prev.rows?.[key]) state.rows[key] = prev.rows[key];
       unseen.push(key);
       continue;
     }
 
-    const samples = {};
-    for (const p of dataPaths(c.Source)) samples[p] = dataSample(root, p);
+    const samples = Object.fromEntries(paths.map((p) => [p, dataSample(root, p)]));
     const input = shortHash(JSON.stringify([c.Type, c.Source, c.Brief, c.Notes, samples, promptHash]));
     const last = full ? undefined : prev.rows?.[key];
 
-    if (last && last.input === input && last.cell === current && current !== '') {
+    if (last?.input === input && last.cell === current && current !== '') {
       state.rows[key] = last; // unchanged and untouched
       continue;
     }
-    if (current !== '' && last && last.cell !== current) reset.push(key); // hand edit
-    else if (current !== '' && !last) reset.push(key); // never written by this workflow
+    if (current !== '' && last?.cell !== current) reset.push(key); // a hand edit, or never written by this workflow
 
     text = setRowCell(text, parsed, row, 'Topic check', ''); // blank until a fresh verdict lands
     try {
@@ -173,26 +174,24 @@ export async function runTopicCheck({ root, full = false, classify = callClaude 
     }
   }
 
-  const prevSerialised = existsSync(join(root, STATE)) ? readFileSync(join(root, STATE), 'utf8') : '';
   const stateText = JSON.stringify(state, null, 2) + '\n';
-  const changed = text !== original || stateText !== prevSerialised;
+  const changed = text !== original || stateText !== prevText;
   return { text, state, stateText, changed, scanned, unseen, reset, errors };
 }
 
 if (isMain(import.meta.url)) {
-  const args = process.argv.slice(2);
-  const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-  const root = resolve(opt('--root') ?? '.');
+  const { values: opt } = parseArgs({ options: { root: { type: 'string', default: '.' }, full: { type: 'boolean' }, 'dry-run': { type: 'boolean' } } });
+  const root = resolve(opt.root);
   if (!process.env.ANTHROPIC_API_KEY && !process.env.GITHUB_ACTIONS) {
     console.log('skipped: ANTHROPIC_API_KEY is not set. Screen the new rows with inbox/topic-check.md instead.');
     process.exit(0);
   }
-  const r = await runTopicCheck({ root, full: args.includes('--full') });
+  const r = await runTopicCheck({ root, full: opt.full });
   for (const k of r.reset) console.log(`::warning::Row ${k}: Topic check was not written by this workflow; reset and rescanned.`);
   for (const k of r.unseen) console.log(`Row ${k}: its data file isn't here, so its Topic check was left as it is.`);
   for (const s of r.scanned) console.log(`scanned ${s}`);
   for (const e of r.errors) console.log(`::error::Row ${e}`);
-  if (!args.includes('--dry-run') && r.changed) {
+  if (!opt['dry-run'] && r.changed) {
     writeFileSync(join(root, INBOX), r.text);
     // Only persist state alongside a real table change or a state-only change (e.g. rows deleted).
     writeFileSync(join(root, STATE), r.stateText);

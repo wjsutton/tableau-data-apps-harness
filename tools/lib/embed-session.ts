@@ -2,6 +2,7 @@
 // Embedding API v3 page on http://localhost:8765/. Shared by tools/screenshot.ts and tools/perf.ts.
 import * as http from 'node:http';
 import type { Browser, Frame, Locator, Page } from 'playwright';
+import { fail } from './cli.ts';
 import { embedToken } from './embed-token.ts';
 import { parseViewUrl, readTableauEnv, TableauRest } from './tableau-rest.ts';
 import { dotEnvSettings } from '../with-env.mjs';
@@ -15,15 +16,10 @@ export type Step =
   | { hover: string; at?: At }
   | { key: string };
 
-export const RUN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 export const APP_PATH = '/hosted_external_content/'; // where Tableau serves packaged apps
 export const NAME_SHIM = 'globalThis.__name ??= (f) => f'; // tsx wraps named functions in __name(), which browsers don't have
 const EMBED_PORT = 8765; // fixed, so the connected app's allowlist can name it
 const SIGN_IN_URL = /\/(signin|login)|sso\.online\.tableau\.com/i;
-
-export function fail(msg: string): never {
-  throw Object.assign(new Error(msg), { userFacing: true });
-}
 
 export interface EmbedSession {
   browser: Browser;

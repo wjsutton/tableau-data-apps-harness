@@ -7,6 +7,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { parseLines, readJson } from '../lib/files.ts';
 
 export type AgentRole = 'coordinator' | 'scout' | 'researcher' | 'detective' | 'builder' | 'critic';
 
@@ -69,14 +70,7 @@ export function parseTranscriptText(text: string, file: string, defaultType: str
   let sessionId: string | null = null;
   const jobs: { start: number; ids: Set<string> }[] = [];
 
-  for (const line of text.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    let e: any;
-    try {
-      e = JSON.parse(line);
-    } catch {
-      continue;
-    }
+  for (const e of parseLines(text)) {
     if (!e || typeof e !== 'object') continue;
     if (!sessionId && typeof e.sessionId === 'string') sessionId = e.sessionId;
     const ts = parseTs(e.timestamp);
@@ -159,15 +153,6 @@ export function findSessionFiles(mainTranscript: string): SessionFiles {
   return { main: mainTranscript, subagents };
 }
 
-function readMeta(metaPath: string | null): { agentType?: string; toolUseId?: string } {
-  if (!metaPath) return {};
-  try {
-    return JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-  } catch {
-    return {};
-  }
-}
-
 export interface Collected {
   records: UsageRecord[];
   times: FileTimes[];
@@ -196,7 +181,7 @@ export function collectSessions(sessions: SessionFiles[], log: (m: string) => vo
       mainTimes.push(...mainParsed.times.timestamps);
     }
     for (const sub of s.subagents) {
-      const meta = readMeta(sub.meta);
+      const meta: { agentType?: string; toolUseId?: string } = (sub.meta && readJson(sub.meta)) ?? {};
       const type =
         meta.agentType ?? (meta.toolUseId ? mainParsed?.agentToolUses.get(meta.toolUseId) : undefined) ?? 'unknown-subagent';
       try {

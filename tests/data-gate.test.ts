@@ -1,6 +1,5 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { main } from '../tools/data-gate.ts';
@@ -14,7 +13,7 @@ import { checkSchema } from '../tools/lib/gate/schema.ts';
 import { checkStatic, MAX_LITERAL_ROWS } from '../tools/lib/gate/static.ts';
 import { appHash, queryHash, type AppQuery, type Ask } from '../tools/lib/queries.ts';
 import { TableauError } from '../tools/lib/tableau-rest.ts';
-import { tmpDir } from './helpers.ts';
+import { makeTdsx, noHyper, tmpDir } from './helpers.ts';
 
 const GOOD = 'tests/fixtures/data-gate/good';
 const lf = (file: string) => fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
@@ -53,7 +52,10 @@ function goodRun() {
 // Tier 1: no data needed.
 
 test('tier 1 passes the known-good app, its palette, ticks, column settings and comments included', () => {
-  assert.deepEqual(goodRun().static(), []);
+  const r = goodRun();
+  assert.deepEqual(r.static(), []);
+  fs.rmSync(path.join(r.runDir, 'data-profile.md'));
+  assert.deepEqual(r.static(), [], 'with no data-profile.md, the data source is taken as given');
 });
 
 test('tier 1: a missing or broken queries.json is an issue, not a crash', () => {
@@ -69,11 +71,13 @@ test('tier 1: a missing or broken queries.json is an issue, not a crash', () => 
 });
 
 test('tier 1: every part of queries.json has its own rule', () => {
+  const r = goodRun();
+  const good = lf(path.join(r.content, 'queries.json'));
   const only = (pattern: RegExp, change: (file: any) => void) => {
-    const r = goodRun();
+    r.write('queries.json', good);
     r.edit(change);
     const found = r.static();
-    assert.equal(found.length, 1, found.join('\n'));
+    assert.equal(found.length, 1, `${change}: ${found.join('\n')}`);
     assert.match(found[0], pattern);
   };
   only(/^queries\.json: data-profile\.md doesn't mention "other", so this may be another data source/, (f) => { f.datasource.name = 'other'; });
@@ -88,12 +92,6 @@ test('tier 1: every part of queries.json has its own rule', () => {
   only(/^splits: expect has an unknown key "uniqueKeys"/, (f) => { f.queries[1].expect = { uniqueKeys: ['name'] }; });
   only(/^splits: expect\.maxNullRate is 5\. Make it a number from 0 to 1\./, (f) => { f.queries[1].expect.maxNullRate = 5; });
   only(/^splits: disaggregate:true returns one row per record/, (f) => { f.queries[1].options = { disaggregate: true }; });
-});
-
-test('tier 1 without a data-profile.md takes the data source as given', () => {
-  const r = goodRun();
-  fs.rmSync(path.join(r.runDir, 'data-profile.md'));
-  assert.deepEqual(r.static(), []);
 });
 
 test("tier 1: dataLayer.js must be the harness's own copy", () => {
@@ -319,17 +317,10 @@ test("tier 4: a query that can't be reconciled says what to change", async () =>
 
 // The command, on the six runners of the parity fixture. Nothing here reaches Tableau.
 
-const noHyper = spawnSync('python3', ['-c', 'import tableauhyperapi']).status ? 'python3 has no tableauhyperapi' : false;
-let tdsx: string | undefined;
+const skip = noHyper();
 function gateRun() {
   const r = goodRun();
-  if (!tdsx) {
-    tdsx = path.join(tmpDir('data-gate-'), 'splits.tdsx');
-    const made = spawnSync('python3', ['-B', 'tools/make_tdsx.py', 'tests/fixtures/hyper-parity/splits.csv', tdsx], { encoding: 'utf8' });
-    assert.equal(made.status, 0, made.stderr);
-  }
-  fs.mkdirSync(path.join(r.runDir, 'data'));
-  fs.copyFileSync(tdsx, path.join(r.runDir, 'data', 'splits.tdsx'));
+  makeTdsx(path.join(r.runDir, 'data', 'splits.tdsx'));
   const said: string[] = [];
   const asked: unknown[][] = [];
   let answer = async (): Promise<{ data: Record<string, unknown>[] }> => ({ data: [{ pace: 1 }] });
@@ -344,7 +335,7 @@ function gateRun() {
 }
 const PACE = { name: 'pace', fields: [{ fieldCaption: 'pace', calculation: 'SUM([split_time_seconds])/26.2' }] };
 
-test('the known-good app passes every tier, and the report and log say so', { skip: noHyper }, async () => {
+test('the known-good app passes every tier, and the report and log say so', { skip }, async () => {
   const r = gateRun();
   assert.equal(await r.go(), 0, r.said.join('\n'));
   assert.deepEqual(r.said, ['PASS tier=4: 3 queries, 0 sent to Tableau']);
@@ -361,7 +352,7 @@ test('the known-good app passes every tier, and the report and log say so', { sk
 
 const BAD: { name: string; tier: number; file: string; patch: [string, string][]; issue: string }[] = JSON.parse(fs.readFileSync('tests/fixtures/data-gate/bad.json', 'utf8'));
 for (const bad of BAD)
-  test(`known-bad app, caught at tier ${bad.tier}: ${bad.name}`, { skip: noHyper }, async () => {
+  test(`known-bad app, caught at tier ${bad.tier}: ${bad.name}`, { skip }, async () => {
     const r = gateRun();
     r.patch(bad.file, bad.patch);
     assert.equal(await r.go(), 3, r.said.join('\n'));
@@ -371,7 +362,7 @@ for (const bad of BAD)
     assert.match(r.said[0], new RegExp(`^FAIL tier=${bad.tier} \\(.*\\): 1 issue\n- `));
   });
 
-test('queries.js follows queries.json before the app is hashed', { skip: noHyper }, async () => {
+test('queries.js follows queries.json before the app is hashed', { skip }, async () => {
   const r = gateRun();
   r.edit((file) => { file.queries[0].name = 'renamed'; });
   assert.equal(await r.go('--tier', '1'), 0);
@@ -380,7 +371,7 @@ test('queries.js follows queries.json before the app is hashed', { skip: noHyper
   assert.match(r.said[0], /^PASS tier=1: 3 queries, 0 sent to Tableau\. Run it without --tier before you publish$/);
 });
 
-test('trying fewer tiers while writing the queries uses up no attempts', { skip: noHyper }, async () => {
+test('trying fewer tiers while writing the queries uses up no attempts', { skip }, async () => {
   const r = gateRun();
   r.edit((f) => { f.queries[0].fields[0].fieldCaption = 'nmae'; });
   for (const tier of ['3', '3', '3', '3', '4']) {
@@ -390,7 +381,7 @@ test('trying fewer tiers while writing the queries uses up no attempts', { skip:
   assert.deepEqual(readReports(r.runDir, '02').map((x) => [x.trigger, x.attempt]), [...Array(4).fill(['check', 0]), ['run', 1]]);
 });
 
-test('a loop gets gate_attempts failures, then is told to stop; saves and other loops do not count', { skip: noHyper }, async () => {
+test('a loop gets gate_attempts failures, then is told to stop; saves and other loops do not count', { skip }, async () => {
   const r = gateRun();
   fs.writeFileSync(path.join(r.runDir, 'phases.log'), '2026-12-19T10:00:00Z START build 01\n2026-12-19T11:00:00Z END build 01\n2026-12-19T12:00:00Z START build 02\n');
   r.write('queries.json', '{');
@@ -406,7 +397,7 @@ test('a loop gets gate_attempts failures, then is told to stop; saves and other 
   assert.match(lf(r.gates('log.md')).split('\n')[1], / data loop 02 save: FAILED tier 1 \(static\), 1 issue: queries\.json \(data-02-1\.json\)$/);
 });
 
-test('in the last loop, a failure says where the last queries that passed are', { skip: noHyper }, async () => {
+test('in the last loop, a failure says where the last queries that passed are', { skip }, async () => {
   const r = gateRun();
   fs.cpSync(path.join(r.runDir, 'app'), path.join(r.runDir, 'tmp', 'loop-01', 'app'), { recursive: true });
   r.write('queries.json', '{');
@@ -418,7 +409,7 @@ test('in the last loop, a failure says where the last queries that passed are', 
   assert.doesNotMatch(r.said.join('\n'), /last loop/);
 });
 
-test('--trigger save stops at tier 2, without the script tags, and starts Hyper only for a new extract', { skip: noHyper }, async () => {
+test('--trigger save stops at tier 2, without the script tags, and starts Hyper only for a new extract', { skip }, async () => {
   const r = gateRun();
   r.write('index.html', '<!doctype html><p>half written</p>');
   r.edit((file) => { file.queries[2].filters[0].values = ['male']; }); // tier 3 would catch this
@@ -432,7 +423,7 @@ test('--trigger save stops at tier 2, without the script tags, and starts Hyper 
   assert.deepEqual(r.read('metadata.json'), kept);
 });
 
-test("a query Hyper can't translate is asked of Tableau once, counted, and kept until it changes", { skip: noHyper }, async () => {
+test("a query Hyper can't translate is asked of Tableau once, counted, and kept until it changes", { skip }, async () => {
   const r = gateRun();
   r.edit((file) => { file.queries.push(PACE); });
   assert.equal(await r.go('--loop', '02'), 0, r.said.join('\n'));
@@ -450,7 +441,7 @@ test("a query Hyper can't translate is asked of Tableau once, counted, and kept 
   assert.equal(Object.keys(r.read('cache.json').answers).length, 7, 'a full pass keeps only the answers in use: 4 queries and 3 grand totals');
 });
 
-test('an unchanged query is answered from the cache, not Hyper', { skip: noHyper }, async () => {
+test('an unchanged query is answered from the cache, not Hyper', { skip }, async () => {
   const r = gateRun();
   assert.equal(await r.go('--tier', '3'), 0);
   const kept = r.read('cache.json');
@@ -462,7 +453,7 @@ test('an unchanged query is answered from the cache, not Hyper', { skip: noHyper
   assert.equal(await r.go('--tier', '3'), 0);
 });
 
-test('a query Tableau refuses is an issue; no answer for any other reason is an error, not an attempt', { skip: noHyper }, async () => {
+test('a query Tableau refuses is an issue; no answer for any other reason is an error, not an attempt', { skip }, async () => {
   const r = gateRun();
   r.edit((file) => { file.queries.push(PACE); });
   r.answers(async () => { throw new TableauError('HTTP 400: bad calculation near the-session-token', 400); });

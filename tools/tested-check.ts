@@ -4,12 +4,12 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
+import { runMain } from './lib/cli.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { lastPublish, liveTests } from './lib/live-tests.ts';
 import { appHash } from './lib/queries.ts';
+import { RUN_ID_RE } from './lib/run-folder.ts';
 import { twbxHash } from './lib/twbx-hash.ts';
-import { RUN_ID_RE } from './stats/save-stats.ts';
-import { isMain } from './lib/is-main.mjs';
 
 /** Why not, or null if it is. */
 export function untestedWork(runDir: string, loop: string): string | null {
@@ -29,7 +29,7 @@ export function untestedWork(runDir: string, loop: string): string | null {
   return null;
 }
 
-if (isMain(import.meta.url)) {
+runMain(import.meta.url, () => {
   const { values: a } = parseArgs({ options: { run: { type: 'string' }, loop: { type: 'string' } } });
   let no: string | null;
   try {
@@ -38,5 +38,5 @@ if (isMain(import.meta.url)) {
     no = (err as Error).message;
   }
   console.log(no ? `Not ready: ${no}.` : `loop ${a.loop}: the app that was published is the app that was tested`);
-  process.exitCode = no ? 1 : 0;
-}
+  return no ? 1 : 0;
+});

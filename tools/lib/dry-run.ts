@@ -41,7 +41,7 @@ function checkRows(rows: Row[], { fields, expect = {}, options = {} }: AppQuery)
   const keys = [expect.uniqueKey ?? [], expect.rowsEqualDistinct ? [expect.rowsEqualDistinct] : []].filter((k) => k.length);
   const missing = [...new Set(keys.flat())].filter((c) => !columns.includes(c));
   const found: Found[] = [];
-  if (missing.length) found.push({ problem: `the result lacks ${list(missing)}, which expect names; it has ${columns.join(', ')}`, fix: 'Use a column name from the result' });
+  if (missing.length) found.push({ problem: `the result lacks ${quoted(missing)}, which expect names; it has ${columns.join(', ')}`, fix: 'Use a column name from the result' });
 
   // Repeated keys, too many rows and a full rowLimit usually share a cause, so they make one issue.
   const { minRows = 0, maxRows = Infinity } = expect;
@@ -81,10 +81,10 @@ function repeats(rows: Row[], key: string[]): string | undefined {
   const noun = key.length === 1 ? key[0] : 'combination';
   const times = rows.length / distinct;
   const extra = rows.length - distinct;
-  return `${distinct} distinct ${list(key, ' + ')} ${key.length === 1 ? 'values' : 'combinations'}, so ${times >= 1.1 ? `each ${noun} repeats about ${times.toFixed(1)}x` : `${extra} of the rows ${extra === 1 ? 'repeats' : 'repeat'} an earlier ${noun}`}`;
+  return `${distinct} distinct ${quoted(key, ' + ')} ${key.length === 1 ? 'values' : 'combinations'}, so ${times >= 1.1 ? `each ${noun} repeats about ${times.toFixed(1)}x` : `${extra} of the rows ${extra === 1 ? 'repeats' : 'repeat'} an earlier ${noun}`}`;
 }
 
-const list = (names: string[], join = ', ') => names.map((n) => `"${n}"`).join(join);
+export const quoted = (names: string[], join = ', ') => names.map((n) => `"${n}"`).join(join);
 
 /** What the builder reads when a tier of the Data Gate fails (PRD D9). */
 export function formatIssues(issues: Issue[], tier: Tier): string {

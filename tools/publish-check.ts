@@ -6,11 +6,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
+import { runMain } from './lib/cli.ts';
 import { readA11yReports, readReports } from './lib/gate/report.ts';
 import { tooLate } from './lib/live-tests.ts';
+import { RUN_ID_RE } from './lib/run-folder.ts';
 import { twbxHash } from './lib/twbx-hash.ts';
-import { RUN_ID_RE } from './stats/save-stats.ts';
-import { isMain } from './lib/is-main.mjs';
 
 /** Why not, or null if it may. Any loop's pass counts: republishing an earlier loop sends the same files again. */
 export function refusal(runDir: string, twbx: string): string | null {
@@ -36,12 +36,10 @@ export function refusal(runDir: string, twbx: string): string | null {
   return loop ? tooLate(runDir, loop, () => hash) : null;
 }
 
-if (isMain(import.meta.url)) {
+runMain(import.meta.url, () => {
   const { values: a } = parseArgs({ options: { run: { type: 'string' }, twbx: { type: 'string' }, hash: { type: 'boolean' } } });
-  if (a.hash) console.log(twbxHash(fs.readFileSync(a.twbx ?? '')));
-  else {
-    const no = !a.run || !RUN_ID_RE.test(a.run) || !a.twbx ? 'usage: publish-check.ts --run <run-id> --twbx <file>' : refusal(path.join('runs', a.run), a.twbx);
-    console.log(no ? `Don't publish: ${no}.` : 'OK to publish: both Gates passed this app');
-    process.exitCode = no ? 1 : 0;
-  }
-}
+  if (a.hash) return twbxHash(fs.readFileSync(a.twbx ?? ''));
+  const no = !a.run || !RUN_ID_RE.test(a.run) || !a.twbx ? 'usage: publish-check.ts --run <run-id> --twbx <file>' : refusal(path.join('runs', a.run), a.twbx);
+  console.log(no ? `Don't publish: ${no}.` : 'OK to publish: both Gates passed this app');
+  return no ? 1 : 0;
+});

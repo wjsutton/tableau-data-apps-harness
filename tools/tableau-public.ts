@@ -7,17 +7,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { runMain } from './lib/cli.ts';
+import { writeJson } from './lib/files.ts';
 import { zipEntries } from './lib/zip.ts';
-import { parseVizUrl, saveImage, viewUrl } from './public-image.ts';
-import { isMain } from './lib/is-main.mjs';
+import { get, parseVizUrl, saveImage, viewUrl } from './public-image.ts';
 
 const HOST = 'https://public.tableau.com';
-
-async function get(url: string): Promise<Response> {
-  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-  if (!res.ok) throw new Error(`${res.status} from ${url}`);
-  return res;
-}
 
 /** The .twb XML from a downloaded workbook. The download is a zip even though its name ends in .twb; older ones can be plain XML. */
 export function twbFrom(file: Buffer): string {
@@ -81,14 +76,14 @@ async function details(workbook: string, view: string) {
   };
 }
 
-if (isMain(import.meta.url)) {
+runMain(import.meta.url, async () => {
   const { values: a } = parseArgs({
     options: { search: { type: 'string' }, count: { type: 'string', default: '20' }, viz: { type: 'string' }, out: { type: 'string' }, images: { type: 'string' } },
   });
   if (!a.out || !a.search === !a.viz) throw new Error('needs --out, and either --search or --viz');
   const save = (file: string, data: unknown) => {
     fs.mkdirSync(a.out!, { recursive: true });
-    fs.writeFileSync(path.join(a.out!, file), JSON.stringify(data, null, 2) + '\n');
+    writeJson(path.join(a.out!, file), data);
   };
   if (a.search) {
     const results = await search(a.search, Number(a.count));
@@ -101,4 +96,4 @@ if (isMain(import.meta.url)) {
     console.log(`"${viz.title}" by ${viz.author} in ${a.out}/viz.json${viz.style ? '' : ` (${viz.style_note})`}`);
     await saveImage(viewUrl(a.viz!), a.images ?? a.out);
   }
-}
+});

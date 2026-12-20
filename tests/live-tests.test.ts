@@ -1,17 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { pathToFileURL } from 'node:url';
 import { liveTests, testAttempts, testsUsed, tooLate } from '../tools/lib/live-tests.ts';
 import { recordVds } from '../tools/lib/vds-log.ts';
 import { main as run } from '../tools/run.ts';
 import { untestedWork } from '../tools/tested-check.ts';
-import { tmpDir } from './helpers.ts';
-
-const tsx = pathToFileURL(path.resolve('node_modules/tsx/dist/loader.mjs')).href;
-const tool = (name: string, cwd: string, ...args: string[]) => spawnSync(process.execPath, ['--import', tsx, path.resolve(`tools/${name}`), ...args], { cwd, encoding: 'utf8' });
+import { packTwbx, runHook, runTool, tmpDir } from './helpers.ts';
 
 /** A run in loop 02, with Tableau's own script to package its app. */
 function build() {
@@ -28,18 +23,18 @@ function build() {
   const save = (loop = '02') => {
     run(['save-loop', loop], repo, {});
     const twbx = path.join(runDir, 'tmp', `loop-${loop}`, 'my-app.twbx');
-    const r = spawnSync('python3', ['-B', '-X', 'utf8', 'vendor/tableau-data-app/scripts/package_twbx.py', app, twbx], { encoding: 'utf8' });
-    assert.equal(r.status, 0, r.stderr);
+    packTwbx(app, twbx);
     return twbx;
   };
   /** The publish itself is only the hook that runs after it. */
   const publish = (file: string) => {
-    const r = spawnSync(process.execPath, ['.claude/hooks/log-publish.mjs'], { input: JSON.stringify({ session_id: 'build-session', tool_input: { name: 'Data App', workbookFilePath: file } }), env: { ...process.env, CLAUDE_PROJECT_DIR: repo }, encoding: 'utf8' });
+    const r = runHook('log-publish', repo, { session_id: 'build-session', tool_input: { name: 'Data App', workbookFilePath: file } });
     assert.equal(r.status, 0, r.stderr);
     return JSON.parse(fs.readFileSync(path.join(runDir, 'publishes.jsonl'), 'utf8').trimEnd().split('\n').at(-1)!).app_hash as string;
   };
   const tested = (app_hash: string | null, finished = true, loop = '02') => recordVds(runDir, { tool: 'screenshot', loop, queries: 3, finished, app_hash });
-  return { repo, runDir, write, save, publish, tested, why: (loop = '02') => untestedWork(runDir, loop) };
+  const check = (loop: string) => runTool('tested-check.ts', ['--run', 'r1', '--loop', loop], { cwd: repo });
+  return { repo, runDir, write, save, publish, tested, check, why: (loop = '02') => untestedWork(runDir, loop) };
 }
 
 test('a loop gets test_attempts finished tests; the rest count for nothing', () => {
@@ -65,7 +60,7 @@ test('screenshot.ts refuses one test too many before it opens anything', () => {
   const r = build();
   for (let i = 0; i < testAttempts(); i++) r.tested('a');
   const log = fs.readFileSync(path.join(r.runDir, 'vds-queries.jsonl'), 'utf8');
-  const over = tool('screenshot.ts', r.repo, '--run', 'r1', '--loop', '02', '--view-url', 'https://x.test/views/a/b');
+  const over = runTool('screenshot.ts', ['--run', 'r1', '--loop', '02', '--view-url', 'https://x.test/views/a/b'], { cwd: r.repo });
   assert.equal(over.status, 1);
   assert.match(over.stderr, /loop 02 has used its \d+ live tests, so this one wasn't started/);
   assert.equal(fs.readFileSync(path.join(r.runDir, 'vds-queries.jsonl'), 'utf8'), log);
@@ -80,13 +75,12 @@ test('READY FOR CRITIC stands only if the app that was published is the one the 
   assert.match(first, /^[0-9a-f]{64}$/);
   assert.match(r.why()!, /never tested/);
   for (let i = 1; i < testAttempts(); i++) r.tested(first);
-  assert.equal(r.why(), null);
-  const ok = tool('tested-check.ts', r.repo, '--run', 'r1', '--loop', '02');
+  const ok = r.check('02');
   assert.deepEqual([ok.status, ok.stdout.trim()], [0, 'loop 02: the app that was published is the app that was tested']);
 
   r.write('<p>second</p>');
   const second = r.publish(r.save());
-  const no = tool('tested-check.ts', r.repo, '--run', 'r1', '--loop', '02');
+  const no = r.check('02');
   assert.equal(no.status, 1);
   assert.match(no.stdout, /^Not ready: it was published at .*looked at another app/);
   r.tested(second, false);
@@ -104,7 +98,7 @@ test('READY FOR CRITIC stands only if the app that was published is the one the 
   assert.match(r.why()!, /app\/ in tmp\/loop-02\/ isn't the app/);
   r.publish(path.join(r.runDir, 'tmp', 'loop-03', 'my-app.twbx'));
   assert.match(r.why()!, /the last publish was loop 03/);
-  assert.equal(tool('tested-check.ts', r.repo, '--run', 'r1', '--loop', '2').status, 1);
+  assert.equal(r.check('2').status, 1);
 });
 
 test('the Builder and the coordinator use the same replies, and only the Builder runs a loop\'s live tests', () => {

@@ -72,12 +72,7 @@ export class TableauRest {
     this.log(`${method} ${this.url(p)}`);
     const res = await fetch(this.url(p), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     if (!res.ok) {
-      let detail = '';
-      try {
-        detail = (await res.text()).slice(0, 500);
-      } catch {
-        /* ignore */
-      }
+      const detail = (await res.text().catch(() => '')).slice(0, 500);
       throw new TableauError(`${method} ${p} -> HTTP ${res.status} ${res.statusText}${detail ? `: ${detail}` : ''}`, res.status);
     }
     return res;

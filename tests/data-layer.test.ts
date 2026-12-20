@@ -1,17 +1,15 @@
 // tools/app/dataLayer.js, the guard that ships in every app, run in a browser on a stand-in for Tableau; and the tool that installs it.
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { chromium, type Browser, type Page } from 'playwright';
+import type { Page } from 'playwright';
 import { dataLayerState, install, syncQueries } from '../tools/data-layer.ts';
 import { dryRun } from '../tools/lib/dry-run.ts';
 import type { AppQuery } from '../tools/lib/queries.ts';
-import { tmpDir } from './helpers.ts';
+import { tmpDir, useBrowser } from './helpers.ts';
 
-let browser: Browser;
-before(async () => { browser = await chromium.launch(); });
-after(() => browser.close());
+const browser = useBrowser();
 
 type Row = Record<string, unknown>;
 const NAME = { fieldCaption: 'name' };
@@ -30,7 +28,7 @@ interface Fake {
 
 /** A page with the data layer loaded, as an app's index.html loads it. `sent` and `calls` are what it asked Tableau. */
 async function open(t: { after: (f: () => Promise<void>) => void }, queries: AppQuery[], { rows = ROWS, sources = ['marathon data'], dimensions, noWorkbook, refuses }: Fake = {}) {
-  const page = await browser.newPage();
+  const page = await browser().newPage();
   t.after(() => page.close());
   await page.setContent('<!doctype html><html data-app-state="loading"><body><h1>My app</h1></body></html>');
   await page.addScriptTag({ content: `
@@ -104,15 +102,6 @@ test('D4: refuses disaggregate without a reason, before asking Tableau', async (
   const app = await open(t, [query({ options: { disaggregate: true } })]);
   await fails(app, /disaggregate.*allowDisaggregate/);
   assert.deepEqual(await app.sent(), []);
-  const allowed = await open(t, [query({ options: { disaggregate: true }, expect: { allowDisaggregate: 'one dot per record' } })]);
-  assert.deepEqual(await allowed.get(), ROWS);
-});
-
-test("the marathon's loop 3: disaggregate that repeats names fails when the app runs", async (t) => {
-  const rows = ['Meb', 'Meb', 'Meb', 'Ryan', 'Ryan', 'Ryan'].map((name) => ({ name }));
-  const app = await open(t, [query({ options: { disaggregate: true }, expect: { allowDisaggregate: 'faster', uniqueKey: ['name'] } })], { rows });
-  await fails(app, /6 rows.*only 2 different "name"/);
-  assert.doesNotMatch(await app.page.getByRole('alert').innerText(), /Meb|Ryan/, 'no data in the message');
 });
 
 test('D5: refuses an amount with no function, unless it is declared a dimension or the rows are meant to be raw', async (t) => {
@@ -134,7 +123,8 @@ test('D5: does not ask for metadata when no field needs checking', async (t) => 
 
 test('D6: fails on the same results as the dry run', async (t) => {
   const cases: [string, AppQuery, Row[], RegExp | null][] = [
-    ['a repeated key', query({ expect: { uniqueKey: ['name'] } }), [...ROWS, ROWS[0]], /3 rows.*only 2 different "name"/],
+    // The marathon's loop 3: one row per record, so the names repeat.
+    ['a repeated key', query({ options: { disaggregate: true }, expect: { allowDisaggregate: 'faster', uniqueKey: ['name'] } }), [...ROWS, ...ROWS, ...ROWS], /6 rows.*only 2 different "name"/],
     ['a key of two columns', query({ expect: { uniqueKey: ['name', 'mile'] } }), [{ name: 'Meb', mile: 1 }, { name: 'Meb', mile: 2 }], null],
     ['a key that is not in the result', query({ expect: { uniqueKey: ['nmae'] } }), ROWS, /no column "nmae"/],
     ['too few rows', query({ expect: { minRows: 3 } }), ROWS, /2 rows.*at least 3/],
@@ -145,13 +135,15 @@ test('D6: fails on the same results as the dry run', async (t) => {
     ['a full rowLimit', query({ options: { rowLimit: 2 } }), ROWS, /rowLimit/],
     ['a top 2', query({ fields: [{ ...NAME, sortPriority: 1 }], options: { rowLimit: 2 }, expect: { maxRows: 2 } }), ROWS, null],
   ];
-  for (const [what, q, rows, reason] of cases) {
+  await Promise.all(cases.map(async ([what, q, rows, reason]) => {
     const app = await open(t, [q], { rows });
-    if (reason) await fails(app, reason);
-    else assert.deepEqual(await app.get(), rows, what);
+    if (reason) {
+      await fails(app, reason);
+      assert.doesNotMatch(await app.page.getByRole('alert').innerText(), /Meb|Ryan/, 'no data in the message');
+    } else assert.deepEqual(await app.get(), rows, what);
     const issues = await dryRun([q], async () => ({ data: rows }));
     assert.equal(issues.length > 0, reason !== null, `the dry run disagrees on ${what}`);
-  }
+  }));
 });
 
 test('D7: the same query is sent once, and no caller can spoil the rows for the next', async (t) => {

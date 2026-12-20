@@ -1,15 +1,13 @@
-import { after, before, test } from 'node:test';
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium, type Browser } from 'playwright';
 import { NAME_SHIM } from '../tools/lib/embed-session.ts';
 import { chartTooltip, dropdowns, untested } from '../tools/lib/untested.ts';
+import { useBrowser } from './helpers.ts';
 
-let browser: Browser;
-before(async () => { browser = await chromium.launch(); });
-after(() => browser.close());
+const browser = useBrowser();
 
 async function open(html: string) {
-  const page = await browser.newPage({ viewport: { width: 1000, height: 600 } });
+  const page = await browser().newPage({ viewport: { width: 1000, height: 600 } });
   await page.addInitScript(NAME_SHIM);
   await page.route('http://app.test/', (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><body>${html}` }));
   await page.goto('http://app.test/');
@@ -54,10 +52,16 @@ test('finds the first chart that shows text on hover', async () => {
   const plain = '<svg aria-label="No tooltips" width="300" height="100"><rect width="300" height="90"/></svg><div style="height:2000px"></div>';
   const tip = '<p id="tip" style="opacity:0">-</p>';
   const show = "tip.style.opacity = 1; tip.textContent = '4:51'";
-  const found = async (html: string) => { const page = await open(icon + plain + html + tip); return chartTooltip(page, page.mainFrame()); };
-  assert.equal(await found(''), null);
-  assert.equal(await found(`<svg aria-label="Fade" width="300" height="100"><rect width="9" height="90" x="280" onmouseenter="${show}"/></svg>`), 'Fade');
-  assert.equal(await found(`<canvas aria-label="Heatmap" width="300" height="100" onmousemove="${show}"></canvas>`), 'Heatmap');
-  assert.equal(await found(`<div aria-label="Bars">${'<div data-bar-value="4" style="width:90px;height:20px;background:#333"></div>'.repeat(3)}</div><script>document.querySelectorAll('[data-bar-value]')[2].onmouseover = () => { ${show} }</script>`), 'Bars');
-  assert.equal(await found('<svg aria-label="Colour only" width="300" height="100"><rect width="300" height="90" onmouseenter="this.style.fill = \'red\'"/></svg>'), null);
+  const bars = '<div data-bar-value="4" style="width:90px;height:20px;background:#333"></div>'.repeat(3);
+  const pages: [html: string, chart: string | null][] = [
+    ['', null],
+    [`<svg aria-label="Fade" width="300" height="100"><rect width="9" height="90" x="280" onmouseenter="${show}"/></svg>`, 'Fade'],
+    [`<canvas aria-label="Heatmap" width="300" height="100" onmousemove="${show}"></canvas>`, 'Heatmap'],
+    [`<div aria-label="Bars">${bars}</div><script>document.querySelectorAll('[data-bar-value]')[2].onmouseover = () => { ${show} }</script>`, 'Bars'],
+    ['<svg aria-label="Colour only" width="300" height="100"><rect width="300" height="90" onmouseenter="this.style.fill = \'red\'"/></svg>', null],
+  ];
+  await Promise.all(pages.map(async ([html, chart]) => {
+    const page = await open(icon + plain + html + tip);
+    assert.equal(await chartTooltip(page, page.mainFrame()), chart, html);
+  }));
 });

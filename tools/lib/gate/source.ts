@@ -4,6 +4,7 @@
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { readJson } from '../files.ts';
 import { CannotTranslate, findExtract, HyperEngine } from '../hyper-query.ts';
 import { queryHash, type Ask } from '../queries.ts';
 import { readTableauEnv, TableauError, TableauRest } from '../tableau-rest.ts';
@@ -105,12 +106,9 @@ export class GateSource {
     return kept?.extract === this.key && kept.luid === this.luid ? kept.answers : {};
   }
 
+  /** null: not written yet, or cut short when a run was killed, so ask again. */
   private read(name: string): any {
-    try {
-      return JSON.parse(fs.readFileSync(path.join(this.runDir, 'gates', name), 'utf8'));
-    } catch {
-      return null; // not written yet, or cut short when a run was killed: ask again
-    }
+    return readJson(path.join(this.runDir, 'gates', name));
   }
 
   private write(name: string, value: unknown): void {

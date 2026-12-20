@@ -1,11 +1,11 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync, type ChildProcess } from 'node:child_process';
+import type { ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { CannotTranslate, findExtract, HyperEngine, toSql } from '../tools/lib/hyper-query.ts';
-import { tmpDir } from './helpers.ts';
+import { makeTdsx, noHyper, tmpDir } from './helpers.ts';
 
 const TABLE = { table: '"Extract"."Extract"', columns: [{ name: 'runner', type: 'TEXT' }, { name: 'secs', type: 'BIG_INT' }, { name: 'ran_on', type: 'DATE' }, { name: 'started', type: 'TIMESTAMP' }] };
 const sql = (query: object, options?: object) => toSql(query, options, TABLE);
@@ -43,13 +43,11 @@ test('what Tableau refuses is an error here too, not "can\'t check locally"', ()
 });
 
 // Everything below needs the Hyper API (pip install tableauhyperapi).
-const noHyper = spawnSync('python3', ['-c', 'import tableauhyperapi']).status ? 'python3 has no tableauhyperapi' : false;
+const skip = noHyper();
 const opened: HyperEngine[] = [];
-async function engineOn(csv: string): Promise<HyperEngine> {
-  const tdsx = path.join(tmpDir('hyper-'), 'data.tdsx');
-  const made = spawnSync('python3', ['-B', 'tools/make_tdsx.py', csv, tdsx], { encoding: 'utf8' });
-  assert.equal(made.status, 0, made.stderr);
-  opened.push(await HyperEngine.open(tdsx));
+/** An engine on a CSV, or on the marathon's. */
+async function engineOn(csv?: string): Promise<HyperEngine> {
+  opened.push(await HyperEngine.open(makeTdsx(undefined, csv)));
   return opened.at(-1)!;
 }
 after(() => Promise.all(opened.map((e) => e.close())));
@@ -59,15 +57,15 @@ const lines = (data: object[]) => data.map((r) => JSON.stringify(Object.entries(
 
 const { cases } = JSON.parse(fs.readFileSync('tests/fixtures/hyper-parity/answers.json', 'utf8'));
 let marathon: HyperEngine;
-before(async () => { if (!noHyper) marathon = await engineOn('tests/fixtures/hyper-parity/splits.csv'); });
+before(async () => { if (!skip) marathon = await engineOn(); });
 for (const c of cases)
-  test(`Hyper gives Tableau's recorded answer: ${c.name}`, { skip: noHyper }, async () => {
+  test(`Hyper gives Tableau's recorded answer: ${c.name}`, { skip }, async () => {
     const [ours, theirs] = [lines((await marathon.query(c.query, c.options)).data), lines(c.data)];
     const sorted = c.query.fields.some((x: any) => x.sortPriority !== undefined);
     assert.deepEqual(sorted ? ours : ours.sort(), sorted ? theirs : theirs.sort()); // Tableau's order means nothing without a sort
   });
 
-test('dates, nulls, quotes and other alphabets', { skip: noHyper }, async () => {
+test('dates, nulls, quotes and other alphabets', { skip }, async () => {
   const csv = path.join(tmpDir('hyper-'), 'in.csv');
   fs.writeFileSync(csv, 'runner,secs,ran_on\nO\'Brien,10,2012-01-14\n"日本 ""J""",20,2012-02-01\n,30,\n');
   const engine = await engineOn(csv);
@@ -83,13 +81,13 @@ test('dates, nulls, quotes and other alphabets', { skip: noHyper }, async () => 
   assert.deepEqual((await engine.query({ fields: [f('ran_on', 'MIN')] })).data, [{ 'MIN(ran_on)': '2012-01-14' }]);
 });
 
-test('a query Hyper refuses is one line, and the engine carries on', { skip: noHyper }, async () => {
+test('a query Hyper refuses is one line, and the engine carries on', { skip }, async () => {
   await assert.rejects(marathon.query({ fields: [f('name', 'SUM')] }), (e: Error) => !e.message.includes('\n') && !!e.message);
   assert.equal((await marathon.query({ fields: [f('name', 'COUNTD')] })).data[0]['COUNTD(name)'], 6);
 });
 
-test('if Hyper dies part-way, a later query says why and close() returns', { skip: noHyper, timeout: 30_000 }, async () => {
-  const engine = await engineOn('tests/fixtures/hyper-parity/splits.csv');
+test('if Hyper dies part-way, a later query says why and close() returns', { skip, timeout: 30_000 }, async () => {
+  const engine = await engineOn();
   const { child } = engine as unknown as { child: ChildProcess };
   child.kill('SIGKILL');
   await once(child, 'close');
@@ -97,7 +95,7 @@ test('if Hyper dies part-way, a later query says why and close() returns', { ski
   await engine.close();
 });
 
-test('a missing or wrong extract says so', { skip: noHyper }, async () => {
+test('a missing or wrong extract says so', { skip }, async () => {
   const runDir = tmpDir();
   assert.throws(() => findExtract(runDir), /expected one \.tdsx .*found 0.*--engine vds/);
   fs.mkdirSync(path.join(runDir, 'data'));

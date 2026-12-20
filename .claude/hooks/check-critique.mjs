@@ -6,9 +6,9 @@ import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readInput, root } from './gate-run.mjs';
 
-const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const { cwd, tool_input } = JSON.parse(readFileSync(0, 'utf8'));
+const { cwd, tool_input } = readInput();
 const file = resolve(cwd ?? root, tool_input?.file_path ?? '');
 if (/^runs\/[^/]+\/(critique-\d\d|references\/original\/critique)\.json$/.test(relative(root, file).replaceAll('\\', '/'))) {
   const validator = fileURLToPath(new URL('../../vendor/vizcritique-pro/scripts/validate-critique.mjs', import.meta.url));

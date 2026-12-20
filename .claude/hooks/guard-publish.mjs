@@ -15,6 +15,7 @@ try {
 } catch (err) {
   no = couldNot(err);
 }
+// Written out, not deny(): gate-run.mjs may be what failed.
 if (no) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: no } }));
 
 function couldNot(err) {

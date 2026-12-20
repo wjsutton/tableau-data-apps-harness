@@ -8,40 +8,35 @@ import { validateAgent, validateCommand, validateSkill, validateConfig } from '.
 const root = resolve(process.argv[2] ?? '.');
 const errors = [];
 let checked = 0;
-const read = (p) => readFileSync(join(root, p), 'utf8');
-const report = (file, errs) => { checked++; for (const e of errs) errors.push(`${file}: ${e}`); };
-const listMd = (dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)).filter((f) => f.endsWith('.md')) : null);
+const list = (dir) => (existsSync(join(root, dir)) ? readdirSync(join(root, dir)) : []);
 
-const agents = listMd('.claude/agents');
-if (!agents || agents.length === 0) errors.push('.claude/agents/: no agent files found');
-for (const f of agents ?? []) report(`.claude/agents/${f}`, validateAgent(read(`.claude/agents/${f}`), basename(f, '.md')));
+/** Check one file, which must be there. `validate` takes its text and returns a list of errors. */
+function check(path, validate) {
+  if (!existsSync(join(root, path))) { errors.push(`${path}: missing`); return; }
+  checked++;
+  for (const e of validate(readFileSync(join(root, path), 'utf8'))) errors.push(`${path}: ${e}`);
+}
 
-const commands = listMd('.claude/commands');
-if (!commands || commands.length === 0) errors.push('.claude/commands/: no command files found');
-for (const f of commands ?? []) report(`.claude/commands/${f}`, validateCommand(read(`.claude/commands/${f}`)));
+for (const [kind, validate] of [['agent', validateAgent], ['command', validateCommand]]) {
+  const files = list(`.claude/${kind}s`).filter((f) => f.endsWith('.md'));
+  if (!files.length) errors.push(`.claude/${kind}s/: no ${kind} files found`);
+  for (const f of files) check(`.claude/${kind}s/${f}`, (text) => validate(text, basename(f, '.md')));
+}
 
-if (existsSync(join(root, '.claude/skills'))) {
-  for (const d of readdirSync(join(root, '.claude/skills'))) {
-    if (!statSync(join(root, '.claude/skills', d)).isDirectory()) continue;
-    const p = `.claude/skills/${d}/SKILL.md`;
-    if (!existsSync(join(root, p))) { errors.push(`${p}: missing`); continue; }
-    report(p, validateSkill(read(p), d));
-  }
+for (const d of list('.claude/skills')) {
+  if (statSync(join(root, '.claude/skills', d)).isDirectory()) check(`.claude/skills/${d}/SKILL.md`, (text) => validateSkill(text, d));
 }
 
 for (const p of ['.claude/settings.json', '.mcp.json']) {
-  if (!existsSync(join(root, p))) { errors.push(`${p}: missing`); continue; }
-  try {
-    const j = JSON.parse(read(p));
-    if (p === '.mcp.json' && (typeof j.mcpServers !== 'object' || j.mcpServers === null)) {
-      errors.push(`${p}: missing "mcpServers" object`);
-    }
-    checked++;
-  } catch (e) { errors.push(`${p}: invalid JSON: ${e.message}`); }
+  check(p, (text) => {
+    try {
+      const j = JSON.parse(text);
+      return p === '.mcp.json' && (typeof j.mcpServers !== 'object' || j.mcpServers === null) ? ['missing "mcpServers" object'] : [];
+    } catch (e) { return [`invalid JSON: ${e.message}`]; }
+  });
 }
 
-if (!existsSync(join(root, 'harness/config.yaml'))) errors.push('harness/config.yaml: missing');
-else report('harness/config.yaml', validateConfig(read('harness/config.yaml')));
+check('harness/config.yaml', validateConfig);
 
 if (errors.length) {
   for (const e of errors) console.log(`::error::${e}`);

@@ -1,7 +1,7 @@
 // Where a run keeps its app. In its own file so that data-layer.ts and local-app.ts needn't import each other.
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { fail } from './embed-session.ts';
+import { fail } from './cli.ts';
 
 /** The folder holding the app's index.html: app/<App Name>/Packages/<id>/content. */
 export function contentDir(runDir: string): string {

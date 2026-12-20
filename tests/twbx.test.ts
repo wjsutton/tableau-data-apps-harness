@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { tmpDir } from './helpers.ts';
+import { python, tmpDir } from './helpers.ts';
 
 function twbx(...args: string[]) {
   const r = spawnSync('python3', ['-B', 'tools/twbx.py', ...args], { encoding: 'utf8' });
@@ -25,13 +25,13 @@ test('unpack, profile and structure describe a workbook', () => {
   fs.writeFileSync(path.join(dir, 'in.twb'), TWB);
   fs.writeFileSync(path.join(dir, 'in.csv'), '\ufeffname,mile\nMeb,1\n');
   const zip = path.join(dir, 'w.twbx');
-  const made = spawnSync('python3', ['-c', 'import sys,zipfile\nz=zipfile.ZipFile(sys.argv[1],"w")\nz.write(sys.argv[2],"w.twb");z.write(sys.argv[3],"Data/r.csv");z.write(sys.argv[3],"../../escape.csv")', zip, path.join(dir, 'in.twb'), path.join(dir, 'in.csv')]);
-  assert.equal(made.status, 0, String(made.stderr));
+  python('-c', 'import sys,zipfile\nz=zipfile.ZipFile(sys.argv[1],"w")\nz.write(sys.argv[2],"w.twb")\nfor n in ("Data/r.csv","a.tsv","b.txt","../../escape.csv"): z.write(sys.argv[3],n)', zip, path.join(dir, 'in.twb'), path.join(dir, 'in.csv'));
 
   const out = path.join(dir, 'a', 'b');
   const unpacked = twbx('unpack', zip, '--out', out);
   assert.equal(unpacked.status, 0, unpacked.stderr);
   assert.equal(unpacked.out.main_twb_path, path.join(out, 'w.twb'));
+  assert.deepEqual(unpacked.out.files.slice(0, 4).map((f: any) => [f.path, f.category]), [['w.twb', 'twb'], ['Data/r.csv', 'data'], ['a.tsv', 'data'], ['b.txt', 'data']]);
   assert.ok(!fs.existsSync(path.join(dir, 'escape.csv')), 'a file left the output folder');
   assert.deepEqual(twbx('profile', out).out.csv.find((c: any) => c.file === path.join('Data', 'r.csv')).columns, ['name', 'mile']);
 
@@ -54,9 +54,6 @@ test('profile reads delimited text, and lists every file it cannot read', () => 
     { file: 'd.txt', columns: ['name', 'mile'], delimiter: ',' },
   ]);
   assert.deepEqual(out.unsupported.map((f: any) => f.file), ['notes.txt', 'places.kml']);
-  const zip = path.join(dir, 'w.twbx');
-  spawnSync('python3', ['-c', 'import sys,zipfile\nz=zipfile.ZipFile(sys.argv[1],"w")\nfor n in ("a.tsv","b.txt"): z.writestr(n,"x")', zip]);
-  assert.deepEqual(twbx('unpack', zip, '--out', path.join(dir, 'out')).out.files.map((f: any) => f.category), ['data', 'data']);
 });
 
 test('failures are one line of JSON and exit 1, before anything is fetched', () => {

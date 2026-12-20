@@ -14,7 +14,8 @@ import { parseArgs } from 'node:util';
 import { chromium, type Page } from 'playwright';
 import { PNG } from 'pngjs';
 import { checkPng, type BlankCheck } from './lib/blank-check.ts';
-import { isMain } from './lib/is-main.mjs';
+import { runMain } from './lib/cli.ts';
+import { writeJson } from './lib/files.ts';
 
 const TILE_HEIGHT = 1000;
 const TIMEOUT_MS = 90_000;
@@ -56,6 +57,12 @@ export function parseStates(json: string): State[] {
   });
 }
 
+export async function get(url: string): Promise<Response> {
+  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+  if (!res.ok) throw new Error(`${res.status} from ${url}`);
+  return res;
+}
+
 /** Wait until the page has looked the same for 4.5 s: a chart inside a tooltip is a still grey box for the first 2 s or so. */
 async function settled(page: Page): Promise<Buffer> {
   let last = await page.screenshot();
@@ -70,34 +77,28 @@ async function settled(page: Page): Promise<Buffer> {
   return last;
 }
 
-function crop(buf: Buffer, top: number): Buffer {
-  const img = PNG.sync.read(buf);
-  const height = Math.min(TILE_HEIGHT, img.height);
-  const y = Math.max(0, Math.min(Math.round(top), img.height - height));
+/** One tile of the image: from y down, as far as a tile goes. */
+function tile(img: PNG, y: number): Buffer {
+  const height = Math.min(TILE_HEIGHT, img.height - y);
   const out = new PNG({ width: img.width, height });
   PNG.bitblt(img, out, 0, y, img.width, height, 0, 0);
   return PNG.sync.write(out);
 }
 
 export async function saveImage(view: string, out: string): Promise<void> {
-  const url = `${view}.png?:display_static_image=y&:showVizHome=n`;
-  const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
-  if (!res.ok) throw new Error(`${res.status} from ${url}`);
-  const buf = Buffer.from(await res.arrayBuffer());
+  const buf = Buffer.from(await (await get(`${view}.png?:display_static_image=y&:showVizHome=n`)).arrayBuffer());
   const img = PNG.sync.read(buf);
 
   fs.mkdirSync(out, { recursive: true });
   fs.writeFileSync(path.join(out, 'full.png'), buf);
   const manifest: Entry[] = [];
   for (let y = 0; y < img.height; y += TILE_HEIGHT) {
-    const tile = new PNG({ width: img.width, height: Math.min(TILE_HEIGHT, img.height - y) });
-    PNG.bitblt(img, tile, 0, y, img.width, tile.height, 0, 0);
     const file = `tile-${String(manifest.length + 1).padStart(2, '0')}.png`;
-    const png = PNG.sync.write(tile);
+    const png = tile(img, y);
     fs.writeFileSync(path.join(out, file), png);
     manifest.push({ file, method: 'view-image', filters: null, blank_check: checkPng(png) });
   }
-  fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  writeJson(path.join(out, 'manifest.json'), manifest);
   console.log(`${img.width}x${img.height}, ${manifest.length} tile(s) in ${out}`);
 }
 
@@ -132,7 +133,8 @@ export async function saveStates(view: string, out: string, states: State[]): Pr
           }
           after = await settled(page);
         }
-        const png = crop(after, y - TILE_HEIGHT / 2);
+        const img = PNG.sync.read(after);
+        const png = tile(img, Math.max(0, Math.min(Math.round(y - TILE_HEIGHT / 2), img.height - TILE_HEIGHT)));
         const file = `state-${name}.png`;
         fs.writeFileSync(path.join(out, file), png);
         manifest.push({ file, method: 'playwright', filters: steps, blank_check: checkPng(png), changed: !after.equals(before) });
@@ -152,11 +154,11 @@ export async function saveStates(view: string, out: string, states: State[]): Pr
   } finally {
     await browser.close();
   }
-  fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+  writeJson(manifestPath, manifest);
   return failed;
 }
 
-if (isMain(import.meta.url)) {
+runMain(import.meta.url, async () => {
   const { values: a } = parseArgs({
     options: { viz: { type: 'string' }, out: { type: 'string' }, states: { type: 'string' } },
   });
@@ -164,4 +166,4 @@ if (isMain(import.meta.url)) {
   const view = viewUrl(a.viz);
   if (a.states) process.exitCode = (await saveStates(view, a.out, parseStates(fs.readFileSync(a.states, 'utf8')))) ? 1 : 0;
   else await saveImage(view, a.out);
-}
+});

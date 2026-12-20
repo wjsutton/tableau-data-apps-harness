@@ -2,11 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { main } from '../tools/run.ts';
 import { parsePhasesLog } from '../tools/stats/phases.ts';
-import { tmpDir } from './helpers.ts';
+import { runTool, tmpDir } from './helpers.ts';
 
 const ID = '2026-12-15-001-test-run';
 const NOW = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/;
@@ -120,8 +118,7 @@ test('finish removes the marker, and the other commands then need a run', () => 
 });
 
 test('the CLI gives a one-line error and a non-zero exit', () => {
-  const tsx = pathToFileURL(path.resolve('node_modules/tsx/dist/loader.mjs')).href;
-  const r = spawnSync(process.execPath, ['--import', tsx, path.resolve('tools/run.ts'), 'finish'], { cwd: tmpDir('harness-run-'), encoding: 'utf8' });
+  const r = runTool('run.ts', ['finish'], { cwd: tmpDir('harness-run-') });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^\[run\] no run in progress.*\n$/);
 });

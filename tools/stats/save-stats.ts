@@ -14,13 +14,15 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { readJson, readText, writeJson } from '../lib/files.ts';
+import { isMain } from '../lib/is-main.mjs';
+import { readCurrentRun, readSessions, RUN_ID_RE } from '../lib/run-folder.ts';
 import { scrub } from '../lib/secrets.ts';
 import { readVds } from '../lib/vds-log.ts';
 import { collectSessions, findSessionFiles, type SessionFiles } from './transcripts.ts';
 import { parsePhasesLog, phaseSpans } from './phases.ts';
 import { computeStats } from './compute.ts';
 import { buildHarnessMap, readAgentDefs } from './harness-map.ts';
-import { isMain } from '../lib/is-main.mjs';
 
 const log = (m: string) => process.stderr.write(`[save-stats] ${scrub(m)}\n`);
 
@@ -33,36 +35,16 @@ async function readStdin(timeoutMs = 2000): Promise<string> {
   if (process.stdin.isTTY) return '';
   return new Promise((resolve) => {
     let data = '';
-    const t = setTimeout(() => resolve(data), timeoutMs);
+    const done = () => {
+      clearTimeout(t);
+      resolve(data);
+    };
+    const t = setTimeout(done, timeoutMs);
     process.stdin.setEncoding('utf8');
     process.stdin.on('data', (c) => (data += c));
-    process.stdin.on('end', () => {
-      clearTimeout(t);
-      resolve(data);
-    });
-    process.stdin.on('error', () => {
-      clearTimeout(t);
-      resolve(data);
-    });
+    process.stdin.on('end', done);
+    process.stdin.on('error', done);
   });
-}
-
-export const RUN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
-
-export function readCurrentRun(repoRoot: string): string | null {
-  try {
-    const id = fs.readFileSync(path.join(repoRoot, 'runs', '.current'), 'utf8').trim();
-    return id && RUN_ID_RE.test(id) ? id : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Sessions the build ran in (written by tools/run.ts), or null for a run from before sessions.txt. */
-export function readSessions(runDir: string): string[] | null {
-  const file = path.join(runDir, 'sessions.txt');
-  if (!fs.existsSync(file)) return null;
-  return fs.readFileSync(file, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
 }
 
 function copyScrubbed(src: string, dest: string): void {
@@ -93,14 +75,8 @@ export function findCurrentTranscript(repoRoot: string, env: NodeJS.ProcessEnv =
   if (!fs.existsSync(dir)) return null;
   const sid = env.CLAUDE_CODE_SESSION_ID ?? env.CLAUDE_SESSION_ID;
   if (sid && /^[A-Za-z0-9-]+$/.test(sid) && fs.existsSync(path.join(dir, `${sid}.jsonl`))) return path.join(dir, `${sid}.jsonl`);
-  let best: string | null = null;
-  let bestM = -1;
-  for (const f of fs.readdirSync(dir)) {
-    if (!f.endsWith('.jsonl')) continue;
-    const m = fs.statSync(path.join(dir, f)).mtimeMs;
-    if (m > bestM) [best, bestM] = [path.join(dir, f), m];
-  }
-  return best;
+  const all = fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl')).map((f) => path.join(dir, f));
+  return all.map((file) => ({ file, at: fs.statSync(file).mtimeMs })).sort((a, b) => b.at - a.at)[0]?.file ?? null;
 }
 
 function modelAlias(repoRoot: string): string {
@@ -111,10 +87,6 @@ function modelAlias(repoRoot: string): string {
     /* ignore */
   }
   return 'sonnet';
-}
-
-function writeJson(p: string, v: unknown): void {
-  fs.writeFileSync(p, JSON.stringify(v, null, 2) + '\n');
 }
 
 export async function main(): Promise<void> {
@@ -173,39 +145,24 @@ export async function main(): Promise<void> {
   const data = collectSessions(sessions, log);
 
   // 3. Phases.
-  let spans: ReturnType<typeof phaseSpans> = [];
-  const phasesLog = path.join(runDir, 'phases.log');
-  if (fs.existsSync(phasesLog)) {
-    const lastTs = data.mainTimes.length ? data.mainTimes[data.mainTimes.length - 1] : Date.now();
-    spans = phaseSpans(parsePhasesLog(fs.readFileSync(phasesLog, 'utf8')), lastTs);
-  }
+  const spans = phaseSpans(parsePhasesLog(readText(path.join(runDir, 'phases.log')) ?? ''), data.mainTimes.at(-1) ?? Date.now());
 
   const maxTurns = Object.fromEntries(readAgentDefs(repoRoot, log).map((a) => [a.name, a.maxTurns]));
   const stats = computeStats(runId, modelAlias(repoRoot), data, spans, maxTurns);
   writeJson(path.join(runDir, 'stats.json'), { ...stats, vds_queries: readVds(runDir), sessions: sessions.map((s) => path.basename(s.main, '.jsonl')) });
 
   // 4. Harness map, with the version run.json recorded. Loops: run.json if written yet, else the highest loop in phases.log.
-  let loops: number | null = null;
-  let version: string | null = null;
-  try {
-    const runJson = path.join(runDir, 'run.json');
-    const rj = JSON.parse(fs.readFileSync(runJson, 'utf8'));
-    if (typeof rj.loops === 'number') loops = rj.loops;
-    version = rj.harness_version?.tag ?? rj.harness_version?.sha ?? null;
-    if (Object.keys(stats.models).length) writeJson(runJson, { ...rj, models: stats.models });
-  } catch {
-    /* not written yet */
-  }
-  if (loops === null) {
-    const ls = spans.map((s) => s.loop).filter((l): l is number => l !== null);
-    loops = ls.length ? Math.max(...ls) : null;
-  }
+  const runJson = path.join(runDir, 'run.json');
+  const run = readJson(runJson); // null: not written yet
+  const numbered = spans.flatMap((s) => s.loop ?? []);
+  const loops = typeof run?.loops === 'number' ? run.loops : numbered.length ? Math.max(...numbered) : null;
+  const version = run?.harness_version?.tag ?? run?.harness_version?.sha ?? null;
   writeJson(path.join(runDir, 'harness-map.json'), buildHarnessMap(repoRoot, stats, loops, version, log));
+  if (run && Object.keys(stats.models).length) writeJson(runJson, { ...run, models: stats.models });
   log(`wrote ${path.relative(repoRoot, runDir)}/stats.json and harness-map.json (${data.records.length} responses)`);
 }
 
-const isEntry = isMain(import.meta.url);
-if (isEntry) {
+if (isMain(import.meta.url)) {
   main()
     .catch((err) => log(`failed: ${(err as Error)?.stack ?? err}`))
     .finally(() => process.exit(0));

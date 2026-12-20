@@ -91,10 +91,9 @@ const AGENT_ORDER: AgentRole[] = ['coordinator', 'scout', 'researcher', 'detecti
 
 export function computeStats(runId: string, modelAlias: string, data: Collected, spans: PhaseSpan[], maxTurns: Record<string, number | null> = {}): Stats {
   const windows = loopWindows(spans);
-  const key = (a: AgentRole, l: number | null) => `${a}|${l ?? ''}`;
   const rows = new Map<string, AgentRow>();
   const row = (agent: AgentRole, loop: number | null): AgentRow => {
-    const k = key(agent, loop);
+    const k = `${agent}|${loop ?? ''}`;
     let r = rows.get(k);
     if (!r) rows.set(k, (r = { agent, loop, ...empty(), elapsed_s: 0 }));
     return r;
@@ -124,10 +123,7 @@ export function computeStats(runId: string, modelAlias: string, data: Collected,
       if (!groups.has(l)) groups.set(l, []);
       groups.get(l)!.push(ts);
     }
-    for (const [l, list] of groups) {
-      if (list.length < 1) continue;
-      row(ft.agent, l).elapsed_s += secs(list[list.length - 1] - list[0]);
-    }
+    for (const [l, list] of groups) row(ft.agent, l).elapsed_s += secs(list.at(-1)! - list[0]);
   }
 
   for (const ft of data.times) {

@@ -2,11 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PNG } from 'pngjs';
 import { checkPng } from '../tools/lib/blank-check.ts';
-import { loopDirName, readFiltersFile, slug } from '../tools/screenshot.ts';
+import { loopDirName, slug } from '../tools/screenshot.ts';
 import { parseViewUrl } from '../tools/lib/tableau-rest.ts';
-import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { tmpDir } from './helpers.ts';
 
 type Px = (x: number, y: number) => [number, number, number];
 
@@ -35,40 +32,18 @@ const chart: Px = (x, y) => {
   return WHITE;
 };
 
-test('uniform white image is blank', () => {
-  const r = checkPng(png(400, 300, () => WHITE));
-  assert.equal(r.blank, true);
-  assert.equal(r.ok, false);
-});
-
-test('uniform grey Tableau placeholder is blank', () => {
-  const r = checkPng(png(400, 300, () => [240, 240, 240]));
-  assert.equal(r.blank, true);
-});
-
-test('image with only a tiny header on a white page is not ok', () => {
-  const r = checkPng(png(400, 300, (x, y) => (y < 12 && x < 120 && (x + y) % 2 === 0 ? [20, 20, 20] : WHITE)));
-  assert.equal(r.ok, false);
-});
-
-test('fully drawn chart passes', () => {
-  const r = checkPng(png(400, 300, chart));
-  assert.equal(r.blank, false, r.reason);
-  assert.equal(r.half_drawn, false, r.reason);
-  assert.equal(r.ok, true);
-});
-
-test('chart drawn only in the top half is half-drawn', () => {
-  const r = checkPng(png(400, 300, (x, y) => (y < 120 ? chart(x, y * 2) : WHITE)));
-  assert.equal(r.blank, false);
-  assert.equal(r.half_drawn, true, r.reason);
-  assert.ok(r.largest_blank_band > 0.45);
-});
-
-test('random noise photo-like image passes', () => {
+test('tells a blank or half-drawn image from a finished one', () => {
   const rnd = rand(42);
-  const r = checkPng(png(200, 150, () => [rnd() * 255, rnd() * 255, rnd() * 255]));
-  assert.equal(r.ok, true);
+  const cases: [what: string, px: Px, want: { blank?: boolean; half_drawn?: boolean; ok: boolean }][] = [
+    ['all white', () => WHITE, { blank: true, ok: false }],
+    ["Tableau's grey placeholder", () => [240, 240, 240], { blank: true, ok: false }],
+    ['only a tiny header on a white page', (x, y) => (y < 12 && x < 120 && (x + y) % 2 === 0 ? [20, 20, 20] : WHITE), { ok: false }],
+    ['a finished chart', chart, { blank: false, half_drawn: false, ok: true }],
+    ['a chart drawn only in the top half', (x, y) => (y < 120 ? chart(x, y * 2) : WHITE), { blank: false, half_drawn: true, ok: false }],
+    ['noise, like a photo', () => [rnd() * 255, rnd() * 255, rnd() * 255], { ok: true }],
+  ];
+  for (const [what, px, want] of cases) assert.partialDeepStrictEqual(checkPng(png(400, 300, px)), want, what);
+  assert.ok(checkPng(png(400, 300, cases[4][1])).largest_blank_band > 0.45);
 });
 
 test('screenshot CLI helpers', () => {
@@ -77,21 +52,6 @@ test('screenshot CLI helpers', () => {
   assert.equal(loopDirName('final'), 'final');
   assert.throws(() => loopDirName('x'));
   assert.equal(slug('Region = East!'), 'region-east');
-
-  const dir = tmpDir();
-  const f = path.join(dir, 'filters.json');
-  const men = [{ select: 'Gender', value: 'Male' }];
-  fs.writeFileSync(f, JSON.stringify([{ name: 'Men', steps: men, expect: [{ text: '111 men' }] }, { name: 'Men', steps: [{ click: 'Late miles' }], expect: [{ text: '111 men' }] }]));
-  assert.deepEqual(readFiltersFile(f), [
-    { name: 'filter-men', steps: men, expect: [{ text: '111 men' }] },
-    { name: 'filter-men-x', steps: [{ click: 'Late miles' }], expect: [{ text: '111 men' }] },
-  ]);
-  fs.writeFileSync(f, JSON.stringify([{ name: 'old format', filters: { Gender: 'Male' } }]));
-  assert.throws(() => readFiltersFile(f), /steps/);
-  fs.writeFileSync(f, JSON.stringify([{ name: 'no value', steps: [{ select: 'Gender' }] }]));
-  assert.throws(() => readFiltersFile(f), /steps/);
-  fs.writeFileSync(f, '{"not": "array"}');
-  assert.throws(() => readFiltersFile(f));
 });
 
 test('parseViewUrl handles Tableau Cloud URL forms', () => {

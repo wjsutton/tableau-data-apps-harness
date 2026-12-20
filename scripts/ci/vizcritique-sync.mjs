@@ -6,16 +6,14 @@
 //        [--root .] [--body-file pr-body.md]
 import { readFileSync, writeFileSync, rmSync, cpSync, existsSync, readdirSync, appendFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { parseArgs } from 'node:util';
 import { compareDirs } from './vizcritique-compare.mjs';
 import { bumpMinor } from './lib/release.mjs';
 
-const args = process.argv.slice(2);
-const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-const root = resolve(opt('--root') ?? '.');
-const upstreamDir = opt('--upstream-dir');
-const sha = opt('--sha');
-const treeSha = opt('--tree-sha');
-const bodyFile = opt('--body-file') ?? 'vizcritique-pr-body.md';
+const string = { type: 'string' };
+const { values: opt } = parseArgs({ options: { 'upstream-dir': string, sha: string, 'tree-sha': string, root: string, 'body-file': string } });
+const { sha, 'upstream-dir': upstreamDir, 'tree-sha': treeSha, 'body-file': bodyFile = 'vizcritique-pr-body.md' } = opt;
+const root = resolve(opt.root ?? '.');
 if (!upstreamDir || !sha) { console.error('need --upstream-dir and --sha'); process.exit(2); }
 
 const pkg = join(root, 'vendor/vizcritique-pro');
@@ -49,16 +47,13 @@ writeFileSync(versionPath, newVersion + '\n');
 // Historical runs to rescore: every runs/*/run.json.
 const runsDir = join(root, 'runs');
 const runs = [];
-if (existsSync(runsDir)) {
-  for (const d of readdirSync(runsDir, { withFileTypes: true })) {
-    if (!d.isDirectory()) continue;
-    const p = join(runsDir, d.name, 'run.json');
-    if (!existsSync(p)) continue;
-    try {
-      const j = JSON.parse(readFileSync(p, 'utf8'));
-      runs.push({ id: j.run_id ?? d.name, url: j.published_url ?? '', v: j.vizcritique_version ?? '?' });
-    } catch { runs.push({ id: d.name, url: '', v: '? (run.json unreadable)' }); }
-  }
+for (const name of existsSync(runsDir) ? readdirSync(runsDir) : []) {
+  const p = join(runsDir, name, 'run.json');
+  if (!existsSync(p)) continue;
+  try {
+    const j = JSON.parse(readFileSync(p, 'utf8'));
+    runs.push({ id: j.run_id ?? name, url: j.published_url ?? '', v: j.vizcritique_version ?? '?' });
+  } catch { runs.push({ id: name, url: '', v: '? (run.json unreadable)' }); }
 }
 runs.sort((a, b) => a.id.localeCompare(b.id));
 

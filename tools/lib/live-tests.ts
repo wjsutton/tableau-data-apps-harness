@@ -1,12 +1,9 @@
 // Which app each live test looked at, and how many tests a loop has left. A live test is one run of tools/screenshot.ts on
 // the published app; it writes its line in vds-queries.jsonl, and log-publish.mjs writes publishes.jsonl.
 // Contract: harness/contracts.md "Live tests".
-import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { parse } from 'yaml';
-
-const CONFIG = fileURLToPath(new URL('../../harness/config.yaml', import.meta.url));
+import { readConfig } from './config.ts';
+import { readLines } from './files.ts';
 
 export interface Publish {
   at: string;
@@ -21,25 +18,13 @@ export interface LiveTest {
   app_hash: string | null; // of the app that was live when it started
 }
 
-/** Objects of a .jsonl file, without its blank and broken lines. */
-export const readLines = (file: string): any[] =>
-  fs.existsSync(file)
-    ? fs.readFileSync(file, 'utf8').split('\n').flatMap((line) => {
-        try {
-          return [JSON.parse(line)];
-        } catch {
-          return [];
-        }
-      })
-    : [];
-
 /** The run's last publish, of any loop: the app that is live now. */
 export const lastPublish = (runDir: string): Publish | null => readLines(path.join(runDir, 'publishes.jsonl')).at(-1) ?? null;
 
 export const liveTests = (runDir: string, loop: string): LiveTest[] =>
   readLines(path.join(runDir, 'vds-queries.jsonl')).filter((e) => e?.tool === 'screenshot' && e.loop === loop && typeof e.finished === 'boolean');
 
-export const testAttempts = (): number => parse(fs.readFileSync(CONFIG, 'utf8')).test_attempts;
+export const testAttempts = (): number => readConfig().test_attempts;
 
 /** Has the loop used its live tests? Then its work is the app the last one looked at. */
 export const testsUsed = (runDir: string, loop: string): boolean => liveTests(runDir, loop).filter((t) => t.finished).length >= testAttempts();

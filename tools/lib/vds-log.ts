@@ -3,6 +3,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { BrowserContext, Page } from 'playwright';
+import { readLines } from './files.ts';
 
 export interface VdsEntry {
   tool: string;
@@ -30,15 +31,8 @@ export function recordVds(runDir: string, { tool, loop, queries, ...test }: VdsE
 
 /** Totals per tool and loop, or null if nothing was recorded: "not measured" must not read as 0. */
 export function readVds(runDir: string): { total: number; by_tool: VdsEntry[] } | null {
-  if (!fs.existsSync(logFile(runDir))) return null;
   const rows = new Map<string, VdsEntry>();
-  for (const line of fs.readFileSync(logFile(runDir), 'utf8').split('\n')) {
-    let e: any;
-    try {
-      e = JSON.parse(line);
-    } catch {
-      continue; // blank, or cut short when a run was killed
-    }
+  for (const e of readLines(logFile(runDir))) {
     if (typeof e?.tool !== 'string' || !Number.isInteger(e.queries)) continue;
     const loop: string | null = e.loop ?? null;
     const key = JSON.stringify([e.tool, loop]);

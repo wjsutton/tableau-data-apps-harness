@@ -5,10 +5,10 @@
 // Exit codes: 0 compared, whatever the differences; 1 bad input.
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
+import { runMain } from './lib/cli.ts';
 import { readFacts, type Fact } from './lib/facts.ts';
 import { matchesValue, numbersIn, type ShownNumber } from './lib/numbers.ts';
-import { RUN_ID_RE } from './stats/save-stats.ts';
-import { isMain } from './lib/is-main.mjs';
+import { RUN_ID_RE } from './lib/run-folder.ts';
 
 // How alike the words must be, 0 to 1. Set by eye on three runs on the marathon data. Two runs seldom hit on 7,748 by chance, but often on 10.
 const ALIKE = { sameLongValue: 0.1, sameValue: 0.25, differentValue: 0.6 };
@@ -152,7 +152,7 @@ function load(root: string, run: string): Fact[] {
   try {
     facts = readFacts(path.join(root, 'runs', run));
   } catch (err) {
-    throw new Error(`${run}: ${(err as Error).message}`);
+    throw new Error(`${run}: ${(err as Error).message.replace(/\s+/g, ' ')}`); // a JSON error quotes the file, line breaks included
   }
   if (!facts) throw new Error(`${run} has no facts.json`);
   const broken = facts.find((f) => typeof f?.claim !== 'string' || !['number', 'string'].includes(typeof f.value) || (f.check && !Array.isArray(f.check.fields)));
@@ -168,11 +168,4 @@ export function main(argv = process.argv.slice(2), { root = process.cwd(), say =
   say(`A: ${runs[0]} (${a.length} Facts)\nB: ${runs[1]} (${b.length} Facts)\n${compareFacts(a, b)}`);
 }
 
-if (isMain(import.meta.url)) {
-  try {
-    main();
-  } catch (err) {
-    console.error(`[compare-facts] ${(err as Error).message.replace(/\s+/g, ' ')}`);
-    process.exitCode = 1;
-  }
-}
+runMain(import.meta.url, main);

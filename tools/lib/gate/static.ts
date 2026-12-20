@@ -5,7 +5,8 @@ import ts from 'typescript';
 // @ts-expect-error: a plain script with no types
 import { PATTERNS } from '../../../scripts/ci/secrets-scan.mjs';
 import { dataLayerState } from '../../data-layer.ts';
-import { reasonOf, type Found, type Issue } from '../dry-run.ts';
+import { quoted, reasonOf, type Found, type Issue } from '../dry-run.ts';
+import { readText } from '../files.ts';
 import type { Expect, Options } from '../queries.ts';
 
 /** More rows than this in one array literal is pasted data. Palettes, axis ticks and column settings are shorter. */
@@ -73,10 +74,9 @@ function checkFile(file: any, runDir: string): Issue[] {
   const source = file?.datasource;
   if (!isText(source?.luid) || !isText(source?.name)) add('"datasource" needs a "luid" and a "name"', 'Copy both from data-profile.md');
   else {
-    const profile = path.join(runDir, 'data-profile.md');
-    const known = fs.existsSync(profile) ? fs.readFileSync(profile, 'utf8') : null;
+    const known = readText(path.join(runDir, 'data-profile.md'));
     const wrong = known === null ? [] : [source.luid, source.name].filter((v) => !known.includes(v));
-    if (wrong.length) add(`data-profile.md doesn't mention ${wrong.map((v) => `"${v}"`).join(' or ')}, so this may be another data source`, "Use the LUID and name of this run's published data source");
+    if (wrong.length) add(`data-profile.md doesn't mention ${quoted(wrong, ' or ')}, so this may be another data source`, "Use the LUID and name of this run's published data source");
   }
   if (source?.dimensions !== undefined && !isTexts(source.dimensions)) add('datasource.dimensions is not a list of field captions', 'List the number fields that are categories');
   if (Array.isArray(file?.queries) && file.queries.length) {
@@ -94,7 +94,7 @@ const isFilter = (f: any) => isText(f?.filterType) && (isText(f.field?.fieldCapt
 function checkQuery(q: any): Found[] {
   const found: Found[] = [];
   const extra = Object.keys(q).filter((k) => !['name', 'fields', 'filters', 'options', 'expect'].includes(k));
-  if (extra.length) found.push({ problem: `it has ${extra.map((k) => `"${k}"`).join(', ')}, which nothing reads`, fix: 'Use only name, fields, filters, options and expect' });
+  if (extra.length) found.push({ problem: `it has ${quoted(extra)}, which nothing reads`, fix: 'Use only name, fields, filters, options and expect' });
   if (!Array.isArray(q.fields) || !q.fields.length || !q.fields.every((f: any) => isText(f?.fieldCaption))) {
     found.push({ problem: '"fields" is not a list of fields, each with a "fieldCaption"', fix: 'Write the fields as query-datasource takes them' });
   }

@@ -1,7 +1,7 @@
 // What an app offers that its interactions.json never tests: a dropdown, or the text its charts show on hover.
 // "25 of 25 checks passed" means little if the controls that matter have no check. Used by tools/local-app.ts.
 import type { Frame, Page } from 'playwright';
-import type { readFiltersFile } from '../screenshot.ts';
+import type { Shot } from '../screenshot.ts';
 import { shownText } from './checks.ts';
 
 export interface Offered {
@@ -64,7 +64,7 @@ export async function chartTooltip(page: Page, app: Frame): Promise<string | nul
  * One line for each dropdown and for the tooltips that no entry tests. Working a control isn't a test of it: a check has to
  * come next, before another control is worked. A `value` check tests the dropdown it names, wherever it is.
  */
-export function untested(entries: ReturnType<typeof readFiltersFile>, { dropdowns: labels, tooltip }: Offered): string[] {
+export function untested(entries: Shot[], { dropdowns: labels, tooltip }: Offered): string[] {
   const flat = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase();
   const tested = new Set<string | undefined>();
   const check = (name: string) => tested.add(labels.find((l) => flat(l).includes(flat(name)))); // part of the label is enough, and the first match is the one worked

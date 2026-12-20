@@ -43,20 +43,22 @@ import { parseArgs } from 'node:util';
 import type { Frame } from 'playwright';
 import { checkPng, type BlankCheck } from './lib/blank-check.ts';
 import { isCheck, numbersAreFacts, recordErrors, runCheck, type Check, type CheckResult } from './lib/checks.ts';
-import { APP_PATH, fail, openApp, openEmbedSession, RUN_ID_RE, runStep, waitForData, type Step } from './lib/embed-session.ts';
+import { fail, runLiveMain } from './lib/cli.ts';
+import { APP_PATH, openApp, openEmbedSession, runStep, waitForData, type Step } from './lib/embed-session.ts';
 import { readFacts } from './lib/facts.ts';
+import { readText, writeJson } from './lib/files.ts';
 import { Audit, a11yLine } from './lib/gate/a11y.ts';
 import { lastPublish, testAttempts, testsUsed } from './lib/live-tests.ts';
 import { ariaTree, capturePhone, fitHeight, layoutWarnings, PHONE } from './lib/phone.ts';
+import { runFolder } from './lib/run-folder.ts';
 import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
 import { countVds, recordVds } from './lib/vds-log.ts';
 import { recordPhase } from './stats/phases.ts';
-import { isMain } from './lib/is-main.mjs';
 
 const SCREEN_HEIGHT = 1000;
 
-interface Shot {
+export interface Shot {
   name: string; // file stem
   steps: (Step | { expect: Check[] })[];
   device?: 'phone';
@@ -186,11 +188,11 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     process.stdout.write(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n') + '\n');
     return 0;
   }
-  if (!a.run || !RUN_ID_RE.test(a.run)) fail('--run <run-id> is required');
+  const runDir = runFolder(a.run, root);
   if (!a.loop) fail('--loop <NN|final> is required');
   if (!a['view-url']) fail('--view-url is required');
   const width = Number(a.width), settleMs = Number(a['settle-ms']), timeoutMs = Number(a['timeout-ms']);
-  const runDir = path.join(root, 'runs', a.run), loopDir = loopDirName(a.loop);
+  const loopDir = loopDirName(a.loop);
   const outDir = path.join(runDir, 'screenshots', loopDir);
   const shots: Shot[] = [{ name: 'full', steps: [] }, ...(a.filters ? readFiltersFile(a.filters) : [])];
 
@@ -200,8 +202,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const appHash = lastPublish(runDir)?.app_hash ?? null; // the app that is live now
 
   const facts = readFacts(runDir); // before signing in, so a broken file stops here
-  const profile = path.join(runDir, 'data-profile.md');
-  const profileText = fs.existsSync(profile) ? fs.readFileSync(profile, 'utf8') : '';
+  const profileText = readText(path.join(runDir, 'data-profile.md')) ?? '';
 
   let slept = false;
   watchSleep((m) => { // stops on exit
@@ -294,7 +295,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   } finally {
     const order = (m: ManifestEntry) => shots.findIndex((s) => `${s.name}.png` === m.file);
     manifest.sort((x, y) => order(x) - order(y));
-    if (manifest.length) fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+    if (manifest.length) writeJson(path.join(outDir, 'manifest.json'), manifest);
     await session.close();
     recordVds(runDir, { tool: 'screenshot', loop, queries, finished, app_hash: appHash });
     recordPhase(runDir, 'screenshots', loop, started);
@@ -314,13 +315,4 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   return !manifest[0].blank_check.ok ? 2 : failed ? 3 : 0;
 }
 
-const isEntry = isMain(import.meta.url);
-if (isEntry) {
-  main()
-    .then((code) => process.exit(code))
-    .catch((err) => {
-      say(`error: ${(err as Error).message}`);
-      if (!(err as any).userFacing) debug((err as Error).stack ?? '');
-      process.exit(1);
-    });
-}
+runLiveMain(import.meta.url, main, say, debug);

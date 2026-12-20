@@ -2,6 +2,7 @@
 // Scans the added lines of a unified diff for secrets.
 // Usage: git diff --unified=0 BASE...HEAD | node scripts/ci/secrets-scan.mjs
 // Exit 1 when anything is found. Matched values are never printed in full.
+import { text } from 'node:stream/consumers';
 import { isMain } from '../../tools/lib/is-main.mjs';
 
 export const PATTERNS = [
@@ -36,25 +37,18 @@ export function scanDiff(diff) {
     }
     if (raw.startsWith('+') && file && file !== '/dev/null') {
       lineNo++;
-      const text = raw.slice(1);
-      if (ALLOW.some((a) => a.test(text))) continue;
-      for (const { id, re } of PATTERNS) {
-        const m = text.match(re);
-        if (m) {
-          const v = m[0];
-          findings.push({ file, line: lineNo, id, preview: `${v.slice(0, 6)}…(${v.length} chars)` });
-          break;
-        }
-      }
+      const added = raw.slice(1);
+      const hit = PATTERNS.find(({ re }) => re.test(added));
+      if (!hit || ALLOW.some((a) => a.test(added))) continue;
+      const [secret] = added.match(hit.re);
+      findings.push({ file, line: lineNo, id: hit.id, preview: `${secret.slice(0, 6)}…(${secret.length} chars)` });
     } else if (raw.startsWith(' ')) lineNo++;
   }
   return findings;
 }
 
 if (isMain(import.meta.url)) {
-  const chunks = [];
-  for await (const c of process.stdin) chunks.push(c);
-  const findings = scanDiff(Buffer.concat(chunks).toString('utf8'));
+  const findings = scanDiff(await text(process.stdin));
   for (const f of findings) {
     console.log(`::error file=${f.file},line=${f.line}::Possible secret (${f.id}): ${f.preview}`);
   }

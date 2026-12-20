@@ -12,12 +12,14 @@
 // All but `start` act on the run in runs/.current. Contract: harness/contracts.md "Run tools".
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { runMain } from './lib/cli.ts';
 import { contentDir } from './lib/content-dir.ts';
+import { readLines } from './lib/files.ts';
 import { tooLate } from './lib/live-tests.ts';
 import { appHash } from './lib/queries.ts';
+import { readCurrentRun, readSessions, RUN_ID_RE } from './lib/run-folder.ts';
 import { TOOL_PHASES } from './stats/phases.ts';
-import { projectTranscriptDir, readCurrentRun, readSessions, RUN_ID_RE } from './stats/save-stats.ts';
-import { isMain } from './lib/is-main.mjs';
+import { projectTranscriptDir } from './stats/save-stats.ts';
 
 const PHASES = ['brief', 'data', 'story', 'design', 'build', 'critique', 'publish', 'handover'];
 const FOLDERS = ['data', 'app', 'references', 'scratchpad', 'screenshots', 'logs'];
@@ -39,15 +41,9 @@ function recordSession(runDir: string, env: NodeJS.ProcessEnv): void {
 /** The Claude Code running this session, from its own transcript: `claude` on the PATH can be another one. Null if it can't be told. */
 export function claudeVersion(repoRoot: string, env: NodeJS.ProcessEnv): string | null {
   const id = env.CLAUDE_CODE_SESSION_ID ?? '';
-  const file = path.join(projectTranscriptDir(repoRoot, env), `${id}.jsonl`);
-  if (!/^[A-Za-z0-9-]+$/.test(id) || !fs.existsSync(file)) return null;
-  for (const line of fs.readFileSync(file, 'utf8').split('\n').reverse()) {
-    try {
-      const { version } = JSON.parse(line);
-      if (typeof version === 'string') return version;
-    } catch { /* blank, or still being written */ }
-  }
-  return null;
+  if (!/^[A-Za-z0-9-]+$/.test(id)) return null;
+  const entries = readLines(path.join(projectTranscriptDir(repoRoot, env), `${id}.jsonl`));
+  return entries.reverse().find((e) => typeof e?.version === 'string')?.version ?? null;
 }
 
 const older = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true }) < 0;
@@ -58,7 +54,7 @@ function replaceDir(from: string, to: string): void {
 }
 
 /** Returns the line to print. Throws a one-line error. */
-export function main(argv: string[], repoRoot = process.cwd(), env: NodeJS.ProcessEnv = process.env): string {
+export function main(argv = process.argv.slice(2), repoRoot = process.cwd(), env: NodeJS.ProcessEnv = process.env): string {
   const [command, ...args] = argv;
   const count = ARGS.get(command);
   if (!count || args.length < count[0] || args.length > count[1]) throw new Error(USAGE);
@@ -146,11 +142,4 @@ export function main(argv: string[], repoRoot = process.cwd(), env: NodeJS.Proce
   return `copied ${twbx[0]} and app/ from tmp/loop-${loop}/`;
 }
 
-if (isMain(import.meta.url)) {
-  try {
-    console.log(main(process.argv.slice(2)));
-  } catch (err) {
-    console.error(`[run] ${(err as Error).message}`);
-    process.exitCode = 1;
-  }
-}
+runMain(import.meta.url, main);

@@ -4,10 +4,10 @@
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { readCard, type Card } from './lib/card.ts';
+import { runMain } from './lib/cli.ts';
 import { readFacts, runFactCheck, writeFacts, type Fact } from './lib/facts.ts';
 import { CannotTranslate, findExtract, HyperEngine, isNumberType, toSql } from './lib/hyper-query.ts';
-import { RUN_ID_RE } from './stats/save-stats.ts';
-import { isMain } from './lib/is-main.mjs';
+import { RUN_ID_RE } from './lib/run-folder.ts';
 
 const shown = (n: unknown) => Number(n).toLocaleString('en-GB', { maximumFractionDigits: 6 });
 
@@ -99,9 +99,4 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   }
 }
 
-if (isMain(import.meta.url)) {
-  main().catch((err) => {
-    console.error(`[quality-facts] ${(err as Error).message}`);
-    process.exitCode = 1;
-  });
-}
+runMain(import.meta.url, main);

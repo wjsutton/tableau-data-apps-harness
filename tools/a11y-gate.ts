@@ -9,19 +9,17 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { syncQueries } from './data-layer.ts';
+import { runMain } from './lib/cli.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { buildLoop, readA11yReports, stopMessage, writeReport } from './lib/gate/report.ts';
 import { appHash } from './lib/queries.ts';
-import { scrub } from './lib/secrets.ts';
+import { runFolder } from './lib/run-folder.ts';
 import { interactionsHash, main as localApp } from './local-app.ts';
-import { RUN_ID_RE } from './stats/save-stats.ts';
-import { isMain } from './lib/is-main.mjs';
 
 export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log as (m: string) => void } = {}): Promise<number> {
   const { values: a } = parseArgs({ args: argv, options: { run: { type: 'string' }, loop: { type: 'string' } } });
-  if (!a.run || !RUN_ID_RE.test(a.run)) throw new Error('--run <run-id> is required');
+  const runDir = runFolder(a.run, root);
   if (a.loop !== undefined && !/^\d\d$/.test(a.loop)) throw new Error('--loop is two digits, such as 02');
-  const runDir = path.join(root, 'runs', a.run);
   const content = contentDir(runDir);
   const loop = a.loop ?? buildLoop(runDir);
   if (fs.existsSync(path.join(content, 'queries.json'))) syncQueries(content); // before hashing: it is part of what ships
@@ -37,7 +35,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   }
   const before = attempts().length;
   const said: string[] = [];
-  await localApp(['--run', a.run], { root, say: (m) => said.push(m), trigger: 'run', loop });
+  await localApp(['--run', a.run!], { root, say: (m) => said.push(m), trigger: 'run', loop });
   const report = attempts().length > before ? attempts().find((r) => r.attempt === before + 1) : undefined;
   if (!report) throw new Error(`the app could not be run: ${said.join('\n')}`); // a query is wrong, which is the Data Gate's business
   say(said.slice(said.findIndex((m) => /^(PASS|FAIL) accessibility/.test(m))).join('\n'));
@@ -47,9 +45,4 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   return 3;
 }
 
-if (isMain(import.meta.url)) {
-  main().then((code) => { process.exitCode = code; }, (err: Error) => {
-    console.error(`[a11y-gate] ${scrub(err.message)}`);
-    process.exitCode = 1;
-  });
-}
+runMain(import.meta.url, main);

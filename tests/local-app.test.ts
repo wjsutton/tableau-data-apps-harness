@@ -1,24 +1,20 @@
-import { after, before, test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import * as path from 'node:path';
-import { chromium, type Browser } from 'playwright';
 import { install } from '../tools/data-layer.ts';
 import { TableauRest } from '../tools/lib/tableau-rest.ts';
 import { contentDir, localShots, main, tryApp, type Vds } from '../tools/local-app.ts';
 import { main as a11yGate } from '../tools/a11y-gate.ts';
 import { readA11yReports } from '../tools/lib/gate/report.ts';
-import { tmpDir } from './helpers.ts';
+import { makeTdsx, noHyper, tmpDir, useBrowser } from './helpers.ts';
 
-let browser: Browser;
-before(async () => { browser = await chromium.launch(); });
-after(() => browser.close());
+const browser = useBrowser();
 
-function run(script: string) {
-  const runDir = tmpDir('local-app-');
+/** A run folder with one app, whose app.js is this script. */
+function run(script: string, runDir = tmpDir('local-app-')) {
   const content = path.join(runDir, 'app', 'My App', 'Packages', 'com.x', 'content');
   fs.mkdirSync(path.join(content, 'src'), { recursive: true });
   fs.writeFileSync(path.join(content, 'index.html'), '<!doctype html><html lang="en" data-app-state="loading"><title>Splits</title><body><button style="min-width:30px;min-height:30px">Men</button><p id="out"></p><script src="src/tableau.extensions.1.latest.min.js"></script><script src="src/app.js"></script>');
@@ -26,6 +22,7 @@ function run(script: string) {
   fs.writeFileSync(path.join(content, 'src', 'app.js'), script);
   return { runDir, outDir: path.join(runDir, 'tmp', 'local') };
 }
+const FULL = { name: 'full', steps: [] };
 const APP = `
   const out = document.getElementById('out');
   const ask = async (gender) => {
@@ -40,7 +37,7 @@ test('runs the real app code on answers from the query function', async () => {
   const asked: any[] = [];
   const query = async (q: any) => { asked.push(q.filters); return { data: [{ name: `first of ${q.filters}` }] }; };
   const shots = [{ name: 'full', steps: [] }, { name: 'filter-men', steps: [{ click: 'Men' }], expect: [{ text: 'first of Male' }] }];
-  const results = await tryApp({ browser, content: contentDir(runDir), shots, query, outDir, settleMs: 0 });
+  const results = await tryApp({ browser: browser(), content: contentDir(runDir), shots, query, outDir, settleMs: 0 });
   assert.deepEqual(results.map((r) => [r.file, r.checks.every((c) => c.ok)]), [['full.png', true], ['filter-men.png', true]]);
   assert.deepEqual(asked, ['All', 'All', 'Male']);
   assert.deepEqual(fs.readdirSync(outDir).sort(), ['filter-men.png', 'full.png']);
@@ -49,14 +46,14 @@ test('runs the real app code on answers from the query function', async () => {
 test('a query Tableau refuses is a failed check with the reason, not an empty result', async () => {
   const { runDir, outDir } = run(APP);
   const query = async () => { throw new Error('unknown field "nmae"'); };
-  const [full] = await tryApp({ browser, content: contentDir(runDir), shots: [{ name: 'full', steps: [] }], query, outDir, settleMs: 0 });
+  const [full] = await tryApp({ browser: browser(), shots: [FULL], settleMs: 0, content: contentDir(runDir), query, outDir });
   assert.ok(full.checks.some((c) => !c.ok && /query refused: unknown field "nmae"/.test(c.found)), JSON.stringify(full.checks));
 });
 
 test('a script or stylesheet that is missing is a failed check, as it is on the published app', async () => {
   const { runDir, outDir } = run(APP);
   const query = async () => ({ data: [{ name: 'a' }] });
-  const noErrors = async () => (await tryApp({ browser, content: contentDir(runDir), shots: [{ name: 'full', steps: [] }], query, outDir, settleMs: 200 }))[0].checks;
+  const noErrors = async () => (await tryApp({ browser: browser(), content: contentDir(runDir), shots: [FULL], query, outDir, settleMs: 200 }))[0].checks;
   const index = path.join(contentDir(runDir), 'index.html');
   fs.appendFileSync(index, '<link rel="icon" href="/favicon.ico">');
   assert.deepEqual(await noErrors(), [], 'the icon and the stand-in for the library are not missing');
@@ -77,7 +74,7 @@ test("queryAsync's options reach the query function, as they reach Tableau", asy
     });`);
   const asked: unknown[] = [];
   const query = async (_q: unknown, options: unknown) => { asked.push(options); return { data: [] }; };
-  await tryApp({ browser, content: contentDir(runDir), shots: [{ name: 'full', steps: [] }], query, outDir, settleMs: 0 });
+  await tryApp({ browser: browser(), shots: [FULL], settleMs: 0, content: contentDir(runDir), query, outDir });
   assert.deepEqual(asked, [{ disaggregate: true }, undefined]);
 });
 
@@ -98,198 +95,206 @@ test("localShots runs the run's interactions.json, then the builder's own file",
   assert.deepEqual(names(interactions), [['full', undefined], ['filter-men', 'theirs']], 'the same file twice runs once');
 });
 
-// The command itself, on the six runners of the parity fixture. Nothing here reaches Tableau.
-const noHyper = spawnSync('python3', ['-c', 'import tableauhyperapi']).status ? 'python3 has no tableauhyperapi' : false;
+// The commands themselves, on the six runners of the parity fixture. Nothing here reaches Tableau.
+// They mostly wait (a failed check looks again for 5 s), so they run side by side, each in a folder of its own.
 const LUID = '00000000-0000-0000-0000-000000000000';
-const RUNNERS = (options: string) => `
+const COUNT = { name: 'count', expect: [{ text: '6 runners' }] };
+const RUNNERS = `
   tableau.extensions.initializeAsync().then(async () => {
     const [ds] = await tableau.extensions.workbook.getAllDataSourcesAsync();
-    const { data } = await ds.queryAsync({ fields: [{ fieldCaption: 'name' }] }${options});
+    const { data } = await ds.queryAsync({ fields: [{ fieldCaption: 'name' }] });
     document.getElementById('out').textContent = data.length + ' runners';
     document.documentElement.dataset.appState = 'ready';
   }).catch(() => { document.documentElement.dataset.appState = 'error'; });`;
 
-function cliRun(script: string, queries?: object[], datasource?: object) {
+interface Setup { script?: string; html?: string; interactions?: object[] | null; queries?: object[]; datasource?: object }
+
+/** A run on the marathon's extract. `go` and `gate` run the two commands, and give their exit code and what they said. */
+function cliRun({ script = RUNNERS, html = '', interactions = [COUNT], queries, datasource }: Setup = {}) {
   const root = tmpDir('local-app-');
-  const { runDir } = run(script);
-  const to = path.join(root, 'runs', 'r1');
-  fs.cpSync(runDir, to, { recursive: true });
-  fs.mkdirSync(path.join(to, 'data'));
-  const made = spawnSync('python3', ['-B', 'tools/make_tdsx.py', 'tests/fixtures/hyper-parity/splits.csv', path.join(to, 'data', 'splits.tdsx')], { encoding: 'utf8' });
-  assert.equal(made.status, 0, made.stderr);
-  fs.writeFileSync(path.join(to, 'interactions.json'), JSON.stringify([{ name: 'count', expect: [{ text: '6 runners' }] }]));
-  if (queries) fs.writeFileSync(path.join(contentDir(to), 'queries.json'), JSON.stringify({ datasource, queries }));
-  const said: string[] = [];
-  const asked: unknown[] = [];
-  const connect = async (): Promise<Vds> => ({ ask: async (...args) => { asked.push(args); return { data: [{ pace: 1 }] }; }, metadata: async () => { asked.push('metadata'); return { data: [{ fieldCaption: 'place', fieldRole: 'MEASURE' }] }; }, secret: 'tok', close: async () => {} });
-  return { to, said, asked, go: (...args: string[]) => main(['--run', 'r1', ...args], { root, say: (m) => said.push(m), connect }) };
+  const { runDir } = run(script, path.join(root, 'runs', 'r1'));
+  makeTdsx(path.join(runDir, 'data', 'splits.tdsx'));
+  fs.appendFileSync(path.join(contentDir(runDir), 'index.html'), html);
+  if (interactions) fs.writeFileSync(path.join(runDir, 'interactions.json'), JSON.stringify(interactions));
+  if (queries) fs.writeFileSync(path.join(contentDir(runDir), 'queries.json'), JSON.stringify({ datasource, queries }));
+  const asked: unknown[] = []; // what reached the stand-in for Tableau, which always answers one row
+  const connect = async (): Promise<Vds> => ({
+    ask: async (q) => { asked.push(q); return { data: [{ pace: 1 }] }; },
+    metadata: async () => { asked.push('metadata'); return { data: [{ fieldCaption: 'place', fieldRole: 'MEASURE' }] }; },
+    secret: 'tok', close: async () => {},
+  });
+  const command = (main_: (args: string[], options: { root: string; say: (m: string) => void; connect: typeof connect }) => Promise<number>) => async (...args: string[]) => {
+    const said: string[] = [];
+    const code = await main_(['--run', 'r1', ...args], { root, say: (m) => said.push(m), connect });
+    return { code, said: said.join('\n') };
+  };
+  return { runDir, asked, go: command(main), gate: command(a11yGate) };
 }
 
-test("the marathon's loop-3 bug fails locally, on Hyper, without asking Tableau", { skip: noHyper }, async () => {
-  const good = cliRun(RUNNERS(''));
-  assert.equal(await good.go(), 0, good.said.join('\n'));
-  assert.match(good.said.join('\n'), /1 different queries on hyper, 0 sent to Tableau/);
-  const bad = cliRun(RUNNERS(', { disaggregate: true }'));
-  assert.equal(await bad.go(), 3);
-  assert.match(bad.said[0], /"6 runners"/);
-  assert.deepEqual([good.asked, bad.asked], [[], []]);
-});
-
-test('a number on the first screen that is no Fact fails, once the run has a facts.json', { skip: noHyper }, async () => {
-  const r = cliRun(RUNNERS(''));
-  const facts = (value: number) => fs.writeFileSync(path.join(r.to, 'facts.json'), JSON.stringify({ facts: [{ id: 'Q1', kind: 'quality', claim: 'Runners', value, unit: 'runners', check: null, caveat: null }] }));
-  facts(6);
-  assert.equal(await r.go(), 0, r.said.join('\n'));
-  facts(5);
-  assert.equal(await r.go(), 3);
-  assert.match(r.said.join('\n'), /numbers_are_facts.*not in facts\.json or data-profile\.md: 6 in "/);
-});
-
-test('a wrong query in queries.json stops it before the app loads', { skip: noHyper }, async () => {
-  const runners = { name: 'runners', fields: [{ fieldCaption: 'name' }], options: { disaggregate: true }, expect: { uniqueKey: ['name'], maxRows: 10 } };
-  const bad = cliRun(RUNNERS(''), [runners]);
-  assert.equal(await bad.go(), 3);
-  assert.match(bad.said.join('\n'), /^FAIL tier=3 \(dry run\): 1 issue\n- runners: 130 rows, expected at most 10; 6 distinct "name" values/);
-  assert.ok(!fs.existsSync(path.join(bad.to, 'tmp', 'local')), 'the app was loaded anyway');
-  const good = cliRun(RUNNERS(''), [{ ...runners, options: {} }]);
-  assert.equal(await good.go(), 0, good.said.join('\n'));
-});
-
-test("a query Hyper can't translate goes to Tableau once, is counted, and needs --datasource", { skip: noHyper }, async () => {
-  const pace = { name: 'pace', fields: [{ fieldCaption: 'pace', calculation: 'SUM([split_time_seconds])/26.2' }] };
-  const without = cliRun(RUNNERS(''), [pace]);
-  assert.equal(await without.go(), 3);
-  assert.match(without.said[0], /can't check locally: "pace" is a calculation.*--datasource <LUID>/);
-  const withIt = cliRun(RUNNERS(''), [pace, { ...pace, name: 'again' }]);
-  assert.equal(await withIt.go('--datasource', LUID), 0, withIt.said.join('\n'));
-  assert.deepEqual([without.asked.length, withIt.asked.length], [0, 1]);
-  assert.match(fs.readFileSync(path.join(withIt.to, 'vds-queries.jsonl'), 'utf8'), /"tool":"local-app","loop":null,"queries":1/);
-});
-
-test('--engine vds asks Tableau every query, and needs --datasource', { skip: noHyper }, async () => {
-  const r = cliRun(RUNNERS(''));
-  await assert.rejects(r.go('--engine', 'vds'), /--datasource needs the LUID/);
-  assert.equal(await r.go('--engine', 'vds', '--datasource', LUID), 3); // the stand-in always answers one row
-  assert.equal(r.asked.length, 1);
-});
-
 /** A run whose app uses the harness's own dataLayer.js and draws the "runners" query. */
-function guardedRun(query: object, datasource: object = { name: 'splits data' }) {
-  const r = cliRun(`
+function guardedRun(query: object, { datasource = { name: 'splits data' }, ...setup }: Setup = {}) {
+  const script = `
     getData('runners').then((rows) => {
       document.getElementById('out').textContent = rows.length + ' runners';
       document.documentElement.dataset.appState = 'ready';
-    }, () => {});`, [{ name: 'runners', ...query }], datasource);
-  const content = contentDir(r.to);
+    }, () => {});`;
+  const r = cliRun({ script, queries: [{ name: 'runners', ...query }], datasource, ...setup });
+  const content = contentDir(r.runDir);
   install(content);
   fs.writeFileSync(path.join(content, 'src', 'queries.js'), 'window.DATA_APP_QUERIES = "out of date"');
   fs.writeFileSync(path.join(content, 'index.html'), `<!doctype html><html lang="en" data-app-state="loading"><title>Splits</title><body><p id="out"></p>${['queries', 'dataLayer', 'app'].map((f) => `<script src="src/${f}.js"></script>`).join('')}`);
   return r;
 }
 
-test('an app on dataLayer.js finds its data source by name, with src/queries.js brought up to date', { skip: noHyper }, async () => {
-  const r = guardedRun({ fields: [{ fieldCaption: 'name' }], expect: { uniqueKey: ['name'], maxRows: 10 } });
-  assert.equal(await r.go(), 0, r.said.join('\n'));
-  assert.match(r.said.join('\n'), /1 different queries on hyper, 0 sent to Tableau/, "the dry run's answer serves the app's rowLimit of 11");
-});
+const NAME = { fieldCaption: 'name' };
+const PACE = { fields: [{ fieldCaption: 'pace', calculation: 'SUM([split_time_seconds])/26.2' }] }; // Hyper can't translate it
+const PER_RECORD = { name: 'runners', fields: [NAME], options: { disaggregate: true }, expect: { uniqueKey: ['name'], maxRows: 10 } };
 
-test("an amount with no function fails when the app runs, on the extract's own columns", { skip: noHyper }, async () => {
-  const fields = ['name', 'mile_number', 'split_time_seconds'].map((fieldCaption) => ({ fieldCaption }));
-  const r = guardedRun({ fields });
-  assert.equal(await r.go(), 3);
-  assert.match(r.said.join('\n'), /Query "runners": "mile_number", "split_time_seconds" has no function/);
-  const declared = guardedRun({ fields }, { name: 'splits data', dimensions: ['mile_number', 'split_time_seconds'] });
-  fs.writeFileSync(path.join(declared.to, 'interactions.json'), '[]'); // 130 rows, not 6 runners
-  assert.equal(await declared.go(), 0, declared.said.join('\n'));
-});
+describe('local-app.ts and a11y-gate.ts on a real extract', { skip: noHyper(), concurrency: 6 }, () => {
+  // The longest first: its four runs can't overlap.
+  test('an inaccessible app fails local-app.ts without using up a try, and the Gate stops after three', async () => {
+    const r = cliRun({ html: '<p style="color:#999;background:#fff">Faint</p>' });
+    const { code, said } = await r.go();
+    assert.equal(code, 3);
+    assert.match(said, /^FAIL accessibility: 1 issue\n- p "Faint": color-contrast/m);
+    const stopped: boolean[] = [];
+    for (let n = 0; n < 3; n++) {
+      const tried = await r.gate('--loop', '01');
+      assert.equal(tried.code, 3);
+      stopped.push(/STOP: 3 failed attempts in loop 01/.test(tried.said));
+    }
+    assert.deepEqual(stopped, [false, false, true]);
+    assert.match(fs.readFileSync(path.join(r.runDir, 'gates', 'log.md'), 'utf8'), /a11y loop 01 attempt 3: FAILED, 1 issue: color-contrast \(1\.4\.3\) \(a11y-01-3\.json\)/);
+  });
 
-test('datasource.luid in queries.json stands in for --datasource', { skip: noHyper }, async () => {
-  const pace = { fields: [{ fieldCaption: 'pace', calculation: 'SUM([split_time_seconds])/26.2' }], expect: { maxRows: 5 } };
-  const r = guardedRun(pace, { name: 'splits data', luid: LUID });
-  assert.equal(await r.go(), 3); // the stand-in for Tableau answers one row, not six
-  assert.match(r.said.join('\n'), /"1 runners"/);
-  assert.equal(r.asked.length, 1, 'the dry run and the app share one query');
-  await assert.rejects(guardedRun(pace, { name: 'splits data', luid: 'sqlproxy.1' }).go(), /LUID/);
-});
+  test("the marathon's loop-3 bug fails locally, on Hyper, without asking Tableau", async () => {
+    const r = cliRun({ script: RUNNERS.replace('}] });', '}] }, { disaggregate: true });') }); // without this it passes: see the next test
+    const { code, said } = await r.go();
+    assert.equal(code, 3);
+    assert.match(said, /"6 runners".*130 runners/);
+    assert.deepEqual(r.asked, []);
+  });
 
-test("--engine vds takes the roles from Tableau, once", { skip: noHyper }, async () => {
-  const r = guardedRun({ fields: [{ fieldCaption: 'place' }] }, { name: 'splits data', luid: LUID });
-  assert.equal(await r.go('--engine', 'vds'), 3);
-  assert.match(r.said.join('\n'), /"place" has no function/);
-  assert.equal(r.asked.filter((a) => a === 'metadata').length, 1);
-});
+  test('local-app.ts checks accessibility in every state, and its pass is all the Gate needs', async () => {
+    const r = cliRun();
+    const { code, said } = await r.go();
+    assert.equal(code, 0, said);
+    assert.match(said, /1 different queries on hyper, 0 sent to Tableau/);
+    assert.match(said, /^PASS accessibility/m);
+    assert.deepEqual(r.asked, []);
+    const reports = () => readA11yReports(r.runDir);
+    assert.deepEqual(reports().map((x) => [x.trigger, x.attempt, x.passed, x.states.sort()]), [['check', 0, true, ['filter-count', 'full']]]);
+    const again = await r.gate();
+    assert.equal(again.code, 0);
+    assert.match(again.said, /^PASS accessibility: this app already passed \(a11y-00-1\.json\)/);
+    assert.deepEqual(reports().map((x) => [x.trigger, x.attempt, x.reused]).at(-1), ['run', 1, 'a11y-00-1.json']);
+    fs.writeFileSync(path.join(r.runDir, 'interactions.json'), JSON.stringify([{ name: 'other', expect: [{ text: '6' }] }]));
+    assert.equal((await r.gate()).code, 0);
+    assert.equal(reports().at(-1)!.reused, null, 'new interactions mean states nobody has looked at');
+  });
 
-/** The Accessibility Gate on the same run. */
-const gate = (r: { to: string }, said: string[], ...args: string[]) => a11yGate(['--run', 'r1', ...args], { root: path.resolve(r.to, '..', '..'), say: (m) => said.push(m) });
-const break_ = (r: { to: string }) => fs.appendFileSync(path.join(contentDir(r.to), 'index.html'), '<p style="color:#999;background:#fff">Faint</p>');
+  test('a number on the first screen that is no Fact fails, once the run has a facts.json', async () => {
+    const withFact = (value: number) => {
+      const r = cliRun();
+      fs.writeFileSync(path.join(r.runDir, 'facts.json'), JSON.stringify({ facts: [{ id: 'Q1', kind: 'quality', claim: 'Runners', value, unit: 'runners', check: null, caveat: null }] }));
+      return r.go();
+    };
+    const [right, wrong] = await Promise.all([withFact(6), withFact(5)]);
+    assert.equal(right.code, 0, right.said);
+    assert.equal(wrong.code, 3);
+    assert.match(wrong.said, /numbers_are_facts.*not in facts\.json or data-profile\.md: 6 in "/);
+  });
 
-test('local-app.ts checks accessibility in every state, and its pass is all the Gate needs', { skip: noHyper }, async () => {
-  const r = cliRun(RUNNERS(''));
-  assert.equal(await r.go(), 0, r.said.join('\n'));
-  assert.match(r.said.join('\n'), /^PASS accessibility/m);
-  assert.deepEqual(readA11yReports(r.to).map((x) => [x.trigger, x.attempt, x.passed, x.states.sort()]), [['check', 0, true, ['filter-count', 'full']]]);
-  const said: string[] = [];
-  assert.equal(await gate(r, said), 0);
-  assert.match(said.join(), /^PASS accessibility: this app already passed \(a11y-00-1\.json\)/);
-  assert.deepEqual(readA11yReports(r.to).map((x) => [x.trigger, x.attempt, x.reused]).at(-1), ['run', 1, 'a11y-00-1.json']);
-  fs.writeFileSync(path.join(r.to, 'interactions.json'), JSON.stringify([{ name: 'other', expect: [{ text: '6' }] }]));
-  assert.equal(await gate(r, said), 0);
-  assert.equal(readA11yReports(r.to).at(-1)!.reused, null, 'new interactions mean states nobody has looked at');
-});
+  test('a wrong query in queries.json stops both commands before the app loads, and is no try at the Gate', async () => {
+    const r = cliRun({ queries: [PER_RECORD] });
+    const { code, said } = await r.go();
+    assert.equal(code, 3);
+    assert.match(said, /^FAIL tier=3 \(dry run\): 1 issue\n- runners: 130 rows, expected at most 10; 6 distinct "name" values/);
+    assert.ok(!fs.existsSync(path.join(r.runDir, 'tmp', 'local')), 'the app was loaded anyway');
+    await assert.rejects(r.gate(), /could not be run: FAIL tier=3/);
+    assert.equal(readA11yReports(r.runDir).length, 0);
+  });
 
-test('an inaccessible app fails local-app.ts without using up a try, and the Gate stops after three', { skip: noHyper }, async () => {
-  const r = cliRun(RUNNERS(''));
-  break_(r);
-  assert.equal(await r.go(), 3);
-  assert.match(r.said.join('\n'), /^FAIL accessibility: 1 issue\n- p "Faint": color-contrast/m);
-  const tries: string[][] = [];
-  for (let n = 0; n < 3; n++) {
-    const said: string[] = [];
-    assert.equal(await gate(r, said, '--loop', '01'), 3);
-    tries.push(said);
-  }
-  assert.deepEqual(tries.map((t) => /STOP: 3 failed attempts in loop 01/.test(t.join('\n'))), [false, false, true]);
-  assert.match(fs.readFileSync(path.join(r.to, 'gates', 'log.md'), 'utf8'), /a11y loop 01 attempt 3: FAILED, 1 issue: color-contrast \(1\.4\.3\) \(a11y-01-3\.json\)/);
-});
+  test("a query Hyper can't translate goes to Tableau once, is counted, and needs --datasource", async () => {
+    const without = cliRun({ queries: [{ name: 'pace', ...PACE }] });
+    const withIt = cliRun({ queries: [{ name: 'pace', ...PACE }, { name: 'again', ...PACE }] });
+    const [refused, passed] = await Promise.all([without.go(), withIt.go('--datasource', LUID)]);
+    assert.equal(refused.code, 3);
+    assert.match(refused.said, /can't check locally: "pace" is a calculation.*--datasource <LUID>/);
+    assert.equal(passed.code, 0, passed.said);
+    assert.deepEqual([without.asked.length, withIt.asked.length], [0, 1]);
+    assert.match(fs.readFileSync(path.join(withIt.runDir, 'vds-queries.jsonl'), 'utf8'), /"tool":"local-app","loop":null,"queries":1/);
+  });
 
-test('an app that does not load fails the Gate; a state the steps never reached is only reported', { skip: noHyper }, async () => {
-  const dead = cliRun("document.documentElement.dataset.appState = 'error';");
-  assert.equal(await dead.go(), 3);
-  assert.match(dead.said.join('\n'), /- the app: loads: it did not load, so nothing could be checked/);
-  const r = cliRun(RUNNERS(''));
-  fs.writeFileSync(path.join(r.to, 'interactions.json'), JSON.stringify([{ name: 'gone', device: 'phone', steps: [{ key: 'NoSuchKey' }], expect: [{ text: '6' }] }]));
-  assert.equal(await gate(r, []), 0);
-  assert.deepEqual(readA11yReports(r.to).at(-1)!.not_reached, ['filter-gone']);
-});
+  test('--engine vds asks Tableau every query and the roles, once each, and needs a LUID', async () => {
+    await assert.rejects(cliRun().go('--engine', 'vds'), /--datasource needs the LUID/);
+    const fields = [{ fieldCaption: 'place' }];
+    const r = guardedRun({ fields }, { datasource: { name: 'splits data', luid: LUID } });
+    const { code, said } = await r.go('--engine', 'vds');
+    assert.equal(code, 3);
+    assert.match(said, /"place" has no function/);
+    assert.deepEqual(r.asked, [{ fields }, 'metadata']);
+  });
 
-test("a wrong query is the Data Gate's business: the Accessibility Gate says so and counts no try", { skip: noHyper }, async () => {
-  const r = cliRun(RUNNERS(''), [{ name: 'runners', fields: [{ fieldCaption: 'name' }], options: { disaggregate: true }, expect: { maxRows: 10 } }]);
-  await assert.rejects(gate(r, []), /could not be run: FAIL tier=3/);
-  assert.equal(readA11yReports(r.to).length, 0);
-});
+  test('an app on dataLayer.js finds its data source by name, with src/queries.js brought up to date', async () => {
+    const { code, said } = await guardedRun({ fields: [NAME], expect: { uniqueKey: ['name'], maxRows: 10 } }).go();
+    assert.equal(code, 0, said);
+    assert.match(said, /1 different queries on hyper, 0 sent to Tableau/, "the dry run's answer serves the app's rowLimit of 11");
+  });
 
-test('a dropdown or chart tooltips that interactions.json never tests fail local-app.ts, but cost the Gate no try', { skip: noHyper }, async () => {
-  const r = cliRun(RUNNERS(''));
-  fs.appendFileSync(path.join(contentDir(r.to), 'index.html'), `<label>Gender <select style="min-height:30px"><option>All</option><option>Men</option></select></label><p id="who">All</p>
-    <svg role="img" aria-label="Pace by mile" width="200" height="100"><desc>Runners slow down over the race, most of all after mile 20.</desc><rect x="10" y="10" width="40" height="80" fill="#333"/></svg><p id="tip" style="color:#000"></p>
-    <script>document.querySelector('select').onchange = (e) => { document.getElementById('who').textContent = e.target.value; };
-    document.querySelector('rect').addEventListener('mouseenter', () => { document.getElementById('tip').textContent = 'Mile 1: 4:51'; });</script>`);
-  const write = (...entries: object[]) => fs.writeFileSync(path.join(r.to, 'interactions.json'), JSON.stringify(entries));
-  const gender = { name: 'men', steps: [{ select: 'Gender', value: 'Men' }], expect: [{ text: '6 runners' }] };
-  write({ name: 'count', expect: [{ text: '6 runners' }] });
-  assert.equal(await r.go(), 3);
-  assert.match(r.said.at(-1)!, /^FAIL: interactions\.json doesn't test\n- the dropdown "Gender": .*\n- chart tooltips, such as on "Pace by mile": .*\nThe coordinator adds these/);
-  assert.match(r.said.join('\n'), /^PASS accessibility/m);
-  const said: string[] = [];
-  fs.rmSync(path.join(r.to, 'gates'), { recursive: true });
-  assert.equal(await gate(r, said), 0, said.join('\n'));
-  assert.doesNotMatch(said.join('\n'), /doesn't test/);
+  test("an amount with no function fails when the app runs, on the extract's own columns", async () => {
+    const amounts = ['mile_number', 'split_time_seconds'];
+    const fields = [NAME, ...amounts.map((fieldCaption) => ({ fieldCaption }))];
+    const [bare, declared] = await Promise.all([
+      guardedRun({ fields }).go(),
+      guardedRun({ fields }, { datasource: { name: 'splits data', dimensions: amounts }, interactions: [] }).go(), // 130 rows, not 6 runners
+    ]);
+    assert.equal(bare.code, 3);
+    assert.match(bare.said, /Query "runners": "mile_number", "split_time_seconds" has no function/);
+    assert.equal(declared.code, 0, declared.said);
+  });
 
-  write(gender, { name: 'tip', steps: [{ hover: 'Pace by mile', at: [0.1, 0.5] }], expect: [{ text: 'Mile 1: 4:51' }] });
-  r.said.length = 0;
-  assert.equal(await r.go(), 0, r.said.join('\n'));
-  fs.rmSync(path.join(r.to, 'interactions.json')); // loop 1, before the coordinator has written it
-  assert.equal(await r.go(), 0, r.said.join('\n'));
+  test('datasource.luid in queries.json stands in for --datasource', async () => {
+    const from = (luid: string) => guardedRun({ ...PACE, expect: { maxRows: 5 } }, { datasource: { name: 'splits data', luid }, interactions: [{ name: 'count', expect: [{ text: '1 runners' }] }] });
+    const r = from(LUID);
+    const { code, said } = await r.go();
+    assert.equal(code, 0, said);
+    assert.equal(r.asked.length, 1, 'the dry run and the app share one query');
+    await assert.rejects(from('sqlproxy.1').go(), /LUID/);
+  });
+
+  test('an app that does not load fails the Gate; a state the steps never reached is only reported', async () => {
+    const r = cliRun({ interactions: [{ name: 'gone', device: 'phone', steps: [{ key: 'NoSuchKey' }], expect: [{ text: '6' }] }] });
+    const [dead, gone] = await Promise.all([cliRun({ script: "document.documentElement.dataset.appState = 'error';" }).go(), r.gate()]);
+    assert.equal(dead.code, 3);
+    assert.match(dead.said, /- the app: loads: it did not load, so nothing could be checked/);
+    assert.equal(gone.code, 0);
+    assert.deepEqual(readA11yReports(r.runDir).at(-1)!.not_reached, ['filter-gone']);
+  });
+
+  test('a dropdown or chart tooltips that interactions.json never tests fail local-app.ts, but cost the Gate no try', async () => {
+    const html = `<label>Gender <select style="min-height:30px"><option>All</option><option>Men</option></select></label><p id="who">All</p>
+      <svg role="img" aria-label="Pace by mile" width="200" height="100"><desc>Runners slow down over the race, most of all after mile 20.</desc><rect x="10" y="10" width="40" height="80" fill="#333"/></svg><p id="tip" style="color:#000"></p>
+      <script>document.querySelector('select').onchange = (e) => { document.getElementById('who').textContent = e.target.value; };
+      document.querySelector('rect').addEventListener('mouseenter', () => { document.getElementById('tip').textContent = 'Mile 1: 4:51'; });</script>`;
+    const tests = [
+      { name: 'men', steps: [{ select: 'Gender', value: 'Men' }], expect: [{ text: '6 runners' }] },
+      { name: 'tip', steps: [{ hover: 'Pace by mile', at: [0.1, 0.5] }], expect: [{ text: 'Mile 1: 4:51' }] },
+    ];
+    const [untested, gate, tested, unwritten] = await Promise.all([
+      cliRun({ html }).go(),
+      cliRun({ html }).gate(),
+      cliRun({ html, interactions: tests }).go(),
+      cliRun({ html, interactions: null }).go(), // loop 1, before the coordinator has written it
+    ]);
+    assert.equal(untested.code, 3);
+    assert.match(untested.said, /^FAIL: interactions\.json doesn't test\n- the dropdown "Gender": .*\n- chart tooltips, such as on "Pace by mile": .*\nThe coordinator adds these/m);
+    assert.match(untested.said, /^PASS accessibility/m);
+    for (const [what, r] of Object.entries({ gate, tested, unwritten })) {
+      assert.equal(r.code, 0, `${what}: ${r.said}`);
+      assert.doesNotMatch(r.said, /doesn't test/, what);
+    }
+  });
 });
 
 test('contentDir needs exactly one app', () => {

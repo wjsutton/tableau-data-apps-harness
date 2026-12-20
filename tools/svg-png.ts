@@ -3,7 +3,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { chromium } from 'playwright';
-import { isMain } from './lib/is-main.mjs';
+import { runMain } from './lib/cli.ts';
 
 /** Returns the images written. Throws, naming the file, if one isn't a drawing with a size. */
 export async function svgToPng(dir: string): Promise<string[]> {
@@ -26,10 +26,8 @@ export async function svgToPng(dir: string): Promise<string[]> {
   }
 }
 
-if (isMain(import.meta.url)) {
-  const dir = process.argv[2];
-  Promise.resolve(dir ?? Promise.reject(new Error('usage: svg-png.ts <folder>'))).then(svgToPng).then((w) => console.log(`${w.length} image(s): ${w.join(', ')}`)).catch((err: Error) => {
-    console.error(`[svg-png] ${err.message}`);
-    process.exitCode = 1;
-  });
-}
+runMain(import.meta.url, async () => {
+  if (!process.argv[2]) throw new Error('usage: svg-png.ts <folder>');
+  const written = await svgToPng(process.argv[2]);
+  return `${written.length} image(s): ${written.join(', ')}`;
+});

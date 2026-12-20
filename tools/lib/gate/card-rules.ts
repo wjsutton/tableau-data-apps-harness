@@ -1,11 +1,10 @@
 // Data Gate tier 2, only for a run with a Data card: does a query add up, or average, what can't be? Its total would agree
 // with the source's own (tier 4), because both are wrong in the same way.
 import type { Card } from '../card.ts';
-import type { Found } from '../dry-run.ts';
+import { quoted, type Found } from '../dry-run.ts';
 import type { AppQuery } from '../queries.ts';
 
 const ADDS = ['SUM', 'AVG'];
-const quoted = (names: string[], join = ', ') => names.map((n) => `"${n}"`).join(join);
 
 export function checkCard(q: AppQuery, card: Card): Found[] {
   if (q.expect?.allowMixed || q.options?.disaggregate) return []; // each says why in expect

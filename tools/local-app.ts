@@ -20,21 +20,23 @@ import { syncQueries } from './data-layer.ts';
 import { aiTells, bigClaims, cardWords, readWords } from './lib/ai-tells.ts';
 import { readCard } from './lib/card.ts';
 import { numbersAreFacts, recordErrors, type CheckResult } from './lib/checks.ts';
+import { fail, runMain } from './lib/cli.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { dryRun, formatIssues } from './lib/dry-run.ts';
-import { fail, RUN_ID_RE, waitForData } from './lib/embed-session.ts';
+import { waitForData } from './lib/embed-session.ts';
 import { readFacts, type Fact } from './lib/facts.ts';
+import { readText } from './lib/files.ts';
 import { Audit, formatA11y } from './lib/gate/a11y.ts';
 import { buildLoop, readA11yReports, writeReport, type A11yReport } from './lib/gate/report.ts';
 import { openVds } from './lib/gate/source.ts';
 import { CannotTranslate, findExtract, HyperEngine, isNumberType, type HyperTable } from './lib/hyper-query.ts';
 import { PHONE } from './lib/phone.ts';
 import { appHash, type Ask, type Options, type QueriesFile } from './lib/queries.ts';
+import { runFolder } from './lib/run-folder.ts';
 import { scrub } from './lib/secrets.ts';
 import { chartTooltip, dropdowns, untested } from './lib/untested.ts';
 import { recordVds } from './lib/vds-log.ts';
-import { readFiltersFile, runSteps, shotHeight } from './screenshot.ts';
-import { isMain } from './lib/is-main.mjs';
+import { readFiltersFile, runSteps, shotHeight, type Shot } from './screenshot.ts';
 
 export { contentDir };
 
@@ -62,10 +64,10 @@ const fakeApi = (sourceName: string) => `(() => {
 })()`;
 
 /** The plain load, the run's own interactions.json if the coordinator has written it, then the builder's --filters file. */
-export function localShots(runDir: string, filters?: string): ReturnType<typeof readFiltersFile> {
+export function localShots(runDir: string, filters?: string): Shot[] {
   const interactions = path.join(runDir, 'interactions.json');
   const files = [...(fs.existsSync(interactions) ? [interactions] : []), ...(filters && path.resolve(filters) !== path.resolve(interactions) ? [filters] : [])];
-  const shots: ReturnType<typeof readFiltersFile> = [{ name: 'full', steps: [] }];
+  const shots: Shot[] = [{ name: 'full', steps: [] }];
   for (const shot of files.flatMap(readFiltersFile)) {
     let name = shot.name;
     for (let n = 2; shots.some((s) => s.name === name); n++) name = `${shot.name}-${n}`; // each entry keeps its own image
@@ -74,18 +76,16 @@ export function localShots(runDir: string, filters?: string): ReturnType<typeof 
   return shots;
 }
 
-type LocalShot = ReturnType<typeof readFiltersFile>[number];
-
 export interface LocalOptions {
   browser: Browser;
   content: string;
-  shots: ReturnType<typeof readFiltersFile>;
+  shots: Shot[];
   query: (query: unknown, options?: unknown) => Promise<unknown>; // both arguments of queryAsync
   metadata?: () => Promise<unknown>; // answers readMetadataAsync
   sourceName?: string;
   facts?: Fact[] | null; // with these, every number the first screen states must be one of them, or in profileText
   profileText?: string;
-  onShot?: (page: Page, shot: LocalShot, checks: CheckResult[]) => Promise<void>; // after its image is saved, so it may resize the page
+  onShot?: (page: Page, shot: Shot, checks: CheckResult[]) => Promise<void>; // after its image is saved, so it may resize the page
   parallel?: number; // shots at a time
   outDir: string;
   width?: number;
@@ -100,7 +100,7 @@ export async function tryApp({ browser, content, shots, query, metadata = async 
   fs.mkdirSync(outDir, { recursive: true });
   const root = path.resolve(content);
   const results: { file: string; checks: CheckResult[] }[] = [];
-  const one = async (shot: LocalShot, at: number) => {
+  const one = async (shot: Shot, at: number) => {
     const context = await browser.newContext(shot.device ? PHONE : { viewport: { width, height: shotHeight(shot, height) } });
     try {
       const page = await context.newPage();
@@ -183,19 +183,16 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     args: argv,
     options: { run: { type: 'string' }, engine: { type: 'string', default: 'hyper' }, datasource: { type: 'string' }, filters: { type: 'string' }, width: { type: 'string', default: '1600' }, height: { type: 'string', default: '1000' } },
   });
-  if (!a.run || !RUN_ID_RE.test(a.run)) fail('--run <run-id> is required');
+  const runDir = runFolder(a.run, root);
   if (a.engine !== 'hyper' && a.engine !== 'vds') fail('--engine is hyper or vds');
-  const runDir = path.join(root, 'runs', a.run);
   const content = contentDir(runDir);
-  const queriesFile = path.join(content, 'queries.json');
-  const app: QueriesFile | null = fs.existsSync(queriesFile) ? JSON.parse(fs.readFileSync(queriesFile, 'utf8')) : null;
+  const app: QueriesFile | null = JSON.parse(readText(path.join(content, 'queries.json')) ?? 'null');
   const luid = a.datasource ?? app?.datasource?.luid;
   if (luid ? !/^[0-9a-f-]{36}$/i.test(luid) : a.engine === 'vds') fail('--datasource needs the LUID of the published data source (data-profile.md), or set datasource.luid in queries.json');
   const shots = localShots(runDir, a.filters);
   const facts = readFacts(runDir);
-  const profile = path.join(runDir, 'data-profile.md');
   const card = readCard(runDir);
-  const profileText = fs.existsSync(profile) ? fs.readFileSync(profile, 'utf8') : '';
+  const profileText = readText(path.join(runDir, 'data-profile.md')) ?? '';
 
   let vds: Promise<Vds> | undefined; // sign in only if a query needs Tableau
   const tableau = () => (vds ??= connect(luid!));
@@ -244,7 +241,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     const tests = trigger === 'check' && fs.existsSync(interactions) ? readFiltersFile(interactions) : null;
     const offered = new Map<string, string[]>(); // dropdowns, by shot
     let tooltip: string | null = null;
-    const onShot = async (page: Page, shot: LocalShot, checks: CheckResult[]) => {
+    const onShot = async (page: Page, shot: Shot, checks: CheckResult[]) => {
       for (const w of await page.evaluate(readWords)) words.add(w);
       const missed = checks.find(({ check, ok }) => !ok && Object.keys(check as object).some((k) => ['loads_and_runs', 'select', 'fill', 'click', 'tap', 'hover', 'key'].includes(k)));
       if (tests) offered.set(shot.name, await dropdowns(page.mainFrame()));
@@ -281,9 +278,4 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   }
 }
 
-if (isMain(import.meta.url)) {
-  main().then((code) => { process.exitCode = code; }, (err: Error) => {
-    console.error(`[local-app] ${scrub(err.message)}`);
-    process.exitCode = 1;
-  });
-}
+runMain(import.meta.url, main);

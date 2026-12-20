@@ -9,12 +9,13 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { cardIssues, readCard } from './lib/card.ts';
+import { runMain } from './lib/cli.ts';
 import { readFacts, runFactCheck, type Fact } from './lib/facts.ts';
+import { readText } from './lib/files.ts';
 import { CannotTranslate, findExtract, HyperEngine } from './lib/hyper-query.ts';
 import { around, unknownNumbers } from './lib/known-numbers.ts';
 import { matchesValue, numbersIn } from './lib/numbers.ts';
-import { RUN_ID_RE } from './stats/save-stats.ts';
-import { isMain } from './lib/is-main.mjs';
+import { runFolder } from './lib/run-folder.ts';
 
 const SCRIPT_TIMEOUT_MS = 120_000;
 export const DOCUMENTS = ['01_domain_brief.md', '02_audience_profile.md', '03_question_map.md', '04_sceptic_report.md', '06_story_brief.md'];
@@ -83,7 +84,7 @@ export async function checkFacts(runDir: string, facts: Fact[], engine: HyperEng
 
 /** Are the documents all there, and is every number in the story brief a Fact? Lines with a [web: ...] source are left to the reader. */
 export function checkStory(runDir: string, facts: Fact[]): string[] {
-  const read = (file: string) => (fs.existsSync(path.join(runDir, file)) ? fs.readFileSync(path.join(runDir, file), 'utf8').replaceAll('\r\n', '\n') : '');
+  const read = (file: string) => (readText(path.join(runDir, file)) ?? '').replaceAll('\r\n', '\n');
   const issues = DOCUMENTS.filter((d) => !read(`story/${d}`).trim()).map((d) => `- story/${d}: it is missing or empty`);
   const profile = read('story/02_audience_profile.md');
   if (profile.trim() && !SUMMARY.test(profile.split('\n')[0])) issues.push('- story/02_audience_profile.md: its first line is not "**Audience summary:** <one line>"');
@@ -114,8 +115,7 @@ export function checkStory(runDir: string, facts: Fact[]): string[] {
 
 export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log as (m: string) => void } = {}): Promise<number> {
   const { values: a } = parseArgs({ args: argv, options: { run: { type: 'string' }, story: { type: 'boolean', default: false } } });
-  if (!a.run || !RUN_ID_RE.test(a.run)) throw new Error('--run <run-id> is required');
-  const runDir = path.join(root, 'runs', a.run);
+  const runDir = runFolder(a.run, root);
   const facts = readFacts(runDir);
   if (!facts) throw new Error('the run has no facts.json');
   const engine = await HyperEngine.open(findExtract(runDir));
@@ -138,9 +138,4 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   }
 }
 
-if (isMain(import.meta.url)) {
-  main().then((code) => { process.exitCode = code; }, (err: Error) => {
-    console.error(`[check-facts] ${err.message}`);
-    process.exitCode = 1;
-  });
-}
+runMain(import.meta.url, main);

@@ -5,10 +5,10 @@
 // Runs on the published extract in a local Hyper; a query that can't be translated costs one Tableau query.
 // Every attempt is kept in runs/<id>/gates/. Contract: harness/contracts.md "Data Gate".
 // Exit codes: 0 passed; 1 error, which is not an attempt; 3 failed.
-import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { syncQueries } from './data-layer.ts';
 import { readCard } from './lib/card.ts';
+import { runMain } from './lib/cli.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { dryRun, formatIssues, type Issue, type Tier } from './lib/dry-run.ts';
 import { readFacts } from './lib/facts.ts';
@@ -18,21 +18,19 @@ import { checkSchema } from './lib/gate/schema.ts';
 import { GateSource, openVds, type Connect } from './lib/gate/source.ts';
 import { checkStatic, readQueries } from './lib/gate/static.ts';
 import { appHash, queryHash, type AppQuery } from './lib/queries.ts';
+import { runFolder } from './lib/run-folder.ts';
 import { scrub } from './lib/secrets.ts';
 import { recordVds } from './lib/vds-log.ts';
-import { RUN_ID_RE } from './stats/save-stats.ts';
-import { isMain } from './lib/is-main.mjs';
 
 export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log as (m: string) => void, connect = openVds as Connect } = {}): Promise<number> {
   const { values: a } = parseArgs({ args: argv, options: { run: { type: 'string' }, loop: { type: 'string' }, tier: { type: 'string', default: '4' }, trigger: { type: 'string', default: 'run' } } });
-  if (!a.run || !RUN_ID_RE.test(a.run)) throw new Error('--run <run-id> is required');
+  const runDir = runFolder(a.run, root);
   if (a.loop !== undefined && !/^\d\d$/.test(a.loop)) throw new Error('--loop is two digits, such as 02');
   if (!/^[1-4]$/.test(a.tier)) throw new Error('--tier is 1, 2, 3 or 4');
   if (a.trigger !== 'run' && a.trigger !== 'save') throw new Error('--trigger is save, or left out');
   const save = a.trigger === 'save';
   // Only a full run is an attempt at the Gate. Trying tier 3 while writing the queries must not use them up.
   const trigger = save ? 'save' : a.tier === '4' ? 'run' : 'check';
-  const runDir = path.join(root, 'runs', a.run);
   const content = contentDir(runDir);
   const loop = a.loop ?? buildLoop(runDir);
   const last = Math.min(Number(a.tier), save ? 2 : 4) as Tier;
@@ -85,9 +83,4 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   return 3;
 }
 
-if (isMain(import.meta.url)) {
-  main().then((code) => { process.exitCode = code; }, (err: Error) => {
-    console.error(`[data-gate] ${scrub(err.message)}`);
-    process.exitCode = 1;
-  });
-}
+runMain(import.meta.url, main);

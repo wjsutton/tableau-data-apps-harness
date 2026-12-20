@@ -3,11 +3,10 @@
 // logs, screenshots/ and the Gate reports in gates/. The tools and the coordinator write those.
 // The Bash check reads the command's words and catches the usual ways to write a file. It is not a sandbox: a script
 // (node, python), a variable, a link or a less usual command could still get round it.
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { deny, readInput, root } from './gate-run.mjs';
 
-const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-const { tool_name, cwd, tool_input = {} } = JSON.parse(readFileSync(0, 'utf8'));
+const { tool_name, cwd, tool_input = {} } = readInput();
 let dir = cwd ?? root;
 
 // Lower case, forward slashes, ".." resolved, and without the trailing dots and spaces that Windows ignores.
@@ -59,8 +58,6 @@ function writesResults({ words, outputs }) {
   return hits(to) || (isRunFolder(to) && files.some((f) => f !== to && NAMES.includes(f.split(/[/\\]/).at(-1).toLowerCase())));
 }
 
-const denied = tool_name === 'Bash' ? parse(tool_input.command ?? '').some(writesResults) : isProtected(tool_input.file_path ?? '');
-if (denied) {
-  const reason = 'The tests and their results are not yours to change: interactions.json, performance*.json, vds-queries.jsonl, publishes.jsonl, screenshots/ and gates/ in a run folder, and tools/truth-checks.ts. You can read them. If a test is wrong or missing, say so in your reply.';
-  console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } }));
-}
+const writes = tool_name === 'Bash' ? parse(tool_input.command ?? '').some(writesResults) : isProtected(tool_input.file_path ?? '');
+if (writes)
+  deny('The tests and their results are not yours to change: interactions.json, performance*.json, vds-queries.jsonl, publishes.jsonl, screenshots/ and gates/ in a run folder, and tools/truth-checks.ts. You can read them. If a test is wrong or missing, say so in your reply.');

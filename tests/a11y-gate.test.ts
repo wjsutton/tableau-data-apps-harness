@@ -1,22 +1,17 @@
-import { after, before, test } from 'node:test';
+// The Accessibility Gate's checks, run in chromium on small pages: what each reports, and what it lets pass.
+import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
-import * as path from 'node:path';
-import { chromium, type Browser } from 'playwright';
 import { Audit, auditState, formatA11y, judgeChart } from '../tools/lib/gate/a11y.ts';
 import type { ChartFacts, MarkGroup } from '../tools/lib/gate/a11y-page.ts';
 import { colourBlindDistance, isScale } from '../tools/lib/gate/colours.ts';
 import { NAME_SHIM } from '../tools/lib/embed-session.ts';
+import { useBrowser } from './helpers.ts';
 
-let browser: Browser;
-before(async () => { browser = await chromium.launch(); });
-after(() => browser.close());
-
-const FIXTURES = 'tests/fixtures/a11y';
-const fixture = (name: string) => fs.readFileSync(path.join(FIXTURES, `${name}.html`), 'utf8');
+const browser = useBrowser();
 
 async function open(html: string) {
-  const context = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  const context = await browser().newContext({ viewport: { width: 1200, height: 900 } });
   const page = await context.newPage();
   await page.addInitScript(NAME_SHIM);
   await page.route('http://app.local/**', (r) => r.fulfill({ contentType: 'text/html', body: html }));
@@ -30,56 +25,58 @@ async function audit(html: string): Promise<Audit> {
   await page.context().close();
   return a;
 }
+const fixture = (name: string) => audit(fs.readFileSync(`tests/fixtures/a11y/${name}.html`, 'utf8'));
 const lines = (a: Audit) => formatA11y(a.blocking, a.feedback);
 
+/** Audits every page at once. Each must give exactly the issues its row names, in order: none, if it names none. */
+async function finds(...rows: [what: string, html: string, ...issues: RegExp[]][]) {
+  await Promise.all(rows.map(async ([what, html, ...want]) => {
+    const found = (await audit(html)).issues.map((i) => `${i.blocks ? '' : 'feedback: '}${i.element}: ${i.rule}: ${i.measured}`);
+    assert.equal(found.length, want.length, `${what}: found ${JSON.stringify(found)}`);
+    want.forEach((w, i) => assert.match(found[i], w, what));
+  }));
+}
+
 test('the clean app passes, with only its declared context marks and its heat map mentioned', async () => {
-  const a = await audit(fixture('clean'));
+  const a = await fixture('clean');
   assert.deepEqual(a.blocking, [], lines(a));
   assert.deepEqual(a.feedback.map((i) => i.measured.split(':')[0]).sort(), ['mark under 3', 'the pale end of a colour scale'], lines(a));
 });
 
-// PRD A14: each planted bug is caught, and nothing else is.
-const BUGS: [string, 'blocking' | 'feedback', RegExp][] = [
-  ['low-contrast-marks', 'blocking', /^- rect\.bar in svg: 1\.4\.11 contrast of marks: 4 x mark: #cfe3f5 on #ffffff is 1\.3\d:1, needs 3:1\. .*\[full, full at 390px\]$/m],
-  ['unlabelled-svg', 'blocking', /^- svg: 1\.1\.1 chart name: the chart has no name\. .*\n- svg: 1\.1\.1 text alternative: /m],
-  ['small-checkbox', 'blocking', /^- input#zero: 2\.5\.8 target size: [\d.]+ x 16 px, needs 24 x 24\. /m],
-  ['canvas', 'blocking', /^- canvas: 1\.1\.1 chart name: the chart has no name \(a canvas shows a screen reader nothing\)/m],
-  ['colour-only-legend', 'feedback', /1\.4\.1 use of colour: nothing but colour says what #\w+, #\w+, #\w+ mean\. /],
-];
-for (const [name, where, want] of BUGS) {
-  test(`planted bug: ${name}`, async () => {
-    const a = await audit(fixture(name));
-    assert.match(lines(a), want);
-    const rules = new Set(a.issues.map((i) => i.rule.split(' ')[0]));
-    assert.equal(rules.size, 1, lines(a));
-    assert.equal(a.passed, where === 'feedback');
-  });
-}
-test('bars must be as long as their numbers say: from zero, upright, sideways, or both ways from an average', async () => {
-  const bar = (x: number, y: number, w: number, h: number, v?: number | string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1f4e79" ${v === undefined ? '' : `data-bar-value="${v}"`}/>`;
-  const judged = async (inner: string) => (await audit(CHART(inner))).issues.filter((i) => i.rule === 'bars from zero');
-  const upright = (floor: number, ...paces: number[]) => paces.map((p, i) => bar(10 + i * 40, 120 - ((p - floor) / (350 - floor)) * 100, 30, ((p - floor) / (350 - floor)) * 100, p)).join('');
-  assert.deepEqual(await judged(upright(0, 283, 300, 350)), []);
-  const [cut] = await judged(upright(275, 283, 300, 350)); // loop 01 of the v1.1.0 test run, scored 59 for it
-  assert.ok(cut.blocks);
-  assert.match(cut.measured, /^350 is 100 px long and 283 is 11 px long, but should be 81 px$/);
-  assert.deepEqual(await judged(bar(10, 10, 100, 20, 10) + bar(10, 40, 50, 20, 5) + bar(10, 70, 2, 20, 0)), [], 'sideways, and a sliver for zero');
-  assert.deepEqual(await judged(bar(10, 20, 20, 50, 10) + bar(40, 70, 20, 25, -5) + bar(70, 45, 20, 25, 5)), [], 'above and below an average');
-  const [bare] = await judged(bar(10, 20, 20, 100) + bar(40, 70, 20, 50) + bar(70, 90, 20, 30));
-  assert.equal(bare.blocks, false);
-  assert.match(bare.measured, /^3 x bar with no data-bar-value/);
-  assert.deepEqual(await judged(bar(10, 20, 30, 30, 1) + bar(40, 20, 30, 30, 9) + bar(70, 20, 30, 30, 4)), [], 'cells of a heat map');
-  assert.deepEqual(await judged(bar(10, 60, 30, 60, 60) + bar(10, 20, 30, 40, 40) + bar(50, 90, 30, 30, 30)), [], 'stacked');
-});
-
-test('a canvas chart says what it could not check', async () => {
-  assert.deepEqual([...(await audit(fixture('canvas'))).unread], ['canvas: contrast and colours inside a canvas']);
+test('each planted bug is caught, and nothing else is', async () => { // PRD A14
+  const bugs: [name: string, passes: boolean, says: RegExp, unread?: string][] = [
+    ['low-contrast-marks', false, /^- rect\.bar in svg: 1\.4\.11 contrast of marks: 4 x mark: #cfe3f5 on #ffffff is 1\.3\d:1, needs 3:1\. .*\[full, full at 390px\]$/m],
+    ['unlabelled-svg', false, /^- svg: 1\.1\.1 chart name: the chart has no name\. .*\n- svg: 1\.1\.1 text alternative: /m],
+    ['small-checkbox', false, /^- input#zero: 2\.5\.8 target size: [\d.]+ x 16 px, needs 24 x 24\. /m],
+    ['canvas', false, /^- canvas: 1\.1\.1 chart name: the chart has no name \(a canvas shows a screen reader nothing\)/m, 'canvas: contrast and colours inside a canvas'],
+    ['colour-only-legend', true, /1\.4\.1 use of colour: nothing but colour says what #\w+, #\w+, #\w+ mean\. /],
+  ];
+  await Promise.all(bugs.map(async ([name, passes, says, unread]) => {
+    const a = await fixture(name);
+    assert.match(lines(a), says, name);
+    assert.equal(new Set(a.issues.map((i) => i.rule.split(' ')[0])).size, 1, `${name}: ${lines(a)}`);
+    assert.equal(a.passed, passes, name);
+    if (unread) assert.deepEqual([...a.unread], [unread], `${name}: what it could not check`);
+  }));
 });
 
 const PAGE = (body: string) => `<!doctype html><html lang="en"><head><title>t</title><meta name="viewport" content="width=device-width"><style>body,figure{margin:0}body{background:#fff;color:#222}</style></head><body><main>${body}</main></body></html>`;
 const CHART = (inner: string, attrs = '') => PAGE(`<figure aria-label="Pace"><svg width="300" height="150" viewBox="0 0 300 150" ${attrs}>${inner}</svg><table>${'<tr><td>1</td><td>2</td></tr>'.repeat(3)}</table></figure>`);
-const THREE = '<rect x="10" y="10" width="40" height="100" fill="#1f4e79"/><rect x="60" y="10" width="40" height="100" fill="#1f4e79"/><rect x="110" y="10" width="40" height="100" fill="#1f4e79"/>';
-const issues = async (html: string) => (await audit(html)).blocking.map((i) => `${i.element}: ${i.measured}`);
+const THREE = [10, 60, 110].map((x) => `<path d="M${x} 10h40v100h-40z" fill="#1f4e79"/>`).join(''); // not <rect>, which would count as bars
+
+test('bars must be as long as their numbers say: from zero, upright, sideways, or both ways from an average', async () => {
+  const bar = (x: number, y: number, w: number, h: number, v?: number) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1f4e79" ${v === undefined ? '' : `data-bar-value="${v}"`}/>`;
+  const upright = (floor: number) => [283, 300, 350].map((v, i) => ({ v, x: 10 + i * 40, h: ((v - floor) / (350 - floor)) * 100 })).map(({ v, x, h }) => bar(x, 120 - h, 30, h, v)).join('');
+  await finds(
+    ['from zero', CHART(upright(0))],
+    ['cut off at 275', CHART(upright(275)), /^rect in svg: bars from zero: 350 is 100 px long and 283 is 11 px long, but should be 81 px$/], // loop 01 of the v1.1.0 test run, scored 59 for it
+    ['sideways, and a sliver for zero', CHART(bar(10, 10, 100, 20, 10) + bar(10, 40, 50, 20, 5) + bar(10, 70, 2, 20, 0))],
+    ['above and below an average', CHART(bar(10, 20, 20, 50, 10) + bar(40, 70, 20, 25, -5) + bar(70, 45, 20, 25, 5))],
+    ['no numbers to compare', CHART(bar(10, 20, 20, 100) + bar(40, 70, 20, 50) + bar(70, 90, 20, 30)), /^feedback: rect in svg: bars from zero: 3 x bar with no data-bar-value/],
+    ['cells of a heat map', CHART(bar(10, 20, 30, 30, 1) + bar(40, 20, 30, 30, 9) + bar(70, 20, 30, 30, 4))],
+    ['stacked', CHART(bar(10, 60, 30, 60, 60) + bar(10, 20, 30, 40, 40) + bar(50, 90, 30, 30, 30))],
+  );
+});
 
 test("axe's own rules block, and say what was measured", async () => {
   const a = await audit(PAGE('<p style="color:#999">Faint words</p><button style="width:30px;height:30px"></button>'));
@@ -88,70 +85,65 @@ test("axe's own rules block, and say what was measured", async () => {
 });
 
 test('text in a chart is judged by its fill, its size on screen and the mark behind it', async () => {
-  const text = (fill: string, x: number, size = 14, more = '') => `<text x="${x}" y="60" font-size="${size}" fill="${fill}" ${more}>ab</text>`;
-  assert.deepEqual(await issues(CHART(THREE + text('#ffffff', 20) + text('#222', 200))), []);
-  assert.match((await issues(CHART(THREE + text('#ffffff', 200))))[0], /^text in svg in|^text in svg: label: #ffffff on #ffffff is 1:1, needs 4\.5:1/);
-  assert.match((await issues(CHART(THREE + text('#222', 20))))[0], /label: #222222 on #1f4e79 is 1\.\d+:1/);
-  assert.match((await issues(CHART(THREE + text('#888', 200))))[0], /#888888 on #ffffff is 3\.54:1, needs 4\.5:1/);
-  assert.deepEqual(await issues(CHART(THREE + text('#888', 200, 26))), [], 'large text needs 3:1');
-  assert.equal((await issues(CHART(THREE + text('#888', 200, 26), 'style="width:150px;height:75px"'))).length, 1, 'the chart is drawn at half size, so the text is small');
-  assert.deepEqual(await issues(CHART(THREE + text('#ffffff', 200, 14, 'stroke="#222" stroke-width="3" paint-order="stroke"'))), [], 'a halo');
+  const text = (fill: string, x: number, size = 14, more = '') => `${THREE}<text x="${x}" y="60" font-size="${size}" fill="${fill}" ${more}>ab</text>`; // x 20 is on a bar, 200 on the page
+  await finds(
+    ['white on a dark bar', CHART(text('#ffffff', 20))],
+    ['dark on the page', CHART(text('#222', 200))],
+    ['white on the page', CHART(text('#ffffff', 200)), /label: #ffffff on #ffffff is 1:1, needs 4\.5:1/],
+    ['dark on a dark bar', CHART(text('#222', 20)), /label: #222222 on #1f4e79 is 1\.\d+:1/],
+    ['grey', CHART(text('#888', 200)), /#888888 on #ffffff is 3\.54:1, needs 4\.5:1/],
+    ['large grey text needs 3:1', CHART(text('#888', 200, 26))],
+    ['the chart is drawn at half size, so the text is small', CHART(text('#888', 200, 26), 'style="width:150px;height:75px"'), /#888888 on #ffffff is 3\.54:1, needs 4\.5:1/],
+    ['a halo', CHART(text('#ffffff', 200, 14, 'stroke="#222" stroke-width="3" paint-order="stroke"'))],
+  );
 });
 
-test('a mark passes on its fill or its outline, against the page behind it; gridlines and axes are left out', async () => {
+test('a mark passes on its fill or its outline, against what is behind it; gridlines, axes and declared context are left out', async () => {
   const dot = (attrs: string) => CHART(`${THREE}<circle cx="200" cy="60" r="8" ${attrs}/>`);
-  assert.equal((await issues(dot('fill="#eee"'))).length, 1);
-  assert.deepEqual(await issues(dot('fill="#eee" stroke="#333"')), []);
-  assert.equal((await issues(dot('fill="#333" opacity="0.2"'))).length, 1, 'faded');
-  assert.deepEqual(await issues(CHART(`${THREE}<circle cx="30" cy="60" r="5" fill="#fff"/>`)), [], 'a white dot on a dark bar');
-  assert.deepEqual(await issues(CHART(`<rect width="300" height="150" fill="#111"/>${THREE.replaceAll('#1f4e79', '#eee')}`)), [], 'a dark plot area');
-  assert.equal((await issues(CHART(`<rect width="300" height="150" fill="#111"/>${THREE}`))).length, 1);
-  assert.deepEqual(await issues(CHART(`${THREE}<line x1="0" x2="300" y1="50" y2="50" stroke="#eee"/><g class="x axis"><path d="M0 140H120" stroke="#ddd"/></g>`)), []);
-});
-
-test('faded marks need a reason to count as context, and the reason is reported', async () => {
-  const faded = (attr: string) => audit(CHART(`${THREE}<path ${attr} d="M10 20L290 90" stroke="#ddd" fill="none"/>`));
-  assert.equal((await faded('data-a11y-context=""')).passed, false);
-  const told = await faded('data-a11y-context="all other runners"');
-  assert.equal(told.passed, true);
-  assert.match(told.feedback[0].measured, /marked as context: "all other runners"/);
+  const faded = (why: string) => CHART(`${THREE}<path data-a11y-context="${why}" d="M10 20L290 90" stroke="#ddd" fill="none"/>`);
+  const DARK = '<rect width="300" height="150" fill="#111"/>';
+  await finds(
+    ['pale', dot('fill="#eee"'), /contrast of marks: mark: #eeeeee on #ffffff is 1\.1\d:1, needs 3:1/],
+    ['pale with a dark outline', dot('fill="#eee" stroke="#333"')],
+    ['see-through', dot('fill="#333" opacity="0.2"'), /contrast of marks/],
+    ['a white dot on a dark bar', CHART(`${THREE}<circle cx="30" cy="60" r="5" fill="#fff"/>`)],
+    ['pale on a dark plot area', CHART(DARK + THREE.replaceAll('#1f4e79', '#eee'))],
+    ['dark on a dark plot area', CHART(DARK + THREE), /contrast of marks: 3 x mark: #1f4e79 on #111111/],
+    ['a gridline and an axis', CHART(`${THREE}<line x1="0" x2="300" y1="50" y2="50" stroke="#eee"/><g class="x axis"><path d="M0 140H120" stroke="#ddd"/></g>`)],
+    ['context with no reason', faded(''), /contrast of marks: mark: #dddddd on #ffffff/, /^feedback: .*use of colour/],
+    ['context with a reason, which is reported', faded('all other runners'), /^feedback: .*marked as context: "all other runners"/],
+  );
 });
 
 test('a chart needs a name and a text alternative, in any of the usual ways', async () => {
   const summary = '<p id="s">Men slowed by 21 seconds a mile after halfway, women by 22.</p>';
+  const table = '<table><tr><th>a</th></tr><tr><td>1</td></tr></table>';
   const svg = (attrs: string, inner = '') => `<svg width="300" height="150" ${attrs}>${inner}${THREE}</svg>`;
   const named = 'role="img" aria-label="Pace"';
-  const rules = async (body: string) => (await audit(PAGE(body))).blocking.map((i) => i.rule);
-  for (const ok of [
-    svg(`${named} aria-describedby="s"`) + summary,
-    svg('', '<title>Pace</title><desc>Men slowed by 21 seconds a mile after halfway, women by 22.</desc>'),
-    `<div ${named} aria-describedby="s">${svg('')}</div>${summary}`,
-    `<section>${svg(named)}<details><summary style="min-height:30px">Data</summary><table><tr><th>a</th></tr><tr><td>1</td></tr></table></details></section>`,
-    `<section>${svg('aria-hidden="true"')}<table><tr><th>a</th></tr><tr><td>1</td></tr></table></section>`,
-    `<table><tr><td>Meb</td><td>${svg('').replace('300', '200')}</td></tr></table>`,
-  ]) assert.deepEqual(await rules(ok), [], ok);
-  assert.deepEqual(await rules(svg(named)), ['1.1.1 text alternative']);
-  assert.deepEqual(await rules(svg(`${named} aria-describedby="gone"`) + summary), ['1.1.1 text alternative'], 'the id does not exist');
-  assert.deepEqual(await rules(`<svg width="24" height="24">${THREE}</svg>`), [], 'an icon');
+  const bars = (colour: string, value: (i: number) => string) => `<div style="width:300px">${[1, 2, 3, 4, 5, 6].map((i) => `<div>${value(i)}<div class="b" style="height:12px;width:${i * 40}px;background:${colour}"></div></div>`).join('')}</div>`;
+  await finds(
+    ['described by a summary', PAGE(svg(`${named} aria-describedby="s"`) + summary)],
+    ['title and desc', PAGE(svg('', '<title>Pace</title><desc>Men slowed by 21 seconds a mile after halfway, women by 22.</desc>'))],
+    ['named and described on the box around it', PAGE(`<div ${named} aria-describedby="s">${svg('')}</div>${summary}`)],
+    ['a data table in the same section', PAGE(`<section>${svg(named)}<details><summary style="min-height:30px">Data</summary>${table}</details></section>`)],
+    ['hidden, next to its table', PAGE(`<section>${svg('aria-hidden="true"')}${table}</section>`)],
+    ['inside a table', PAGE(`<table><tr><td>Meb</td><td>${svg('').replace('300', '200')}</td></tr></table>`)],
+    ['an icon', PAGE(`<svg width="24" height="24">${THREE}</svg>`)],
+    ['only a name', PAGE(svg(named)), /1\.1\.1 text alternative/],
+    ['described by an id that does not exist', PAGE(svg(`${named} aria-describedby="gone"`) + summary), /1\.1\.1 text alternative/],
+    ['bars made of HTML boxes', PAGE(bars('#eee', () => '')), /1\.1\.1 chart name/, /1\.1\.1 text alternative/, /1\.4\.11 contrast of marks/],
+    ['HTML bars with their numbers in words', PAGE(bars('#1f4e79', (i) => `Group ${i}: ${i * 40}`)), /1\.1\.1 chart name/],
+  );
 });
 
-test('bars made of HTML boxes count as a chart', async () => {
-  const bars = (colour: string, value: (i: number) => string) => PAGE(`<div style="width:300px">${[1, 2, 3, 4, 5, 6].map((i) => `<div>${value(i)}<div class="b" style="height:12px;width:${i * 40}px;background:${colour}"></div></div>`).join('')}</div>`);
-  const bare = await audit(bars('#eee', () => ''));
-  assert.deepEqual(bare.blocking.map((i) => i.rule).sort(), ['1.1.1 chart name', '1.1.1 text alternative', '1.4.11 contrast of marks']);
-  assert.deepEqual((await audit(bars('#1f4e79', (i) => `Group ${i}: ${i * 40}`))).blocking.map((i) => i.rule), ['1.1.1 chart name']);
-});
-
-test('at 320 px the page may not scroll sideways, and a box that does needs a name', async () => {
+test('at 320 px the page may not scroll sideways, and a box that does needs a name; a small tappable mark is only feedback', async () => {
   const wide = '<div style="width:700px">wide</div>';
-  assert.match((await issues(PAGE(wide)))[0], /^the page: scrolls sideways at 320 px: it is 70\dpx wide, out to div/);
-  assert.match((await issues(PAGE(`<div class="box" tabindex="0" style="overflow-x:auto">${wide}</div>`)))[0], /^div\.box: scrolls sideways at 320 px with no name/);
-  assert.deepEqual(await issues(PAGE(`<div role="region" aria-label="Splits" tabindex="0" style="overflow-x:auto">${wide}</div>`)), []);
-});
-
-test('a small tappable mark is feedback, as its place is the data; other small targets block', async () => {
-  const a = await audit(CHART(`${THREE}<circle role="button" aria-label="Meb" tabindex="0" cx="200" cy="60" r="5" fill="#333"/>`));
-  assert.deepEqual([a.passed, a.feedback.map((i) => i.rule)], [true, ['2.5.8 target size']], lines(a));
+  await finds(
+    ['the page', PAGE(wide), /^the page: 1\.4\.10 reflow: scrolls sideways at 320 px: it is 70\dpx wide, out to div/],
+    ['a box', PAGE(`<div class="box" tabindex="0" style="overflow-x:auto">${wide}</div>`), /^div\.box: 1\.4\.10 reflow: scrolls sideways at 320 px with no name/],
+    ['a box with a name', PAGE(`<div role="region" aria-label="Splits" tabindex="0" style="overflow-x:auto">${wide}</div>`)],
+    ['a small tappable mark, whose place is the data', CHART(`${THREE}<circle role="button" aria-label="Meb" tabindex="0" cx="200" cy="60" r="5" fill="#333"/>`), /^feedback: .*2\.5\.8 target size/],
+  );
 });
 
 test('an issue is listed once, with the states it was seen in', async () => {

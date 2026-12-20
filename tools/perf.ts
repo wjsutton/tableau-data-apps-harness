@@ -17,14 +17,15 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import type { Frame, Page } from 'playwright';
-import { APP_PATH, fail, isSettled, NAME_SHIM, openApp, openEmbedSession, RUN_ID_RE, runStep, type EmbedSession } from './lib/embed-session.ts';
-import { clsOf, firstViewQueries, METRICS, PHASES, summarise, tbtOf, type Sample } from './lib/perf-metrics.ts';
+import { fail, runLiveMain } from './lib/cli.ts';
+import { APP_PATH, isSettled, NAME_SHIM, openApp, openEmbedSession, runStep, type EmbedSession } from './lib/embed-session.ts';
+import { clsOf, firstViewQueries, PHASES, summarise, tbtOf, type Sample } from './lib/perf-metrics.ts';
+import { runFolder } from './lib/run-folder.ts';
 import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
 import { parseViewUrl } from './lib/tableau-rest.ts';
 import { countVds, recordVds } from './lib/vds-log.ts';
 import { recordPhase } from './stats/phases.ts';
-import { isMain } from './lib/is-main.mjs';
 
 let verbose = false;
 const secrets: string[] = [];
@@ -276,7 +277,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     process.stdout.write(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n') + '\n');
     return 0;
   }
-  if (!a.run || !RUN_ID_RE.test(a.run)) fail('--run <run-id> is required');
+  const runDir = runFolder(a.run);
   if (!a['view-url']) fail('--view-url is required');
   if (a.loop && !/^(\d\d|final)$/.test(a.loop)) fail('--loop must be two digits, such as 01, or final');
   const wanted = Number(a.samples);
@@ -284,7 +285,6 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   if (a.click && a.select) fail('give --click or --select, not both');
   const action = a.click ? { click: a.click } : a.select ? parseSelect(a.select) : undefined;
   const width = Number(a.width), height = Number(a.height), timeoutMs = Number(a['timeout-ms']);
-  const runDir = path.join(process.cwd(), 'runs', a.run);
   if (!fs.existsSync(runDir)) fail(`no run folder at runs/${a.run}`);
 
   const slept: string[] = [];
@@ -354,13 +354,4 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   return 0;
 }
 
-const isEntry = isMain(import.meta.url);
-if (isEntry) {
-  main()
-    .then((code) => process.exit(code))
-    .catch((err) => {
-      say(`error: ${(err as Error).message}`);
-      if (!(err as any).userFacing) debug((err as Error).stack ?? '');
-      process.exit(1);
-    });
-}
+runLiveMain(import.meta.url, main, say, debug);

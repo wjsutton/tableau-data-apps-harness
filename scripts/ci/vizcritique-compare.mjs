@@ -2,22 +2,13 @@
 // Byte-compare two directory trees (ours vs upstream checkout).
 // Usage: node scripts/ci/vizcritique-compare.mjs <ours> <upstream>   (exit 1 if they differ)
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { join, sep } from 'node:path';
 import { isMain } from '../../tools/lib/is-main.mjs';
 
-export function listFiles(dir) {
-  const out = [];
-  const walk = (d) => {
-    for (const name of readdirSync(d)) {
-      if (name === '.git') continue;
-      const p = join(d, name);
-      if (statSync(p).isDirectory()) walk(p);
-      else out.push(relative(dir, p).split(sep).join('/'));
-    }
-  };
-  walk(dir);
-  return out.sort();
-}
+export const listFiles = (dir) => readdirSync(dir, { recursive: true })
+  .map((p) => p.split(sep).join('/'))
+  .filter((p) => !p.split('/').includes('.git') && !statSync(join(dir, p)).isDirectory())
+  .sort();
 
 export function compareDirs(ours, upstream) {
   const a = new Set(listFiles(ours));

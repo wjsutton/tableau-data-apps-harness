@@ -1,54 +1,75 @@
 // The in-page parts of the screenshot tool, run in chromium on small local pages. Nothing here talks to Tableau.
-import { after, before, test } from 'node:test';
+import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { chromium, type Browser, type Frame, type Page } from 'playwright';
+import type { Browser, Frame, Page } from 'playwright';
 import { numbersAreFacts, recordErrors, runCheck, type Check } from '../tools/lib/checks.ts';
 import { APP_PATH, runStep, type EmbedSession } from '../tools/lib/embed-session.ts';
 import type { Fact } from '../tools/lib/facts.ts';
 import { ariaTree, capturePhone, fitHeight, layoutWarnings, PHONE, trimTree } from '../tools/lib/phone.ts';
 import { main, readFiltersFile, runSteps, sharesLoad, shotHeight } from '../tools/screenshot.ts';
-import { tmpDir } from './helpers.ts';
+import { tmpDir, useBrowser } from './helpers.ts';
 
-let browser: Browser;
-before(async () => { browser = await chromium.launch(); });
-after(() => browser.close());
+const browser = useBrowser();
 
 async function open(html: string, options = {}): Promise<{ page: Page; app: Frame; errors: () => Promise<string[]> }> {
-  const page = await (await browser.newContext(options)).newPage();
+  const page = await (await browser().newContext(options)).newPage();
   const errorsIn = await recordErrors(page, APP_PATH);
   await page.route('http://app.test/**', (r) => r.request().url().endsWith('.js') ? r.fulfill({ status: 404 }) : r.fulfill({ contentType: 'text/html', body: `<!doctype html><html data-app-state="ready"><body>${html}` }));
   await page.goto('http://app.test/');
   return { page, app: page.mainFrame(), errors: () => errorsIn(page.mainFrame()) };
 }
-const ok = async (app: Frame, check: Check) => (await runCheck(app, check, 0)).ok;
 
-test('filters.json: device, tap, hover, key and expect', () => {
-  const f = path.join(tmpDir(), 'filters.json');
-  const read = (...entries: object[]) => { fs.writeFileSync(f, JSON.stringify(entries)); return readFiltersFile(f); };
-  const tap = { tap: 'Heatmap', at: [0.5, 0.2] };
-  assert.deepEqual(read({ name: 'p', device: 'phone' }), [{ name: 'filter-p', steps: [], device: 'phone' }]);
-  const expect = [{ text: 'a' }];
-  assert.deepEqual(read({ name: 'p', device: 'phone', steps: [tap], expect }), [{ name: 'filter-p', steps: [tap], device: 'phone', expect }]);
-  assert.equal(read({ name: 'p', steps: [{ click: 'x' }, { expect }] }).length, 1);
-  for (const unchecked of [{ name: 'p', steps: [{ click: 'x' }] }, { name: 'p', device: 'phone', steps: [tap] }])
-    assert.throws(() => read(unchecked), /entry 0 \(p\) has steps but no check.*"expect"/);
-  assert.equal(read({ name: 'k', steps: [{ hover: 'x' }, { key: 'Enter' }, { expect: [{ text: 'a' }] }], expect: [{ focused: 'x' }, { in_view: 'x' }] }).length, 1);
-  assert.throws(() => read({ name: 'd', steps: [tap] }), /needs a touch screen/);
-  assert.throws(() => read({ name: 'd', device: 'tablet' }), /can only be "phone"/);
-  assert.throws(() => read({ name: 'd', device: 'phone', steps: [{ tap: 'x', at: [50, 20] }] }), /from 0 to 1/);
-  assert.throws(() => read({ name: 'd', steps: [{ select: 'x', value: 'y', at: [0, 0] }] }), /steps/);
-  assert.throws(() => read({ name: 'd' }), /steps/);
-  assert.throws(() => read({ name: 'd', expect: [{ txt: 'a' }] }), /expect.*in_view/);
-  assert.throws(() => read({ name: 'd', expect: [] }), /expect/);
-  assert.equal(read({ name: 'n', expect: [{ number: 7748, unit: 'seconds' }, { number: 0 }, { number: 1, unit: null }] }).length, 1);
-  assert.equal(read({ name: 'v', expect: [{ value: 'Gender', is: 'Men' }] }).length, 1);
-  for (const bad of [{ value: 'Gender' }, { is: 'Men' }, { value: 'Gender', is: '' }, { value: 'Gender', is: 'Men', text: 'a' }])
-    assert.throws(() => read({ name: 'd', expect: [bad] }), /"value": <dropdown>, "is": <option>/, JSON.stringify(bad));
-  for (const bad of [{ number: '7748' }, { number: 1, unit: 2 }, { unit: 'seconds' }, { number: 1, text: 'a' }])
-    assert.throws(() => read({ name: 'd', expect: [bad] }), /"number": 7748, "unit": "seconds"/, JSON.stringify(bad));
-  assert.throws(() => read({ name: 'd', steps: [{ expect: [{ text: 'a', pressed: 'b' }] }] }), /steps/);
+/** Looks once at each check: whether it should hold, and what it should say it found. */
+async function look(app: Frame, ...rows: [check: Check, holds: boolean, found?: RegExp][]) {
+  for (const [check, holds, found = /./] of rows) {
+    const r = await runCheck(app, check, 0);
+    assert.equal(r.ok, holds, `${JSON.stringify(check)}: ${r.found}`);
+    assert.match(r.found, found, JSON.stringify(check));
+  }
+}
+
+const expect = [{ text: 'a' }];
+const tap = { tap: 'Heatmap', at: [0.5, 0.2] };
+const readFilters = (json: unknown) => {
+  const file = path.join(tmpDir(), 'filters.json');
+  fs.writeFileSync(file, JSON.stringify(json));
+  return readFiltersFile(file);
+};
+
+test('filters.json: every kind of step and check is read, and each entry gets a name of its own', () => {
+  const steps = [{ click: 'x' }, { hover: 'x' }, { select: 'Gender', value: 'Male' }, { key: 'Enter' }, { expect }];
+  const checks = [{ focused: 'x' }, { in_view: 'x' }, { number: 7748, unit: 'seconds' }, { number: 0 }, { number: 1, unit: null }, { value: 'Gender', is: 'Men' }];
+  assert.deepEqual(readFilters([{ name: 'Men', steps, expect: checks }, { name: 'Men', device: 'phone', steps: [tap], expect }, { name: 'p', device: 'phone' }]), [
+    { name: 'filter-men', steps, expect: checks },
+    { name: 'filter-men-x', steps: [tap], device: 'phone', expect },
+    { name: 'filter-p', steps: [], device: 'phone' },
+  ]);
+  assert.equal(readFilters([{ name: 'p', steps }]).length, 1, 'a check among the steps is enough');
+});
+
+test('filters.json: a wrong entry is refused, with the reason', () => {
+  const wrong: [entry: object, reason: RegExp][] = [
+    [{ steps: [{ click: 'x' }] }, /entry 0 \(d\) has steps but no check.*"expect"/],
+    [{ device: 'phone', steps: [tap] }, /entry 0 \(d\) has steps but no check.*"expect"/],
+    [{ steps: [tap] }, /needs a touch screen/],
+    [{ device: 'tablet' }, /can only be "phone"/],
+    [{ device: 'phone', steps: [{ tap: 'x', at: [50, 20] }] }, /from 0 to 1/],
+    [{ steps: [{ select: 'x', value: 'y', at: [0, 0] }] }, /steps/],
+    [{ steps: [{ select: 'Gender' }] }, /steps/],
+    [{ steps: [{ expect: [{ text: 'a', pressed: 'b' }] }] }, /steps/],
+    [{ filters: { Gender: 'Male' } }, /steps/], // the old format
+    [{}, /steps/],
+    [{ expect: [{ txt: 'a' }] }, /expect.*in_view/],
+    [{ expect: [] }, /expect/],
+    ...[{ value: 'Gender' }, { is: 'Men' }, { value: 'Gender', is: '' }, { value: 'Gender', is: 'Men', text: 'a' }]
+      .map((bad): [object, RegExp] => [{ expect: [bad] }, /"value": <dropdown>, "is": <option>/]),
+    ...[{ number: '7748' }, { number: 1, unit: 2 }, { unit: 'seconds' }, { number: 1, text: 'a' }]
+      .map((bad): [object, RegExp] => [{ expect: [bad] }, /"number": 7748, "unit": "seconds"/]),
+  ];
+  for (const [entry, reason] of wrong) assert.throws(() => readFilters([{ name: 'd', ...entry }]), reason, JSON.stringify(entry));
+  assert.throws(() => readFilters({ not: 'array' }));
 });
 
 test('text checks see what a sighted user sees', async () => {
@@ -61,27 +82,19 @@ test('text checks see what a sighted user sees', async () => {
     <div style="height:10px;overflow:hidden"><div role="tooltip" style="position:fixed;top:200px">Bib 12</div></div>
     <svg width="200" height="40"><title>Svg title</title><text x="5" y="20">Mile <tspan>20</tspan></text></svg>
     <div style="margin-top:3000px">Below the fold</div>`);
-  for (const text of ['held pace, mostly', 'One Two Three', 'Bib 12', 'Mile 20', 'Below  the\nfold']) assert.ok(await ok(app, { text }), text);
-  for (const text of ['Row 4 selected', 'Nested secret', 'Gone', 'Unseen', 'Faded', 'Offscreen', 'Collapsed', 'Svg title']) {
-    assert.ok(!(await ok(app, { text })), text);
-    assert.ok(await ok(app, { no_text: text }), text);
-  }
-  assert.ok(await ok(app, { announced: 'row 4' }));
-  assert.ok(!(await ok(app, { announced: 'One' })));
-  assert.match((await runCheck(app, { text: 'Mile 26' }, 0)).found, /closest text: "Mile 20/);
+  for (const text of ['held pace, mostly', 'One Two Three', 'Bib 12', 'Mile 20', 'Below  the\nfold']) await look(app, [{ text }, true]);
+  for (const text of ['Row 4 selected', 'Nested secret', 'Gone', 'Unseen', 'Faded', 'Offscreen', 'Collapsed', 'Svg title']) await look(app, [{ text }, false], [{ no_text: text }, true]);
+  await look(app, [{ announced: 'row 4' }, true], [{ announced: 'One' }, false], [{ text: 'Mile 26' }, false, /closest text: "Mile 20/]);
 });
 
 test('number checks take any usual form, and say what was closest', async () => {
   const { app } = await open(`<p>Won in <b>2:09</b>:08, <b>12</b><small>%</small> faster</p><p><span>Men</span><span style="margin-left:6px">111</span></p>
     <svg width="200" height="40"><text x="5" y="20">4:56</text></svg><div hidden>186 women</div>`);
-  for (const check of [{ number: 7748, unit: 'seconds' }, { number: 0.12, unit: '%' }, { number: 111, unit: 'runners' }, { number: 296, unit: 'seconds' }]) {
-    const r = await runCheck(app, check, 0);
-    assert.ok(r.ok, r.found);
-  }
-  const wrong = await runCheck(app, { number: 7749, unit: 'seconds' }, 0);
-  assert.deepEqual([wrong.ok, wrong.found], [false, 'closest number: 2:09:08 in "Won in 2:09:08, 12% faster Men 111"']);
-  assert.ok(!(await ok(app, { number: 186 })), 'hidden');
-  assert.match((await runCheck((await open('<p>None</p>')).app, { number: 1 }, 0)).found, /no numbers on screen/);
+  await look(app,
+    [{ number: 7748, unit: 'seconds' }, true], [{ number: 0.12, unit: '%' }, true], [{ number: 111, unit: 'runners' }, true], [{ number: 296, unit: 'seconds' }, true],
+    [{ number: 7749, unit: 'seconds' }, false, /^closest number: 2:09:08 in "Won in 2:09:08, 12% faster Men 111"$/],
+    [{ number: 186 }, false]); // hidden
+  await look((await open('<p>None</p>')).app, [{ number: 1 }, false, /no numbers on screen/]);
 });
 
 const fact = (claim: string, value: number | string, unit: string | null = null, caveat: string | null = null): Fact => ({ id: 'F1', kind: 'insight', claim, value, unit, check: null, caveat });
@@ -95,7 +108,7 @@ test('numbers on the first screen: the marathon app\'s wrong headline is caught,
   const right = await numbersAreFacts((await page('111 men and 186 women started; 26 men and 34 women did not finish.')).app, FACTS, PROFILE);
   assert.deepEqual(right, { check: { numbers_are_facts: true }, ok: true, found: '19 numbers, all known' });
   const { app } = await page('2708 men and 4607 women started; 413 men and 503 women did not finish.');
-  assert.ok(await ok(app, { text: '111 men' }), 'the check that missed it');
+  await look(app, [{ text: '111 men' }, true]); // the check that missed it
   const wrong = await numbersAreFacts(app, FACTS, PROFILE);
   assert.equal(wrong.ok, false);
   assert.deepEqual(wrong.found.match(/\d+ in "/g), ['2708 in "', '4607 in "', '413 in "', '503 in "']);
@@ -126,33 +139,28 @@ test('at most 10 unknown numbers are listed, and a numbered list in the profile 
 test('pressed, focused and key', async () => {
   const { app } = await open(`
     <button aria-pressed="true">Men</button><button role="tab" aria-selected="false">Splits</button><button>Plain</button>
-    <label><input type="checkbox" checked>Elite</label><canvas aria-label="Heatmap of runners" tabindex="0"></canvas>`);
-  assert.ok(await ok(app, { pressed: 'Men' }));
-  assert.ok(!(await ok(app, { not_pressed: 'Men' })));
-  assert.ok(await ok(app, { not_pressed: 'Splits' }));
-  assert.ok(await ok(app, { pressed: 'Elite' }));
-  for (const name of ['Plain', 'Missing']) {
-    assert.ok(!(await ok(app, { pressed: name })), name);
-    assert.ok(!(await ok(app, { not_pressed: name })), name);
-  }
+    <label><input type="checkbox" checked>Elite</label><canvas aria-label="Heatmap of runners" tabindex="0"></canvas>
+    <label><input type="radio" checked style="position:absolute;width:1px;height:1px;clip:rect(0 0 0 0)">Clipped radio</label>
+    <input id="e" type="checkbox" checked style="display:none"><label for="e">Hidden box (120)</label><table><tr><td>Hidden box</td></tr></table>`);
+  for (const pressed of ['Men', 'Elite', 'Clipped radio', 'Hidden box']) await look(app, [{ pressed }, true], [{ not_pressed: pressed }, false]);
+  await look(app, [{ not_pressed: 'Splits' }, true]);
+  for (const name of ['Plain', 'Missing']) await look(app, [{ pressed: name }, false], [{ not_pressed: name }, false]);
   await runStep(app, { key: 'Tab' });
-  assert.ok(await ok(app, { focused: 'Men' }));
-  const wrong = await runCheck(app, { focused: 'Heatmap' }, 0);
-  assert.deepEqual([wrong.ok, wrong.found], [false, 'focus is on button "Men"']);
+  await look(app, [{ focused: 'Men' }, true], [{ focused: 'Heatmap' }, false, /^focus is on button "Men"$/]);
 });
 
 test('value reads what a dropdown has selected, which text cannot', async () => {
   const { app } = await open(`<label hidden>Gender<select><option>Unseen</option></select></label>
     <label>Gender <select id="g"><option>All runners</option><option>Men  only</option></select></label>
     <select aria-label="Bib"></select><input aria-label="Search" value="Men only">`);
-  assert.ok(!(await ok(app, { text: 'All runners' })));
-  assert.ok(await ok(app, { value: 'Gender', is: 'all runners' }));
+  await look(app, [{ text: 'All runners' }, false], [{ value: 'Gender', is: 'all runners' }, true]);
   await runStep(app, { select: 'Gender', value: 'Men only' });
-  assert.ok(await ok(app, { value: 'gender', is: 'Men only' }));
-  const found = async (value: string, is: string) => { const r = await runCheck(app, { value, is }, 0); return [r.ok, r.found]; };
-  assert.deepEqual(await found('Gender', 'Men'), [false, '"Men only" is selected'], 'the whole option, or "Men" would match "Women"');
-  assert.deepEqual(await found('Bib', '12'), [false, 'nothing is selected']);
-  for (const name of ['Search', 'Nowhere']) assert.deepEqual(await found(name, 'Men only'), [false, 'no dropdown on show with that label']);
+  await look(app,
+    [{ value: 'gender', is: 'Men only' }, true],
+    [{ value: 'Gender', is: 'Men' }, false, /^"Men only" is selected$/], // the whole option, or "Men" would match "Women"
+    [{ value: 'Bib', is: '12' }, false, /^nothing is selected$/],
+    [{ value: 'Search', is: 'Men only' }, false, /^no dropdown on show with that label$/],
+    [{ value: 'Nowhere', is: 'Men only' }, false, /^no dropdown on show with that label$/]);
 });
 
 test('a hidden duplicate is passed over for the visible control', async () => {
@@ -161,31 +169,11 @@ test('a hidden duplicate is passed over for the visible control', async () => {
     <div style="height:3000px"></div><button onclick="out.textContent = 'hit'">Ryan Hall</button><button aria-pressed="true">Men</button>
     <label>Runner<input id="yes"></label><label>Sex<select id="sex"><option>All</option><option>Male</option></select></label><p id="out">-</p>`);
   await runStep(app, { click: 'Ryan Hall' });
-  assert.ok(await ok(app, { text: 'hit' }));
   await runStep(app, { fill: 'Runner', value: 'Meb' });
   await runStep(app, { select: 'Sex', value: 'Male' });
   assert.deepEqual([await app.locator('#yes').inputValue(), await app.locator('#sex').inputValue()], ['Meb', 'Male']);
-  assert.ok(await ok(app, { pressed: 'Men' }));
-  assert.ok(!(await ok(app, { not_pressed: 'Men' })));
   await app.getByRole('button', { name: 'Men' }).focus();
-  assert.ok(await ok(app, { focused: 'Men' }));
-});
-
-test('a step waits for a visible match, and says if there are only hidden ones', async () => {
-  const { app } = await open(`<li hidden>Ryan Hall</li><li hidden aria-selected="true" role="option">Elite</li><p id="out">-</p><script>
-    setTimeout(() => { const b = document.createElement('button'); b.textContent = 'Ryan Hall'; b.onclick = () => { out.textContent = 'hit'; }; document.body.append(b); }, 600);</script>`);
-  await runStep(app, { click: 'Ryan Hall' });
-  assert.ok(await ok(app, { text: 'hit' }));
-  await assert.rejects(runStep(app, { click: 'Elite' }, 300), /only hidden elements match "Elite" \(1\)/);
-  await assert.rejects(runStep(app, { click: 'Nobody' }, 300), /Timeout/);
-  assert.match((await runCheck(app, { pressed: 'Elite' }, 0)).found, /only hidden elements match/);
-});
-
-test('a visually hidden radio or checkbox can still be checked', async () => {
-  const { app } = await open(`<label><input type="radio" checked style="position:absolute;width:1px;height:1px;clip:rect(0 0 0 0)">Men</label>
-    <input id="e" type="checkbox" checked style="display:none"><label for="e">Elite (120)</label><table><tr><td>Elite</td></tr></table>`);
-  assert.ok(await ok(app, { pressed: 'Men' }));
-  assert.ok(await ok(app, { pressed: 'Elite' }));
+  await look(app, [{ text: 'hit' }, true], [{ pressed: 'Men' }, true], [{ not_pressed: 'Men' }, false], [{ focused: 'Men' }, true]);
 });
 
 test('in_view: the target is on the screen, not just on the page', async () => {
@@ -194,34 +182,31 @@ test('in_view: the target is on the screen, not just on the page', async () => {
     <section id="dnf"><h2>DNF <span>(12)</span></h2><p style="pointer-events:none">Note</p></section>
     <div style="height:100px;overflow:auto"><div style="height:500px"></div><p>In a box</p></div>`);
   const at = (y: number) => app.evaluate((top) => scrollTo(0, top), y);
-  assert.ok(await ok(app, { in_view: 'All finishers' }));
-  assert.ok(await ok(app, { in_view: 'Menu' }));
-  const missed = await runCheck(app, { in_view: 'DNF' }, 0); // its link and a table cell are in view, the section is not
-  assert.equal(missed.ok, false);
-  assert.match(missed.found, /h2 "DNF \(12\)" is below the screen/);
-  await at(2060); // the heading is at the top, under the sticky bar
-  assert.match((await runCheck(app, { in_view: 'DNF' }, 0)).found, /covered by nav/);
+  await look(app,
+    [{ in_view: 'All finishers' }, true], [{ in_view: 'Menu' }, true],
+    [{ in_view: 'DNF' }, false, /h2 "DNF \(12\)" is below the screen/]); // its link and a table cell are in view, the section is not
+  await at(2060);
+  await look(app, [{ in_view: 'DNF' }, false, /covered by nav/]); // at the top, under the sticky bar
   await at(1960);
-  assert.ok(await ok(app, { in_view: 'DNF' }));
-  assert.ok(await ok(app, { in_view: 'Note' }));
-  assert.match((await runCheck(app, { in_view: 'All finishers' }, 0)).found, /above the screen/);
+  await look(app, [{ in_view: 'DNF' }, true], [{ in_view: 'Note' }, true], [{ in_view: 'All finishers' }, false, /above the screen/]);
   await at(9999);
-  assert.ok(!(await ok(app, { in_view: 'In a box' })), 'scrolled out of sight inside a box');
-  assert.match((await runCheck(app, { in_view: 'Nowhere' }, 0)).found, /nothing/);
+  await look(app, [{ in_view: 'In a box' }, false], [{ in_view: 'Nowhere' }, false, /nothing/]); // the first is scrolled out of sight inside a box
 });
 
 test('in_view does not pass while the page is still scrolling past', async () => {
   const { app } = await open('<div style="height:3000px"></div><h2>DNF</h2><div style="height:90000px"></div>');
-  await app.evaluate(() => { scrollTo(0, 2500); setInterval(() => scrollBy(0, 5), 20); });
-  assert.match((await runCheck(app, { in_view: 'DNF' }, 0)).found, /still moving/);
+  await app.evaluate(() => { scrollTo(0, 2500); setInterval(() => scrollBy(0, 2), 20); });
+  await look(app, [{ in_view: 'DNF' }, false, /still moving/]);
 });
 
 test('an entry with in_view keeps a normal screen height when --height fits the whole app', () => {
   const inView = [{ in_view: 'DNF' }];
-  assert.equal(shotHeight({ name: 'a', steps: [], expect: inView }, 4200), 1000);
-  assert.equal(shotHeight({ name: 'a', steps: [{ expect: inView }] }, 4200), 1000);
-  assert.equal(shotHeight({ name: 'a', steps: [], expect: inView }, 800), 800);
-  assert.equal(shotHeight({ name: 'a', steps: [{ click: 'x' }], expect: [{ text: 'DNF' }] }, 4200), 4200);
+  for (const [shot, height, want] of [
+    [{ steps: [], expect: inView }, 4200, 1000],
+    [{ steps: [{ expect: inView }] }, 4200, 1000],
+    [{ steps: [], expect: inView }, 800, 800],
+    [{ steps: [{ click: 'x' }], expect }, 4200, 4200],
+  ] as const) assert.equal(shotHeight({ name: 'a', ...shot } as any, height), want, JSON.stringify(shot));
 });
 
 const PAD = `<canvas aria-label="Heatmap" width="200" height="1000"></canvas><p id="out">-</p><script>
@@ -230,16 +215,16 @@ const PAD = `<canvas aria-label="Heatmap" width="200" height="1000"></canvas><p 
 </script>`;
 
 test('tap sends touch and hover moves the mouse, at a point in the canvas', async () => {
-  const phone = await open(PAD, PHONE);
-  await runStep(phone.app, { tap: 'Heatmap', at: [0.5, 0.9] });
-  assert.ok(await ok(phone.app, { text: 'pointerdown touch 100,900' }), await phone.app.locator('#out').innerText());
-  const desktop = await open(PAD);
-  await runStep(desktop.app, { hover: 'Heatmap', at: [0.25, 0.1] });
-  assert.ok(await ok(desktop.app, { text: 'pointermove mouse 50,100' }));
-  await runStep(desktop.app, { click: 'Heatmap', at: [0.5, 0.2] });
-  assert.ok(await ok(desktop.app, { text: 'pointerdown mouse 100,200' }));
-  await runStep(desktop.app, { hover: 'Heatmap', at: [1, 1] });
-  assert.ok(await ok(desktop.app, { text: 'pointermove mouse 199,999' }));
+  const [phone, desktop] = [await open(PAD, PHONE), await open(PAD)];
+  for (const [{ app }, step, text] of [
+    [phone, { tap: 'Heatmap', at: [0.5, 0.9] }, 'pointerdown touch 100,900'],
+    [desktop, { hover: 'Heatmap', at: [0.25, 0.1] }, 'pointermove mouse 50,100'],
+    [desktop, { click: 'Heatmap', at: [0.5, 0.2] }, 'pointerdown mouse 100,200'],
+    [desktop, { hover: 'Heatmap', at: [1, 1] }, 'pointermove mouse 199,999'],
+  ] as [typeof phone, Parameters<typeof runStep>[1], string][]) {
+    await runStep(app, step);
+    await look(app, [{ text }, true]);
+  }
 });
 
 test('a step that fails is a failed check, and the checks after it are not run', async () => {
@@ -278,16 +263,6 @@ test('layout warnings: overflow, stuck content and small controls', async () => 
   assert.deepEqual(await layoutWarnings(good.app, 390), []);
 });
 
-test('a phone shot is the whole app unless a taller screen changes the layout', async () => {
-  const shots = async (css: string) => {
-    const { page, app } = await open(`<meta name="viewport" content="width=device-width"><style>body{margin:0}tableau-viz{display:block}${css}</style><tableau-viz>viz</tableau-viz>`, PHONE);
-    const now = await page.screenshot();
-    return (await capturePhone(page, app, now)).map((b) => b.readUInt32BE(20)); // PNG height
-  };
-  assert.deepEqual(await shots('tableau-viz{height:2000px}'), [4000]);
-  assert.equal((await shots('tableau-viz{height:250vh}')).length, 3);
-});
-
 test('the accessibility tree includes descriptions and unnamed canvas roles', async () => {
   const { app } = await open(`<p id="d" hidden>Slowest at mile 21.</p><canvas role="img" aria-label="Heatmap" aria-describedby="d"></canvas><canvas aria-label="Curve"></canvas>`);
   const tree = await ariaTree(app);
@@ -301,57 +276,20 @@ test('text and no_text also match the accessible name of something on show, and 
     <button aria-label="Hidden name" hidden>y</button><button aria-label="Clipped name" style="position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden"></button>
     <div aria-hidden="true"><button aria-label="Silent name">z</button></div><p>Close up</p>
     <button><i aria-hidden="true">×</i><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Dismiss panel</span><b hidden>Not named</b></button>`);
-  const close = await runCheck(app, { text: 'close runner detail' }, 0);
-  assert.deepEqual([close.ok, close.found], [true, 'the accessible name of button "Close runner detail"']);
-  assert.equal(await ok(app, { no_text: 'Close runner' }), false);
-  assert.equal((await runCheck(app, { text: 'dismiss panel' }, 0)).found, 'the accessible name of button "Dismiss panel"');
-  for (const name of ['Hidden name', 'Clipped name', 'Silent name', 'Not named']) assert.deepEqual([await ok(app, { text: name }), await ok(app, { no_text: name })], [false, true], name);
-  assert.match((await runCheck(app, { text: 'Close window' }, 0)).found, /^closest text: "Close up/, 'a miss quotes what is on screen');
-});
-
-test('the capture grows to fit the app, and gives up on one that grows with it', async () => {
-  const fit = async (css: string) => {
-    const { page, app } = await open(`<style>body{margin:0}tableau-viz{display:block;${css}}</style><tableau-viz>viz</tableau-viz>`, { viewport: { width: 1600, height: 1000 } });
-    const fitted = await fitHeight(page, app, 1600, 1000);
-    return { ...fitted, screen: page.viewportSize()!.height };
-  };
-  assert.deepEqual(await fit('height:400px'), { height: 1000, hidden: 0, screen: 1000 });
-  assert.deepEqual(await fit('height:2600px'), { height: 2600, hidden: 0, screen: 2600 });
-  const part = await fit('height:calc(70vh + 900px)'); // the marathon app's grid
-  assert.ok(part.hidden === 0 && part.height >= 3000 && part.height < 3010, JSON.stringify(part));
-  assert.deepEqual(await fit('height:200vh'), { height: 1000, hidden: 1000, screen: 1000 });
-});
-
-test("a live test replaces the loop's earlier images, but only once it has one of its own", async () => {
-  const root = tmpDir();
-  const dir = path.join(root, 'runs', 'r1', 'screenshots', 'loop-01');
-  fs.mkdirSync(dir, { recursive: true });
-  for (const f of ['filter-old.png', 'manifest.json']) fs.writeFileSync(path.join(dir, f), 'old');
-  const go = (open: () => Promise<EmbedSession>) => main(['--run', 'r1', '--loop', '01', '--view-url', 'https://x.test/views/a/b', '--settle-ms', '0', '--timeout-ms', '5000'], { root, open });
-  // Stands in for the embed page and Tableau's frame around the app.
-  const showing = (state: string) => async () => ({
-    close: async () => {},
-    browser: { newContext: async (options: object) => {
-      const context = await browser.newContext(options);
-      await context.route('http://localhost:8765/**', (r) => r.fulfill({ contentType: 'text/html', body: r.request().url().includes(APP_PATH)
-        ? `<!doctype html><html data-app-state="${state}"><body><h1>Splits</h1>`
-        : `<!doctype html><tableau-viz style="display:block"><iframe src="${APP_PATH}index.html"></iframe></tableau-viz><script>window.__vizReady = true</script>` }));
-      return context;
-    } } as unknown as Browser,
-  });
-  await assert.rejects(go(async () => { throw new Error('no sign-in'); }), /no sign-in/);
-  await assert.rejects(go(showing('error')), /reports an error state/);
-  assert.deepEqual(fs.readdirSync(dir).sort(), ['filter-old.png', 'manifest.json'], 'nothing new, so the old evidence stays');
-  await go(showing('ready'));
-  assert.deepEqual(fs.readdirSync(dir).sort(), ['full.aria.yml', 'full.png', 'manifest.json']);
+  await look(app,
+    [{ text: 'close runner detail' }, true, /^the accessible name of button "Close runner detail"$/],
+    [{ no_text: 'Close runner' }, false],
+    [{ text: 'dismiss panel' }, true, /^the accessible name of button "Dismiss panel"$/],
+    [{ text: 'Close window' }, false, /^closest text: "Close up/]); // a miss quotes what is on screen
+  for (const text of ['Hidden name', 'Clipped name', 'Silent name', 'Not named']) await look(app, [{ text }, false], [{ no_text: text }, true]);
 });
 
 test('only entries that do nothing share the plain load', () => {
-  const look = { name: 'a', steps: [], expect: [{ text: 'x' }] };
-  assert.equal(sharesLoad(look), true);
-  assert.equal(sharesLoad({ name: 'b', steps: [{ expect: [{ number: 1 }] }] }), true);
-  for (const other of [{ ...look, name: 'full' }, { ...look, device: 'phone' as const }, { ...look, steps: [{ click: 'x' }] }, { ...look, expect: [{ in_view: 'x' }] }])
-    assert.equal(sharesLoad(other), false, JSON.stringify(other));
+  const entry = { name: 'a', steps: [], expect };
+  for (const [change, shares] of [
+    [{}, true], [{ expect: undefined, steps: [{ expect }] }, true],
+    [{ name: 'full' }, false], [{ device: 'phone' }, false], [{ steps: [{ click: 'x' }] }, false], [{ expect: [{ in_view: 'x' }] }, false],
+  ] as const) assert.equal(sharesLoad({ ...entry, ...change } as any), shares, JSON.stringify(change));
 });
 
 test('a long accessibility tree is cut to size: the start of each list, and how much was left out', () => {
@@ -365,4 +303,63 @@ test('a long accessibility tree is cut to size: the start of each list, and how 
   assert.ok(cut.includes(`    # and ${300 - shown} more row\n`), 'the count adds up');
   const flat = trimTree(`- text: ${'x'.repeat(5_000)}`, 1_000);
   assert.ok(flat.length <= 1_000 && /Cut off here/.test(flat));
+});
+
+describe('tests that mostly wait run side by side', { concurrency: true }, () => {
+  test('a phone shot is the whole app unless a taller screen changes the layout', async () => {
+    const shots = async (css: string) => {
+      const { page, app } = await open(`<meta name="viewport" content="width=device-width"><style>body{margin:0}tableau-viz{display:block}${css}</style><tableau-viz>viz</tableau-viz>`, PHONE);
+      const now = await page.screenshot();
+      return (await capturePhone(page, app, now)).map((b) => b.readUInt32BE(20)); // PNG height
+    };
+    const [fixed, taller] = await Promise.all([shots('tableau-viz{height:2000px}'), shots('tableau-viz{height:250vh}')]);
+    assert.deepEqual(fixed, [4000]);
+    assert.equal(taller.length, 3);
+  });
+
+  test('the capture grows to fit the app, and gives up on one that grows with it', async () => {
+    const fit = async (css: string) => {
+      const { page, app } = await open(`<style>body{margin:0}tableau-viz{display:block;${css}}</style><tableau-viz>viz</tableau-viz>`, { viewport: { width: 1600, height: 1000 } });
+      const fitted = await fitHeight(page, app, 1600, 1000);
+      return { ...fitted, screen: page.viewportSize()!.height };
+    };
+    const [short, tall, part, growing] = await Promise.all(['400px', '2600px', 'calc(70vh + 900px)', '200vh'].map((height) => fit(`height:${height}`)));
+    assert.deepEqual(short, { height: 1000, hidden: 0, screen: 1000 });
+    assert.deepEqual(tall, { height: 2600, hidden: 0, screen: 2600 });
+    assert.ok(part.hidden === 0 && part.height >= 3000 && part.height < 3010, JSON.stringify(part)); // the marathon app's grid
+    assert.deepEqual(growing, { height: 1000, hidden: 1000, screen: 1000 });
+  });
+
+  test("a live test replaces the loop's earlier images, but only once it has one of its own", async () => {
+    const root = tmpDir();
+    const dir = path.join(root, 'runs', 'r1', 'screenshots', 'loop-01');
+    fs.mkdirSync(dir, { recursive: true });
+    for (const f of ['filter-old.png', 'manifest.json']) fs.writeFileSync(path.join(dir, f), 'old');
+    const go = (open: () => Promise<EmbedSession>) => main(['--run', 'r1', '--loop', '01', '--view-url', 'https://x.test/views/a/b', '--settle-ms', '0', '--timeout-ms', '5000'], { root, open });
+    // Stands in for the embed page and Tableau's frame around the app.
+    const showing = (state: string) => async () => ({
+      close: async () => {},
+      browser: { newContext: async (options: object) => {
+        const context = await browser().newContext(options);
+        await context.route('http://localhost:8765/**', (r) => r.fulfill({ contentType: 'text/html', body: r.request().url().includes(APP_PATH)
+          ? `<!doctype html><html data-app-state="${state}"><body><h1>Splits</h1>`
+          : `<!doctype html><tableau-viz style="display:block"><iframe src="${APP_PATH}index.html"></iframe></tableau-viz><script>window.__vizReady = true</script>` }));
+        return context;
+      } } as unknown as Browser,
+    });
+    await assert.rejects(go(async () => { throw new Error('no sign-in'); }), /no sign-in/);
+    await assert.rejects(go(showing('error')), /reports an error state/);
+    assert.deepEqual(fs.readdirSync(dir).sort(), ['filter-old.png', 'manifest.json'], 'nothing new, so the old evidence stays');
+    await go(showing('ready'));
+    assert.deepEqual(fs.readdirSync(dir).sort(), ['full.aria.yml', 'full.png', 'manifest.json']);
+  });
+
+  test('a step waits for a visible match, and says if there are only hidden ones', async () => {
+    const { app } = await open(`<li hidden>Ryan Hall</li><li hidden aria-selected="true" role="option">Elite</li><p id="out">-</p><script>
+      setTimeout(() => { const b = document.createElement('button'); b.textContent = 'Ryan Hall'; b.onclick = () => { out.textContent = 'hit'; }; document.body.append(b); }, 600);</script>`);
+    await runStep(app, { click: 'Ryan Hall' });
+    await look(app, [{ text: 'hit' }, true], [{ pressed: 'Elite' }, false, /only hidden elements match/]);
+    await assert.rejects(runStep(app, { click: 'Elite' }, 300), /only hidden elements match "Elite" \(1\)/);
+    await assert.rejects(runStep(app, { click: 'Nobody' }, 300), /Timeout/);
+  });
 });

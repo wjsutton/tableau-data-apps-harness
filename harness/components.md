@@ -67,10 +67,22 @@ Use this file to find the code you need to change. File formats, options and exi
 
 | File | What it does | Used by |
 |---|---|---|
-| `tools/with-env.mjs` | Loads `.env`, then starts a command | `.mcp.json`, and the tools that sign in |
+| `tools/with-env.mjs` | Reads `.env`, then starts a command. The only code that reads that file | `.mcp.json`, `load-env.sh`, and the tools that sign in |
 | `tools/tableau-feature-gate.cjs` | Turns on `publish-datasource` in the Tableau MCP server | `.mcp.json` |
 
 ## Shared code
+
+### Starting a tool and reading the run folder
+
+Use these in any new tool, so that it behaves like the others.
+
+| File in `tools/lib/` | What it does |
+|---|---|
+| `cli.ts` | `runMain` runs a tool's `main`, prints its result or a one-line error, and sets the exit code. `perf.ts` and `screenshot.ts` use `runLiveMain` |
+| `run-folder.ts` | Checks a run ID and finds its folder. Reads the run in progress and its sessions |
+| `files.ts` | Reads text, JSON and JSON Lines files that may be missing or cut short |
+| `config.ts` | Reads the targets and limits in `harness/config.yaml` |
+| `is-main.mjs` | Says whether a file was started as a command or only imported. The CI scripts use it too |
 
 ### The app's data and queries
 
@@ -111,7 +123,7 @@ Use this file to find the code you need to change. File formats, options and exi
 | File in `tools/lib/` | What it does |
 |---|---|
 | `vds-log.ts` | Counts the queries sent to Tableau, in `vds-queries.jsonl` |
-| `secrets.ts` | Removes secrets from anything written to disk |
+| `secrets.ts` | Removes secrets from anything written to disk, with the patterns in `scripts/ci/secrets-scan.mjs` |
 | `sleep-watch.ts` | Notices that the computer slept during a test |
 
 ### Inside the Gates
@@ -150,21 +162,21 @@ Use this file to find the code you need to change. File formats, options and exi
 | `keep-running.sh` | When the main session stops | Keeps an unattended build going until it is finished |
 | `save-stats.sh` | When a session ends | Runs `tools/stats/save-stats.ts` |
 | `guard-researcher.mjs` | Before the Researcher reads or writes | Limits it to its own notes file |
-| `guard-results.mjs` | Before the Builder writes, edits or uses Bash | Protects the tests and their results |
+| `guard-results.mjs` | Before the Builder writes, edits or uses Bash | Protects the tests, their results and the Gate reports |
 | `check-critique.mjs` | After the Critic writes | Checks the format of the critique |
-| `gate-run.mjs` | Not a hook | Code that four of the hooks share |
+| `gate-run.mjs` | Not a hook | What the `.mjs` hooks share: reading the input, finding the run, refusing a call and running a tool |
 
 ## CI scripts
 
 | File in `scripts/ci/` | Run by | What it does |
 |---|---|---|
-| `secrets-scan.mjs` | pre-commit, `pr-checks` | Looks for secrets in added lines. The Data Gate uses its patterns |
+| `secrets-scan.mjs` | pre-commit, `pr-checks` | Looks for secrets in added lines. The Data Gate and `secrets.ts` use its patterns |
 | `validate-config.mjs` | pre-commit, `pr-checks` | Checks agents, commands, skills, settings and `config.yaml` |
 | `topic-check.mjs` | `inbox-topic-check`, Coordinator | Screens inbox rows for sensitive topics |
 | `release.mjs` | `tag-on-merge` | Works out the next version and writes the changelog |
 | `vizcritique-sync.mjs` | `vizcritique-sync` | Brings in a new version of the scoring rubric |
 | `vizcritique-compare.mjs` | `pr-checks` | Checks that our copy of the rubric is unchanged |
-| `lib/frontmatter.mjs` | `validate-config.mjs` | The rules for each kind of config file |
+| `lib/frontmatter.mjs` | `validate-config.mjs`, `tools/stats/harness-map.ts` | Reads frontmatter, and holds the rules for each kind of config file |
 | `lib/inbox-table.mjs` | `topic-check.mjs`, `tools/inbox-add.ts` | Reads and edits the inbox table |
 | `lib/release.mjs` | `release.mjs`, `vizcritique-sync.mjs` | Version numbers and changelog text |
 
@@ -173,9 +185,14 @@ Use this file to find the code you need to change. File formats, options and exi
 | To change | Edit |
 |---|---|
 | A target or a limit | `harness/config.yaml` |
+| The set of tools, by adding one | A new file in `tools/` that ends with `runMain(import.meta.url, main)`, and a row in this file |
 | A speed threshold for a rating | `tools/lib/perf-metrics.ts` |
 | A rule about queries | The file for its tier in `tools/lib/gate/`, or `dry-run.ts` for tier 3 |
 | An accessibility rule | `tools/lib/gate/a11y.ts` |
 | A kind of check in `interactions.json` | `tools/lib/checks.ts`, then "Screenshots" in `harness/contracts.md` |
 | What an agent may not do | Its hook in `.claude/hooks/`, then "Gate hooks" in `harness/contracts.md` if the hook is listed there |
 | The steps of a build | `.claude/commands/data-app.md`, or the `build-data-app` skill for the Builder's part |
+
+## Tests
+
+`npm test` runs everything in `tests/`. A test file is named after the tool or shared file it covers, apart from `guards` (the hooks that refuse a call), `gate-hooks` (the other hooks) and `env` (everything that reads `.env`). `tests/ci/` covers the CI scripts. `tests/helpers.ts` holds what several files need: temporary folders, a browser, packaged extracts, and running a tool or hook as a command.
