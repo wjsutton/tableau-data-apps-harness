@@ -1,6 +1,8 @@
 # On merge to main: bump the version tag (v1.0.0 when there are no tags; then the minor, v1.0.0 -> v1.1.0,
 # or the patch, v1.1.0 -> v1.1.1, when the PR has the label `patch`) and add
-# an entry to harness/CHANGELOG.md (PRD §12.3 "On merge").
+# an entry to harness/CHANGELOG.md (PRD §12.3 "On merge"): the "## Changelog" section of the PR body, or
+# the PR title. Then make a GitHub Release for the tag, with that entry as its notes.
+# The PR title and body are untrusted text: they go from step to step in files, never in an expression.
 # Pushes that only touch runs/ or inbox/ are build outputs, not harness changes, and are skipped.
 # Loop guard: the release commit is pushed with GITHUB_TOKEN (which does not trigger workflows),
 # carries [skip ci], and is also skipped by actor/message checks below.
@@ -51,27 +53,32 @@ jobs:
             echo "No merged PR for $SHA (direct push); nothing to release."
             echo "found=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git tag --points-at "$SHA" | grep -q '^v'; then
-            echo "$SHA is already tagged; skipping."; echo "found=false" >> "$GITHUB_OUTPUT"; exit 0
+          NUMBER=$(jq -r .number <<<"$PR_JSON")
+          git fetch -q origin main
+          if git show origin/main:harness/CHANGELOG.md | grep -E "^(- .*\(#$NUMBER\)|PR #$NUMBER), merged 20" > /dev/null; then # a re-run
+            echo "PR #$NUMBER is already released; skipping."; echo "found=false" >> "$GITHUB_OUTPUT"; exit 0
           fi
+          jq -r .title <<<"$PR_JSON" > "$RUNNER_TEMP/pr-title.txt"
+          jq -r '.body // ""' <<<"$PR_JSON" > "$RUNNER_TEMP/pr-body.md"
           {
             echo "found=true"
-            echo "number=$(jq -r .number <<<"$PR_JSON")"
+            echo "number=$NUMBER"
             echo "merged=$(TZ=Europe/London date -d "$(jq -r .merged_at <<<"$PR_JSON")" +%F)"
             echo "level=$(jq -r 'if any(.labels[]?; .name == "patch") then "patch" else "minor" end' <<<"$PR_JSON")"
-            echo "title<<__EOF__"; jq -r .title <<<"$PR_JSON"; echo "__EOF__"
           } >> "$GITHUB_OUTPUT"
 
       - name: Tag and update changelog
+        id: tag
         if: steps.pr.outputs.found == 'true'
         shell: bash
         env:
-          PR_TITLE: ${{ steps.pr.outputs.title }}
           PR_NUMBER: ${{ steps.pr.outputs.number }}
           MERGED: ${{ steps.pr.outputs.merged }}
           LEVEL: ${{ steps.pr.outputs.level }}
         run: |
           set -euo pipefail
+          PR_TITLE=$(<"$RUNNER_TEMP/pr-title.txt")
+          export PR_TITLE
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for attempt in 1 2 3; do
@@ -79,12 +86,14 @@ jobs:
             git reset -q --hard origin/main
             TAG=$(git tag -l 'v*' | node scripts/ci/release.mjs next-tag --level "$LEVEL")
             node scripts/ci/release.mjs changelog harness/CHANGELOG.md \
-              --tag "$TAG" --number "$PR_NUMBER" --merged "$MERGED"
+              --tag "$TAG" --number "$PR_NUMBER" --merged "$MERGED" \
+              --body-file "$RUNNER_TEMP/pr-body.md"
             git add harness/CHANGELOG.md
             git commit -q -m "chore(release): $TAG [skip ci]" -m "#$PR_NUMBER: $PR_TITLE"
             if git push -q origin HEAD:main; then
               git tag -a "$TAG" -m "$TAG: $PR_TITLE (#$PR_NUMBER)"
               git push -q origin "$TAG"
+              echo "tag=$TAG" >> "$GITHUB_OUTPUT"
               echo "Released $TAG for #$PR_NUMBER"
               echo "### Released $TAG for #$PR_NUMBER" >> "$GITHUB_STEP_SUMMARY"
               exit 0
@@ -92,3 +101,19 @@ jobs:
             echo "Push raced with another change (attempt $attempt); retrying."
           done
           echo "::error::Could not push the release commit after 3 attempts"; exit 1
+
+      # The tag is already pushed, so a failure here warns and does not fail the job: a re-run would skip this PR.
+      - name: Create the GitHub Release
+        if: steps.tag.outputs.tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          NOTES="$RUNNER_TEMP/release-notes.md"
+          if node scripts/ci/release.mjs notes harness/CHANGELOG.md --tag "$TAG" > "$NOTES" &&
+            gh release create "$TAG" --title "$TAG" --notes-file "$NOTES" --verify-tag; then
+            echo "Created the GitHub Release for $TAG" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::$TAG is tagged, but its GitHub Release was not created. Create it by hand from harness/CHANGELOG.md."
+          fi

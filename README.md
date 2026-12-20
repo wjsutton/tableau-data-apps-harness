@@ -190,7 +190,26 @@ Open the run folder. Read these files first:
 
 ## Versions
 
-The harness uses versions like 1.0.0. This release is v1.0.0. Each round of weekly improvements and user feedback is one pull request, and merging it adds a minor version (v1.1.0, v1.2.0). A pull request with the label `patch` adds a patch version instead (v1.1.1), for a fix between rounds. Change the major version by tagging by hand. The `tag-on-merge` workflow does the tagging when a pull request merges. Every `run.json` records the version that built it. The table shows how each version scored, as an average across the builds of a week. To run the weekly improvement, enter `/refresh --week <YYYY-Www>`.
+This release is v1.1.0. Each round of weekly improvements and user feedback is one pull request, and merging it adds a minor version (v1.1.0, v1.2.0). A pull request with the label `patch` adds a patch version instead (v1.1.1), for a fix between rounds. Change the major version by tagging by hand.
+
+A tag is a fixed label on one commit. A release is the GitHub page for that tag, with notes on what changed. Each version has one of each. When a pull request merges, the `tag-on-merge` workflow adds the tag, the entry in `harness/CHANGELOG.md` and the release. The entry is the `## Changelog` section of the pull request, or its title if there is none. Never give a branch the same name as a tag, because Git then cannot tell them apart.
+
+To run an earlier version beside this one:
+
+1. Put that version in its own folder:
+
+   ```powershell
+   git worktree add ../harness-v1.0.0 v1.0.0
+   ```
+
+2. In the new folder, do steps 2, 7 and 8 of [Set up your computer](#set-up-your-computer). It needs its own packages, settings and `.env` file.
+3. Open a terminal in the new folder, enter `claude`, then enter `/data-app`.
+
+**CAUTION:** Both versions publish to the same `Data App` workbook in Tableau. Do not run them at the same time.
+
+`harness_version` in each `run.json` says which version built that run.
+
+The table shows how each version scored, as an average across the builds of a week. To run the weekly improvement, enter `/refresh --week <YYYY-Www>`.
 
 | Version | Weeks | Builds | VizCritique Pro score (target 95+) | Interaction tests passed | Query time (target under 1 s) | App load time (target under 3 s) |
 |---|---|---|---|---|---|---|
