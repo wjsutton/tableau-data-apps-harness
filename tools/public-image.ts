@@ -1,6 +1,6 @@
 // Save a Tableau Public view for critique: the whole view in readable tiles, then the live view after chosen interactions.
 // The Tableau Public MCP's get_workbook_image caps height at 2400px, which makes tall vizzes illegible.
-//   npx tsx tools/public-image.ts --workbook Book6_519 --view USA2012OlympicMarathon1MileSplits --out runs/<id>/references/original
+//   npx tsx tools/public-image.ts --viz <Tableau Public URL> --out runs/<id>/references/original
 //       [--states states.json]
 // Without --states: writes <out>/full.png, <out>/tile-01.png ... (top to bottom, each at most 1000px high) and manifest.json.
 // With --states: opens the live view, writes <out>/state-<name>.png for each entry and adds them to manifest.json.
@@ -26,6 +26,20 @@ interface Entry { file: string; method: 'view-image' | 'playwright'; filters: St
 
 const isTarget = (t: unknown): t is Target =>
   (typeof t === 'string' && t.trim() !== '') || (Array.isArray(t) && t.length === 2 && t.every((n) => typeof n === 'number' && n >= 0));
+
+/** The workbook and view in a Tableau Public URL: /app/profile/<author>/viz/<workbook>/<view>, /views/... or /vizhome/... */
+export function parseVizUrl(url: string): { workbook: string; view: string } {
+  const u = new URL(url);
+  const m = `${u.pathname}${u.hash}`.match(/\/(?:viz|views|vizhome)\/([^/?#]+)\/([^/?#]+)/);
+  if (u.hostname !== 'public.tableau.com' || !m) throw new Error(`not a Tableau Public viz URL: ${url}`);
+  return { workbook: decodeURIComponent(m[1]), view: decodeURIComponent(m[2]) };
+}
+
+/** The view's own address. Its name comes from the URL: the title as shown ("USA 2012 ...", with spaces) never loads. */
+export function viewUrl(viz: string): string {
+  const { workbook, view } = parseVizUrl(viz);
+  return `https://public.tableau.com/views/${encodeURIComponent(workbook)}/${encodeURIComponent(view)}`;
+}
 
 export function parseStates(json: string): State[] {
   const list: unknown = JSON.parse(json);
@@ -137,10 +151,10 @@ async function saveStates(view: string, out: string, states: State[]): Promise<n
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const { values: a } = parseArgs({
-    options: { workbook: { type: 'string' }, view: { type: 'string' }, out: { type: 'string' }, states: { type: 'string' } },
+    options: { viz: { type: 'string' }, out: { type: 'string' }, states: { type: 'string' } },
   });
-  if (!a.workbook || !a.view || !a.out) throw new Error('needs --workbook, --view and --out');
-  const view = `https://public.tableau.com/views/${encodeURIComponent(a.workbook)}/${encodeURIComponent(a.view)}`;
+  if (!a.viz || !a.out) throw new Error('needs --viz <Tableau Public URL> and --out');
+  const view = viewUrl(a.viz);
   if (a.states) process.exitCode = (await saveStates(view, a.out, parseStates(fs.readFileSync(a.states, 'utf8')))) ? 1 : 0;
   else await saveImage(view, a.out);
 }

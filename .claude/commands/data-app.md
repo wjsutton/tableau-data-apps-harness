@@ -107,7 +107,7 @@ If a fetch fails, retry once, note it in `build-log.md` and carry on. For `fresh
 
 For `remake`, score the original before anything is designed, so the design starts from its shortcomings:
 
-1. Look at the tiles in `references/original/` and write `states.json` there: 3-6 interactions a reader would try on the live view (a tooltip, each filter, a click on a row or mark). `python3 tools/twbx.py structure <file.twb>` lists the filters and actions. Then run `npx tsx tools/public-image.ts --workbook <workbook> --view <view> --out runs/<run-id>/references/original --states <that file>`. If a state fails, correct it once, then carry on without it. `"changed": false` in `manifest.json` means the view didn't respond.
+1. Look at the tiles in `references/original/` and write `states.json` there: 3-6 interactions a reader would try on the live view (a tooltip, each filter, a click on a row or mark). `python3 tools/twbx.py structure <file.twb>` lists the filters and actions. Then run `npx tsx tools/public-image.ts --viz <Source URL> --out runs/<run-id>/references/original --states <that file>`. If a state fails, correct it once, then carry on without it. `"changed": false` in `manifest.json` means the view didn't respond.
 2. Start a `critic` agent with this prompt and nothing else, because its own instructions cover the rest:
 
    > You are scoring the original, not a build. Run folder: `runs/<run-id>`. Goal: <goal>. Read `data-profile.md`, `data/<file>.csv` and `references/original/manifest.json`. Write `references/original/critique.json`.

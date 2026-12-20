@@ -445,7 +445,7 @@ Exit 1 if the viz, its details or its image can't be fetched.
 `tools/public-image.ts` saves a Tableau Public view:
 
 ```
-npx tsx tools/public-image.ts --workbook <workbook> --view <view> --out <dir> [--states states.json]
+npx tsx tools/public-image.ts --viz <Tableau Public URL> --out <dir> [--states states.json]
 ```
 
 `tools/tableau-public.ts --viz` does the same as a run without `--states`, which must come first. It writes `full.png`, `tile-NN.png` (canvas sections, top to bottom) and `manifest.json`. With `--states` it opens the live view and adds one `state-<name>.png` for each entry, each from a fresh load:

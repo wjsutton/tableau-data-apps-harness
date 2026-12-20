@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { deflateRawSync } from 'node:zlib';
-import { parseVizUrl, styleOf, twbFrom } from '../tools/tableau-public.ts';
+import { parseVizUrl } from '../tools/public-image.ts';
+import { styleOf, twbFrom } from '../tools/tableau-public.ts';
 
 /** A zip with one deflated file. Only the fields twbFrom reads are filled in. */
 function zip(name: string, text: string): Buffer {

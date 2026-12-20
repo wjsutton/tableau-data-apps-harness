@@ -6,7 +6,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parseVizUrl } from './tableau-public.ts';
+import { parseVizUrl } from './public-image.ts';
 // @ts-expect-error plain .mjs without types
 import { parseInbox, escapeCell, sourceValue } from '../scripts/ci/lib/inbox-table.mjs';
 

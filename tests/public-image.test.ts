@@ -1,8 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseStates } from '../tools/public-image.ts';
+import { parseStates, viewUrl } from '../tools/public-image.ts';
 
 const parse = (v: unknown) => parseStates(JSON.stringify(v));
+
+test('the view to open comes from the viz URL, not from its title', () => {
+  const want = 'https://public.tableau.com/views/Book6_519/USA2012OlympicMarathon1MileSplits';
+  assert.equal(viewUrl('https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits'), want);
+  assert.equal(viewUrl(`${want}?:embed=y`), want);
+  assert.throws(() => viewUrl('USA 2012 Olympic Marathon 1 Mile Splits'), /Invalid URL/);
+});
 
 test('parseStates accepts pixel and text targets, and makes file-safe names', () => {
   const steps = [{ click: [790, 565] }, { click: 'Female' }];

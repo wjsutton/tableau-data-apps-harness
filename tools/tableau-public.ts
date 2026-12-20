@@ -9,7 +9,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { zipEntries } from './lib/zip.ts';
-import { saveImage } from './public-image.ts';
+import { parseVizUrl, saveImage, viewUrl } from './public-image.ts';
 
 const HOST = 'https://public.tableau.com';
 
@@ -17,14 +17,6 @@ async function get(url: string): Promise<Response> {
   const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`${res.status} from ${url}`);
   return res;
-}
-
-/** The workbook and view in a Tableau Public URL: /app/profile/<author>/viz/<workbook>/<view>, /views/... or /vizhome/... */
-export function parseVizUrl(url: string): { workbook: string; view: string } {
-  const u = new URL(url);
-  const m = `${u.pathname}${u.hash}`.match(/\/(?:viz|views|vizhome)\/([^/?#]+)\/([^/?#]+)/);
-  if (u.hostname !== 'public.tableau.com' || !m) throw new Error(`not a Tableau Public viz URL: ${url}`);
-  return { workbook: decodeURIComponent(m[1]), view: decodeURIComponent(m[2]) };
 }
 
 /** The .twb XML from a downloaded workbook. The download is a zip even though its name ends in .twb; older ones can be plain XML. */
@@ -107,6 +99,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const viz = await details(workbook, view);
     save('viz.json', viz);
     console.log(`"${viz.title}" by ${viz.author} in ${a.out}/viz.json${viz.style ? '' : ` (${viz.style_note})`}`);
-    await saveImage(`${HOST}/views/${encodeURIComponent(workbook)}/${encodeURIComponent(view)}`, a.images ?? a.out);
+    await saveImage(viewUrl(a.viz!), a.images ?? a.out);
   }
 }
