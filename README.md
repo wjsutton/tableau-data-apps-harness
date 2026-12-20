@@ -28,11 +28,13 @@ You can also give it your own data, or both:
 ## What a build does
 
 1. Prepares the data and publishes it to Tableau Cloud.
-2. For a remake, scores the original viz, lists its problems and writes a style guide.
-3. Builds the Data App and publishes it.
-4. Measures its speed, tests its interactions and scores it.
-5. Fixes the problems the score found, publishes again and repeats step 4. A build has at most three loops.
-6. Publishes the best version and writes a handover.
+2. Reads about the subject, then finds the stories in the data that are worth telling.
+3. For a remake, scores the original viz and lists its problems.
+4. Writes a style guide and builds the Data App.
+5. Checks the Data App's numbers and its accessibility, and fixes what fails. Only an app that passes both checks is published.
+6. Measures its speed, tests its interactions and scores it.
+7. Fixes the problems the score found and repeats steps 5 and 6. A build has at most three loops.
+8. Publishes the best version and writes a handover.
 
 Each week the harness can also propose changes to itself in a pull request.
 
@@ -50,9 +52,9 @@ Each week the harness can also propose changes to itself in a pull request.
 
 ## How the harness works
 
-![How the harness works: you give a viz URL or data file, the harness checks the topic, then loops between the Builder, the test tools and the Critic, and publishes the best version](assets/harness-diagram.png)
+![How the harness works, with the agent for each step on the left and the code it uses on the right. The Coordinator prepares the data, the Researcher and the Story Detective find the story, the Builder makes the app and must pass two Gates to publish it, the Coordinator tests it and the Critic scores it. Fixes go back to the Builder for up to three loops, then the best version is published.](assets/harness-diagram.png)
 
-Purple boxes are Claude agents. Grey boxes are files and scripts. The editable source is `assets/harness-diagram.svg`.
+Each row is one step: the agent on the left, the main code for that step on the right. A hook is a script that runs by itself when an agent does something, so the agent can't skip it. [Find a file](#find-a-file) says which folder each file is in. The editable source is `assets/harness-diagram.svg`.
 
 | Agent | Job |
 |---|---|
@@ -218,11 +220,12 @@ node scripts/ci/validate-config.mjs
 | `.claude/skills/build-data-app/` | The instructions to build and publish a Data App. |
 | `.claude/skills/vizcritique-pro/` | The instructions to score a Data App. The scoring rules are in `vendor/vizcritique-pro/`. |
 | `vendor/tableau-data-app/` | Scripts from Tableau. The Builder uses them to prepare a Data App, connect its data and make the `.twbx` file. |
-| `.claude/hooks/` | Scripts that load the settings and save the statistics of a build. |
+| `.claude/hooks/` | Scripts that run by themselves: they load the settings, limit what the agents can do, check each save and publish, and save the statistics of a build. |
 | `.github/workflows/` | The checks and the automatic tasks in GitHub. |
 | `harness/contracts.md` | The exact file formats and commands. |
 | `harness/config.yaml` | The targets and the limits. |
 | `harness/learnings.md` | The lessons from earlier builds. The weekly improvement uses them. A build does not read them. |
 | `inbox/` | The items to build, and their data files. |
 | `runs/` | One folder for each build. |
-| `tools/` | The tools that add inbox items, test the Data App, measure its speed and package the data. |
+| `tools/` | The tools that add inbox items, package the data, run the two Gates, test the Data App and measure its speed. |
+| `scripts/ci/` | The topic check, and the scripts that the GitHub tasks use. |
