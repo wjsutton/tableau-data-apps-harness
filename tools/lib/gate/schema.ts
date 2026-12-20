@@ -1,14 +1,16 @@
-// Data Gate tier 2: each query against the extract's field names and types. No query is run.
+// Data Gate tier 2: each query against the extract's field names and types, and the Data card if there is one. No query is run.
+import type { Card } from '../card.ts';
 import type { Found, Issue } from '../dry-run.ts';
 import { isNumberType, type HyperTable } from '../hyper-query.ts';
 import type { AppQuery, QueriesFile } from '../queries.ts';
+import { checkCard } from './card-rules.ts';
 
 export type Columns = HyperTable['columns'];
 type Use = 'field' | 'filter' | 'top';
 
 const NEEDS_NUMBER = ['SUM', 'AVG', 'MEDIAN', 'STDEV', 'VAR'];
 
-export function checkSchema({ datasource: { dimensions = [] }, queries }: QueriesFile, columns: Columns): Issue[] {
+export function checkSchema({ datasource: { dimensions = [] }, queries }: QueriesFile, columns: Columns, card: Card | null = null): Issue[] {
   const issues: Issue[] = dimensions.flatMap((d) => unknownField(d, columns).map((f) => ({ query: 'datasource.dimensions', ...f })));
   for (const q of queries) {
     const filters = (q.filters ?? []) as any[];
@@ -18,6 +20,7 @@ export function checkSchema({ datasource: { dimensions = [] }, queries }: Querie
       ...filters.flatMap((f) => [...check(f.field, 'filter'), ...(f.filterType === 'TOP' ? check(f.fieldToMeasure, 'top') : [])]),
       ...repeats(q),
       ...besideTop(filters),
+      ...(card ? checkCard(q, card) : []),
     ];
     const once = new Map(found.map((f) => [f.problem, f])); // a field misspelled in fields and in a filter is one issue
     issues.push(...[...once.values()].map((f) => ({ query: q.name, ...f })));

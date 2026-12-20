@@ -103,6 +103,30 @@ test('the story documents: all there, with an Audience summary, and every number
   await assert.rejects(main(['--run', 'nope'], { root: tmpDir() }), /no facts\.json/);
 });
 
+test('a Fact is written with its value, not its ID alone, at least once', { skip: noHyper }, async () => {
+  const brief = (text: string) => ({ ...STORY, 'story/06_story_brief.md': `${HEADINGS}\n${text}` });
+  const only = async (text: string) => (await run(brief(text)).go([RUNNERS], '--story'))[1].split('\n').slice(1);
+  assert.deepEqual(await only('A field of [F1] runners.'), ['- story/06_story_brief.md: it cites F1 but never says its value, 6 runners, on the same line']);
+  assert.deepEqual(await only('A field of 6 runners [F1].\n- Show F1.'), []);
+});
+
+test('--story checks that the Data card is complete', { skip: noHyper }, async () => {
+  const card = { source: { status: 'identified', credit: 'USATF' }, changes: [], grain: ['name', 'mile_number'], measures: { split_time_seconds: { kind: 'flow', unit: 'seconds' } } };
+  const go = (c: object) => run({ ...STORY, 'data/card.json': JSON.stringify(c) }).go([RUNNERS], '--story');
+  assert.equal((await go(card))[0], 0);
+  const [code, said] = await go({
+    ...card, source: { status: 'supplied', url: 'https://example.org' }, grain: [], levels: { field: 'kind', total: '', adds_up: 'some' },
+    measures: { split_time_seconds: { kind: null, unit: null } }, avoid: ['workers'],
+  });
+  assert.equal(code, 3);
+  assert.deepEqual(said.split('\n').slice(1), [
+    'the data has no column "kind"', 'source.status is "supplied", so it needs a "credit" line for the app', '"grain" is empty: name the fields that name one row',
+    '"split_time_seconds" has no kind: stock, flow or rate', '"split_time_seconds" has no unit', 'levels has no "total"', 'levels.adds_up is not a list of values, or "rest"',
+    '"avoid" is not an object of words, each with what to say instead',
+  ].map((i) => `- data/card.json: ${i}`));
+  await assert.rejects(run({ ...STORY, 'data/card.json': '{' }).go([RUNNERS], '--story'), /data\/card\.json is not valid JSON/);
+});
+
 test('svg-png draws each chart, and names one that has no size', async () => {
   const dir = tmpDir();
   fs.writeFileSync(path.join(dir, 'a.svg'), '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" width="300" height="200"><rect width="50" height="50"/></svg>');

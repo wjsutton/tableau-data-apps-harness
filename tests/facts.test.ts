@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import type { Card } from '../tools/lib/card.ts';
 import { readFacts, runFactCheck, writeFacts, type Fact } from '../tools/lib/facts.ts';
 import { HyperEngine } from '../tools/lib/hyper-query.ts';
 import { qualityFacts } from '../tools/quality-facts.ts';
@@ -94,6 +95,17 @@ test('repeated rows, empty values and a column that can\'t be read', { skip: noH
   assert.equal(value(/^secs is filled in on 5 rows and empty on 1$/), 5);
   assert.equal(value(/^secs adds up to 60.5$/), 60.5);
   assert.equal(value(/^note is filled/), 0);
+});
+
+test('with a Data card, only what adds up over the whole file gets a total', { skip: noHyper }, async () => {
+  const engine = await HyperEngine.open(tdsx('place,year,births,people,rate\nA,2020,5,100,5\nA,2021,6,110,5.5\n'));
+  opened.push(engine);
+  const of = (kind: 'stock' | 'flow' | 'rate') => ({ kind, unit: 'x' });
+  const card: Card = { source: { status: 'unknown' }, changes: [], grain: ['place', 'year'], time: { field: 'year' }, measures: { births: of('flow'), people: of('stock'), rate: of('rate') } };
+  const totals = async (c: Card | null) => (await qualityFacts(engine, ['place', 'year'], c)).facts.filter((f) => /adds up to/.test(f.claim)).map((f) => f.claim);
+  assert.deepEqual(await totals(card), ['births adds up to 11']);
+  assert.deepEqual(await totals({ ...card, levels: { field: 'place', total: 'A', adds_up: 'rest' } }), []);
+  assert.equal((await totals(null)).length, 4);
 });
 
 test('when every column has empty values, the script says how the rows were counted', { skip: noHyper }, async () => {

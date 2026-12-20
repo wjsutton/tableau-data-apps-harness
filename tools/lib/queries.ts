@@ -11,6 +11,7 @@ export interface Expect {
   controlTotals?: string[]; // field captions
   maxNullRate?: number; // 0 to 1, for every column
   allowDisaggregate?: string; // the reason
+  allowMixed?: string; // why it may add up what the Data card says doesn't add up
 }
 
 export interface Options {

@@ -1,6 +1,6 @@
 // The Data Gate: check the app's queries against the run's own data before it may be published.
 //   npx tsx tools/data-gate.ts --run <run-id> [--loop NN] [--tier 1|2|3|4] [--trigger save]
-// Four tiers, cheapest first: 1 static (reads the files), 2 schema (field names and types), 3 dry run (each query, its rows
+// Four tiers, cheapest first: 1 static (reads the files), 2 schema (field names, types and the Data card), 3 dry run (each query, its rows
 // against "expect"), 4 reconcile (totals against the source's own). Stops at the first that fails, and prints only its issues.
 // Runs on the published extract in a local Hyper; a query that can't be translated costs one Tableau query.
 // Every attempt is kept in runs/<id>/gates/. Contract: harness/contracts.md "Data Gate".
@@ -9,6 +9,7 @@ import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { syncQueries } from './data-layer.ts';
+import { readCard } from './lib/card.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { dryRun, formatIssues, type Issue, type Tier } from './lib/dry-run.ts';
 import { readFacts } from './lib/facts.ts';
@@ -42,7 +43,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const open = () => (source ??= new GateSource(runDir, file.datasource.luid, connect));
   const checks: Record<Tier, () => Issue[] | Promise<Issue[]>> = {
     1: () => checkStatic(runDir, content, { scripts: !save }),
-    2: async () => checkSchema(file, await open().columns()),
+    2: async () => checkSchema(file, await open().columns(), readCard(runDir)),
     3: () => dryRun(file.queries, open().ask),
     4: () => reconcile(file.queries, open().ask, readFacts(runDir)),
   };

@@ -53,6 +53,7 @@ const EXPECT: Record<keyof Expect, Rule> = {
   controlTotals: [isTexts, 'a list of field captions'],
   maxNullRate: [(v) => typeof v === 'number' && v >= 0 && v <= 1, 'a number from 0 to 1'],
   allowDisaggregate: [isText, 'the reason, as text'],
+  allowMixed: [isText, 'the reason, as text'],
 };
 
 /** A key nothing reads would be ignored without a word, so it is an issue. */

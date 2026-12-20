@@ -5,6 +5,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { main } from '../tools/data-gate.ts';
 import { install } from '../tools/data-layer.ts';
+import type { Card } from '../tools/lib/card.ts';
 import type { Issue } from '../tools/lib/dry-run.ts';
 import type { Fact } from '../tools/lib/facts.ts';
 import { diagnose, reconcile } from '../tools/lib/gate/reconcile.ts';
@@ -178,6 +179,77 @@ test('tier 2: a filter beside a TOP filter must say "context"', () => {
   assert.match(schema({ filters: [men, top] })[0], /^q: the filter on "gender" is beside a TOP filter and doesn't say "context"\. Add "context": true/);
   for (const context of [true, false]) assert.deepEqual(schema({ filters: [{ ...men, context }, top] }), []);
   assert.deepEqual([schema({ filters: [men] }), schema({ filters: [top] })], [[], []]);
+});
+
+// Tier 2 with a Data card: the UN age file, where 237 countries sit beside 54 groupings of them.
+
+const AGE = ['location', 'location_type', 'period'].map((name) => ({ name, type: 'TEXT' })).concat(['year', 'working_age', 'births', 'ratio'].map((name) => ({ name, type: 'BIG_INT' })));
+const CARD: Card = {
+  source: { status: 'supplied', credit: 'UN' }, changes: [], grain: ['location', 'location_type', 'year'], time: { field: 'year', forecast_from: 2024 },
+  levels: { field: 'location_type', total: 'world', adds_up: ['country'] },
+  measures: { working_age: { kind: 'stock', unit: 'people' }, births: { kind: 'flow', unit: 'births' }, ratio: { kind: 'rate', unit: '%' } },
+};
+const only = (field: string, ...values: unknown[]) => ({ field: f(field), filterType: 'SET', values, exclude: false });
+const but = (field: string, ...values: unknown[]) => ({ ...only(field, ...values), exclude: true });
+const COUNTRIES = only('location_type', 'country');
+const withCard = (fields: object[], filters: object[] = [], { card = CARD, ...q }: Partial<AppQuery> & { card?: Card } = {}) =>
+  lines(checkSchema({ datasource: { luid: 'l', name: 'n', dimensions: ['year'] }, queries: [{ name: 'q', fields: fields as AppQuery['fields'], filters: filters as AppQuery['filters'], ...q }] }, AGE, card));
+
+test('a Data card: sums and averages that mean nothing are refused', () => {
+  const wrong = (why: RegExp, ...q: Parameters<typeof withCard>) => {
+    const found = withCard(...q);
+    assert.equal(found.length, 1, found.join('\n'));
+    assert.match(found[0], why);
+  };
+  const people = f('working_age', 'SUM');
+  const overlap = /^q: SUM of "working_age" counts some rows more than once: "location_type" holds totals beside the rows they are made of\. Filter "location_type" to one of "world", "country"\.$/;
+  wrong(overlap, [f('year'), people]);
+  wrong(overlap, [f('location'), f('year'), people]);
+  wrong(overlap, [f('location_type'), f('year'), people]);
+  wrong(overlap, [f('year'), people], [only('location_type', 'region')]);
+  wrong(overlap, [f('year'), people], [only('location_type', 'country', 'world')]);
+  wrong(overlap, [f('year'), people], [but('location_type', 'world')]);
+  wrong(/^q: SUM of "working_age" adds up a count taken again at each "year", so the same people or things count many times\. Group by "year", or filter it to one value\.$/, [f('location'), people], [COUNTRIES]);
+  wrong(/^q: AVG of "ratio", a rate: .*divide/, [f('year'), f('ratio', 'AVG')], [COUNTRIES]);
+  wrong(/^q: the TOP filter ranks by a wrong number: SUM of "working_age" adds up/, [f('location'), f('location_type'), f('year'), people],
+    [{ ...COUNTRIES, context: true }, { field: f('location'), filterType: 'TOP', howMany: 5, fieldToMeasure: people, direction: 'TOP' }]);
+});
+
+test('a Data card: fair questions pass', () => {
+  const people = f('working_age', 'SUM');
+  const year = { field: f('year'), filterType: 'QUANTITATIVE_NUMERICAL', quantitativeFilterType: 'RANGE', min: 2050, max: 2050 };
+  const fine: Parameters<typeof withCard>[] = [
+    [[f('year'), people], [COUNTRIES]],
+    [[f('year'), people], [only('location_type', 'world')]],
+    [[f('location'), people], [COUNTRIES, only('year', 2050)]],
+    [[f('location'), people], [COUNTRIES, year]],
+    [[f('location'), f('location_type'), f('year'), f('ratio', 'AVG'), people]],
+    [[f('location'), f('year'), people], [only('location_type', 'region')]], // they overlap, but nothing is added up
+    [[f('location'), f('births', 'SUM')], [COUNTRIES]],
+    [[f('year'), f('ratio', 'MAX'), f('working_age', 'MIN')]],
+    [[f('year'), people], [], { expect: { allowMixed: 'shows how far the groupings overlap' } }],
+    [[f('location'), f('working_age')], [], { options: { disaggregate: true }, expect: { allowDisaggregate: 'a dot per record' } }],
+    [[f('location'), f('location_type'), f('year'), people],
+      [{ ...COUNTRIES, context: true }, { ...only('year', 2050), context: true }, { field: f('location'), filterType: 'TOP', howMany: 5, fieldToMeasure: people, direction: 'TOP' }]],
+  ];
+  for (const q of fine) assert.deepEqual(withCard(...q), []);
+});
+
+test('a Data card: a total that sits among the rows it totals', () => {
+  const card: Card = { ...CARD, grain: ['location', 'year'], levels: { field: 'location', total: 'World', adds_up: 'rest' } };
+  const people = f('working_age', 'SUM');
+  const ask = (...filters: object[]) => withCard([f('year'), people], filters, { card });
+  assert.match(ask()[0], /"location" holds totals.*Leave "World" out with a filter on "location", or keep only "World"/);
+  assert.match(ask(only('location', 'World', 'France'))[0], /holds totals/);
+  for (const filter of [but('location', 'World'), only('location', 'World'), only('location', 'France', 'Spain')]) assert.deepEqual(ask(filter), []);
+  assert.deepEqual(withCard([f('location'), f('year'), people], [], { card }), []);
+});
+
+test('a Data card that is not settled yet still stops double counting, and no card changes nothing', () => {
+  const draft: Card = { ...CARD, measures: { working_age: { kind: null, unit: null } } };
+  assert.match(withCard([f('location'), f('working_age', 'SUM')], [], { card: draft })[0], /counts some rows more than once/);
+  assert.deepEqual(withCard([f('location'), f('working_age', 'SUM')], [COUNTRIES], { card: draft }), []);
+  assert.deepEqual(lines(checkSchema({ datasource: { luid: 'l', name: 'n' }, queries: [{ name: 'q', fields: [f('location'), f('ratio', 'AVG')] }] }, AGE)), []);
 });
 
 // Tier 4: answers made up here. The first question is the query itself, the second its grand total.

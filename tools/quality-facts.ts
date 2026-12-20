@@ -4,14 +4,19 @@
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { readCard, type Card } from './lib/card.ts';
 import { readFacts, runFactCheck, writeFacts, type Fact } from './lib/facts.ts';
 import { CannotTranslate, findExtract, HyperEngine, isNumberType, toSql } from './lib/hyper-query.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
 
 const shown = (n: unknown) => Number(n).toLocaleString('en-GB', { maximumFractionDigits: 6 });
 
+/** With a Data card, only what adds up over the whole file gets a total: "year adds up to 91,120,950" is no use to anyone. */
+const addsUp = (name: string, card: Card | null) => !card
+  || (card.measures[name] !== undefined && card.measures[name].kind !== 'rate' && !card.levels && !(card.measures[name].kind === 'stock' && card.time));
+
 /** skipped: columns Hyper can't answer about, such as a date and time. */
-export async function qualityFacts(engine: HyperEngine, grain: string[]): Promise<{ facts: Fact[]; skipped: string[] }> {
+export async function qualityFacts(engine: HyperEngine, grain: string[], card: Card | null = null): Promise<{ facts: Fact[]; skipped: string[] }> {
   const ask = (query: unknown, options?: unknown) => engine.query(query, options);
   const columns = engine.table.columns.filter((c) => translates(engine, c.name));
   const skipped = engine.table.columns.filter((c) => !columns.includes(c)).map((c) => c.name);
@@ -53,6 +58,7 @@ export async function qualityFacts(engine: HyperEngine, grain: string[]): Promis
   }
   for (const { name } of columns.filter((c) => isNumberType(c.type))) {
     for (const [fn, words] of [['SUM', 'adds up to'], ['MIN', 'is at least'], ['MAX', 'is at most']]) {
+      if (fn === 'SUM' && !addsUp(name, card)) continue;
       const value = await runFactCheck(ask, total(name, fn));
       if (value !== null) add(`${name} ${words} ${shown(value)}`, Number(value), null, total(name, fn)); // null: the column is empty
     }
@@ -84,7 +90,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   const insights = (readFacts(runDir) ?? []).filter((f) => f.kind !== 'quality');
   const engine = await HyperEngine.open(findExtract(runDir));
   try {
-    const { facts, skipped } = await qualityFacts(engine, grain);
+    const { facts, skipped } = await qualityFacts(engine, grain, readCard(runDir));
     writeFacts(runDir, [...facts, ...insights]);
     console.log(`wrote ${facts.length} quality Facts to facts.json and kept ${insights.length} insight Facts`);
     if (skipped.length) console.log(`no Facts about ${skipped.join(', ')}: can't be checked locally`);

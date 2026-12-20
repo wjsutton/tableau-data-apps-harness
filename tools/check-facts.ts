@@ -9,6 +9,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { cardIssues, readCard } from './lib/card.ts';
 import { readFacts, runFactCheck, type Fact } from './lib/facts.ts';
 import { CannotTranslate, findExtract, HyperEngine } from './lib/hyper-query.ts';
 import { around, unknownNumbers } from './lib/known-numbers.ts';
@@ -25,6 +26,8 @@ const places = (n: number) => /e-(\d+)$/.exec(`${n}`) ? 20 : (`${n}`.split('.')[
 const same = (said: number | string, got: unknown) => (typeof said === 'number'
   ? got !== null && got !== '' && Math.abs(Number(got) - said) <= 0.5 * 10 ** -places(said) + 1e-9 * Math.abs(said)
   : `${got}` === said);
+
+const states = (text: string, { value, unit }: Fact) => (typeof value === 'number' ? numbersIn(text).some((n) => matchesValue(n, value, unit)) : text.includes(value));
 
 /** Run a script once and read the values it prints. */
 function runScript(runDir: string, script: string): Record<string, unknown> | string {
@@ -50,8 +53,7 @@ export async function checkFacts(runDir: string, facts: Fact[], engine: HyperEng
     if (seen.has(f.id)) add('another Fact has this ID');
     seen.add(f.id);
     if (f.kind !== 'quality' && f.kind !== 'insight') add(`its kind is "${f.kind}", not insight or quality`);
-    const stated = typeof f.value === 'number' ? numbersIn(f.claim ?? '').some((n) => matchesValue(n, f.value as number, f.unit)) : !!f.claim?.includes(f.value);
-    if (!stated) add(`its claim doesn't state its value, ${f.value}${f.unit ? ` ${f.unit}` : ''}: "${f.claim}"`);
+    if (!states(f.claim ?? '', f)) add(`its claim doesn't state its value, ${f.value}${f.unit ? ` ${f.unit}` : ''}: "${f.claim}"`);
 
     let got: unknown;
     if (f.check) {
@@ -99,7 +101,14 @@ export function checkStory(runDir: string, facts: Fact[]): string[] {
   issues.push(...unknownNumbers(own, facts, read('data-profile.md')).unknown.map((n) => `- story/06_story_brief.md: no Fact says ${around(own, n)}`));
   const cited = new Set([...brief.matchAll(/\b[FQ]\d+\b/g)].map((m) => m[0]));
   if (brief.trim() && ![...cited].some((id) => id.startsWith('F'))) issues.push('- story/06_story_brief.md: it cites no insight Facts, such as [F3]');
-  for (const id of cited) if (!facts.some((f) => f.id === id)) issues.push(`- story/06_story_brief.md: it cites ${id}, which facts.json doesn't have`);
+  for (const id of cited) {
+    const fact = facts.find((f) => f.id === id);
+    if (!fact) issues.push(`- story/06_story_brief.md: it cites ${id}, which facts.json doesn't have`);
+    // "A peak of [F3] people" tells a reader nothing. Once is enough: a later mention may be the ID alone.
+    else if (id.startsWith('F') && !brief.split('\n').some((line) => new RegExp(`\\b${id}\\b`).test(line) && states(line, fact))) {
+      issues.push(`- story/06_story_brief.md: it cites ${id} but never says its value, ${fact.value}${fact.unit ? ` ${fact.unit}` : ''}, on the same line`);
+    }
+  }
   return issues;
 }
 
@@ -112,7 +121,11 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const engine = await HyperEngine.open(findExtract(runDir));
   try {
     const { issues, unchecked } = await checkFacts(runDir, facts, engine);
-    if (a.story) issues.push(...checkStory(runDir, facts));
+    if (a.story) {
+      issues.push(...checkStory(runDir, facts));
+      const card = readCard(runDir);
+      if (card) issues.push(...cardIssues(card, engine.table.columns));
+    }
     const left = unchecked.length ? `; not worked out again: ${unchecked.join(', ')}` : '';
     if (!issues.length) {
       say(`OK: ${facts.length - unchecked.length} Facts match the data${a.story ? ', and the story documents are complete' : ''}${left}`);
