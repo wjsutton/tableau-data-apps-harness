@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
-import { aiTells, bigClaims } from '../tools/lib/ai-tells.ts';
+import { aiTells, bigClaims, cardWords } from '../tools/lib/ai-tells.ts';
 
 test('lines from the v1.1.0 test app that read as AI are named, with what to do', () => {
   const says = (text: string, fix: RegExp) => assert.match(aiTells([text]).join('\n'), fix, text);
@@ -26,6 +26,14 @@ test('sentences about everybody else are picked out to be counted', () => {
     'He faded far less than almost anyone else.', 'Men only', 'Everyone', 'Checkpoints are only recorded at whole miles', 'Men slowed by 6.9%',
   ]);
   assert.deepEqual(claims, ['Almost everyone fades except these two', 'Of the top four, she is the only one who did.', 'closest of any woman to the median', 'He faded far less than almost anyone else.']);
+});
+
+test('words the Data card says to avoid, and a forecast with no label', () => {
+  const card = { avoid: { workers: 'working-age people', 'the elderly': 'people aged 65 and over' }, time: { field: 'year', forecast_from: 2024 } };
+  assert.deepEqual(cardWords(['Where tomorrow’s Workers  will be', 'Coworkers', 'UN forecast from 2024'], card), ['"Where tomorrow’s Workers will be": not "workers", say "working-age people"']);
+  assert.match(cardWords(['Working-age people by 2050'], card)[0], /^the data is a forecast from 2024, and no words on the page say so/);
+  assert.deepEqual(cardWords(['Projected to 2100'], card), []);
+  assert.deepEqual(cardWords(['Workers'], {}), []);
 });
 
 test('the Builder has the skill, and its licence ships with it', () => {

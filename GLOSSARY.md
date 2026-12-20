@@ -27,6 +27,10 @@ The **Gate** that checks the app's queries against the dataset and its **quality
 The **Gate** that checks the app against WCAG 2.2 AA.
 _Avoid_: a11y check, WCAG validator
 
+**Data card**:
+A short file that says what a data file holds: its source, what one row is, which rows are totals of others, which years are forecasts, and which numbers may be added up. Code drafts it, the Story Detective completes it, and the **Data Gate** uses it.
+_Avoid_: Metadata, schema, data dictionary
+
 **Audience summary**:
 One line saying who an app is for and what they want to know, written by the Story Detective and given to the critic.
 _Avoid_: Persona

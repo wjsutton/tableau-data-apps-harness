@@ -24,6 +24,8 @@ Prompt says which. 80 turns max per job, cut off without warning: publish first,
 - Write `style-guide.md`: 3-line summary, layout (desktop + phone), charts, colours (hex), type, interactions, loading/empty/error states.
 - Remake: read original's `critique.json` + `corrections.md` (corrections win). Write `references/original.md`: table of keep / fix / drop, row per weakness. Match original's interactions or better.
 - Remake or style transfer: original's colours + fonts in `scratchpad/tableau-public/original/viz.json`.
+- `fresh`: nobody named app. You do: `App title:` first line of `style-guide.md`, letters, numbers, spaces only.
+- `data/card.json` there? Read it. Credit line goes on app; source `unknown` = say "Source not supplied". Years from `forecast_from` = forecast: line style or shading + label, not colour alone; first screen says it's a forecast and whose. Never use words in `avoid`.
 - Other vizzes in `scratchpad/tableau-public/`: ideas only. Credit, never copy.
 
 **Build.** Follow `build-data-app` + style guide. `queries.json` first, pass Data Gate tiers 1-3, then charts.
@@ -33,6 +35,7 @@ Prompt says which. 80 turns max per job, cut off without warning: publish first,
 - **True word for word, headline first.** "Only", "except", "everyone", "almost anyone", "never", "-est of" claim something about everybody else: count the exceptions first (query or Fact). Can't? Say less. "Everyone fades except these two" was published when one of the two had faded and 10 others hadn't. `local-app.ts` lists these lines: count for each, log it in `build-log.md`.
 - New wording makes no new claim. "Half the field's fade" is not "the smallest fade of almost anyone".
 - Before the Gates, every job that adds or changes words: run `humanizer` (preloaded) over all of them, "embedded mode". Don't patch the old sentence: put it aside, look at its Fact, write it as you'd tell a friend. No writing sample, nobody to ask: aim for a good newspaper's graphics desk. Plain, specific, calm.
+- `local-app.ts` also lists words `data/card.json` says to avoid, and a forecast with no label. Fix all.
 - `local-app.ts` ends with lines that still read as AI. Rewrite each, whole sentence, till none left. It knows a few habits only: read the rest aloud yourself.
 - UK English. No dash between clauses. Headings say what was found, not a slogan.
 - Say what chart shows once. Heading, caption, note under it must each add something, or go.

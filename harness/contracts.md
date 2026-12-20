@@ -10,7 +10,7 @@ The shared interfaces every part of the harness relies on. The PRD (`docs/PRD.md
 ```
 runs/<run-id>/
   brief.md  data-profile.md  style-guide.md  references/
-  data/                     # extracted/source data files used for the run
+  data/                     # one CSV and one .tdsx; source/ (the original); card.json for a data file (Data card)
   app/                      # Data App source (manifest .trex, html/js/css)
   <slug>.twbx               # final packaged workbook (best version)
   build-log.md              # facts for the other agents: controls, interactions, URLs
@@ -86,6 +86,8 @@ Failed interaction checks in the final manifest are printed as a `note:` and don
   `ID | Week | Type | Source | Brief | Topic check | Status | Run ID | Published URL | Posted | Notes`
 - Statuses: `queued` → `building` → `published` → `posted` → `reviewed`, or `skipped` (reason in Notes), or `blocked` (built, but no loop passed the Gates, so nothing was published; what still fails in Notes). This supersedes PRD §6.1's `retro-due`/`done`.
 - Topic check: `ok` or `flagged: <reason> — suggested angle: <angle or "none">; suggested replacement: <x>`. Written only by the topic-check workflow, which tracks what it wrote in `inbox/.topic-check-state.json` (workflow-only; never edit it). Any hand edit to a Topic check cell is reset and rescanned. The coordinator builds only rows whose cell is exactly `ok`. Edits to Type, Source, Brief or Notes trigger a rescan; Status edits don't.
+- Source is a Tableau Public URL (`remake`), a URL and a data file (`style-transfer`) or a data file (`fresh`). `tools/inbox-add.ts` decides which from what it is given, and refuses the rest with what to do instead. A data file is a CSV or TSV (`.csv`, `.tsv`, `.txt`), and must pass `python3 tools/clean_csv.py <file> --check` before its row is added. `--source "<web address or credit line>"` is kept in Notes as `source: ...`.
+- Data files stay on the computer they were added on: git ignores `inbox/data/`, because the repo is public. So a row with a data file can only be built there, and the topic-check workflow leaves it as it is when it can't see the file.
 - The build picks the **first** row with `Status = queued` and `Topic check = ok`.
 - The harness writes Status, Run ID and Published URL. The social repo's workflow (via Will) sets `posted`.
 
@@ -258,6 +260,37 @@ If the app has a `content/queries.json`, `src/queries.js` is first brought up to
 
 **Untested controls.** If the run has an `interactions.json`, `local-app.ts` also exits 3 when the app has a dropdown (`<select>`) or chart tooltips that it doesn't test, under `interactions.json doesn't test`. A dropdown is tested by a `select` step with a check before the next control is worked, or by a `value` check that names it. Tooltips are tested by one `hover` step with a check after it. The tool finds them by moving the mouse over the charts of the default load until text appears. It can't see other kinds of dropdown, or tooltips that appear only in another state. The Builder's `--filters` file doesn't count, and the Accessibility Gate leaves this out, so it never costs a try.
 
+## Data card
+
+`data/card.json` says what a data file holds and which of its numbers may be added up. `fresh` and `style-transfer` runs have one; other runs don't, and every tool then works as it did without cards. Types: `tools/lib/card.ts`.
+
+```
+python3 tools/clean_csv.py <file> --check
+python3 tools/clean_csv.py <file> --out runs/<run-id>/data --name <slug> [--source "<web address or credit line>"]
+```
+
+`clean_csv.py` finds the encoding, the delimiter and the header row, names blank and repeated columns, turns a column per year into rows, reads thousands separators, `%` and signs for "missing" in columns of numbers, and lists each change. What is ambiguous (`03/04/2026`) is left as text and reported. It refuses a file with no rows, no header or one column, or with more than 5% of its rows a different width (exit 1, with the reason). With `--out` it writes `source/<file>` (the original), `<slug>.csv` and the draft card.
+
+```json
+{"source": {"status": "supplied", "url": "https://datahub.io/core/working-age-population", "publisher": "UN DESA Population Division",
+            "licence": "CC BY 3.0 IGO", "credit": "UN Population Division, World Population Prospects 2024"},
+ "changes": [], "notes": [],
+ "grain": ["location", "location_type", "year"],
+ "time": {"field": "year", "forecast_from": 2024, "flag": {"field": "period", "value": "projection"}},
+ "levels": {"field": "location_type", "total": "world", "adds_up": ["country"]},
+ "measures": {"working_age": {"kind": "stock", "unit": "people aged 15 to 64"}, "dependency_ratio": {"kind": "rate", "unit": "per 100 aged 15 to 64"}},
+ "avoid": {"workers": "working-age people"}}
+```
+
+- `source.status`: `supplied` (came with the file), `identified` (the Researcher recognised it, and nobody has confirmed it) or `unknown`. The first two need a `credit`.
+- `changes`: what cleaning did. `notes`: the titles and notes found above and below the table.
+- `grain`: the fields that name one row. `time.forecast_from`: the first value that is a forecast.
+- `levels`: only if some rows are totals of others. `adds_up` lists the values of `field` that add up to `total` by themselves; groupings that overlap don't. `"rest"`: everything but `total`, for a "Total" row among the rows it totals.
+- `measures.<field>.kind`: `stock` (a count at one moment: add across places, never across time), `flow` (a count over a period: add across both) or `rate` (a share, ratio or average: never add up or average).
+- `avoid`: words the app must not use, and what to say instead.
+
+Code drafts `source`, `grain`, `time`, `levels` and any `kind` it can tell from a name; the rest is `null`. The Story Detective checks and completes it (the coordinator, if the Detective is off or failed), and `check-facts.ts --story` fails until it is complete. The Data Gate uses it ("Data Gate", tier 2), `quality-facts.ts` leaves out totals that mean nothing, and `local-app.ts` lists words in `avoid` and a forecast with no label.
+
 ## queries.json
 
 `content/queries.json` holds every query the app runs. The Builder writes it, before any chart code. Types: `tools/lib/queries.ts`.
@@ -274,7 +307,7 @@ If the app has a `content/queries.json`, `src/queries.js` is first brought up to
 - `fields` and `filters` are in VDS query shape, the same as `query-datasource`. `options` takes only `disaggregate` and `rowLimit`.
 - `datasource.name` is the published name: the app finds its data source by it, because the `id` Tableau gives an app is not the LUID.
 - `datasource.dimensions` lists the number fields that are categories (a mile marker, a year, a rating), not amounts. Tableau gives every number the role MEASURE, so the app has to say. A number not listed needs a `function` in every query's `fields`, unless the query has `allowDisaggregate`. A listed one may be grouped by, counted, or given MIN or MAX, but not summed or averaged.
-- `expect`: `uniqueKey`, `minRows`, `maxRows`, `rowsEqualDistinct` (one column), `maxNullRate` (0 to 1, every column), `controlTotals` (field captions) and `allowDisaggregate` (the reason, as text: needed for `"disaggregate": true`). `uniqueKey` and `rowsEqualDistinct` use the result's column names. An unknown key fails tier 1, because a misspelled one would turn a check off without a word.
+- `expect`: `uniqueKey`, `minRows`, `maxRows`, `rowsEqualDistinct` (one column), `maxNullRate` (0 to 1, every column), `controlTotals` (field captions) and `allowDisaggregate` (the reason, as text: needed for `"disaggregate": true`) and `allowMixed` (the reason, as text: lets a query add up what the Data card says doesn't add up). `uniqueKey` and `rowsEqualDistinct` use the result's column names. An unknown key fails tier 1, because a misspelled one would turn a check off without a word.
 - **Top N.** Tableau applies context filters, then picks the top N, then applies the other filters. So in a query with a TOP filter, every other filter must say `"context": true` (filter first, then find the top N) or `"context": false` (find the top N, then filter: fewer may be left). A TOP filter doesn't sort: add `sortPriority`. Or sort, and set `rowLimit` and `expect.maxRows` to N: every filter then comes first.
 
 Three files in `content/src/` belong to the harness; the Builder never edits them:
@@ -301,7 +334,7 @@ On every load `dataLayer.js` refuses a query that breaks `expect` (`uniqueKey`, 
 
 `check` is a query in VDS shape (`fields`, `filters`, `options`) that returns one cell, the value. With `"count": "rows"` the value is the number of rows it returns. It is `null` only if one query cell can't express it. `script` then names what works it out: a Python script in the run folder, such as `story/analysis/halves.py`, whose **last printed line** is a JSON object of Fact IDs and values (`{"F7": 10, "F8": 4.2}`), run with the run folder as the current folder; or, for a quality Fact, `tools/quality-facts.ts`. The `claim` states the value. `unit` decides which forms of the number match: use `seconds`, `minutes`, `%`, `USD` and so on, or a plain word such as `runners`. Types: `tools/lib/facts.ts`.
 
-`npx tsx tools/quality-facts.ts --run <run-id> --grain <field,field>` writes the quality Facts from the extract: row count, distinct values of each grain field, repeated rows on the grain, filled values per column, and SUM, MIN and MAX of each number. It replaces the quality Facts already there and leaves the insight Facts alone.
+`npx tsx tools/quality-facts.ts --run <run-id> --grain <field,field>` writes the quality Facts from the extract: row count, distinct values of each grain field, repeated rows on the grain, filled values per column, and SUM, MIN and MAX of each number (with a Data card, SUM only where it means something). It replaces the quality Facts already there and leaves the insight Facts alone.
 
 `npx tsx tools/check-facts.ts --run <run-id> [--story]` works every Fact out again on the extract, in Hyper or by its script, and compares at the places the Fact gives. It also wants each claim to state its value. It makes no Tableau query, so a `check` that Hyper can't translate has to be a script. One line per issue; exit 0 all right, 1 error, 3 something is wrong. `--story` also checks the documents (next section).
 
@@ -327,7 +360,7 @@ Written by the `researcher` agent (`00_research.md`) and then the `detective` ag
 
 There is no `05`: stage 5's output is `analysis/`, `charts/` and the insight Facts. It also adds "The subject", "Caveats" and "Findings" to `data-profile.md`.
 
-`check-facts.ts --story` fails if a document is missing, the Audience summary isn't the first line, the audience profile cites a Fact, a document cites a page that isn't in `00_research.md` with the same tag, the story brief lacks a heading (Summary, Assumptions, Candidate stories, Questions the data can't answer, Data health, Open questions for Will, and What the original answers if `data/source/unpacked/` exists), or the story brief states a number that is in no Fact and not in `data-profile.md`. Lines with a `[web` tag are left out: a reader has to check those. It can't tell whether the words around a number are true.
+`check-facts.ts --story` fails if a document is missing, the Audience summary isn't the first line, the audience profile cites a Fact, a document cites a page that isn't in `00_research.md` with the same tag, the story brief lacks a heading (Summary, Assumptions, Candidate stories, Questions the data can't answer, Data health, Open questions for Will, and What the original answers if `data/source/unpacked/` exists), the brief cites an insight Fact without its value on the same line at least once, the Data card is incomplete, or the story brief states a number that is in no Fact and not in `data-profile.md`. Lines with a `[web` tag are left out: a reader has to check those. It can't tell whether the words around a number are true.
 
 ## Data Gate
 
@@ -340,7 +373,7 @@ Checks the app's queries on this computer, cheapest tier first, and stops at the
 | Tier | Checks |
 |---|---|
 | 1. Static | `queries.json` is valid, has no unknown keys and names this run's data source; `disaggregate` has its reason; only `dataLayer.js` queries Tableau, and it is unchanged; no literal array of more than 20 rows in the app's code; no secrets; `index.html` loads the scripts in order |
-| 2. Schema | fields exist (the closest name is suggested); functions suit the type; amounts in `fields`, or ranked by a TOP filter, have a function; query names are unique; no field twice in a query; filters beside a TOP filter say `context` |
+| 2. Schema | fields exist (the closest name is suggested); functions suit the type; amounts in `fields`, or ranked by a TOP filter, have a function; query names are unique; no field twice in a query; filters beside a TOP filter say `context`. With a Data card, for SUM and AVG, unless the query returns single rows of the file or has `allowMixed`: no `rate`; no totals beside their parts; no `stock` added up over time |
 | 3. Dry run | each query runs with its own options, and its rows meet `expect` |
 | 4. Reconcile | for each query that names them, `controlTotals` against a grand total with the same filters, and against the quality Facts; `rowsEqualDistinct` against the source's own distinct count |
 

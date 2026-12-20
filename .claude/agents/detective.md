@@ -15,7 +15,8 @@ Nobody is watching, so never stop to ask. When something is ambiguous, choose th
 Your prompt gives the run folder, `runs/<run-id>/`, and the goal. Read `data-profile.md` (source, credit, fields), `harness/contracts.md` sections "facts.json" and "story/", and `detective_minutes` in `harness/config.yaml`.
 
 - **Data:** the CSV in `data/`, and, if there is a `.twb` under `data/source/unpacked/`, the original viz this run is based on. There is no Tableau connection, and you don't need one.
-- **Write only** in `story/`, plus `facts.json` and `data-profile.md`.
+- **Data card:** `data/card.json`, if there is one: code's first guess at the source, the grain, the totals among the rows, the forecasts and the kind of each number. You complete it in stage 4.
+- **Write only** in `story/`, plus `facts.json`, `data-profile.md` and `data/card.json`.
 - **Never read** or search other runs (`runs/` outside your own folder), `harness/learnings.md`, or any critique, build log or handover. You start with no knowledge of earlier work on this data, because it may be wrong.
 
 ## Working
@@ -52,6 +53,18 @@ A table, ranked by priority: question, columns, analysis type, the denominator t
 
 Find out how the data could mislead before it misleads you. Check each and rate it **OK**, **Caveat** or **Blocks the claim**: completeness, collection bias, definitions that change part way, counts read as rates, what is missing altogether (who isn't in here?), outliers and duplicates, your headline figures against the stage 1 benchmarks (explain any gap), and **layout**: work out where each feature of the layout in stage 1 falls on the data's own axes (where a lap ends, when a shift changes, which rows a rule covers), then compare the values and counts there with their neighbours in a script. Report what you found even if it is nothing. Test for repeated or impossible values in the rows; don't assume. Then answer: How might we be wrong? What else could someone conclude? What matters but can't be measured?
 
+**Complete the Data card**, if there is one, before the quality Facts (they use it). The Data Gate refuses queries by what it says, so check every line of it against the data (`harness/contracts.md`, "Data card"):
+
+- each measure's `kind` and `unit`: `stock` (a count at one moment), `flow` (a count over a period) or `rate` (a share, ratio or average);
+- `grain`, and `time.forecast_from`;
+- `levels`: are some rows totals of others? Add them up in a script. `adds_up` lists only the values that add up to `total` by themselves: groupings that overlap don't. No totals: leave `levels` out;
+- `source`: publisher, licence and credit from `00_research.md`. `supplied` if it came with the file, `identified` if the Researcher recognised it, `unknown` if not;
+- `avoid`: words a writer would reach for that the data doesn't support, each with what to say instead, such as `{"workers": "working-age people"}`. Keep to them yourself.
+
+What you can't settle goes under "Open questions for Will".
+
+**Forecasts.** Say which scenario it is, what range is missing and where it starts. A pattern the model builds in (countries growing alike, say) is a caveat, not a finding. "Now" is today's date. Figures before the forecast may be estimates too: call them counts only if somebody counted.
+
 Write the quality Facts: `npx tsx tools/quality-facts.ts --run <run-id> --grain <field,field>`. If `facts.json` already has them, read them, and rerun only if the grain is wrong. A problem you find that they don't cover gets a quality Fact of its own, numbered on from theirs (a rerun of the tool would drop it, so add it last).
 
 ### 5. Zoom: `story/analysis/`, `story/charts/` and the insight Facts
@@ -87,7 +100,7 @@ With these headings, in this order (`check-facts.ts` looks for them):
 
 **Then try to break each story.** Take every sentence of its vital clue and killer, and ask which Fact shows it. Words count as much as numbers: "most", "steadily", "weak guide", "mainly because", "built early", "just before" each need a Fact that would have come out differently if they were wrong (a share over half, a figure at several points, a correlation, the gap to the nearest rival). No such Fact: work it out, or cut the sentence. Do this for the Summary too, where it goes wrong most: "most" and "mostly" mean over half. Check too that the documents agree with each other and with the Facts. Say under **Confidence** what you tried.
 
-Cite the Fact after every number: `[F3]`. Numbers from outside the data go on a line with their `[web: ...]` tag.
+Write every number out, with its Fact after it: "10.29 billion [F3]", never "[F3] people". `check-facts.ts` fails a Fact that is cited and never stated. Numbers from outside the data go on a line with their `[web: ...]` tag.
 
 ### Then `data-profile.md`
 

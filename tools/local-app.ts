@@ -7,7 +7,8 @@
 // in the same format. In a run with a facts.json, a number stated on the first screen that is in neither it nor
 // data-profile.md fails. Every state also goes through the Accessibility Gate's checks, at its own size and a phone's, and the
 // result is kept in gates/ (tools/a11y-gate.ts accepts a pass from here). Fails if interactions.json leaves a dropdown or the chart
-// tooltips untested (lib/untested.ts). Lists words that read as AI's, and claims to count (lib/ai-tells.ts). Writes full.png and one image per entry to
+// tooltips untested (lib/untested.ts). Lists words that read as AI's, claims to count, and what
+// the Data card says not to say (lib/ai-tells.ts). Writes full.png and one image per entry to
 // runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
 // Exit codes: 0 ok; 1 error; 3 a check failed (images are still written, unless the dry run stopped it).
 import { createHash } from 'node:crypto';
@@ -17,7 +18,8 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type Page } from 'playwright';
 import { syncQueries } from './data-layer.ts';
-import { aiTells, bigClaims, readWords } from './lib/ai-tells.ts';
+import { aiTells, bigClaims, cardWords, readWords } from './lib/ai-tells.ts';
+import { readCard } from './lib/card.ts';
 import { numbersAreFacts, recordErrors, type CheckResult } from './lib/checks.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { dryRun, formatIssues } from './lib/dry-run.ts';
@@ -191,6 +193,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const shots = localShots(runDir, a.filters);
   const facts = readFacts(runDir);
   const profile = path.join(runDir, 'data-profile.md');
+  const card = readCard(runDir);
   const profileText = fs.existsSync(profile) ? fs.readFileSync(profile, 'utf8') : '';
 
   let vds: Promise<Vds> | undefined; // sign in only if a query needs Tableau
@@ -263,6 +266,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     say(await clean(formatA11y(audit.blocking, audit.feedback)));
     const list = (title: string, lines: string[]) => lines.length && say(`${title}\n${lines.slice(0, 15).map((l) => `- ${l}`).join('\n')}${lines.length > 15 ? `\nand ${lines.length - 15} more` : ''}`);
     list('Reads as AI. Write these again (not blocking):', aiTells([...words]));
+    if (card) list('The Data card says to change (not blocking):', cardWords([...words], card));
     list('Says something about everybody else. Count the exceptions to each, or say less:', bigClaims([...words]));
     if (audit.notReached.length) say(`Not checked for accessibility, because a step failed: ${audit.notReached.join(', ')}`);
     const gaps = tests ? untested(tests, { dropdowns: shots.flatMap((s) => offered.get(s.name) ?? []), tooltip }) : [];

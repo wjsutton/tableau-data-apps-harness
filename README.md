@@ -15,14 +15,14 @@ Once you have done the [setup](#set-up-your-computer), open Claude Code in this 
 You can also give it your own data, or both:
 
 ```
-/data-app path/to/data.csv
+/data-app path/to/data.csv --source https://where-it-came-from.org
 /data-app <viz URL> --data path/to/data.csv --brief "Make it easier to compare years"
 ```
 
 | You give it | The harness does |
 |---|---|
 | A Tableau Public URL | Remakes the viz. It downloads the original workbook, scores it, and builds something better from the same data. |
-| A data file | Builds a new app from the data. |
+| A data file (CSV or TSV) | Builds a new app from the data. `--source` is optional, and gives the credit on the app. The file stays on your computer: Git ignores it. |
 | A URL and a data file | Builds an app in the style of that viz, using your data. |
 
 ## What a build does
@@ -103,10 +103,10 @@ Do these steps once.
    npx playwright install chromium
    ```
 
-4. Install the Tableau Hyper API:
+4. Install the Tableau Hyper API, and the two packages the Story Detective uses:
 
    ```powershell
-   pip install tableauhyperapi
+   pip install tableauhyperapi pandas duckdb
    ```
 
 5. Make a PAT in Tableau Cloud. Give it only the access it needs to publish to your project.

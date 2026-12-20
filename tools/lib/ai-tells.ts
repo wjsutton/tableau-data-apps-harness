@@ -1,6 +1,8 @@
 // What a pattern can find wrong with an app's words: habits that give them away as AI's, and claims about everybody else that
 // need counting. tools/local-app.ts lists both for the Builder, who runs the humanizer skill over the words. A short list on
 // purpose: the skill (.claude/skills/humanizer) has the rest.
+import type { Card } from './card.ts';
+
 const VERB = "(?:is|was|are|were|do|does|did|has|had)n['’]t";
 const TELLS: [RegExp, string][] = [
   [/\s[—–]\s|[\p{L}%)]—[\p{L}(]|\s--\s/u, 'a dash joining clauses: use a full stop or a comma, or rewrite'],
@@ -34,6 +36,19 @@ export const bigClaims = (texts: string[]): string[] =>
   [...new Set(texts.map((t) => t.replace(/\s+/g, ' ').trim()).flatMap((t) => t.match(/[^.!?]+(?:[.!?](?=\S)[^.!?]*)*[.!?]?/g) ?? []).map((s) => s.trim()))]
     .filter((s) => CLAIMS.test(s) && s.split(' ').length > 3) // not an option such as "Everyone"
     .map((s) => (s.length > MAX ? `${s.slice(0, MAX).replace(/\s\S*$/, '')}...` : s));
+
+/** Words the Data card says not to use, and a forecast nothing calls one. */
+export function cardWords(texts: string[], { avoid = {}, time }: Pick<Card, 'avoid' | 'time'>): string[] {
+  const lines = [...new Set(texts.map((t) => t.replace(/\s+/g, ' ').trim()))];
+  const found = Object.entries(avoid).flatMap(([word, instead]) => {
+    const pattern = new RegExp(`(?<![\\p{L}\\d])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'iu');
+    return lines.filter((l) => pattern.test(l)).map((l) => `"${l.length > MAX ? `${l.slice(0, MAX)}...` : l}": not "${word}", say "${instead}"`);
+  });
+  if (time?.forecast_from !== undefined && !lines.some((l) => /\b(?:forecasts?|project(?:ed|ions?)|predict(?:ed|ions?))\b/i.test(l))) {
+    found.push(`the data is a forecast from ${time.forecast_from}, and no words on the page say so. If the app shows those years, label them, and say whose forecast it is`);
+  }
+  return found;
+}
 
 /** Runs in the page: every line the reader sees or hears. */
 export function readWords(): string[] {

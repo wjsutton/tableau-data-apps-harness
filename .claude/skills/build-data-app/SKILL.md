@@ -45,6 +45,8 @@ The scripts in `vendor/tableau-data-app/scripts/` are Tableau's own. Run them wi
 
    - Tableau calls every number a measure. List the ones that are categories (a mile marker, a year) in `dimensions`; give every other number a `function`, or Tableau groups by it.
    - Say what one row is with `uniqueKey`, and use `maxRows`, `controlTotals` and `rowsEqualDistinct` wherever they fit: they are what catches a wrong query.
+   - If the run has a `data/card.json`, the Gate refuses sums that mean nothing. Filter out totals that sit beside their parts (`levels`), add a `stock` up at one time only, and never add up or average a `rate`: ask for the counts behind it, then divide in the app. `expect.allowMixed` with a reason is for the rare query that means to.
+   - Ask for each view's own rows, never the whole file: one country in every year is 15 KB, every country in every year 3.5 MB.
    - Leave out `"disaggregate": true`. It returns one row per source record, even for a few descriptive fields: an app once counted 2,708 men where there were 111.
    - Top N: a TOP filter picks its N **before** the other filters, unless those say `"context": true`. Every filter beside a TOP filter must state `context`.
 
