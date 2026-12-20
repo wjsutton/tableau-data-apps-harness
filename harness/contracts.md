@@ -22,6 +22,7 @@ runs/<run-id>/
   handover.md  stats.json  run.json  harness-map.json
   handover-check.md         # a Critic's check of every claim in handover.md
   performance.json          # latest timings; performance-01.json ... one per loop, performance-final.json after a republish
+  publishes.jsonl           # every publish of the app: time, loop and name (Publishing)
   vds-queries.jsonl         # live queries each tool run made (stats.json, vds_queries)
   facts.json                # Facts about the dataset (facts.json)
   story/                    # the Story Detective's documents, scripts and draft charts (story/)
@@ -420,6 +421,7 @@ Registered in `.claude/settings.json`. Like the agent guard, they act only in se
 | `guard-names.mjs` | before `publish-workbook` and `publish-datasource` | Only if `HARNESS_PROTECT` is set: denies the names in it (separated by `;`, ignoring case and spacing), and a publish with no name. Applies to every session, not only a build's |
 | `guard-publish.mjs` | before `publish-workbook` | Runs the publish check on `workbookFilePath` and denies the call with its reason. If the check can't run, it denies too |
 
+| `log-publish.mjs` | after a `publish-workbook` that worked | Adds `{"at": "<ISO time>", "loop": "03", "workbook": "Data App"}` to `publishes.jsonl`. `loop` comes from `tmp/loop-NN/` in the path, and is null without it |
 Changes made through Bash don't fire the save hook. The publish hook still catches them.
 
 ## Tableau Public workbook

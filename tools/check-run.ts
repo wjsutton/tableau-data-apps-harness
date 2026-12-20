@@ -24,6 +24,18 @@ function readJson(file: string): any {
   }
 }
 
+/** Objects of a .jsonl file, without its blank and broken lines. */
+const readLines = (file: string): any[] =>
+  fs.existsSync(file)
+    ? fs.readFileSync(file, 'utf8').split('\n').flatMap((line) => {
+        try {
+          return [JSON.parse(line)];
+        } catch {
+          return [];
+        }
+      })
+    : [];
+
 export function checkRun(runDir: string): { problems: string[]; notes: string[] } {
   const problems: string[] = [];
   const notes: string[] = [];
@@ -46,6 +58,12 @@ export function checkRun(runDir: string): { problems: string[]; notes: string[] 
     const missing = [...ALWAYS, 'skip_reason', ...PUBLISHED].filter((f) => (needValue.includes(f) ? run[f] == null : !(f in run)));
     if (missing.length) problems.push(`run.json has no ${missing.join(', ')}`);
     if (run.status != null && !skipped && !blocked && run.status !== 'published') problems.push(`run.json status is "${run.status}", not published, blocked or skipped`);
+  }
+  if (run?.status === 'published' && run.published_at != null && run.best_loop != null) {
+    const loop = String(run.best_loop).padStart(2, '0');
+    const last = readLines(at('publishes.jsonl')).filter((p) => p?.loop === loop).at(-1);
+    if (!last) problems.push(`run.json published_at can't be checked: publishes.jsonl has no publish of loop ${loop}`);
+    else if (Date.parse(run.published_at) !== Date.parse(last.at)) problems.push(`run.json published_at is ${run.published_at}, but loop ${loop} was last published at ${last.at} (publishes.jsonl)`);
   }
   if (run?.detective != null && !['used', 'off', 'failed'].includes(run.detective)) problems.push(`run.json detective is "${run.detective}", not used, off or failed`);
   if (run?.detective === 'used' && !fs.existsSync(at('story', '06_story_brief.md'))) problems.push('run.json says the detective was used, but story/06_story_brief.md is missing');

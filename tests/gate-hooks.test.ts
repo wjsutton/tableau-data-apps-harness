@@ -34,7 +34,7 @@ function build() {
     spawnSync(process.execPath, [`.claude/hooks/${name}`], { input: JSON.stringify({ session_id, agent_id: 'sub1', tool_input }), env: { ...process.env, CLAUDE_PROJECT_DIR: root }, encoding: 'utf8' });
   const twbx = path.join(runDir, 'splits.twbx');
   return {
-    root, runDir, content, python,
+    root, runDir, content, python, hook,
     pack: () => python('vendor/tableau-data-app/scripts/package_twbx.py', app, twbx),
     save: (file: string, session?: string) => hook('data-gate-save.mjs', { file_path: file }, session),
     publish(file = twbx, session?: string) {
@@ -96,12 +96,27 @@ test('a build publishes only a .twbx that passed both Gates', () => {
   assert.match(r.publish()[1], /the check could not run/);
 });
 
-test('both hooks are registered', () => {
+test('each publish of a build is logged with its time, loop and name', () => {
+  const r = build();
+  const log = path.join(r.runDir, 'publishes.jsonl');
+  const published = (workbookFilePath: string, session?: string) => r.hook('log-publish.mjs', { workbookFilePath, name: 'Data App' }, session);
+  const start = Math.floor(Date.now() / 1000) * 1000;
+  assert.equal(published('C:\\repo\\runs\\r1\\tmp\\loop-03\\splits.twbx').status, 0);
+  assert.equal(published('runs/r1/tmp/loop-02/splits.twbx').status, 0);
+  assert.equal(published('runs/r1/splits.twbx').status, 0);
+  assert.equal(published('runs/r1/tmp/loop-03/splits.twbx', 'someone-else').status, 0);
+  const lines = fs.readFileSync(log, 'utf8').trimEnd().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(lines.map((l) => [l.loop, l.workbook]), [['03', 'Data App'], ['02', 'Data App'], [null, 'Data App']]);
+  for (const { at } of lines) assert.ok(Date.parse(at) >= start && Date.parse(at) <= Date.now(), at);
+});
+
+test('the hooks are registered', () => {
   const { hooks } = JSON.parse(fs.readFileSync('.claude/settings.json', 'utf8'));
   const command = (event: string, matcher: string) => hooks[event].find((h: any) => h.matcher === matcher)?.hooks[0].command;
   assert.match(command('PreToolUse', 'mcp__tableau__publish-workbook'), /guard-publish\.mjs/);
   assert.match(command('PreToolUse', 'Agent'), /guard-agents\.mjs/);
   assert.match(command('PostToolUse', 'Write|Edit'), /data-gate-save\.mjs/);
+  assert.match(command('PostToolUse', 'mcp__tableau__publish-workbook'), /log-publish\.mjs/);
 });
 
 test('the Critic is told of a wrong format as it saves; its scores and other files are left alone', () => {

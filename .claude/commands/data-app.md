@@ -178,7 +178,7 @@ Aim for the highest VizCritique Pro score possible, not a pass. A build is finis
 
 ## 7. Publish the best version (`publish`)
 
-If no loop was published, the run is **blocked**: publish nothing, leave the live app alone, and go to section 8. Otherwise always, whatever the score. If `best` isn't the last loop, ask the Builder (SendMessage) to republish loop `best`, then time it with `--loop final`. Run `npx tsx tools/run.ts finalise <best>`: it copies that loop's `.twbx` and `app/` into place. Take final screenshots with `--loop final`, then rebuild `loop-log.md`. Never copy a loop's screenshots into `screenshots/final/`: they would hide what the last run found. If it fails twice, leave what it wrote and say so in `handover.md`. Record `published_url` and `published_at`.
+If no loop was published, the run is **blocked**: publish nothing, leave the live app alone, and go to section 8. Otherwise always, whatever the score. If `best` isn't the last loop, ask the Builder (SendMessage) to republish loop `best`, then time it with `--loop final`. Run `npx tsx tools/run.ts finalise <best>`: it copies that loop's `.twbx` and `app/` into place. Take final screenshots with `--loop final`, then rebuild `loop-log.md`. Never copy a loop's screenshots into `screenshots/final/`: they would hide what the last run found. If it fails twice, leave what it wrote and say so in `handover.md`. Record `published_url`, and `published_at`: copy `at` from the last line of `publishes.jsonl` for loop `best`. A hook writes that file; never work the time out yourself.
 
 ## 8. Handover (`handover`)
 

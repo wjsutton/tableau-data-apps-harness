@@ -10,7 +10,7 @@ import { tmpDir } from './helpers.ts';
 const ID = '2026-12-15-001-test-run';
 const RUN = {
   run_id: ID, inbox_id: '001', week: 'pilot', detective: 'off', route: 'fresh', route_reason: 'r', source: 's', status: 'published', skip_reason: null,
-  loops: 1, best_loop: 1, critic_scores: [], stop_reason: 'passed', published_url: 'https://x.test', published_at: 't', started_at: 't', finished_at: 't',
+  loops: 1, best_loop: 1, critic_scores: [], stop_reason: 'passed', published_url: 'https://x.test', published_at: '2026-12-15T09:29:00Z', started_at: 't', finished_at: 't',
   harness_version: { sha: 'a', tag: null }, vizcritique_version: '0.1.0', mcp_versions: {}, model: 'sonnet', models: { coordinator: ['m'] },
 };
 const shot = (file: string, at?: string, ok = true) => ({ file, taken_at: at && `2026-12-15T${at}.000Z`, checks: [{ check: { text: 'x' }, ok, found: '' }] });
@@ -32,6 +32,7 @@ function complete() {
   write('screenshots/loop-01/manifest.json', [shot('full.png', '10:00:00'), shot('filter-men-only.png', '10:01:00')]);
   write('screenshots/final/manifest.json', [shot('full.png', '11:00:00'), shot('filter-men-only.png', '11:01:00'), shot('filter-phone.png', '11:02:00')]);
   write('phases.log', '2026-12-15T09:00:00Z START build 01\n2026-12-15T09:30:00Z END build 01\n');
+  write('publishes.jsonl', '{"at":"2026-12-15T09:10:00Z","loop":"01","workbook":"Data App"}\n{"at":"2026-12-15T09:29:00Z","loop":"01","workbook":"Data App"}\n');
   write('handover.md', 'x');
   write('handover-check.md', 'x');
   write('x.twbx', 'x');
@@ -63,6 +64,21 @@ test('phases: not timed, left open, or marked after the work', () => {
   fails(r, /screenshots 02 took 0 s/, /handover has a START but no END/);
   r.rm('phases.log');
   fails(r, /phases\.log is missing/);
+});
+
+test('published_at is the last publish of the loop that was published', () => {
+  const r = complete();
+  r.write('run.json', { ...RUN, published_at: '2026-12-15T09:10:00Z' });
+  fails(r, /published_at is 2026-12-15T09:10:00Z, but loop 01 was last published at 2026-12-15T09:29:00Z/);
+  r.write('run.json', { ...RUN, published_at: '2026-12-15T09:29:00.000Z' });
+  fails(r);
+  r.write('run.json', { ...RUN, best_loop: 2 });
+  fails(r, /published_at can't be checked: publishes\.jsonl has no publish of loop 02/);
+  r.write('run.json', RUN);
+  r.write('publishes.jsonl', 'broken\n');
+  fails(r, /can't be checked/);
+  r.rm('publishes.jsonl');
+  fails(r, /can't be checked/);
 });
 
 test('the handover and the check of its claims are both there', () => {
