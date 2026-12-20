@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { clsOf, firstViewQueries, METRICS, percentile, rate, spread, summarise, tbtOf, worst, type Sample } from '../tools/lib/perf-metrics.ts';
-import { isQuery, main, table } from '../tools/perf.ts';
+import { chromium } from 'playwright';
+import { isQuery, main, measure, table } from '../tools/perf.ts';
 
 const sample = (metrics: Sample['metrics'], phases: Sample['phases'] = {}): Sample => ({ metrics, phases, queries: 1, query_kb: null });
 
@@ -88,4 +89,28 @@ test('bad arguments are refused before anything is opened', async () => {
   await assert.rejects(main(['--run', 'x', '--view-url', 'https://x.test/views/a/b', '--samples', '0']), /--samples/);
   await assert.rejects(main(['--run', 'x', '--view-url', 'https://x.test/views/a/b', '--loop', '1']), /--loop/);
   await assert.rejects(main(['--run', 'no-such-run', '--view-url', 'https://x.test/views/a/b']), /no run folder/);
+});
+
+test('a click that changes nothing is told apart from one that changes the view', async () => {
+  // A stand-in for the embed page and the app in it: one query, then two buttons, of which only Women does anything.
+  const embed = `<iframe src="/hosted_external_content/app"></iframe><script>
+    window.__vizReady = true;
+    addEventListener('message', (e) => e.data.verbId && e.source.postMessage({ msgType: 'command-response', commandGuid: e.data.msgGuid }, '*'));</script>`;
+  const app = `<html data-app-state="loading"><body><button>Men</button><button onclick="document.querySelector('p').textContent = '186 women'">Women</button><p></p><script>
+    addEventListener('message', () => { document.querySelector('p').textContent = '111 men'; document.documentElement.dataset.appState = 'ready'; });
+    onload = () => parent.postMessage({ msgType: 'command', verbId: 'query-datasource', msgGuid: 'q1' }, '*');</script></body></html>`;
+  const browser = await chromium.launch();
+  try {
+    const run = (click: string) => measure({ browser, close: async () => {} }, {
+      width: 800, height: 600, timeoutMs: 20_000, click,
+      prepare: (page) => page.route('**/*', (r) => r.fulfill({ contentType: 'text/html', body: r.request().url().includes('hosted_external_content') ? app : embed })).then(() => {}),
+    });
+    const men = await run('Men');
+    assert.deepEqual([men.idleClick, men.sample.metrics.interaction_update], [true, undefined]);
+    const women = await run('Women');
+    assert.equal(women.idleClick, false);
+    assert.ok(women.sample.metrics.interaction_update! > 0, JSON.stringify(women));
+  } finally {
+    await browser.close();
+  }
 });
