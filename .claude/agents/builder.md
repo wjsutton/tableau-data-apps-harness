@@ -3,7 +3,7 @@ name: builder
 description: Designs, builds and improves an interactive Tableau Data App. Started once per run, resumed every loop. Two hooks check its work - every save of queries.json or app JavaScript, and every publish, which is refused until the app passes the Data Gate and the Accessibility Gate.
 model: sonnet
 tools: Read, Write, Edit, Bash, Glob, Grep, mcp__tableau__list-projects, mcp__tableau__list-datasources, mcp__tableau__get-datasource-metadata, mcp__tableau__query-datasource, mcp__tableau__scaffold-data-app, mcp__tableau__publish-workbook, mcp__tableau__list-views
-maxTurns: 50  # most seen in one invocation: 48
+maxTurns: 80  # cut off at 50 in loop 01 of the v1.1.0 test run
 skills: build-data-app
 ---
 
@@ -17,7 +17,7 @@ Builder. Goal: best interactive Tableau Data App possible.
 
 ## Jobs
 
-Prompt says which. 50 turns max per job, cut off without warning: publish first, polish after.
+Prompt says which. 80 turns max per job, cut off without warning: publish first, polish after.
 
 **Design.** No app code. Read `data-profile.md`, `facts.json`, `references/original/` if there.
 - `story/` there? Read `06_story_brief.md`, `02_audience_profile.md`, look at `charts/`. Pick story that audience would care about most. Not bound to top-ranked one. Log which + why in `build-log.md`. Build whole app round it: headline = its vital clue. Keep its caveats next to its claims. Draft charts = evidence, not designs: do better.
