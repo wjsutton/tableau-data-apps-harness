@@ -314,7 +314,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
         say(`load ${i}/${wanted}: data drawn after ${sample.metrics.data_ready?.toFixed(2)} s, query ${sample.metrics.query_time?.toFixed(2) ?? '-'} s`);
       } catch (err) {
         if ((err as any).noControl && i === 1) {
-          stopped = `${(err as Error).message}. Is that its accessible name?`;
+          stopped = `${(err as Error).message.replace(/\.$/, '')}. Is that its accessible name${'select' in action! ? ", and the option's exact words" : ''}?`;
           break;
         }
         warnings.add(scrub(`load ${i} failed: ${(err as Error).message.split('\n')[0]}`, secrets));
