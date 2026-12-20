@@ -494,4 +494,6 @@ Prints a table and writes `runs/<id>/performance.json`, and with `--loop` the sa
 npx tsx tools/loop-log.ts --run <run-id>
 ```
 
+A loop can be tested up to `test_attempts` times: the test results go back to the Builder, and a retest with the same `--loop` replaces that loop's timings and screenshots. The Critic sees only the last. So run this after each test and again after the critique.
+
 Writes `runs/<id>/loop-log.md` from `performance-NN.json`, `critique-NN.json` and `screenshots/loop-NN/manifest.json`: one table row per loop (score, query time, data drawn, the app's share of the load, failed checks), then each loop's domain scores, fixes, regressions, failed checks and load phases. It is rebuilt each time, so never edit it. Anything missing shows as "not measured", "no critique" or "not tested". The original's score is not in it. The Builder reads it; a Critic never does.

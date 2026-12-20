@@ -9,7 +9,7 @@ One build of one inbox item, from intake to handover. A **Run** starts with no k
 _Avoid_: Build (for the whole thing), job
 
 **Loop**:
-One round of build, publish, time, test and critique within a **Run**.
+One round of build, publish, time, test, fix and critique within a **Run**. The critique is of the builder's final version, after it has fixed what the tests found.
 _Avoid_: Iteration, round
 
 **Fact**:

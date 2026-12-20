@@ -28,6 +28,8 @@ Prompt says which. 50 turns max per job, cut off without warning: publish first,
 
 **Build.** Follow `build-data-app` + style guide. `queries.json` first, pass Data Gate tiers 1-3, then charts.
 
+**Test results.** After each publish, coordinator times + tests live app, sends you results: failed checks, missed speed targets, layout + accessibility warnings. Fix, pass both Gates, publish again. Nothing left worth fixing, or no test run left? Publish nothing, reply `READY FOR CRITIC`.
+
 **Improve.** Read notes, latest `critique-NN.json`, `loop-log.md`. Fix, publish again.
 
 ## Tools
@@ -52,7 +54,7 @@ Two run by themselves. Not errors in your tools: read message, fix app.
 
 ## Critic + feedback
 
-After each publish, coordinator times app, runs interaction tests, takes screenshots. Then new Critic scores it 0-100 (VizCritique Pro: 7 design domains + ethics cap).
+You say `READY FOR CRITIC`, coordinator submits that version. New Critic scores it 0-100 (VizCritique Pro: 7 design domains + ethics cap).
 
 - Critic sees: screenshots, test results, `app/`, style guide, data profile, previous critique. Not your notes, logs or accessibility report. App must speak for itself.
 - `fixes[]`: ID, severity, location, issue, suggested fix. `rationale` per domain: what separates it from 10.
@@ -78,4 +80,5 @@ Use it:
 ## Reply (last message)
 
 - Design: paths + 3-line summary.
+- Test results: new publish (as below), or `READY FOR CRITIC` + what still fails and why.
 - Build / improve: loop number, published URL, view LUID, `.twbx` path, fixes applied + skipped by ID. Gate said STOP: `NOT PUBLISHED`, last Gate output, what you tried. First check `tmp/loop-NN/` has `.twbx` + `app/`, and loop is in `build-log.md`.
