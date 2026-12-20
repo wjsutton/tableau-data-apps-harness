@@ -11,6 +11,7 @@ import csv
 import datetime
 import math
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -24,8 +25,9 @@ PARSERS = [(SqlType.big_int, int), (SqlType.double, float), (SqlType.date, datet
 
 
 def keeps_text(value):
-    """Codes such as 007 or 1_000 would be changed by turning them into numbers."""
-    return '_' in value or (len(value) > 1 and value[0] == '0' and value[1].isdigit())
+    """Codes such as 007 or 1_000, and whole numbers over 64 bits, would be changed by turning them into numbers."""
+    too_long = re.fullmatch(r'[+-]?\d+', value.strip()) and not -2**63 <= int(value) < 2**63
+    return too_long or '_' in value or (len(value) > 1 and value[0] == '0' and value[1].isdigit())
 
 
 def column_type(values):

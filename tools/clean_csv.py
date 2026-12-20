@@ -27,6 +27,9 @@ MISSING = {'', '.', '..', '...', '-', '–', '—', 'n/a', '#n/a', 'na', 'nan', 
 NUMBER = re.compile(r'[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?')
 GROUPED = re.compile(r'[+-]?\d{1,3}(?:([, \u00a0\u2009\u202f])\d{3})(?:\1\d{3})*(\.\d+)?')  # 8,300,678 or 8 300 678
 EUROPEAN = re.compile(r'[+-]?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?')  # 8.300.678,5
+CURRENCY = '[$\u00a2-\u00a5\u0e3f\u20a0-\u20cf]'
+MONEY = re.compile(rf'([+-]?)\s*({CURRENCY})\s*([+-]?[\d.].*)|([+-]?[\d.].*?)\s*({CURRENCY})')  # -$5, $-5 or -5 €
+ISO = re.compile(r'\d{4}-\d\d(-\d\d)?')
 YEAR = re.compile(r'(?:1[5-9]|20|21)\d\d')
 YEAR_HEADER = re.compile(r'(?:y|yr|x|f)?((?:1[5-9]|20|21)\d\d)(?: \[yr\d{4}\])?', re.I)
 SLASHED = re.compile(r'(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})')
@@ -169,15 +172,41 @@ def is_number(v):
     return bool(NUMBER.fullmatch(v)) and not re.match(r'[+-]?0\d', v)
 
 
+def too_long(v):
+    """A data source holds whole numbers of up to 64 bits. A longer one is an ID, and a decimal would round it."""
+    return bool(re.fullmatch(r'[+-]?\d+', v)) and (len(v) > 20 or not -2**63 <= int(v) < 2**63)
+
+
+def unmoney(v):
+    """A value without its currency sign, and the sign: '' if it has none."""
+    m = MONEY.fullmatch(v)
+    if not m:
+        return v, ''
+    return (m.group(1) + m.group(3), m.group(2)) if m.group(2) else (m.group(4), m.group(5))
+
+
+def looks_numeric(v):
+    v = unmoney(v.rstrip('% '))[0]
+    return is_number(v) or bool(GROUPED.fullmatch(v) or (re.search('[.,]', v) and EUROPEAN.fullmatch(v)))
+
+
 def clean_column(name, values, european):
     """Returns the values, whether they are numbers, whether they were percentages, and what changed."""
     filled = [v for v in values if v.lower() not in MISSING]
+    signs = list(dict.fromkeys(v for v in values if v and v.lower() in MISSING))
+    missing = [f'{listed(signs)} read as missing'] if signs else []
     if not filled:
-        return values, False, False, []
+        return [''] * len(values), False, False, [f'"{name}" has no values: {missing[0]}'] if signs else []
     percent = all(v.endswith('%') for v in filled)
-    bare = (lambda v: v[:-1].rstrip()) if percent else (lambda v: v)
     minus = lambda v: v.replace('\u2212', '-')
-    shown = [minus(bare(v)) for v in filled]
+    money = list(dict.fromkeys(unmoney(minus(v))[1] for v in filled))
+    if percent:
+        bare = lambda v: minus(v)[:-1].rstrip()
+    elif len(money) == 1:
+        bare = lambda v: unmoney(minus(v))[0]
+    else:
+        bare = minus
+    shown = [bare(v) for v in filled]
     plain = [is_number(v) for v in shown]
     grouped = [bool(GROUPED.fullmatch(v)) for v in shown]
     said = []
@@ -191,25 +220,39 @@ def clean_column(name, values, european):
         if any(grouped):
             said.append('thousands separators removed')
     else:
-        odd = [v for v, p, g in zip(filled, plain, grouped) if not (p or g)]
         dates = [SLASHED.fullmatch(v) for v in filled]
         if all(dates):
-            return read_dates(name, values, dates)
-        if len(odd) <= 0.1 * len(filled):  # nearly all numbers, so somebody should know
-            return values, False, False, [f'"{name}" left as text: {plural(len(odd), "value")} not a number, such as {listed(list(dict.fromkeys(odd)), 3)}']
-        return values, False, False, []
+            return read_dates(name, values, dates, missing)
+        if all(ISO.fullmatch(v) for v in filled):
+            return ['' if v in signs else v for v in values], False, False, [f'"{name}": {missing[0]}'] if signs else []
+        odd = [v for v in filled if not looks_numeric(minus(v))]
+        if len(odd) >= 0.5 * len(filled):
+            return values, False, False, []
+        # Mostly numbers, so somebody should know.
+        currencies = [c for c in money if c]
+        if len(currencies) > 1:
+            why = f'it mixes {listed(currencies)}'
+        elif len(money) > 1 and not odd:
+            why = f'only some of its values have a {listed(currencies)}'
+        else:
+            odd = odd or [v for v, p, g in zip(filled, plain, grouped) if not (p or g)]
+            why = f'{plural(len(odd), "value")} not a number, such as {listed(list(dict.fromkeys(odd)), 3)}'
+        return values, False, False, [f'"{name}" left as text: {why}']
+    cleaned = ['' if v.lower() in MISSING else read(bare(v)) for v in values]
+    long = next((v for v in cleaned if too_long(v)), None)
+    if long:
+        return values, False, False, [f'"{name}" left as text: "{long}" is too long to store as a whole number']
     if percent:
         said.append('% removed, so 12 means 12%')
-    signs = list(dict.fromkeys(v for v in values if v and v.lower() in MISSING))
-    if signs:
-        said.append(f'{listed(signs)} read as missing')
+    elif money != ['']:
+        said.append(f'"{money[0]}" removed, so 12 means {money[0]}12')
+    said += missing
     if any('\u2212' in v for v in filled):
         said.append('− read as a minus sign')
-    cleaned = ['' if v.lower() in MISSING else read(minus(bare(v))) for v in values]
     return cleaned, True, percent, [f'"{name}": {"; ".join(said)}'] if said else []
 
 
-def read_dates(name, values, dates):
+def read_dates(name, values, dates, missing):
     first, second = (max(int(m.group(i)) for m in dates) for i in (1, 2))
     if first <= 12 and second <= 12:
         return values, False, False, [f'"{name}" left as text: {dates[0].group()} could be day or month first']
@@ -218,14 +261,15 @@ def read_dates(name, values, dates):
         iso = {m.group(): datetime.date(int(m.group(3)), int(m.group(month)), int(m.group(day))).isoformat() for m in dates}
     except ValueError:
         return values, False, False, [f'"{name}" left as text: not every value is a real date']
-    return [iso.get(v, '') for v in values], False, False, [f'"{name}": dates read as {"day" if day == 1 else "month"} first']
+    said = [f'dates read as {"day" if day == 1 else "month"} first'] + missing
+    return [iso.get(v, '') for v in values], False, False, [f'"{name}": {"; ".join(said)}']
 
 
 def decimal_commas(mark, rows):
     """True if the file writes 83,2 for 83.2, False if it can't, None if nothing settles it."""
     if mark == ',':
         return False
-    cells = {c.rstrip('% ') for r in rows for c in r if ',' in c}
+    cells = {unmoney(c.rstrip('% '))[0] for r in rows for c in r if ',' in c}
     if any(EUROPEAN.fullmatch(c) and not GROUPED.fullmatch(c) for c in cells):
         return True
     return False if any(GROUPED.fullmatch(c) and (c.count(',') > 1 or '.' in c) for c in cells) else None
@@ -256,7 +300,11 @@ def read_file(source):
             numbers.add(name)
         if percent:
             percents.add(name)
-    return Table(names, columns, numbers, percents, notes, changes)
+    t = Table(names, columns, numbers, percents, notes, changes)
+    time = find_time(t)
+    if time and '' in t.data[time]:
+        changes.append(f'"{time}" says when, and is blank in {t.data[time].count(""):,} of {plural(t.rows, "row")}')
+    return t
 
 
 class Table:
@@ -269,12 +317,12 @@ class Table:
 # ---- The draft card ----
 
 def find_time(t):
-    def years(n):
-        return n in t.numbers and all(YEAR.fullmatch(v) for v in t.data[n]) and (re.search('year|date', n, re.I) or len(set(t.data[n])) > 1)
-
-    def dates(n):
-        return n not in t.numbers and all(re.fullmatch(r'\d{4}-\d\d(-\d\d)?', v) for v in t.data[n])
-    found = [n for n in t.names if years(n) or dates(n)]
+    def is_time(n):
+        values = {v for v in t.data[n] if v}
+        if n not in t.numbers:
+            return values and all(ISO.fullmatch(v) for v in values)
+        return values and all(YEAR.fullmatch(v) for v in values) and (re.search('year|date', n, re.I) or len(values) > 1)
+    found = sorted((n for n in t.names if is_time(n)), key=lambda n: '' in t.data[n])  # columns without blanks first
     return next((n for n in found if re.search('year|date|month|week|day', n, re.I)), found[0] if found else None)
 
 
@@ -288,8 +336,8 @@ def find_forecast(t, time, today):
         for v in sorted(values):
             if not FORECAST.search(v):
                 continue
-            ahead = {w for w, x in zip(when, t.data[n]) if x == v}
-            if not ahead & {w for w, x in zip(when, t.data[n]) if x != v}:
+            ahead = {w for w, x in zip(when, t.data[n]) if x == v and w}
+            if ahead and not ahead & {w for w, x in zip(when, t.data[n]) if x != v}:
                 return {'forecast_from': min(ahead), 'flag': {'field': n, 'value': v}}
     later = [w for w in set(when) if w > today.isoformat()[:len(w)]]
     return {'forecast_from': min(later)} if later else {}
@@ -308,19 +356,19 @@ def find_grain(t, time, measures):
 def find_levels(t, time, measures):
     """Which values of a column are totals of others? Compares their sums at each point in time."""
     counts = [m for m in measures if not is_rate(t, m)]
-    when = t.data[time] if time else [''] * t.rows
+    when = t.data[time] if time else ['always'] * t.rows  # rows with no time are left out of the sums
     for n in (n for n in t.names if n not in measures and n != time):
         kinds = collections.Counter(t.data[n])
         if not 2 <= len(kinds) <= 400:
             continue
         # One row of it at each point in time, like a World row, or the total of one measure among several columns of text.
-        seen = collections.Counter(zip(t.data[n], when))
-        most = {k: max(c for (a, _), c in seen.items() if a == k) for k in kinds}
+        seen = collections.Counter((k, w) for k, w in zip(t.data[n], when) if w)
+        most = {k: max((c for (a, _), c in seen.items() if a == k), default=0) for k in kinds}
         totals = [k for k in kinds if most[k] == 1]
         for m in counts:
             sums = collections.defaultdict(lambda: collections.defaultdict(float))
             for k, w, v in zip(t.data[n], when, t.data[m]):
-                if v:
+                if v and w:
                     sums[k][w] += float(v)
             whole = collections.defaultdict(float)
             for by in sums.values():

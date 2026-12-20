@@ -63,6 +63,7 @@ npx tsx tools/check-run.ts --run <run-id>
 - `phase` adds a line with the current time to `phases.log`. `NN` is two digits; `00` is valid. It refuses `perf` and `screenshots`: `perf.ts` and `screenshot.ts` add their own START and END when they finish, failed runs included, with no loop number for `final`. `start` and `phase` add `CLAUDE_CODE_SESSION_ID` to `sessions.txt` if it isn't there yet.
 - `seed` copies an earlier run's `style-guide.md`, `app/` and `data/*.tdsx` into this run, and its `app/` and `.twbx` into `tmp/loop-00/` (iterate route). The Data Gate checks against that `.tdsx`.
 - `copy-data` replaces this run's `data/` with a copy of an earlier run's, and nothing else from it (`/detective`).
+- `seed` and `copy-data` refuse the run in progress: it would be copied onto itself.
 - `save-loop` replaces `tmp/loop-NN/app/` with a copy of `app/`, and leaves the `.twbx` there alone. Once the loop has no live test left, it refuses any app but the one the last test looked at (Live tests).
 - `finalise` copies the one `.twbx` in `tmp/loop-NN/` to the run folder and replaces `app/` with `tmp/loop-NN/app/`.
 - `finish` deletes `runs/.current`.
@@ -94,7 +95,7 @@ Failed interaction checks in the final manifest are printed as a `note:` and don
 
 ## Environment (cloud environment secrets / variables)
 
-Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names `SERVER`, `SITE_NAME`, `PAT_NAME`, `PAT_VALUE`, `CONNECTED_APP_*` also work) and overrides the machine's own `TABLEAU_*` values. The `tableau` MCP and `tools/screenshot.ts` both use it.
+Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names `SERVER`, `SITE_NAME`, `PAT_NAME`, `PAT_VALUE`, `CONNECTED_APP_*` also work) and overrides the machine's own `TABLEAU_*` values. The `tableau` MCP and `tools/screenshot.ts` both use it, and so does `.claude/hooks/load-env.sh`, which gives Bash commands the `TABLEAU_*` names. If one of the first four values below is missing from `.env`, none of it is used.
 
 | Name | Use |
 |---|---|
@@ -200,13 +201,13 @@ As PRD §11, filled from agent frontmatter and `stats.json`.
 npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [--filters filters.json]
 ```
 
-`--filters` file: a list of entries, one image each. Every entry starts from a fresh load, except that entries with no steps (and no `device` or `in_view`) share the load of `full`, because they change nothing. Each needs a `name` and at least one of `steps`, `device` and `expect`:
+`--filters` file: a list of entries, one image each. Every entry starts from a fresh load, except that entries with no steps (and no `device` or `in_view`) share the load of `full`, because they change nothing. Each needs a `name` and at least one of `steps`, `device` and `expect`. An entry with `steps` must also have a check, in its own `expect` or an `expect` step, or the file is refused (`local-app.ts` too):
 
 ```json
-[{"name": "men", "steps": [{"select": "Gender", "value": "Male"}]},
+[{"name": "men", "steps": [{"select": "Gender", "value": "Male"}], "expect": [{"number": 111, "unit": "runners"}]},
  {"name": "tooltip", "steps": [{"hover": "Heatmap of every", "at": [0.5, 0.06]}], "expect": [{"text": "Ricky Flynn"}]},
  {"name": "phone", "device": "phone"},
- {"name": "phone row", "device": "phone", "steps": [{"tap": "Heatmap of every", "at": [0.5, 0.5]}]},
+ {"name": "phone row", "device": "phone", "steps": [{"tap": "Heatmap of every", "at": [0.5, 0.5]}], "expect": [{"text": "Meb Keflezighi"}]},
  {"name": "pin", "steps": [{"click": "Heatmap of every", "at": [0.5, 0.9]}, {"expect": [{"text": "Pinned:"}]}, {"key": "Escape"}],
   "expect": [{"no_text": "Pinned:"}]}]
 ```
@@ -232,13 +233,13 @@ npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [-
 
 Text drawn on a canvas can't be read. Check those interactions through the tooltip, the DOM or the image.
 
-An uncaught error, unhandled rejection or console error in the app's own frame is a failed check on any image, `full` included (`{"no_errors": true}`); Tableau's frames are ignored. In an entry with checks, a step that can't be done is a failed check and the later ones are marked not run. Without checks, a step that can't be done, or steps that change nothing on screen, stop the run with exit 1.
+An uncaught error, unhandled rejection or console error in the app's own frame, or a file of the app's that doesn't load, is a failed check on any image, `full` included (`{"no_errors": true}`); Tableau's frames are ignored. A step that can't be done is a failed check and the later ones are marked not run.
 
 Each load waits for the app's `<html data-app-state="ready">` (or, if the app doesn't set it, until the word "Loading" is gone); an app that stays loading or reports `error` is an error. Data Apps only load with an embed token, which the tool signs itself from the connected app settings. The capture is made as tall as the app (at most 12,000 px); `--height` fixes it instead. An app that grows with the screen can't be fitted, and stderr says how much is missing. If the computer sleeps during a run, stderr says for about how long: timeouts and failures around then are not Tableau's fault, so rerun.
 
 **Phone** (`"device": "phone"`) is 390 x 844, 2x, touch. The image is the whole app if a taller screen moves nothing. Otherwise it is the screen as the steps left it, and `screens` lists images of the app from the top, one per screen. It also warns about horizontal overflow, content that can't be scrolled to, and controls under 24 x 24 CSS px (WCAG 2.2, 2.5.8; links inside a sentence are exempt, the spacing exception isn't applied). These are warnings, not failures. `full` and phone images also go through the Accessibility Gate's checks, on the published app: the results are in `accessibility`, and stderr warns of those that would block.
 
-Writes to `runs/<id>/screenshots/<loop-NN|final>/`: `full.png`, `filter-<name>.png`, `filter-<name>-screen-2.png` and on, `<image>.aria.yml` for `full` and each phone image (the accessibility tree, then descriptions and canvases without a role, which the tree leaves out; long lists are cut to their first items, so that the file can be read in one go), and `manifest.json`:
+Writes to `runs/<id>/screenshots/<loop-NN|final>/`, which it empties just before its first image, so a run that can't sign in or load the app leaves the last one's evidence: `full.png`, `filter-<name>.png`, `filter-<name>-screen-2.png` and on, `<image>.aria.yml` for `full` and each phone image (the accessibility tree, then descriptions and canvases without a role, which the tree leaves out; long lists are cut to their first items, so that the file can be read in one go), and `manifest.json`:
 
 ```
 [{file, taken_at: "<ISO time>", method: "playwright", filters: <steps or null>, blank_check: {...},
@@ -273,7 +274,7 @@ python3 tools/clean_csv.py <file> --check
 python3 tools/clean_csv.py <file> --out runs/<run-id>/data --name <slug> [--source "<web address or credit line>"]
 ```
 
-`clean_csv.py` finds the encoding, the delimiter and the header row, names blank and repeated columns, turns a column per year into rows, reads thousands separators, `%` and signs for "missing" in columns of numbers, and lists each change. What is ambiguous (`03/04/2026`) is left as text and reported. It refuses a file with no rows, no header or one column, or with more than 5% of its rows a different width (exit 1, with the reason). With `--out` it writes `source/<file>` (the original), `<slug>.csv` and the draft card.
+`clean_csv.py` finds the encoding, the delimiter and the header row, names blank and repeated columns, turns a column per year into rows, reads thousands separators, `%`, one currency sign and signs for "missing" in columns of numbers, blanks those signs in columns of dates or of nothing else, and lists each change. What is ambiguous (`03/04/2026`, a column that mixes `$` and `£`) is left as text and reported, and so is any other column that is mostly numbers, or has whole numbers over 64 bits (long IDs). It also reports blanks in the time column. It refuses a file with no rows, no header or one column, or with more than 5% of its rows a different width (exit 1, with the reason). With `--out` it writes `source/<file>` (the original), `<slug>.csv` and the draft card.
 
 ```json
 {"source": {"status": "supplied", "url": "https://datahub.io/core/working-age-population", "publisher": "UN DESA Population Division",
@@ -387,7 +388,7 @@ Failures print one line per issue, `- <query>: <problem>. <fix>.`, at most 10. E
 
 `--trigger save` is for the save hook: it stops at tier 2 and leaves out what can't be true yet in a half-written app (the script tags).
 
-Every attempt writes `gates/data-<NN>-<n>.json` and a line in `gates/log.md`; nothing is overwritten:
+Every attempt writes `gates/data-<NN>-<n>.json` and a line in `gates/log.md`; nothing is overwritten, and a report appears only once it is whole. One that can't be read is skipped with a note on stderr, and is never a pass:
 
 ```json
 {"gate": "data", "loop": "02", "attempt": 1, "trigger": "run|check|save", "at": "<ISO time>", "app_hash": "<sha256 of content/>",
@@ -427,7 +428,7 @@ Checks the app against WCAG 2.2 AA, as far as a machine can tell. It runs the ap
 
 Failures print one line per issue, `- <element>: <rule>: <measured>. <fix>. [<states>]`, at most 10, then what is worth fixing but doesn't block. Exit 0 passed; 1 error, such as a wrong query, which is not an attempt; 3 failed. An app that doesn't load fails. A state whose steps fail is listed as not reached, and doesn't block.
 
-Every run writes `gates/a11y-<NN>-<n>.json` and a line in `gates/log.md`:
+Every run writes `gates/a11y-<NN>-<n>.json` and a line in `gates/log.md`, in the same way as the Data Gate:
 
 ```json
 {"gate": "a11y", "loop": "02", "attempt": 1, "trigger": "run|check", "at": "<ISO time>", "app_hash": "<sha256 of content/>",
@@ -477,9 +478,9 @@ Registered in `.claude/settings.json`, except `guard-results.mjs`, which is in `
 |---|---|---|
 | `data-gate-save.mjs` | after Write or Edit of `queries.json` or a `.js` file in the run's `app/.../content/` | Runs the Data Gate with `--trigger save` (tiers 1 and 2). Issues go to the agent that saved (exit 2). If the Gate can't run, the agent carries on |
 | `guard-names.mjs` | before `publish-workbook` and `publish-datasource` | With `HARNESS_PROTECT` set, denies the names in it (separated by `;`, ignoring case and spacing), and a publish with no name, in every session. In a test run (`test-mode` in the run folder), denies every workbook name but `Data App test`, and every data source name that doesn't end in ` test data` |
-| `guard-publish.mjs` | before `publish-workbook` | Runs the publish check on `workbookFilePath` and denies the call with its reason. If the check can't run, it denies too |
+| `guard-publish.mjs` | before `publish-workbook` | Runs the publish check on `workbookFilePath` and denies the call with its reason. If the check can't run, or the hook can't tell whether this is a build, it denies too |
 | `log-publish.mjs` | after a `publish-workbook` that worked | Adds `{"at": "<ISO time>", "loop": "03", "workbook": "Data App", "app_hash": "<hash>"}` to `publishes.jsonl`. `loop` comes from `tmp/loop-NN/` in the path, and is null without it; `app_hash` is null if the file can't be read |
-| `guard-results.mjs` | before the Builder's Write, Edit and Bash | In any run folder, denies writing `interactions.json`, `performance*.json`, `vds-queries.jsonl`, `publishes.jsonl` and `screenshots/`, and running `tools/truth-checks.ts`. Reading and copying from them are allowed. A script could still get round the Bash check. It doesn't look at `sessions.txt` |
+| `guard-results.mjs` | before the Builder's Write, Edit and Bash | In any run folder, denies writing `interactions.json`, `performance*.json`, `vds-queries.jsonl`, `publishes.jsonl`, `screenshots/` and `gates/`, and running `tools/truth-checks.ts`. Reading and copying from them are allowed. A script could still get round the Bash check. It doesn't look at `sessions.txt` |
 
 Changes made through Bash don't fire the save hook. The publish hook still catches them.
 
@@ -490,7 +491,7 @@ python3 tools/twbx.py all <Tableau Public URL> --out <dir>
 python3 tools/twbx.py structure <file.twb> [--fields]
 ```
 
-For the data step of a remake; no login or MCP server. `all` writes `<dir>/<workbook>.twbx` and `<dir>/unpacked/`, then prints one JSON object: `download` (title, author, URL, description), `unpack` (files, `main_twb_path`), `profile` (columns of every CSV, Excel, JSON and `.hyper` file) and `structure` (data sources, sheets, dashboards, actions, parameters, calculated fields with readable formulas). A data source with `"extract": false` and no file in `unpack` is a live connection. On failure it prints `{"success": false, "error": ...}` and exits 1, including when the author has turned downloads off. `python3 tools/twbx.py --help` lists the single steps.
+For the data step of a remake; no login or MCP server. `all` writes `<dir>/<workbook>.twbx` and `<dir>/unpacked/`, then prints one JSON object: `download` (title, author, URL, description), `unpack` (files, `main_twb_path`), `profile` (columns of every CSV, Excel, JSON and `.hyper` file; `csv` also holds `.tsv` and `.txt`, each with its `delimiter`, and `unsupported` lists every file it couldn't read, so check it before saying a workbook has no data) and `structure` (data sources, sheets, dashboards, actions, parameters, calculated fields with readable formulas). A data source with `"extract": false` and no file in `unpack` is a live connection. On failure it prints `{"success": false, "error": ...}` and exits 1, including when the author has turned downloads off. `python3 tools/twbx.py --help` lists the single steps.
 
 ## Tableau Public details
 

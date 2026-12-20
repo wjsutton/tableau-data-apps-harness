@@ -241,6 +241,8 @@ node scripts/ci/validate-config.mjs
 
 ## Find a file
 
+To change the harness, start with [the component map](harness/components.md). It lists every tool, hook and script, with what it does and who runs it.
+
 | Path | Contents |
 |---|---|
 | `.claude/commands/` | The instructions for adding and building items (`data-app.md`) and for the weekly improvement (`refresh.md`). |

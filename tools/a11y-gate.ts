@@ -8,7 +8,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { syncQueries } from './data-layer.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { buildLoop, readA11yReports, stopMessage, writeReport } from './lib/gate/report.ts';
@@ -16,6 +15,7 @@ import { appHash } from './lib/queries.ts';
 import { scrub } from './lib/secrets.ts';
 import { interactionsHash, main as localApp } from './local-app.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
+import { isMain } from './lib/is-main.mjs';
 
 export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log as (m: string) => void } = {}): Promise<number> {
   const { values: a } = parseArgs({ args: argv, options: { run: { type: 'string' }, loop: { type: 'string' } } });
@@ -47,7 +47,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   return 3;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   main().then((code) => { process.exitCode = code; }, (err: Error) => {
     console.error(`[a11y-gate] ${scrub(err.message)}`);
     process.exitCode = 1;

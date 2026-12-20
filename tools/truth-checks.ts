@@ -4,10 +4,10 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import type { Check } from './lib/checks.ts';
 import { readFacts } from './lib/facts.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
+import { isMain } from './lib/is-main.mjs';
 
 export function addTruthChecks(runDir: string, ids: string[]): string {
   const facts = readFacts(runDir);
@@ -27,7 +27,7 @@ export function addTruthChecks(runDir: string, ids: string[]): string {
   return `interactions.json checks ${expect.length} Fact(s)`;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     const { values: a } = parseArgs({ options: { run: { type: 'string' }, facts: { type: 'string' } } });
     if (!a.run || !RUN_ID_RE.test(a.run) || !a.facts) throw new Error('usage: truth-checks.ts --run <run-id> --facts F1,F3');

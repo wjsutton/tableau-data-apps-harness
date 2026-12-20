@@ -14,13 +14,13 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { scrub } from '../lib/secrets.ts';
 import { readVds } from '../lib/vds-log.ts';
 import { collectSessions, findSessionFiles, type SessionFiles } from './transcripts.ts';
 import { parsePhasesLog, phaseSpans } from './phases.ts';
 import { computeStats } from './compute.ts';
 import { buildHarnessMap, readAgentDefs } from './harness-map.ts';
+import { isMain } from '../lib/is-main.mjs';
 
 const log = (m: string) => process.stderr.write(`[save-stats] ${scrub(m)}\n`);
 
@@ -204,7 +204,7 @@ export async function main(): Promise<void> {
   log(`wrote ${path.relative(repoRoot, runDir)}/stats.json and harness-map.json (${data.records.length} responses)`);
 }
 
-const isEntry = !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isEntry = isMain(import.meta.url);
 if (isEntry) {
   main()
     .catch((err) => log(`failed: ${(err as Error)?.stack ?? err}`))

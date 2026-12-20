@@ -81,10 +81,10 @@ test('screenshot CLI helpers', () => {
   const dir = tmpDir();
   const f = path.join(dir, 'filters.json');
   const men = [{ select: 'Gender', value: 'Male' }];
-  fs.writeFileSync(f, JSON.stringify([{ name: 'Men', steps: men }, { name: 'Men', steps: [{ click: 'Late miles' }] }]));
+  fs.writeFileSync(f, JSON.stringify([{ name: 'Men', steps: men, expect: [{ text: '111 men' }] }, { name: 'Men', steps: [{ click: 'Late miles' }], expect: [{ text: '111 men' }] }]));
   assert.deepEqual(readFiltersFile(f), [
-    { name: 'filter-men', steps: men },
-    { name: 'filter-men-x', steps: [{ click: 'Late miles' }] },
+    { name: 'filter-men', steps: men, expect: [{ text: '111 men' }] },
+    { name: 'filter-men-x', steps: [{ click: 'Late miles' }], expect: [{ text: '111 men' }] },
   ]);
   fs.writeFileSync(f, JSON.stringify([{ name: 'old format', filters: { Gender: 'Male' } }]));
   assert.throws(() => readFiltersFile(f), /steps/);

@@ -83,6 +83,50 @@ test('what is ambiguous is left as it was, and reported', () => {
   left(`a,n\n${'x,1\n'.repeat(20)}x,about 5\n`, /"n" left as text: 1 value not a number, such as "about 5"/, 'x,1');
 });
 
+test('money is read as a number when one currency sign is on every value', () => {
+  const money = (values: string[], want: string[], said: RegExp) => {
+    const r = clean(`item;price\n${values.map((v, i) => `i${i};${v}`).join('\n')}\n`);
+    assert.deepEqual(r.rows.slice(1).map((l) => l.replace(/^i\d+,/, '').replaceAll('"', '')), want);
+    assert.match(r.card.changes.at(-1), said);
+    assert.equal('price' in r.card.measures, !/left as text/.test(r.card.changes.at(-1)));
+  };
+  money(['$1,234.50', '-$5', '$-6', 'N/A'], ['1234.50', '-5', '-6', ''], /"price": thousands separators removed; "\$" removed, so 12 means \$12; "N\/A" read as missing$/);
+  money(['5.50 €', '-7€', '\u22128 €'], ['5.50', '-7', '-8'], /"€" removed.*minus sign/);
+  money(['€1.234,50', '€2'], ['1234.50', '2'], /commas read as decimal points; "€" removed/);
+  money(['$5', '£6', '$7'], ['$5', '£6', '$7'], /"price" left as text: it mixes "\$", "£"/);
+  money(['$5', '6', '$7'], ['$5', '6', '$7'], /"price" left as text: only some of its values have a "\$"/);
+  money(['$1,234', '$5,678'], ['$1,234', '$5,678'], /"price" left as text: "1,234" could be thousands or decimals/);
+});
+
+test('a column that is mostly numbers is never left as text without saying so', () => {
+  const changes = (...values: string[]) => clean(`a,n\n${values.map((v) => `x,"${v}"`).join('\n')}\n`).card.changes;
+  assert.deepEqual(changes('10', '12', '14', 'S', 'M'), ['"n" left as text: 2 values not a number, such as "S", "M"']);
+  assert.deepEqual(changes('1,5', '2,7'), ['"n" left as text: 2 values not a number, such as "1,5", "2,7"']);
+  assert.deepEqual(changes('€1,50', '€2,70'), ['"n" left as text: 2 values not a number, such as "€1,50", "€2,70"']);
+  assert.deepEqual(changes('12%', '13', '14'), ['"n" left as text: 1 value not a number, such as "12%"']);
+  for (const text of [['007', '008'], ['Q1', 'Q2'], ['10-14', '15-19'], ['1', 'S', 'M']]) assert.deepEqual(changes(...text), []);
+});
+
+test('missing signs among dates, and in a column of nothing else, are blanked and reported', () => {
+  const iso = clean('day,n\n2024-01-01,1\nN/A,2\n2024-01-03,3\n');
+  assert.deepEqual(iso.rows.slice(1), ['2024-01-01,1', ',2', '2024-01-03,3']);
+  assert.deepEqual(iso.card.changes, ['"day": "N/A" read as missing', '"day" says when, and is blank in 1 of 3 rows']);
+  assert.equal(iso.card.time.field, 'day');
+  assert.equal(clean('day,n\n13/04/2026,1\n-,2\n').card.changes[0], '"day": dates read as day first; "-" read as missing');
+  const none = clean('a,b,n\nx,NaN,1\ny,n/a,2\nz,,3\n');
+  assert.deepEqual(none.rows.slice(1), ['x,,1', 'y,,2', 'z,,3']);
+  assert.deepEqual(none.card.changes, ['"b" has no values: "NaN", "n/a" read as missing']);
+  assert.deepEqual([none.card.time, Object.keys(none.card.measures)], [undefined, ['n']]);
+});
+
+test('whole numbers too long for a data source stay text', () => {
+  const id = '123456789012345678901';
+  const r = clean(`ref,n\n${id},9223372036854775807\n2,-9223372036854775808\n`);
+  assert.equal(r.rows[1], `${id},9223372036854775807`);
+  assert.deepEqual(r.card.changes, [`"ref" left as text: "${id}" is too long to store as a whole number`]);
+  assert.deepEqual(Object.keys(r.card.measures), ['n']);
+});
+
 test('a file that is not a table is refused, with the reason', () => {
   const refused = (given: string | Buffer, why: RegExp) => assert.match(clean(given).error, why);
   refused('', /can't use given\.csv: the file is empty/);
@@ -122,6 +166,21 @@ test('the draft card: a total among the rows it totals, no source, and years to 
   assert.deepEqual(clean('a,b\nx,1\ny,2\n', '--source', 'The register, 2025').card.source, { status: 'supplied', credit: 'The register, 2025' });
 });
 
+test('the draft card: blanks in the time column', () => {
+  const lines = ['sport,year,kind,fans'];
+  for (let year = 2022; year < 2030; year++) {
+    const kind = year < 2027 ? 'actual' : 'forecast';
+    lines.push(`Total,${year},${kind},${year}`, `Rugby,${year},${kind},${year - 500}`, `Golf,${year},${kind},400`, `Darts,${year},${kind},100`);
+  }
+  const { card } = clean([...lines, 'Total,,forecast,9', 'Total,..,forecast,9', 'Chess,,actual,9'].join('\n'));
+  assert.deepEqual(card.time, { field: 'year', forecast_from: 2027, flag: { field: 'kind', value: 'forecast' } });
+  assert.deepEqual(card.levels, { field: 'sport', total: 'Total', adds_up: 'rest' });
+  assert.deepEqual(Object.keys(card.measures), ['fans']);
+  assert.deepEqual(card.grain, [], 'two Total rows have no year, so nothing names one row');
+  assert.equal(card.changes.at(-1), '"year" says when, and is blank in 3 of 35 rows');
+  assert.equal(clean('closed_date,year,n\n2024-01-01,2020,1\n,2021,2\n').card.time.field, 'year', 'a full column comes first');
+});
+
 const noHyper = spawnSync('python3', ['-c', 'import tableauhyperapi']).status ? 'python3 has no tableauhyperapi' : false;
 
 test('make_tdsx.py refuses what would publish a useless data source', { skip: noHyper }, () => {
@@ -137,4 +196,7 @@ test('make_tdsx.py refuses what would publish a useless data source', { skip: no
     assert.equal(fs.existsSync(path.join(dir, 'a.tdsx')), false);
   }
   assert.equal(make('a,b\nx,1.5\nnan,\n').status, 0, '"nan" in a text column is text');
+  const typed = make('id,most,empty\n123456789012345678901,9223372036854775807,\n2,-9223372036854775808,\n');
+  assert.equal(typed.status, 0, typed.stderr);
+  assert.match(typed.stdout, /id: TEXT\s+most: BIG_INT\s+empty: TEXT/, 'a long ID is not rounded, and an empty column is empty text');
 });

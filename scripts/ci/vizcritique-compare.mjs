@@ -3,7 +3,7 @@
 // Usage: node scripts/ci/vizcritique-compare.mjs <ours> <upstream>   (exit 1 if they differ)
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isMain } from '../../tools/lib/is-main.mjs';
 
 export function listFiles(dir) {
   const out = [];
@@ -28,7 +28,7 @@ export function compareDirs(ours, upstream) {
   return { missing, extra, different, identical: !missing.length && !extra.length && !different.length };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   const [ours, upstream] = process.argv.slice(2);
   for (const d of [ours, upstream]) {
     if (!d || !existsSync(d)) { console.log(`::error::directory not found: ${d}`); process.exit(2); }

@@ -15,7 +15,6 @@ import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type Page } from 'playwright';
 import { syncQueries } from './data-layer.ts';
 import { aiTells, bigClaims, cardWords, readWords } from './lib/ai-tells.ts';
@@ -35,9 +34,11 @@ import { scrub } from './lib/secrets.ts';
 import { chartTooltip, dropdowns, untested } from './lib/untested.ts';
 import { recordVds } from './lib/vds-log.ts';
 import { readFiltersFile, runSteps, shotHeight } from './screenshot.ts';
+import { isMain } from './lib/is-main.mjs';
 
 export { contentDir };
 
+const ORIGIN = 'http://app.local/';
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 
 // A string, so tsx leaves it alone. Locked, so Tableau's own library can't replace it if the app inlines it.
@@ -104,7 +105,7 @@ export async function tryApp({ browser, content, shots, query, metadata = async 
     try {
       const page = await context.newPage();
       page.setDefaultTimeout(timeoutMs);
-      const errorsIn = await recordErrors(page);
+      const errorsIn = await recordErrors(page, ORIGIN);
       const refused: string[] = [];
       const expose = (name: string, what: string, answer: (...args: any[]) => Promise<unknown>) => page.exposeFunction(name, async (...args: unknown[]) => {
         try {
@@ -118,7 +119,7 @@ export async function tryApp({ browser, content, shots, query, metadata = async 
       await expose('__query', 'query', query);
       await expose('__metadata', 'metadata', metadata);
       await page.addInitScript(fakeApi(sourceName));
-      await page.route('http://app.local/**', (r) => {
+      await page.route(`${ORIGIN}**`, (r) => {
         const rel = decodeURIComponent(new URL(r.request().url()).pathname);
         const file = path.join(root, rel);
         if (/tableau\.extensions[^/]*\.js$/.test(rel)) return r.fulfill({ contentType: 'text/javascript', body: '' });
@@ -126,7 +127,7 @@ export async function tryApp({ browser, content, shots, query, metadata = async 
         if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return r.fulfill({ status: 404 });
         return r.fulfill({ contentType: TYPES[path.extname(file)] ?? 'application/octet-stream', body: fs.readFileSync(file) });
       });
-      await page.goto('http://app.local/index.html');
+      await page.goto(`${ORIGIN}index.html`);
       const app = page.mainFrame();
       const checks: CheckResult[] = [];
       try {
@@ -280,7 +281,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   main().then((code) => { process.exitCode = code; }, (err: Error) => {
     console.error(`[local-app] ${scrub(err.message)}`);
     process.exitCode = 1;

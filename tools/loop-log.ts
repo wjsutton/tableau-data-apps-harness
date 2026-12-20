@@ -5,9 +5,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
 import { percentile } from './lib/perf-metrics.ts';
+import { isMain } from './lib/is-main.mjs';
 
 const readJson = (file: string): any => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null);
 const NONE = 'not measured';
@@ -61,7 +61,7 @@ export function loopLog(runDir: string, config: { pass_threshold: number; target
   ].join('\n');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const { values: a } = parseArgs({ options: { run: { type: 'string' } } });
   const runDir = path.join('runs', a.run ?? '');
   if (!a.run || !fs.existsSync(runDir)) throw new Error('--run needs the ID of an existing run');

@@ -7,9 +7,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { zipEntries } from './lib/zip.ts';
 import { parseVizUrl, saveImage, viewUrl } from './public-image.ts';
+import { isMain } from './lib/is-main.mjs';
 
 const HOST = 'https://public.tableau.com';
 
@@ -81,7 +81,7 @@ async function details(workbook: string, view: string) {
   };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const { values: a } = parseArgs({
     options: { search: { type: 'string' }, count: { type: 'string', default: '20' }, viz: { type: 'string' }, out: { type: 'string' }, images: { type: 'string' } },
   });

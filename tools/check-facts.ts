@@ -8,13 +8,13 @@ import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { cardIssues, readCard } from './lib/card.ts';
 import { readFacts, runFactCheck, type Fact } from './lib/facts.ts';
 import { CannotTranslate, findExtract, HyperEngine } from './lib/hyper-query.ts';
 import { around, unknownNumbers } from './lib/known-numbers.ts';
 import { matchesValue, numbersIn } from './lib/numbers.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
+import { isMain } from './lib/is-main.mjs';
 
 const SCRIPT_TIMEOUT_MS = 120_000;
 export const DOCUMENTS = ['01_domain_brief.md', '02_audience_profile.md', '03_question_map.md', '04_sceptic_report.md', '06_story_brief.md'];
@@ -138,7 +138,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   main().then((code) => { process.exitCode = code; }, (err: Error) => {
     console.error(`[check-facts] ${err.message}`);
     process.exitCode = 1;

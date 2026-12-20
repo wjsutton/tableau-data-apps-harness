@@ -1,5 +1,7 @@
 // Scrubbing of secrets from anything the harness writes to disk (copied logs, error messages).
 
+// @ts-expect-error: a plain script with no types
+import { PATTERNS as SCANNED } from '../../scripts/ci/secrets-scan.mjs';
 import { dotEnvSettings } from '../with-env.mjs';
 
 /** Env vars whose values must never be written anywhere. */
@@ -11,7 +13,15 @@ const PATTERNS: RegExp[] = [
   /("?personalAccessTokenSecret"?\s*[:=]\s*"?)[^"\s,}]{8,}/gi,
   /eyJ[\w-]{10,}(?:\.[\w-]*){0,2}/g, // JWTs, including ones cut short in error messages
   /(workgroup_session_id=)[^;\s"]{8,}/gi,
+  // What the secrets scan looks for too, but for two that only suit its job of pointing at a line: the assignment would take
+  // ordinary code and the lines after it, and the private key matches the header and not the key.
+  ...(SCANNED as { id: string; re: RegExp }[]).filter(({ id }) => !['tableau-secret-assignment', 'private-key'].includes(id)).map(({ re }) => inJson(re)),
 ];
+
+/** The same pattern, everywhere in a text that can be JSON: there the "n" of a "\n" isn't part of the secret after it. */
+function inJson(re: RegExp): RegExp {
+  return new RegExp(String.raw`(?!(?<=\\)[bfnrt/])` + re.source.replace(/^\\b/, String.raw`(?:\b|(?<=\\[bfnrt]))`), `${re.flags}g`);
+}
 
 export function secretValues(env: NodeJS.ProcessEnv = process.env): string[] {
   const out: string[] = [];

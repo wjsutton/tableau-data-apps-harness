@@ -2,8 +2,8 @@
 //   npx tsx tools/svg-png.ts <folder>
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { isMain } from './lib/is-main.mjs';
 
 /** Returns the images written. Throws, naming the file, if one isn't a drawing with a size. */
 export async function svgToPng(dir: string): Promise<string[]> {
@@ -26,7 +26,7 @@ export async function svgToPng(dir: string): Promise<string[]> {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const dir = process.argv[2];
   Promise.resolve(dir ?? Promise.reject(new Error('usage: svg-png.ts <folder>'))).then(svgToPng).then((w) => console.log(`${w.length} image(s): ${w.join(', ')}`)).catch((err: Error) => {
     console.error(`[svg-png] ${err.message}`);

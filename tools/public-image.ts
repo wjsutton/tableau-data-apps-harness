@@ -11,10 +11,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { chromium, type Page } from 'playwright';
 import { PNG } from 'pngjs';
 import { checkPng, type BlankCheck } from './lib/blank-check.ts';
+import { isMain } from './lib/is-main.mjs';
 
 const TILE_HEIGHT = 1000;
 const TIMEOUT_MS = 90_000;
@@ -156,7 +156,7 @@ export async function saveStates(view: string, out: string, states: State[]): Pr
   return failed;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const { values: a } = parseArgs({
     options: { viz: { type: 'string' }, out: { type: 'string' }, states: { type: 'string' } },
   });

@@ -1,6 +1,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { CannotTranslate, findExtract, HyperEngine, toSql } from '../tools/lib/hyper-query.ts';
@@ -85,6 +86,15 @@ test('dates, nulls, quotes and other alphabets', { skip: noHyper }, async () => 
 test('a query Hyper refuses is one line, and the engine carries on', { skip: noHyper }, async () => {
   await assert.rejects(marathon.query({ fields: [f('name', 'SUM')] }), (e: Error) => !e.message.includes('\n') && !!e.message);
   assert.equal((await marathon.query({ fields: [f('name', 'COUNTD')] })).data[0]['COUNTD(name)'], 6);
+});
+
+test('if Hyper dies part-way, a later query says why and close() returns', { skip: noHyper, timeout: 30_000 }, async () => {
+  const engine = await engineOn('tests/fixtures/hyper-parity/splits.csv');
+  const { child } = engine as unknown as { child: ChildProcess };
+  child.kill('SIGKILL');
+  await once(child, 'close');
+  await assert.rejects(engine.query({ fields: [f('name', 'COUNTD')] }), /Hyper stopped: /);
+  await engine.close();
 });
 
 test('a missing or wrong extract says so', { skip: noHyper }, async () => {

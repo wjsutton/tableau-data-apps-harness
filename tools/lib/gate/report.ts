@@ -1,5 +1,6 @@
-// A Gate's record: one JSON report per attempt and one line in log.md. Nothing is overwritten.
+// A Gate's record: one JSON report per attempt and one line in log.md. Nothing is overwritten, or left half written.
 // Contract: harness/contracts.md "Data Gate" and "Accessibility Gate".
+import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,10 +42,18 @@ export interface A11yReport extends Attempt {
 
 const CONFIG = fileURLToPath(new URL('../../../harness/config.yaml', import.meta.url));
 
+/** A report that can't be read is left out, so it is never a pass and can't stop the Gates either. */
 function read<T>(runDir: string, gate: string, loop: string): (T & { file: string })[] {
   const dir = path.join(runDir, 'gates');
   if (!fs.existsSync(dir)) return [];
-  return fs.readdirSync(dir).filter((f) => f.startsWith(loop ? `${gate}-${loop}-` : `${gate}-`)).map((file) => ({ ...JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')), file }));
+  return fs.readdirSync(dir).filter((f) => f.startsWith(loop ? `${gate}-${loop}-` : `${gate}-`)).flatMap((file) => {
+    try {
+      return [{ ...JSON.parse(fs.readFileSync(path.join(dir, file), 'utf8')), file }];
+    } catch (err) {
+      console.error(`[gate] skipped gates/${file}: ${(err as Error).message}`);
+      return [];
+    }
+  });
 }
 
 /** The Data Gate's reports so far: one loop's, or the whole run's. */
@@ -57,14 +66,20 @@ export function writeReport(runDir: string, report: Report | A11yReport): string
   const dir = path.join(runDir, 'gates');
   fs.mkdirSync(dir, { recursive: true });
   let name = '';
-  for (let n = 1; !name; n++) {
-    const file = `${report.gate}-${report.loop}-${n}.json`;
-    try {
-      fs.writeFileSync(path.join(dir, file), JSON.stringify(report, null, 1) + '\n', { flag: 'wx' }); // two saves can overlap
-      name = file;
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+  const whole = path.join(dir, `.${randomUUID()}.tmp`);
+  try {
+    fs.writeFileSync(whole, JSON.stringify(report, null, 1) + '\n');
+    for (let n = 1; !name; n++) {
+      const file = `${report.gate}-${report.loop}-${n}.json`;
+      try {
+        fs.linkSync(whole, path.join(dir, file)); // fails if the name is taken: two saves can overlap
+        name = file;
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException).code !== 'EEXIST') throw err;
+      }
     }
+  } finally {
+    fs.rmSync(whole, { force: true, maxRetries: 3 }); // the report keeps its own name for the same file
   }
   const { gate, at, loop, trigger, attempt, passed, issues } = report;
   const what = report.gate === 'data' ? ` tier ${report.tier} (${TIER_NAMES[report.tier]})` : report.reused ? `, as in ${report.reused}` : '';

@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { contentDir } from './lib/content-dir.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
+import { isMain } from './lib/is-main.mjs';
 
 const SOURCE = fileURLToPath(new URL('app/dataLayer.js', import.meta.url));
 const lf = (s: string) => s.replace(/\r\n/g, '\n'); // git may check files out with CRLF on Windows
@@ -36,7 +37,7 @@ export function install(content: string): string {
   return 'installed src/dataLayer.js and src/queries.js';
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     const { values: a, positionals } = parseArgs({ allowPositionals: true, options: { run: { type: 'string' } } });
     if (positionals.join() !== 'install' || !a.run || !RUN_ID_RE.test(a.run)) throw new Error('usage: data-layer.ts install --run <run-id>');

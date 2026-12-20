@@ -179,6 +179,7 @@ export function findExtract(runDir: string): string {
 export class HyperEngine {
   private waiting = new Map<number, { resolve: (reply: any) => void; reject: (err: Error) => void }>();
   private asked = 0;
+  private stopped?: string; // why it can't answer any more
 
   private constructor(private readonly child: ChildProcessWithoutNullStreams) {}
 
@@ -191,7 +192,8 @@ export class HyperEngine {
     let stderr = '';
     child.stderr.on('data', (d) => { stderr += d; });
     const stop = (reason: string) => {
-      for (const w of engine.waiting.values()) w.reject(new Error(reason));
+      engine.stopped ??= reason;
+      for (const w of engine.waiting.values()) w.reject(new Error(engine.stopped));
       engine.waiting.clear();
     };
     child.on('error', (err) => stop(`could not start python3: ${err.message}`));
@@ -212,6 +214,7 @@ export class HyperEngine {
   /** The same two arguments and answer as queryAsync. */
   async query(query: unknown, options?: unknown): Promise<Rows> {
     const sql = toSql(query, options, this.table);
+    if (this.stopped) throw new Error(this.stopped);
     const id = ++this.asked;
     const { data } = await new Promise<any>((resolve, reject) => {
       this.waiting.set(id, { resolve, reject });
@@ -221,7 +224,7 @@ export class HyperEngine {
   }
 
   async close(): Promise<void> {
-    if (this.child.exitCode !== null) return;
+    if (this.stopped) return;
     const closed = new Promise((r) => this.child.once('close', r));
     this.child.stdin.end();
     await closed;

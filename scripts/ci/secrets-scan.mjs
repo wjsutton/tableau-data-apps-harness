@@ -2,7 +2,7 @@
 // Scans the added lines of a unified diff for secrets.
 // Usage: git diff --unified=0 BASE...HEAD | node scripts/ci/secrets-scan.mjs
 // Exit 1 when anything is found. Matched values are never printed in full.
-import { fileURLToPath } from 'node:url';
+import { isMain } from '../../tools/lib/is-main.mjs';
 
 export const PATTERNS = [
   { id: 'anthropic-api-key', re: /sk-ant-(?:api|admin|oat)\d{0,2}-[A-Za-z0-9_-]{20,}/ },
@@ -51,7 +51,7 @@ export function scanDiff(diff) {
   return findings;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   const chunks = [];
   for await (const c of process.stdin) chunks.push(c);
   const findings = scanDiff(Buffer.concat(chunks).toString('utf8'));

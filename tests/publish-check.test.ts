@@ -1,9 +1,10 @@
-import { test } from 'node:test';
+import { mock, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import * as fs from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import nodeFs, * as fs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import * as path from 'node:path';
-import { writeReport, type A11yReport, type Report } from '../tools/lib/gate/report.ts';
+import { readReports, writeReport, type A11yReport, type Report } from '../tools/lib/gate/report.ts';
 import { appHash } from '../tools/lib/queries.ts';
 import { twbxHash } from '../tools/lib/twbx-hash.ts';
 import { refusal } from '../tools/publish-check.ts';
@@ -79,6 +80,48 @@ test('a change after the pass needs a new pass, and an earlier loop may be publi
   assert.equal(r.why(), null);
   fs.writeFileSync(r.twbx, first);
   assert.equal(r.why(), null);
+});
+
+test('a report cut short is skipped with a note, and is never a pass', (t) => {
+  const r = run();
+  const said: string[] = [];
+  t.mock.method(console, 'error', (m: string) => said.push(m));
+  const first = path.join(r.runDir, 'gates', r.report({}));
+  r.a11y();
+  assert.equal(r.why(), null);
+  const whole = fs.readFileSync(first, 'utf8');
+  fs.writeFileSync(first, whole.slice(0, whole.indexOf('"issues"'))); // it still says "passed": true
+  assert.match(r.why()!, /the Data Gate hasn't passed the app/);
+  assert.match(said.join('\n'), /skipped .*data-01-1\.json/);
+  assert.equal(r.report({}), 'data-01-2.json', 'the broken one is kept');
+  assert.equal(r.why(), null, 'and the Gate can pass again');
+});
+
+test('a report that could not be written whole is not there at all', () => {
+  const { runDir, report } = run();
+  const write = fs.writeFileSync;
+  mock.method(nodeFs, 'writeFileSync', (file: string, text: string, options: object) => {
+    write(file, text.slice(0, 40), options);
+    throw new Error('disk full');
+  });
+  syncBuiltinESMExports();
+  try {
+    assert.throws(() => report({}), /disk full/);
+  } finally {
+    mock.restoreAll();
+    syncBuiltinESMExports();
+  }
+  assert.deepEqual(fs.readdirSync(path.join(runDir, 'gates')), []);
+});
+
+test('reports saved at the same moment all survive', async () => {
+  const runDir = path.join(tmpDir('overlap-'), 'r1');
+  const code = `import { writeReport } from './tools/lib/gate/report.ts';
+    for (let i = 0; i < 10; i++) writeReport(process.argv[1], { gate: 'data', loop: '01', attempt: 0, trigger: 'save', at: 'now', app_hash: process.pid + '-' + i, passed: true, tier: 2, issues: [], query_hashes: {}, engine: 'hyper', vds_queries: 0 });`;
+  const codes = await Promise.all([1, 2, 3, 4].map(() => new Promise((done) => spawn(process.execPath, ['--import', 'tsx', '--input-type=module', '-e', code, runDir], { stdio: 'inherit' }).on('exit', done))));
+  assert.deepEqual(codes, [0, 0, 0, 0]);
+  assert.equal(new Set(readReports(runDir).map((x) => x.app_hash)).size, 40);
+  assert.equal(fs.readdirSync(path.join(runDir, 'gates')).length, 41, 'the reports and log.md, nothing left over');
 });
 
 test('a file that is missing, or is no packaged app, is refused', () => {

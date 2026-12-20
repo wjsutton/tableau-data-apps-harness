@@ -53,6 +53,19 @@ test('a query Tableau refuses is a failed check with the reason, not an empty re
   assert.ok(full.checks.some((c) => !c.ok && /query refused: unknown field "nmae"/.test(c.found)), JSON.stringify(full.checks));
 });
 
+test('a script or stylesheet that is missing is a failed check, as it is on the published app', async () => {
+  const { runDir, outDir } = run(APP);
+  const query = async () => ({ data: [{ name: 'a' }] });
+  const noErrors = async () => (await tryApp({ browser, content: contentDir(runDir), shots: [{ name: 'full', steps: [] }], query, outDir, settleMs: 200 }))[0].checks;
+  const index = path.join(contentDir(runDir), 'index.html');
+  fs.appendFileSync(index, '<link rel="icon" href="/favicon.ico">');
+  assert.deepEqual(await noErrors(), [], 'the icon and the stand-in for the library are not missing');
+  fs.appendFileSync(index, '<script src="src/gone.js"></script><link rel="stylesheet" href="gone.css?v=2">');
+  const [missing] = await noErrors();
+  assert.equal(missing?.ok, false);
+  for (const file of [/Failed to load resource.* gone\.js/, /Failed to load resource.* gone\.css/]) assert.match(missing.found, file);
+});
+
 test("queryAsync's options reach the query function, as they reach Tableau", async () => {
   // The marathon's loop 3: without disaggregate this grouped to 297 rows here, but Tableau returned 7,315.
   const { runDir, outDir } = run(`

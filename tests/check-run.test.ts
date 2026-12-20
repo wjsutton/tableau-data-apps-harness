@@ -28,7 +28,7 @@ function complete() {
   write('logs/sess-1.jsonl', '{}');
   write('stats.json', { sessions: ['sess-1'] });
   write('run.json', RUN);
-  write('interactions.json', [{ name: 'Men only', steps: [{ select: 'Gender', value: 'Male' }] }, { name: 'phone', device: 'phone' }]);
+  write('interactions.json', [{ name: 'Men only', steps: [{ select: 'Gender', value: 'Male' }], expect: [{ text: '111 men' }] }, { name: 'phone', device: 'phone' }]);
   write('screenshots/loop-01/manifest.json', [shot('full.png', '10:00:00'), shot('filter-men-only.png', '10:01:00')]);
   write('screenshots/final/manifest.json', [shot('full.png', '11:00:00'), shot('filter-men-only.png', '11:01:00'), shot('filter-phone.png', '11:02:00')]);
   write('phases.log', '2026-12-15T09:00:00Z START build 01\n2026-12-15T09:30:00Z END build 01\n');

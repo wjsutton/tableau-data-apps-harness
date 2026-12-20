@@ -5,10 +5,10 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { chromium, type Browser, type Frame, type Page } from 'playwright';
 import { numbersAreFacts, recordErrors, runCheck, type Check } from '../tools/lib/checks.ts';
-import { runStep } from '../tools/lib/embed-session.ts';
+import { APP_PATH, runStep, type EmbedSession } from '../tools/lib/embed-session.ts';
 import type { Fact } from '../tools/lib/facts.ts';
 import { ariaTree, capturePhone, fitHeight, layoutWarnings, PHONE, trimTree } from '../tools/lib/phone.ts';
-import { readFiltersFile, runSteps, sharesLoad, shotHeight } from '../tools/screenshot.ts';
+import { main, readFiltersFile, runSteps, sharesLoad, shotHeight } from '../tools/screenshot.ts';
 import { tmpDir } from './helpers.ts';
 
 let browser: Browser;
@@ -17,7 +17,7 @@ after(() => browser.close());
 
 async function open(html: string, options = {}): Promise<{ page: Page; app: Frame; errors: () => Promise<string[]> }> {
   const page = await (await browser.newContext(options)).newPage();
-  const errorsIn = await recordErrors(page);
+  const errorsIn = await recordErrors(page, APP_PATH);
   await page.route('http://app.test/**', (r) => r.request().url().endsWith('.js') ? r.fulfill({ status: 404 }) : r.fulfill({ contentType: 'text/html', body: `<!doctype html><html data-app-state="ready"><body>${html}` }));
   await page.goto('http://app.test/');
   return { page, app: page.mainFrame(), errors: () => errorsIn(page.mainFrame()) };
@@ -29,7 +29,11 @@ test('filters.json: device, tap, hover, key and expect', () => {
   const read = (...entries: object[]) => { fs.writeFileSync(f, JSON.stringify(entries)); return readFiltersFile(f); };
   const tap = { tap: 'Heatmap', at: [0.5, 0.2] };
   assert.deepEqual(read({ name: 'p', device: 'phone' }), [{ name: 'filter-p', steps: [], device: 'phone' }]);
-  assert.deepEqual(read({ name: 'p', device: 'phone', steps: [tap] }), [{ name: 'filter-p', steps: [tap], device: 'phone' }]);
+  const expect = [{ text: 'a' }];
+  assert.deepEqual(read({ name: 'p', device: 'phone', steps: [tap], expect }), [{ name: 'filter-p', steps: [tap], device: 'phone', expect }]);
+  assert.equal(read({ name: 'p', steps: [{ click: 'x' }, { expect }] }).length, 1);
+  for (const unchecked of [{ name: 'p', steps: [{ click: 'x' }] }, { name: 'p', device: 'phone', steps: [tap] }])
+    assert.throws(() => read(unchecked), /entry 0 \(p\) has steps but no check.*"expect"/);
   assert.equal(read({ name: 'k', steps: [{ hover: 'x' }, { key: 'Enter' }, { expect: [{ text: 'a' }] }], expect: [{ focused: 'x' }, { in_view: 'x' }] }).length, 1);
   assert.throws(() => read({ name: 'd', steps: [tap] }), /needs a touch screen/);
   assert.throws(() => read({ name: 'd', device: 'tablet' }), /can only be "phone"/);
@@ -172,8 +176,8 @@ test('a step waits for a visible match, and says if there are only hidden ones',
     setTimeout(() => { const b = document.createElement('button'); b.textContent = 'Ryan Hall'; b.onclick = () => { out.textContent = 'hit'; }; document.body.append(b); }, 600);</script>`);
   await runStep(app, { click: 'Ryan Hall' });
   assert.ok(await ok(app, { text: 'hit' }));
-  await assert.rejects(runStep(app, { click: 'Elite' }, false, 300), /only hidden elements match "Elite" \(1\)/);
-  await assert.rejects(runStep(app, { click: 'Nobody' }, false, 300), /Timeout/);
+  await assert.rejects(runStep(app, { click: 'Elite' }, 300), /only hidden elements match "Elite" \(1\)/);
+  await assert.rejects(runStep(app, { click: 'Nobody' }, 300), /Timeout/);
   assert.match((await runCheck(app, { pressed: 'Elite' }, 0)).found, /only hidden elements match/);
 });
 
@@ -238,7 +242,7 @@ test('tap sends touch and hover moves the mouse, at a point in the canvas', asyn
   assert.ok(await ok(desktop.app, { text: 'pointermove mouse 199,999' }));
 });
 
-test('a step that fails is a failed check if the entry has checks, and stops the run if not', async () => {
+test('a step that fails is a failed check, and the checks after it are not run', async () => {
   const { app } = await open('<button disabled>Pin</button>');
   app.page().setDefaultTimeout(500);
   const steps = [{ key: 'NoSuchKey' }, { expect: [{ text: 'Pin' }] }];
@@ -246,7 +250,6 @@ test('a step that fails is a failed check if the entry has checks, and stops the
   assert.deepEqual(r.map((c) => c.ok), [false, false]);
   assert.match(r[0].found, /could not do/);
   assert.match(r[1].found, /not run/);
-  await assert.rejects(runSteps(app, { name: 'pin', steps: steps.slice(0, 1) }, 500, 0), /pin: could not do/);
 });
 
 test('errors in the app frame are recorded, other frames are ignored', async () => {
@@ -317,6 +320,30 @@ test('the capture grows to fit the app, and gives up on one that grows with it',
   const part = await fit('height:calc(70vh + 900px)'); // the marathon app's grid
   assert.ok(part.hidden === 0 && part.height >= 3000 && part.height < 3010, JSON.stringify(part));
   assert.deepEqual(await fit('height:200vh'), { height: 1000, hidden: 1000, screen: 1000 });
+});
+
+test("a live test replaces the loop's earlier images, but only once it has one of its own", async () => {
+  const root = tmpDir();
+  const dir = path.join(root, 'runs', 'r1', 'screenshots', 'loop-01');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const f of ['filter-old.png', 'manifest.json']) fs.writeFileSync(path.join(dir, f), 'old');
+  const go = (open: () => Promise<EmbedSession>) => main(['--run', 'r1', '--loop', '01', '--view-url', 'https://x.test/views/a/b', '--settle-ms', '0', '--timeout-ms', '5000'], { root, open });
+  // Stands in for the embed page and Tableau's frame around the app.
+  const showing = (state: string) => async () => ({
+    close: async () => {},
+    browser: { newContext: async (options: object) => {
+      const context = await browser.newContext(options);
+      await context.route('http://localhost:8765/**', (r) => r.fulfill({ contentType: 'text/html', body: r.request().url().includes(APP_PATH)
+        ? `<!doctype html><html data-app-state="${state}"><body><h1>Splits</h1>`
+        : `<!doctype html><tableau-viz style="display:block"><iframe src="${APP_PATH}index.html"></iframe></tableau-viz><script>window.__vizReady = true</script>` }));
+      return context;
+    } } as unknown as Browser,
+  });
+  await assert.rejects(go(async () => { throw new Error('no sign-in'); }), /no sign-in/);
+  await assert.rejects(go(showing('error')), /reports an error state/);
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['filter-old.png', 'manifest.json'], 'nothing new, so the old evidence stays');
+  await go(showing('ready'));
+  assert.deepEqual(fs.readdirSync(dir).sort(), ['full.aria.yml', 'full.png', 'manifest.json']);
 });
 
 test('only entries that do nothing share the plain load', () => {

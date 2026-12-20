@@ -42,6 +42,23 @@ test('unpack, profile and structure describe a workbook', () => {
   assert.deepEqual(s.actions, [{ name: 'Pick a runner', on: 'on-select', from: 'Grid', does: 'tsc:tsl-filter' }]);
 });
 
+test('profile reads delimited text, and lists every file it cannot read', () => {
+  const dir = tmpDir('twbx-');
+  const files = { 'w.twb': TWB, 'a.tsv': '"name, full"\tmile\nMeb\t1\n', 'b.txt': '\ufeffname;mile\nMeb;1\n', 'c.TXT': 'name|mile\n', 'd.txt': 'name,mile\n', 'notes.txt': 'Made with care\n', 'places.kml': '<kml/>', 'logo.png': 'x' };
+  for (const [name, text] of Object.entries(files)) fs.writeFileSync(path.join(dir, name), text);
+  const { out } = twbx('profile', dir);
+  assert.deepEqual(out.csv, [
+    { file: 'a.tsv', columns: ['name, full', 'mile'], delimiter: '\t' },
+    { file: 'b.txt', columns: ['name', 'mile'], delimiter: ';' },
+    { file: 'c.TXT', columns: ['name', 'mile'], delimiter: '|' },
+    { file: 'd.txt', columns: ['name', 'mile'], delimiter: ',' },
+  ]);
+  assert.deepEqual(out.unsupported.map((f: any) => f.file), ['notes.txt', 'places.kml']);
+  const zip = path.join(dir, 'w.twbx');
+  spawnSync('python3', ['-c', 'import sys,zipfile\nz=zipfile.ZipFile(sys.argv[1],"w")\nfor n in ("a.tsv","b.txt"): z.writestr(n,"x")', zip]);
+  assert.deepEqual(twbx('unpack', zip, '--out', path.join(dir, 'out')).out.files.map((f: any) => f.category), ['data', 'data']);
+});
+
 test('failures are one line of JSON and exit 1, before anything is fetched', () => {
   const dir = tmpDir('twbx-');
   for (const args of [['unpack', path.join(dir, 'none.twbx'), '--out', dir], ['structure', path.join(dir, 'none.twb')], ['download', '../x', '--out', dir], ['all', 'Book1']]) {

@@ -139,6 +139,16 @@ test('copy-data brings an earlier run\'s data and none of its findings', () => {
   assert.deepEqual(fs.readdirSync(r.dir).sort(), before);
 });
 
+test('copy-data and seed refuse the run in progress, however its name is spelled, and leave it alone', () => {
+  const r = started();
+  for (const f of ['data/a.csv', 'app/a.js', 'x.twbx', 'style-guide.md']) r.write(f, 'x');
+  const before = fs.readdirSync(r.dir, { recursive: true }).sort();
+  for (const command of ['copy-data', 'seed'])
+    for (const id of process.platform === 'win32' ? [ID, ID.toUpperCase()] : [ID])
+      assert.throws(() => r.run(command, id), /^Error: .* is the run in progress[^\n]*$/, `${command} ${id}`);
+  assert.deepEqual(fs.readdirSync(r.dir, { recursive: true }).sort(), before);
+});
+
 test('seed copies an earlier run into app/ and loop 00, and changes nothing if part of it is missing', () => {
   const r = started();
   const old = path.join(r.repo, 'runs', 'old');

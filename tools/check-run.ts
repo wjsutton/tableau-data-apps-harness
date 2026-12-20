@@ -4,11 +4,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { readLines } from './lib/live-tests.ts';
 import { readFiltersFile } from './screenshot.ts';
 import { parsePhasesLog, phaseSpans, TOOL_PHASES } from './stats/phases.ts';
 import { readSessions, RUN_ID_RE } from './stats/save-stats.ts';
+import { isMain } from './lib/is-main.mjs';
 
 // run.json: every contract field must be there. These must also hold a value; the others may be null.
 const ALWAYS = ['run_id', 'inbox_id', 'week', 'status', 'stop_reason', 'started_at', 'finished_at', 'harness_version', 'model', 'models'];
@@ -106,7 +106,7 @@ export function checkRun(runDir: string): { problems: string[]; notes: string[] 
   return { problems, notes };
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     const { values: a } = parseArgs({ options: { run: { type: 'string' } } });
     const runDir = path.join('runs', a.run ?? '');

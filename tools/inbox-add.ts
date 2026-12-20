@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { parseVizUrl } from './public-image.ts';
 // @ts-expect-error plain .mjs without types
 import { parseInbox, escapeCell, sourceValue } from '../scripts/ci/lib/inbox-table.mjs';
+import { isMain } from './lib/is-main.mjs';
 
 const USAGE = 'usage: inbox-add.ts <Tableau Public URL | data file> [--data <file>] [--brief "<text>"] [--source "<web address or credit line>"]';
 const CLEANER = path.join(path.dirname(fileURLToPath(import.meta.url)), 'clean_csv.py');
@@ -114,7 +115,7 @@ export function main(argv: string[], root = process.cwd(), now = new Date()): st
   return [`added ${id}`, read].filter(Boolean).join('\n');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     console.log(main(process.argv.slice(2)));
   } catch (e) {

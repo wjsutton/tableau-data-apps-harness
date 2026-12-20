@@ -12,12 +12,12 @@
 // All but `start` act on the run in runs/.current. Contract: harness/contracts.md "Run tools".
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { contentDir } from './lib/content-dir.ts';
 import { tooLate } from './lib/live-tests.ts';
 import { appHash } from './lib/queries.ts';
 import { TOOL_PHASES } from './stats/phases.ts';
 import { projectTranscriptDir, readCurrentRun, readSessions, RUN_ID_RE } from './stats/save-stats.ts';
+import { isMain } from './lib/is-main.mjs';
 
 const PHASES = ['brief', 'data', 'story', 'design', 'build', 'critique', 'publish', 'handover'];
 const FOLDERS = ['data', 'app', 'references', 'scratchpad', 'screenshots', 'logs'];
@@ -91,6 +91,8 @@ export function main(argv: string[], repoRoot = process.cwd(), env: NodeJS.Proce
 
   const from = path.join(repoRoot, 'runs', args[0] ?? '');
   if ((command === 'seed' || command === 'copy-data') && (!RUN_ID_RE.test(args[0]) || !fs.existsSync(from))) throw new Error(`no run called "${args[0]}"`);
+  // Real paths, because Windows ignores case. A copy onto itself would delete what it copies.
+  if ((command === 'seed' || command === 'copy-data') && fs.realpathSync.native(from) === fs.realpathSync.native(runDir)) throw new Error(`"${args[0]}" is the run in progress; name an earlier one`);
   if (command === 'copy-data') {
     if (!hasFiles(path.join(from, 'data'))) throw new Error(`runs/${args[0]}/data/ is missing or empty`);
     replaceDir(path.join(from, 'data'), path.join(runDir, 'data')); // the data only: none of what that run found
@@ -144,7 +146,7 @@ export function main(argv: string[], repoRoot = process.cwd(), env: NodeJS.Proce
   return `copied ${twbx[0]} and app/ from tmp/loop-${loop}/`;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     console.log(main(process.argv.slice(2)));
   } catch (err) {

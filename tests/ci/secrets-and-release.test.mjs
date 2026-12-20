@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -161,6 +161,57 @@ test('harness/CHANGELOG.md has one section for each version', () => {
 test('tag-on-merge never puts an expression in a shell script', () => {
   const wf = parseYaml(readFileSync(join(repo, '.github/workflows/tag-on-merge.yml'), 'utf8'));
   for (const step of wf.jobs.tag.steps.filter((s) => s.run)) assert.ok(!step.run.includes('${{'), step.name);
+});
+
+/** A bare repo at v1.0.0 and a clone of it, to run the workflow's own tag step in. */
+function releaseRepo() {
+  const dir = mkdtempSync(join(tmpdir(), 'tag-')).replaceAll('\\', '/');
+  writeFileSync(join(dir, 'gitconfig'), '[user]\nname = t\nemail = t@example.org\n');
+  // A commit hook sets GIT_DIR and more, which would point these commands at this repo.
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT')));
+  Object.assign(env, { GIT_CONFIG_GLOBAL: `${dir}/gitconfig`, GIT_CONFIG_NOSYSTEM: '1', RUNNER_TEMP: dir, GITHUB_OUTPUT: `${dir}/output`, GITHUB_STEP_SUMMARY: `${dir}/summary`, PR_NUMBER: '5', MERGED: '2026-12-21', LEVEL: 'minor' });
+  const bash = (script, cwd = dir) => spawnSync('bash', ['-c', script], { cwd, encoding: 'utf8', env });
+  const git = (args) => { const r = spawnSync('git', args, { cwd: dir, encoding: 'utf8', env }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim(); };
+  git(['init', '-q', '--bare', '-b', 'main', 'origin.git']);
+  git(['clone', '-q', 'origin.git', 'work']);
+  for (const f of ['release.mjs', 'lib/release.mjs']) cpSync(join(repo, 'scripts/ci', f), join(dir, 'work/scripts/ci', f));
+  mkdirSync(join(dir, 'work/harness'));
+  writeFileSync(join(dir, 'work/harness/CHANGELOG.md'), V1);
+  writeFileSync(join(dir, 'pr-title.txt'), 'Harness $(x)\n'); writeFileSync(join(dir, 'pr-body.md'), '');
+  git(['-C', 'work', 'add', '.']); git(['-C', 'work', 'commit', '-q', '-m', 'first']); git(['-C', 'work', 'tag', 'v1.0.0']);
+  git(['-C', 'work', 'push', '-q', 'origin', 'HEAD:main', 'v1.0.0']);
+  git(['clone', '-q', 'origin.git', 'rival']);
+  const step = parseYaml(readFileSync(join(repo, '.github/workflows/tag-on-merge.yml'), 'utf8')).jobs.tag.steps.find((s) => s.id === 'tag').run;
+  const tags = () => git(['-C', 'origin.git', 'tag']).split('\n');
+  const changelog = () => git(['-C', 'origin.git', 'show', 'main:harness/CHANGELOG.md']);
+  const hook = (path, script) => writeFileSync(join(dir, path), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+  return { dir, git, hook, tags, changelog, run: () => bash(step, `${dir}/work`), output: () => (existsSync(`${dir}/output`) ? readFileSync(`${dir}/output`, 'utf8') : '') };
+}
+
+test('tag-on-merge: a tag that is refused takes the changelog commit with it, so a re-run can release', () => {
+  const r = releaseRepo();
+  r.hook('origin.git/hooks/update', 'case "$1" in refs/tags/*) exit 1;; esac');
+  assert.equal(r.run().status, 1);
+  assert.deepEqual([r.tags(), r.changelog(), r.output()], [['v1.0.0'], V1.trim(), '']);
+  rmSync(join(r.dir, 'origin.git/hooks/update'));
+  const again = r.run();
+  assert.equal(again.status, 0, again.stderr);
+  assert.deepEqual([r.tags(), r.output()], [['v1.0.0', 'v1.1.0'], 'tag=v1.1.0\n']);
+  assert.equal(r.git(['-C', 'origin.git', 'rev-parse', 'v1.1.0^{commit}']), r.git(['-C', 'origin.git', 'rev-parse', 'main']));
+});
+
+test('tag-on-merge: a lost race is tried again on top of the winner', () => {
+  // The rival pushes after this push has read the remote, once: a commit alone, then a commit with the same tag.
+  for (const [tag, want] of [['', 'v1.1.0'], ['v1.1.0', 'v1.2.0']]) {
+    const r = releaseRepo();
+    r.hook('work/.git/hooks/pre-push', `[ -e "${r.dir}/raced" ] && exit 0\ntouch "${r.dir}/raced"\nunset $(git rev-parse --local-env-vars)\ncd "${r.dir}/rival" || exit 1\ngit commit -q --allow-empty -m rival\n${tag && `git tag -a ${tag} -m rival`}\ngit push -q origin HEAD:main ${tag}`);
+    const ran = r.run();
+    assert.equal(ran.status, 0, ran.stderr);
+    assert.match(ran.stdout, /attempt 1\); retrying/);
+    assert.deepEqual([r.tags().at(-1), r.output()], [want, `tag=${want}\n`]);
+    assert.equal(r.git(['-C', 'origin.git', 'log', '--format=%s', 'main']), `chore(release): ${want} [skip ci]\nrival\nfirst`);
+    assert.equal(r.changelog().match(/\(#5\)/g).length, 1);
+  }
 });
 
 test('compareDirs reports missing, extra and different files', () => {

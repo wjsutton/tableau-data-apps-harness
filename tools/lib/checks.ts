@@ -1,7 +1,7 @@
 // Interaction checks for tools/screenshot.ts: what the app shows, selects, focuses and announces after a step,
 // and errors thrown in the app's own frame.
 import type { Frame, Page } from 'playwright';
-import { APP_PATH, control, NAME_SHIM } from './embed-session.ts';
+import { control, NAME_SHIM } from './embed-session.ts';
 import type { Fact } from './facts.ts';
 import { around, unknownNumbers } from './known-numbers.ts';
 import { closest, matchesValue, numbersIn } from './numbers.ts';
@@ -258,8 +258,8 @@ function visibleText({ spaced, firstScreen, notWords, axisOrLegend }: TextOption
   return out;
 }
 
-/** Call before the page loads. Returns a reader for the errors seen in the app's own frame; Tableau's frames are ignored. */
-export async function recordErrors(page: Page): Promise<(app: Frame) => Promise<string[]>> {
+/** Call before the page loads. Returns a reader for the errors seen in the app's own frame, and its files that didn't load: those with appUrl in their address. Tableau's are ignored. */
+export async function recordErrors(page: Page, appUrl: string): Promise<(app: Frame) => Promise<string[]>> {
   await page.addInitScript(NAME_SHIM);
   await page.addInitScript(() => {
     const errors: string[] = ((window as any).__appErrors = []);
@@ -277,7 +277,7 @@ export async function recordErrors(page: Page): Promise<(app: Frame) => Promise<
   const missing: string[] = []; // the browser logs these itself, so console.error above doesn't see them
   page.on('console', (m) => {
     const { url } = m.location();
-    if (m.type() === 'error' && url.includes(APP_PATH) && /^Failed to load resource/.test(m.text())) missing.push(`${m.text()} ${url.split('?')[0].split('/').pop()}`);
+    if (m.type() === 'error' && url.includes(appUrl) && /^Failed to load resource/.test(m.text())) missing.push(`${m.text()} ${url.split('?')[0].split('/').pop()}`);
   });
   return async (app) => [...(await app.evaluate(() => (window as any).__appErrors as string[])), ...missing];
 }

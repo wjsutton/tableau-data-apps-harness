@@ -28,6 +28,7 @@ import zipfile
 from pathlib import Path
 
 HOST = "https://public.tableau.com"
+INTERNAL = (".twb", ".tds", ".tms", ".trex")  # a workbook's own files, which hold no data
 UA = {"User-Agent": "tableau-data-apps-harness", "Accept": "*/*"}
 
 
@@ -78,7 +79,7 @@ def download(target, out):
 def kind(name):
     ext = Path(name).suffix.lower()
     if ext in (".twb",): return "twb"
-    if ext in (".hyper", ".tde", ".csv", ".xlsx", ".xls", ".json"): return "data"
+    if ext in (".hyper", ".tde", ".csv", ".tsv", ".txt", ".xlsx", ".xls", ".json"): return "data"
     if ext in (".png", ".jpg", ".jpeg", ".gif", ".svg", ".bmp"): return "image"
     return "other"
 
@@ -127,6 +128,15 @@ def profile_hyper(path):
     return out
 
 
+def profile_text(path):
+    """The delimiter is the one that splits the header into the most columns."""
+    def header(mark):
+        with open(path, newline="", encoding="utf-8-sig") as h:
+            return next(csv.reader(h, delimiter=mark), [])
+    columns, mark = max(((header(m), m) for m in ",\t;|"), key=lambda found: len(found[0]))
+    return {"columns": columns, "delimiter": mark}
+
+
 def profile(folder):
     folder = Path(folder)
     if not folder.is_dir():
@@ -137,9 +147,12 @@ def profile(folder):
         ext = f.suffix.lower()
         rel = str(f.relative_to(folder))
         try:
-            if ext == ".csv":
-                with open(f, newline="", encoding="utf-8-sig") as h:
-                    res["csv"].append({"file": rel, "columns": next(csv.reader(h), [])})
+            if ext in (".csv", ".tsv", ".txt"):
+                found = profile_text(f)
+                if ext == ".txt" and len(found["columns"]) < 2:
+                    res["unsupported"].append({"file": rel, "reason": "text with one column: a note, or data with an unusual delimiter"})
+                else:
+                    res["csv"].append({"file": rel, **found})
             elif ext == ".json":
                 d = json.loads(f.read_text(encoding="utf-8-sig"))
                 keys = list(d[0].keys()) if isinstance(d, list) and d and isinstance(d[0], dict) else (
@@ -160,6 +173,8 @@ def profile(folder):
                 res["unsupported"].append({"file": rel, "reason": "legacy .tde needs the Tableau SDK"})
             elif kind(f.name) == "image":
                 res["images"].append({"file": rel, "bytes": f.stat().st_size})
+            elif ext not in INTERNAL:
+                res["unsupported"].append({"file": rel, "reason": f"no reader for {ext or 'a file with no extension'}; it may hold data"})
         except Exception as e:  # one bad file must not hide the rest
             res["unsupported"].append({"file": rel, "reason": f"{type(e).__name__}: {e}"})
     return res

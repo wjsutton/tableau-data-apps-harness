@@ -92,8 +92,31 @@ test('a build publishes only a .twbx that passed both Gates', () => {
   r.pack();
   assert.equal(r.publish()[0], 'deny');
   assert.equal(r.publish(undefined, 'someone-else'), null);
-  fs.writeFileSync(path.join(r.runDir, 'gates', 'data-01-2.json'), '{'); // the check itself fails
-  assert.match(r.publish()[1], /the check could not run/);
+});
+
+test('a publish the hook cannot check is denied, but only in a build', () => {
+  const root = tmpDir('broken hook-');
+  fs.cpSync('.claude/hooks', path.join(root, '.claude', 'hooks'), { recursive: true }); // and no node_modules, so no tsx
+  fs.mkdirSync(path.join(root, 'runs', 'r1'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'runs', 'r1', 'sessions.txt'), 'build-session\n');
+  const publish = (input: string) => {
+    const r = spawnSync(process.execPath, [path.join(root, '.claude', 'hooks', 'guard-publish.mjs')], { input, env: { ...process.env, CLAUDE_PROJECT_DIR: root }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr); // any exit code but 0 and 2 lets the publish through
+    return r.stdout && JSON.parse(r.stdout).hookSpecificOutput;
+  };
+  const from = (session_id: string) => JSON.stringify({ session_id, tool_input: { workbookFilePath: 'runs/r1/x.twbx' } });
+  const denied = (input: string, why: string) => {
+    const out = publish(input);
+    assert.equal(out.permissionDecision, 'deny', why);
+    assert.match(out.permissionDecisionReason, /^Don't publish: the check could not run/, why);
+  };
+  assert.equal(publish(from('build-session')), '', 'no run in progress');
+  fs.writeFileSync(path.join(root, 'runs', '.current'), 'r1\n');
+  denied(from('build-session'), 'no tsx');
+  for (const input of ['', '{', 'null']) denied(input, 'it may be a build');
+  assert.equal(publish(from('someone-else')), '');
+  fs.rmSync(path.join(root, '.claude', 'hooks', 'gate-run.mjs'));
+  denied(from('build-session'), 'no gate-run.mjs');
 });
 
 test('each publish of a build is logged with its time, loop and name', () => {

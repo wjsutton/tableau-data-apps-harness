@@ -233,6 +233,25 @@ test('scrub removes secret env values and secret-looking strings', () => {
   assert.ok(out.includes('[REDACTED]'));
 });
 
+test('scrub removes what the secrets scan knows, in a transcript line that stays valid JSON', () => {
+  const x = (n: number) => 'aB3dE5gH7jK9mN1pQ2rS4tU6vW8xY0z'.repeat(4).slice(0, n); // put together here, so the scan doesn't find them in this file
+  const tokens = [`${x(22)}==:${x(32)}`, `ghp_${x(36)}`, `github_pat_${x(50)}`, `AKIA${'ABCD'.repeat(4)}`, `xoxb-${x(20)}`, `AIza${x(35)}`, `sk-${x(40)}`];
+  for (const token of tokens)
+    for (const around of [(t: string) => t, (t: string) => `a\n${t}\nb`, (t: string) => `\t"${t}"`, (t: string) => `C:\\${t}\\`, (t: string) => `x=${t}, ${t}`]) {
+      const out = JSON.parse(scrub(JSON.stringify({ text: around(token) }), [], {}));
+      assert.equal(out.text, around('[REDACTED]'), around(token));
+    }
+});
+
+test('scrub leaves ordinary transcript text alone', () => {
+  const text = JSON.stringify({ text: [
+    'TABLEAU_PAT_VALUE=\nTABLEAU_CONNECTED_APP_CLIENT_ID=\n', 'const PAT_VALUE = process.env.TABLEAU_PAT_VALUE;', 'PAT_VALUE: settings.TABLEAU_PAT_VALUE ?? ""', // secrets-scan: allow (no value)
+    `"app_hash": "${'0a1b2c3d'.repeat(8)}"`, `sha512-${'Ab3/'.repeat(21)}==`, `data:image/png;base64,${'iVBORw0KGgo'.repeat(20)}=`, 'req_011CSHoEeqs5C35K2UUqR7Fy toolu_01A09q90qw90lq917835lq9', `task-${'0a1b2c3d'.repeat(5)}`,
+    '2026-12-15-001-marathon-mile-splits', 'npx tsx tools/run.ts copy-data 2026-12-15-001', '00000000-0000-4000-8000-000000000001',
+  ] });
+  assert.equal(scrub(text, [], {}), text);
+});
+
 test('save-stats end to end: copies scrubbed logs, writes stats.json and harness-map.json, exits 0', () => {
   const repo = tmpDir('harness-repo-');
   const tdir = tmpDir('harness-transcripts-');
@@ -291,6 +310,8 @@ test('hook script with no stdin finds the newest project transcript via CLAUDE_C
   // The hook runs tools/stats/save-stats.ts from the repo root, so point it at this checkout's code.
   fs.cpSync(path.resolve('.claude/hooks'), path.join(repo, '.claude', 'hooks'), { recursive: true });
   fs.cpSync(path.resolve('tools'), path.join(repo, 'tools'), { recursive: true });
+  fs.cpSync(path.resolve('scripts/ci'), path.join(repo, 'scripts', 'ci'), { recursive: true }); // lib/secrets.ts uses the scan's patterns
+  fs.copyFileSync('package.json', path.join(repo, 'package.json')); // "type": "module"
   fs.symlinkSync(path.resolve('node_modules'), path.join(repo, 'node_modules'), 'junction');
   const config = tmpDir('claude-config-');
   const projDir = path.join(config, 'projects', path.resolve(repo).replace(/[^A-Za-z0-9]/g, '-'));

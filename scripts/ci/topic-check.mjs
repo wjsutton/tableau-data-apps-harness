@@ -19,8 +19,8 @@
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { join, resolve, extname } from 'node:path';
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
 import { parseInbox, setRowCell, isPlaceholder, formatVerdict } from './lib/inbox-table.mjs';
+import { isMain } from '../../tools/lib/is-main.mjs';
 
 export const MODEL = process.env.TOPIC_CHECK_MODEL || 'claude-sonnet-5-5';
 export const INBOX = 'inbox/index.md';
@@ -179,7 +179,7 @@ export async function runTopicCheck({ root, full = false, classify = callClaude 
   return { text, state, stateText, changed, scanned, unseen, reset, errors };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   const args = process.argv.slice(2);
   const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
   const root = resolve(opt('--root') ?? '.');

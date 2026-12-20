@@ -6,11 +6,11 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { readA11yReports, readReports } from './lib/gate/report.ts';
 import { tooLate } from './lib/live-tests.ts';
 import { twbxHash } from './lib/twbx-hash.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
+import { isMain } from './lib/is-main.mjs';
 
 /** Why not, or null if it may. Any loop's pass counts: republishing an earlier loop sends the same files again. */
 export function refusal(runDir: string, twbx: string): string | null {
@@ -36,7 +36,7 @@ export function refusal(runDir: string, twbx: string): string | null {
   return loop ? tooLate(runDir, loop, () => hash) : null;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const { values: a } = parseArgs({ options: { run: { type: 'string' }, twbx: { type: 'string' }, hash: { type: 'boolean' } } });
   if (a.hash) console.log(twbxHash(fs.readFileSync(a.twbx ?? '')));
   else {

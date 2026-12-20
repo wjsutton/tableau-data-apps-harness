@@ -1,6 +1,6 @@
 // PreToolUse hook on Write, Edit and Bash, set in .claude/agents/builder.md so it applies to that agent only.
 // The Builder mustn't change what is tested or what was found: interactions.json, the timings, the query and publish
-// logs and screenshots/. The tools and the coordinator write those.
+// logs, screenshots/ and the Gate reports in gates/. The tools and the coordinator write those.
 // The Bash check reads the command's words and catches the usual ways to write a file. It is not a sandbox: a script
 // (node, python), a variable, a link or a less usual command could still get round it.
 import { readFileSync } from 'node:fs';
@@ -12,13 +12,13 @@ let dir = cwd ?? root;
 
 // Lower case, forward slashes, ".." resolved, and without the trailing dots and spaces that Windows ignores.
 const full = (p) => resolve(dir, p.replaceAll('\\', '/')).replaceAll('\\', '/').toLowerCase().replace(/[. ]+(?=\/|$)/g, '');
-const NAMES = ['interactions.json', 'performance.json', 'performance-01.json', 'vds-queries.jsonl', 'publishes.jsonl', 'screenshots'];
-const isProtected = (p) => /\/runs\/[^/]+\/((interactions|performance(-[^/]*)?)\.json|vds-queries\.jsonl|publishes\.jsonl|screenshots(\/.*)?)$/.test(full(p));
+const NAMES = ['interactions.json', 'performance.json', 'performance-01.json', 'vds-queries.jsonl', 'publishes.jsonl', 'screenshots', 'gates'];
+const isProtected = (p) => /\/runs\/[^/]+\/((interactions|performance(-[^/]*)?)\.json|vds-queries\.jsonl|publishes\.jsonl|(screenshots|gates)(\/.*)?)$/.test(full(p));
 const isRunFolder = (p) => /\/runs(\/[^/]+)?$/.test(full(p));
-// A wildcard in the last part counts if it could match one of the names.
+// A wildcard in the last part counts if it could match one of the names, or is inside a protected folder.
 const hits = (p) => {
   const [, head, last] = /^(.*?)([^/\\]*)$/.exec(p);
-  if (!/[*?]/.test(last)) return isProtected(p);
+  if (!/[*?]/.test(last) || isProtected(head)) return isProtected(p);
   const pattern = new RegExp(`^${last.replace(/[.+^${}()|[\]]/g, '\\$&').replaceAll('*', '.*').replaceAll('?', '.')}$`, 'i');
   return NAMES.some((n) => pattern.test(n) && isProtected(head + n));
 };
@@ -61,6 +61,6 @@ function writesResults({ words, outputs }) {
 
 const denied = tool_name === 'Bash' ? parse(tool_input.command ?? '').some(writesResults) : isProtected(tool_input.file_path ?? '');
 if (denied) {
-  const reason = 'The tests and their results are not yours to change: interactions.json, performance*.json, vds-queries.jsonl, publishes.jsonl and screenshots/ in a run folder, and tools/truth-checks.ts. You can read them. If a test is wrong or missing, say so in your reply.';
+  const reason = 'The tests and their results are not yours to change: interactions.json, performance*.json, vds-queries.jsonl, publishes.jsonl, screenshots/ and gates/ in a run folder, and tools/truth-checks.ts. You can read them. If a test is wrong or missing, say so in your reply.';
   console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: reason } }));
 }

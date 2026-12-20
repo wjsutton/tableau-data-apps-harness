@@ -7,7 +7,6 @@
 // Exit codes: 0 passed; 1 error, which is not an attempt; 3 failed.
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { syncQueries } from './data-layer.ts';
 import { readCard } from './lib/card.ts';
 import { contentDir } from './lib/content-dir.ts';
@@ -22,6 +21,7 @@ import { appHash, queryHash, type AppQuery } from './lib/queries.ts';
 import { scrub } from './lib/secrets.ts';
 import { recordVds } from './lib/vds-log.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
+import { isMain } from './lib/is-main.mjs';
 
 export async function main(argv = process.argv.slice(2), { root = process.cwd(), say = console.log as (m: string) => void, connect = openVds as Connect } = {}): Promise<number> {
   const { values: a } = parseArgs({ args: argv, options: { run: { type: 'string' }, loop: { type: 'string' }, tier: { type: 'string', default: '4' }, trigger: { type: 'string', default: 'run' } } });
@@ -85,7 +85,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   return 3;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   main().then((code) => { process.exitCode = code; }, (err: Error) => {
     console.error(`[data-gate] ${scrub(err.message)}`);
     process.exitCode = 1;

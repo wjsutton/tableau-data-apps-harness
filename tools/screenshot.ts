@@ -8,8 +8,9 @@
 // (lib/embed-session.ts) and renders the view in Playwright chromium with the Embedding API v3 <tableau-viz> on
 // http://localhost:8765/, which the connected app's domain allowlist must allow.
 // Writes runs/<id>/screenshots/<loop-NN|final>/{full,filter-<name>}.png + manifest.json, and <image>.aria.yml (the
-// accessibility tree) for full and each phone shot. Adds the VDS queries its loads made to runs/<id>/vds-queries.jsonl,
-// and its own start and end to phases.log. A loop gets test_attempts finished runs (exit 0 or 3; harness/config.yaml), then
+// accessibility tree) for full and each phone shot, in place of what an earlier run left there. Adds the VDS queries its
+// loads made to runs/<id>/vds-queries.jsonl, and its own start and end to phases.log.
+// A loop gets test_attempts finished runs (exit 0 or 3; harness/config.yaml), then
 // this refuses to start: it counts them in vds-queries.jsonl, with the app each one looked at. `final` has no limit.
 //
 // Why not Tableau's own "Query View Image"? For a Data App it returned Tableau's sign-in page as a valid image.
@@ -17,12 +18,13 @@
 // filters.json drives the app's own controls, found by their accessible name. Tableau's applyFilterAsync has no
 // effect on an app that runs its own queries. Each shot starts from a fresh load, except an entry with no steps, which
 // changes nothing and so shares the plain load of full. The images are as tall as the app, unless --height says otherwise.
-//   [{"name": "men", "steps": [{"select": "Gender", "value": "Male"}]},
-//    {"name": "late miles", "steps": [{"click": "Miles 20-26"}]},
-//    {"name": "meb", "steps": [{"fill": "Find a runner", "value": "Keflezighi"}]},
-//    {"name": "tooltip", "steps": [{"hover": "Heatmap", "at": [0.5, 0.2]}]},       at (also on click): fractions of its size
+// An entry with steps must have a check of what they did.
+//   [{"name": "men", "steps": [{"select": "Gender", "value": "Male"}], "expect": [{"text": "111 men"}]},
+//    {"name": "late miles", "steps": [{"click": "Miles 20-26"}], "expect": [{"pressed": "Miles 20-26"}]},
+//    {"name": "meb", "steps": [{"fill": "Find a runner", "value": "Keflezighi"}], "expect": [{"text": "2:09:08"}]},
+//    {"name": "tooltip", "steps": [{"hover": "Heatmap", "at": [0.5, 0.2]}], "expect": [{"text": "Mile 5"}]},  at (also on click): fractions of its size
 //    {"name": "phone", "device": "phone"},                                         390 x 844, touch; steps optional
-//    {"name": "phone row", "device": "phone", "steps": [{"tap": "Heatmap", "at": [0.5, 0.2]}]},
+//    {"name": "phone row", "device": "phone", "steps": [{"tap": "Heatmap", "at": [0.5, 0.2]}], "expect": [{"text": "Mile 5"}]},
 //    {"name": "pin", "steps": [{"click": "Heatmap"}, {"expect": [{"text": "Clear"}]}, {"key": "Escape"}],
 //     "expect": [{"no_text": "Clear"}]}]
 // Checks: text, no_text, announced (aria-live), pressed, not_pressed, focused, in_view (on the screen without
@@ -38,11 +40,10 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import type { Frame } from 'playwright';
 import { checkPng, type BlankCheck } from './lib/blank-check.ts';
 import { isCheck, numbersAreFacts, recordErrors, runCheck, type Check, type CheckResult } from './lib/checks.ts';
-import { fail, openApp, openEmbedSession, RUN_ID_RE, runStep, waitForData, type Step } from './lib/embed-session.ts';
+import { APP_PATH, fail, openApp, openEmbedSession, RUN_ID_RE, runStep, waitForData, type Step } from './lib/embed-session.ts';
 import { readFacts } from './lib/facts.ts';
 import { Audit, a11yLine } from './lib/gate/a11y.ts';
 import { lastPublish, testAttempts, testsUsed } from './lib/live-tests.ts';
@@ -51,6 +52,7 @@ import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
 import { countVds, recordVds } from './lib/vds-log.ts';
 import { recordPhase } from './stats/phases.ts';
+import { isMain } from './lib/is-main.mjs';
 
 const SCREEN_HEIGHT = 1000;
 
@@ -112,7 +114,7 @@ export function readFiltersFile(p: string): Shot[] {
   } catch (err) {
     fail(`could not read --filters ${p}: ${(err as Error).message}`);
   }
-  if (!Array.isArray(j)) fail('--filters must be a JSON array of {"name": "...", "steps": [{"select": "Gender", "value": "Male"}]}');
+  if (!Array.isArray(j)) fail('--filters must be a JSON array of {"name": "...", "steps": [{"select": "Gender", "value": "Male"}], "expect": [{"text": "..."}]}');
   const seen = new Set<string>();
   return j.map((e: any, i: number) => {
     const steps = e?.steps ?? [];
@@ -122,6 +124,8 @@ export function readFiltersFile(p: string): Shot[] {
     if (e.expect !== undefined && !isExpect(e.expect))
       fail(`--filters entry ${i} (${e.name}): "expect" must be a list of {"text"|"no_text"|"announced"|"pressed"|"not_pressed"|"focused"|"in_view": "..."}, {"value": <dropdown>, "is": <option>} or {"number": 7748, "unit": "seconds"}`);
     if (!e.device && steps.some((s: object) => 'tap' in s)) fail(`--filters entry ${i} (${e.name}): "tap" needs a touch screen; add "device": "phone", or use "click"`);
+    if (steps.length && !e.expect && !steps.some((s: object) => 'expect' in s))
+      fail(`--filters entry ${i} (${e.name}) has steps but no check, so nothing would show if they worked: add "expect": [{"text": "..."}] with something that is on screen only after them`);
     let name = `filter-${slug(String(e.name))}`;
     while (seen.has(name)) name += '-x';
     seen.add(name);
@@ -137,10 +141,9 @@ export const shotHeight = (shot: Shot, height: number): number => (usesInView(sh
 /** Entries that only look at the app as it loads can share the load of full, the first shot. */
 export const sharesLoad = (shot: Shot): boolean => shot.name !== 'full' && !shot.device && !usesInView(shot) && shot.steps.every((s) => 'expect' in s);
 
-/** Do the steps and checks in order. A step that can't be done stops the run, unless the entry has checks to fail. */
+/** Do the steps and checks in order. A step that can't be done is a failed check, and fails the checks after it. */
 export async function runSteps(app: Frame, shot: Shot, timeoutMs: number, settleMs: number): Promise<CheckResult[]> {
   const steps: Shot['steps'] = [...shot.steps, ...(shot.expect ? [{ expect: shot.expect }] : [])];
-  const hasChecks = steps.some((s) => 'expect' in s);
   const results: CheckResult[] = [];
   let broken = false;
   for (const step of steps) {
@@ -154,7 +157,6 @@ export async function runSteps(app: Frame, shot: Shot, timeoutMs: number, settle
         );
         await waitForData(app, timeoutMs);
       } catch (err) {
-        if (!hasChecks) fail(`${shot.name}: ${(err as Error).message}`);
         results.push({ check: step, ok: false, found: (err as Error).message });
         broken = true;
       }
@@ -163,7 +165,7 @@ export async function runSteps(app: Frame, shot: Shot, timeoutMs: number, settle
   return results;
 }
 
-export async function main(argv = process.argv.slice(2)): Promise<number> {
+export async function main(argv = process.argv.slice(2), { root = process.cwd(), open = openEmbedSession } = {}): Promise<number> {
   const { values: a } = parseArgs({
     args: argv,
     options: {
@@ -188,7 +190,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   if (!a.loop) fail('--loop <NN|final> is required');
   if (!a['view-url']) fail('--view-url is required');
   const width = Number(a.width), settleMs = Number(a['settle-ms']), timeoutMs = Number(a['timeout-ms']);
-  const runDir = path.join(process.cwd(), 'runs', a.run), loopDir = loopDirName(a.loop);
+  const runDir = path.join(root, 'runs', a.run), loopDir = loopDirName(a.loop);
   const outDir = path.join(runDir, 'screenshots', loopDir);
   const shots: Shot[] = [{ name: 'full', steps: [] }, ...(a.filters ? readFiltersFile(a.filters) : [])];
 
@@ -207,9 +209,8 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     say(`warning: ${m}`);
   });
   const started = new Date();
-  const session = await openEmbedSession({ viewUrl: a['view-url'], secrets, say, debug });
+  const session = await open({ viewUrl: a['view-url'], secrets, say, debug });
   const manifest: ManifestEntry[] = [];
-  let fullPng: Buffer | null = null;
   let queries = 0;
   let finished = false;
   let height = Number(a.height ?? SCREEN_HEIGHT);
@@ -221,7 +222,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     page.on('console', (m) => debug(`browser console ${m.type()}: ${m.text().slice(0, 300)}`));
     page.on('pageerror', (e) => debug(`browser page error: ${e.message.slice(0, 300)}`));
 
-    const errorsIn = await recordErrors(page);
+    const errorsIn = await recordErrors(page, APP_PATH);
     const app = await openApp(page, timeoutMs, settleMs);
     if (shot.name === 'full') {
       const fitted = a.height ? { height, hidden: 0 } : await fitHeight(page, app, width, height);
@@ -234,7 +235,6 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   let shared: Awaited<ReturnType<typeof load>> | undefined; // full's
   const seenErrors = new Set<string>(); // on the shared load, so each is reported once
   try {
-    fs.mkdirSync(outDir, { recursive: true });
     for (const shot of [...shots.filter((s) => s.name === 'full' || sharesLoad(s)), ...shots.filter((s) => s.name !== 'full' && !sharesLoad(s))]) {
       const share = shot.name === 'full' || sharesLoad(shot);
       if (!share && shared) {
@@ -244,17 +244,8 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       const loaded = shared ?? (await load(shot));
       if (share) shared = loaded;
       const { context, page, app, errorsIn } = loaded;
-      const shoot = () => page.locator('tableau-viz').screenshot();
       const last = shot.steps.filter((s): s is Step => !('expect' in s)).at(-1);
-      const hasChecks = !!shot.expect || shot.steps.some((s) => 'expect' in s);
-      let before = fullPng;
-      let checks: CheckResult[];
-      if (shot.device && last && !hasChecks) { // full.png is another size, so compare with the phone just before the last step
-        await runSteps(app, { ...shot, steps: shot.steps.slice(0, -1) }, timeoutMs, settleMs);
-        await runStep(app, last, true).catch(() => {}); // scroll first, so scrolling doesn't count as a change
-        before = await shoot();
-        checks = await runSteps(app, { ...shot, steps: [last] }, timeoutMs, settleMs);
-      } else checks = await runSteps(app, shot, timeoutMs, settleMs);
+      const checks = await runSteps(app, shot, timeoutMs, settleMs);
       // Some apps close a tooltip after a few seconds, so don't wait long after the step that opened it.
       if (last) await page.waitForTimeout('tap' in last || 'hover' in last ? Math.min(settleMs, 1_000) : settleMs);
 
@@ -268,13 +259,15 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       const errors = (await errorsIn(app)).filter((e) => !share || !seenErrors.has(e));
       if (share) errors.forEach((e) => seenErrors.add(e));
       if (errors.length) checks.push({ check: { no_errors: true }, ok: false, found: [...new Set(errors)].join(' | ') });
-      const now = await shoot();
+      const now = await page.locator('tableau-viz').screenshot();
       if (audited) await audit.checkFrame(page, app, shot.name).catch((err: Error) => say(`warning: ${shot.name}: no accessibility check: ${err.message.split('\n')[0]}`));
-      if (last && !hasChecks && before?.equals(now)) fail(`${shot.name}: the steps changed nothing on screen`);
       const [png, ...screens] = shot.device ? await capturePhone(page, app, now) : [now];
       const takenAt = new Date().toISOString();
-      if (shot.name === 'full') fullPng = png;
       const check = checkPng(png);
+      if (!manifest.length) { // now there is something to replace an earlier run's images with
+        fs.rmSync(outDir, { recursive: true, force: true });
+        fs.mkdirSync(outDir, { recursive: true });
+      }
       fs.writeFileSync(path.join(outDir, `${shot.name}.png`), png);
       screens.forEach((s, i) => fs.writeFileSync(path.join(outDir, `${shot.name}-screen-${i + 2}.png`), s));
       if (aria) fs.writeFileSync(path.join(outDir, `${shot.name}.aria.yml`), scrub(aria, secrets));
@@ -309,7 +302,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
 
   const bad = manifest.filter((m) => !m.blank_check.ok).map((m) => m.file);
   if (bad.length) say(`warning: still blank or half-drawn: ${bad.join(', ')}`);
-  say(`wrote ${manifest.length} screenshot(s) + manifest.json to ${path.relative(process.cwd(), outDir)}; ${queries} VDS queries`);
+  say(`wrote ${manifest.length} screenshot(s) + manifest.json to ${path.relative(root, outDir)}; ${queries} VDS queries`);
   const checks = manifest.flatMap((m) => m.checks);
   const failed = checks.filter((c) => !c.ok).length;
   if (checks.length) say(`checks: ${checks.length - failed} passed, ${failed} failed`);
@@ -321,7 +314,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   return !manifest[0].blank_check.ok ? 2 : failed ? 3 : 0;
 }
 
-const isEntry = !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isEntry = isMain(import.meta.url);
 if (isEntry) {
   main()
     .then((code) => process.exit(code))

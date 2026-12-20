@@ -3,11 +3,11 @@
 // Contract: harness/contracts.md "facts.json". Every value is the answer to the Fact's own check, so it can be checked again.
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { readCard, type Card } from './lib/card.ts';
 import { readFacts, runFactCheck, writeFacts, type Fact } from './lib/facts.ts';
 import { CannotTranslate, findExtract, HyperEngine, isNumberType, toSql } from './lib/hyper-query.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
+import { isMain } from './lib/is-main.mjs';
 
 const shown = (n: unknown) => Number(n).toLocaleString('en-GB', { maximumFractionDigits: 6 });
 
@@ -99,7 +99,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   main().catch((err) => {
     console.error(`[quality-facts] ${(err as Error).message}`);
     process.exitCode = 1;

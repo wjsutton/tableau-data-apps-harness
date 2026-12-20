@@ -90,14 +90,15 @@ jobs:
               --body-file "$RUNNER_TEMP/pr-body.md"
             git add harness/CHANGELOG.md
             git commit -q -m "chore(release): $TAG [skip ci]" -m "#$PR_NUMBER: $PR_TITLE"
-            if git push -q origin HEAD:main; then
-              git tag -a "$TAG" -m "$TAG: $PR_TITLE (#$PR_NUMBER)"
-              git push -q origin "$TAG"
+            git tag -a "$TAG" -m "$TAG: $PR_TITLE (#$PR_NUMBER)"
+            # Both or neither: a re-run skips a PR that is in the changelog, so a commit without its tag would stay untagged.
+            if git push -q --atomic origin HEAD:main "refs/tags/$TAG"; then
               echo "tag=$TAG" >> "$GITHUB_OUTPUT"
               echo "Released $TAG for #$PR_NUMBER"
               echo "### Released $TAG for #$PR_NUMBER" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
+            git tag -d "$TAG" > /dev/null # or the next try would count it as released
             echo "Push raced with another change (attempt $attempt); retrying."
           done
           echo "::error::Could not push the release commit after 3 attempts"; exit 1

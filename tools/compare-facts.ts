@@ -5,10 +5,10 @@
 // Exit codes: 0 compared, whatever the differences; 1 bad input.
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import { readFacts, type Fact } from './lib/facts.ts';
 import { matchesValue, numbersIn, type ShownNumber } from './lib/numbers.ts';
 import { RUN_ID_RE } from './stats/save-stats.ts';
+import { isMain } from './lib/is-main.mjs';
 
 // How alike the words must be, 0 to 1. Set by eye on three runs on the marathon data. Two runs seldom hit on 7,748 by chance, but often on 10.
 const ALIKE = { sameLongValue: 0.1, sameValue: 0.25, differentValue: 0.6 };
@@ -168,7 +168,7 @@ export function main(argv = process.argv.slice(2), { root = process.cwd(), say =
   say(`A: ${runs[0]} (${a.length} Facts)\nB: ${runs[1]} (${b.length} Facts)\n${compareFacts(a, b)}`);
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     main();
   } catch (err) {

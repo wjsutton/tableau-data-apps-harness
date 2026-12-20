@@ -38,7 +38,7 @@ test('truth checks: one "facts" entry, replaced each time, the others kept', () 
   const file = path.join(dir, 'interactions.json');
   assert.throws(() => addTruthChecks(dir, ['F1']), /no facts\.json/);
   writeFacts(dir, FACTS);
-  const men = { name: 'men', steps: [{ select: 'Gender', value: 'Men' }] };
+  const men = { name: 'men', steps: [{ select: 'Gender', value: 'Men' }], expect: [{ text: '111 men' }] };
   fs.writeFileSync(file, JSON.stringify([{ name: 'facts', expect: [{ text: 'old' }] }, men]));
   addTruthChecks(dir, ['F1', 'F2', 'F3', 'F1']);
   const expected = [men, { name: 'facts', expect: [{ number: 7748, unit: 'seconds' }, { text: 'Meb Keflezighi' }, { number: 111 }] }];
