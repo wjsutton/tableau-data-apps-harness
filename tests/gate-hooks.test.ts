@@ -112,7 +112,8 @@ test('the Critic is told of a wrong format as it saves; its scores and other fil
     fs.writeFileSync(path.join(dir, name), text);
     return spawnSync(process.execPath, ['.claude/hooks/check-critique.mjs'], { input: JSON.stringify({ cwd: root, tool_input: { file_path: `runs/r1/${name}` } }), env: { ...process.env, CLAUDE_PROJECT_DIR: root }, encoding: 'utf8' });
   };
-  const good = fs.readFileSync('vendor/vizcritique-pro/examples/critique-02.json', 'utf8');
+  const example = JSON.parse(fs.readFileSync('vendor/vizcritique-pro/examples/critique-02.json', 'utf8'));
+  const good = JSON.stringify({ ...example, notes: `${example.notes ?? ''} Headline check: "Women fade less": holds for 152 of 152, true.` });
   assert.deepEqual([save('critique-02.json', good).status, save('critique-02.json', good).stderr], [0, '']);
   const bad = JSON.parse(good);
   bad.inputs.loop = 2; // the error that cost a round trip
@@ -120,6 +121,9 @@ test('the Critic is told of a wrong format as it saves; its scores and other fil
   assert.equal(said.status, 2);
   assert.match(said.stderr, /its format is wrong[^]*inputs\.loop/);
   assert.equal(save('critique-02.json', '{').status, 2);
+  const unchecked = save('critique-02.json', JSON.stringify({ ...example, notes: 'Headline check: looks fine' }));
+  assert.equal(unchecked.status, 2, 'a critique must say whether the headline is true');
+  assert.match(unchecked.stderr, /no "Headline check:"/);
   assert.equal(save('handover-check.md', 'text').status, 0);
   assert.match(fs.readFileSync('.claude/agents/critic.md', 'utf8'), /PostToolUse:\s+- matcher: Write\s[^]*check-critique\.mjs/);
 });

@@ -126,7 +126,8 @@ Check the design before any code is written:
 - it serves the goal, and covers desktop, phone and interactions;
 - for a remake, `references/original.md` has a row for every weakness in the critique;
 - it names the story it tells, from `story/06_story_brief.md`, and `build-log.md` says why that one;
-- every number is a Fact in `facts.json`, and every fact about the subject matches `data-profile.md`.
+- every number is a Fact in `facts.json`, and every fact about the subject matches `data-profile.md`;
+- the headline is true as written. "Only", "except", "everyone" and "never" say something about everybody else: count the exceptions yourself with `query-datasource`.
 
 The approach is the Builder's choice: don't send a design back over taste.
 
@@ -147,7 +148,7 @@ Aim for the highest VizCritique Pro score possible, not a pass. A build is finis
    - where the reader ends up after every jump link and row click, with `in_view`: `text` passes even when the page scrolled to the wrong section;
    - every control and chart interaction listed in `build-log.md`, each with an `expect`: toggles, sorting, filters, tooltips, pin and unpin, pop-ups, and how they combine (for example, does a pin survive a re-sort?);
    - the same main actions by keyboard, and by `tap` on a phone;
-   - every number, name and ranking the app states in words on its first screen, and in each main view (for example, "biggest fade: X");
+   - every number, name and ranking the app states in words on its first screen, and in each main view (for example, "biggest fade: X"). Match the number or name, not the sentence: the Builder rewrites its words;
    - the insight Facts the app shows, if `facts.json` has any: `npx tsx tools/truth-checks.ts --run <run-id> --facts F1,F3` writes those checks for you;
    - expected values worked out from `query-datasource`, never copied from the app or its code, so a wrong number fails. If the app leaves data out of a claim, it must say so next to the claim.
 

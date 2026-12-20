@@ -63,7 +63,7 @@ For each answerable question, highest priority first:
    - Does it hold in each subgroup? When the mix of who is counted changes along the axis, use the same people throughout.
    - Does it hold without the outliers and other problems from stage 4?
    - Is there a duller explanation? Look at the finest grain, not only in bands: bumps that repeat, or that land where the layout from stage 1 changes, are usually the layout.
-   - Is it the right comparison? Being far ahead of the middle says nothing about being far ahead of the nearest rival.
+   - Is it the right comparison? Being far ahead of the middle says nothing about being far ahead of the nearest rival, or of most others: a winner who "faded less than almost anyone" had 26 of 85 men ahead of him. Anything said of one case against the rest ("less than almost anyone", "except", "the only") needs a rank or count Fact.
 
    If it breaks, say so or drop it.
 3. **Zoom in**: one vivid, typical case that shows the pattern in human terms: one row, place, day or person's record, followed through, with its own Facts, and named. Typical, not the most extreme: choose it with a rule (the case nearest the median of the group it stands for, not of several groups pooled) and state the rule. Every candidate story needs one.
