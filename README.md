@@ -244,6 +244,7 @@ node scripts/ci/validate-config.mjs
 | `.claude/commands/` | The instructions for adding and building items (`data-app.md`) and for the weekly improvement (`refresh.md`). |
 | `.claude/agents/` | The instructions for the Researcher, the Story Detective, the Builder and the Critic. |
 | `.claude/skills/build-data-app/` | The instructions to build and publish a Data App. |
+| `.claude/skills/humanizer/` | Takes the AI habits out of the app's text. The Builder uses it. By Siqi Chen, MIT licence: [blader/humanizer](https://github.com/blader/humanizer). |
 | `.claude/skills/vizcritique-pro/` | The instructions to score a Data App. The scoring rules are in `vendor/vizcritique-pro/`. |
 | `vendor/tableau-data-app/` | Scripts from Tableau. The Builder uses them to prepare a Data App, connect its data and make the `.twbx` file. |
 | `.claude/hooks/` | Scripts that run by themselves: they load the settings, limit what the agents can do, check each save and publish, and save the statistics of a build. |

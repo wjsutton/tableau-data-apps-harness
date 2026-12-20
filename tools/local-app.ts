@@ -6,7 +6,7 @@
 // and stops if one is wrong (Data Gate tier 3). Always runs the run's interactions.json; --filters adds the builder's own file
 // in the same format. In a run with a facts.json, a number stated on the first screen that is in neither it nor
 // data-profile.md fails. Every state also goes through the Accessibility Gate's checks, at its own size and a phone's, and the
-// result is kept in gates/ (tools/a11y-gate.ts accepts a pass from here). Writes full.png and one image per entry to
+// result is kept in gates/ (tools/a11y-gate.ts accepts a pass from here). Lists words that read as AI's, and claims to count (lib/ai-tells.ts). Writes full.png and one image per entry to
 // runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
 // Exit codes: 0 ok; 1 error; 3 a check failed (images are still written, unless the dry run stopped it).
 import { createHash } from 'node:crypto';
@@ -16,6 +16,7 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { chromium, type Browser, type Page } from 'playwright';
 import { syncQueries } from './data-layer.ts';
+import { aiTells, bigClaims, readWords } from './lib/ai-tells.ts';
 import { numbersAreFacts, recordErrors, type CheckResult } from './lib/checks.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { dryRun, formatIssues } from './lib/dry-run.ts';
@@ -231,7 +232,9 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     browser = await chromium.launch();
     const audit = new Audit();
     const hash = appHash(content); // before the run: a save while it goes makes another app
+    const words = new Set<string>();
     const onShot = async (page: Page, shot: LocalShot, checks: CheckResult[]) => {
+      for (const w of await page.evaluate(readWords)) words.add(w);
       const missed = checks.find(({ check, ok }) => !ok && Object.keys(check as object).some((k) => ['loads_and_runs', 'select', 'fill', 'click', 'tap', 'hover', 'key'].includes(k)));
       if (!missed) await audit.check(page, shot.name, { phone: !!shot.device, reflow: shot.name === 'full' });
       else if (shot.name !== 'full') audit.notReached.push(shot.name);
@@ -245,6 +248,9 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     say(`${results.length} image(s) in ${path.relative(root, outDir).replaceAll('\\', '/')}; ${checks.length - failed.length} of ${checks.length} checks passed; ${answers.size} different queries on ${a.engine}, ${live} sent to Tableau`);
     reportA11y(runDir, loop ?? buildLoop(runDir), trigger, hash, audit);
     say(await clean(formatA11y(audit.blocking, audit.feedback)));
+    const list = (title: string, lines: string[]) => lines.length && say(`${title}\n${lines.slice(0, 15).map((l) => `- ${l}`).join('\n')}${lines.length > 15 ? `\nand ${lines.length - 15} more` : ''}`);
+    list('Reads as AI. Write these again (not blocking):', aiTells([...words]));
+    list('Says something about everybody else. Count the exceptions to each, or say less:', bigClaims([...words]));
     if (audit.notReached.length) say(`Not checked for accessibility, because a step failed: ${audit.notReached.join(', ')}`);
     return failed.length || !audit.passed ? 3 : 0;
   } finally {
