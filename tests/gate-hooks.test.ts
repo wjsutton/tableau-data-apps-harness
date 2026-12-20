@@ -143,21 +143,6 @@ test('the Critic is told of a wrong format as it saves; its scores and other fil
   assert.match(fs.readFileSync('.claude/agents/critic.md', 'utf8'), /PostToolUse:\s+- matcher: Write\s[^]*check-critique\.mjs/);
 });
 
-test('HARNESS_PROTECT refuses a publish over a live app or its data, under any spelling of the name', () => {
-  const publish = (input: string, protect?: string) => {
-    const { HARNESS_PROTECT: _, ...env } = process.env;
-    return spawnSync(process.execPath, ['.claude/hooks/guard-names.mjs'], { input, env: protect === undefined ? env : { ...env, HARNESS_PROTECT: protect }, encoding: 'utf8' });
-  };
-  const named = (name?: string) => JSON.stringify({ tool_input: { name, overwrite: true } });
-  const live = 'Data App; marathon-mile-splits data';
-  for (const name of ['Data App', 'data app', '  Data  App ', 'Data\u00a0App', 'marathon-mile-splits data']) {
-    const { status, stderr } = publish(named(name), live);
-    assert.equal(status, 2, name);
-    assert.match(stderr, /^Don't publish: .* is protected for this run\. Never replace these: "Data App", "marathon-mile-splits data"\./);
-  }
-  for (const input of [named(), named(''), '{']) assert.equal(publish(input, live).status, 2, 'no name that can be checked');
-  for (const name of ['Data App v1.1.0 test', 'marathon-mile-splits v1.1.0 test data']) assert.deepEqual([publish(named(name), live).status, publish(named(name), live).stderr], [0, '']);
-  for (const off of [undefined, '', ' ; ']) assert.equal(publish(named('Data App'), off).status, 0);
 test('a domain score that falls a point needs a regression or a reason that names it', () => {
   const root = tmpDir('critique-drop-');
   const dir = path.join(root, 'runs', 'r1');
@@ -200,6 +185,21 @@ test('a domain score that falls a point needs a regression or a reason that name
   assert.equal(save('critique-02.json').status, 0, "an unreadable earlier critique isn't this Critic's fault");
 });
 
+test('HARNESS_PROTECT refuses a publish over a live app or its data, under any spelling of the name', () => {
+  const publish = (input: string, protect?: string) => {
+    const { HARNESS_PROTECT: _, ...env } = process.env;
+    return spawnSync(process.execPath, ['.claude/hooks/guard-names.mjs'], { input, env: protect === undefined ? env : { ...env, HARNESS_PROTECT: protect }, encoding: 'utf8' });
+  };
+  const named = (name?: string) => JSON.stringify({ tool_input: { name, overwrite: true } });
+  const live = 'Data App; marathon-mile-splits data';
+  for (const name of ['Data App', 'data app', '  Data  App ', 'Data\u00a0App', 'marathon-mile-splits data']) {
+    const { status, stderr } = publish(named(name), live);
+    assert.equal(status, 2, name);
+    assert.match(stderr, /^Don't publish: .* is protected for this run\. Never replace these: "Data App", "marathon-mile-splits data"\./);
+  }
+  for (const input of [named(), named(''), '{']) assert.equal(publish(input, live).status, 2, 'no name that can be checked');
+  for (const name of ['Data App v1.1.0 test', 'marathon-mile-splits v1.1.0 test data']) assert.deepEqual([publish(named(name), live).status, publish(named(name), live).stderr], [0, '']);
+  for (const off of [undefined, '', ' ; ']) assert.equal(publish(named('Data App'), off).status, 0);
   const { hooks } = JSON.parse(fs.readFileSync('.claude/settings.json', 'utf8'));
   const both = hooks.PreToolUse.find((h: any) => /guard-names\.mjs/.test(h.hooks[0].command)).matcher.split('|');
   assert.deepEqual(both, ['mcp__tableau__publish-workbook', 'mcp__tableau__publish-datasource']);

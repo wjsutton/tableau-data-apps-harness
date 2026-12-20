@@ -220,9 +220,9 @@ npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [-
 - `{"announced": "..."}`: text now in an `aria-live` region (or `status`, `alert`, `log`, `output`).
 - `{"pressed": <control>}` / `{"not_pressed": <control>}`: `aria-pressed`, `aria-selected`, `aria-checked` or checked. A control with no such state fails both.
 - `{"focused": <control>}`: keyboard focus is on it.
+- `{"value": <dropdown>, "is": <option>}`: the `<select>` with that label has exactly this option selected, ignoring case. `text` can't see it.
 - `{"number": 7748, "unit": "seconds"}`: the screen shows this value in any usual form. The rules are in "facts.json".
 - `{"in_view": <control, heading or exact text>}`: it is on the screen without scrolling: at least half of it (or half a screen of something big) is inside the app frame's own viewport, its middle is not covered (by a sticky header, say), and it has stopped moving. Use it for jump links and anything that should scroll. A heading with that name is judged before other matches, and a link within the page only if nothing else matches, so name the section's visible heading. Without a heading, the same text elsewhere on the screen can pass: read `found`, which says what was judged. An entry with `in_view` runs and is shot at most 1000 high, because in a capture that fits the whole app everything is in view.
-- `{"value": <dropdown>, "is": <option>}`: the `<select>` with that label has exactly this option selected, ignoring case. `text` can't see it.
 
 Text drawn on a canvas can't be read. Check those interactions through the tooltip, the DOM or the image.
 
@@ -256,9 +256,9 @@ Hyper answers plain queries on a single table: SUM, AVG, MEDIAN, COUNT, COUNTD, 
 
 If the app has a `content/queries.json`, `src/queries.js` is first brought up to date with it, then every query in it is dry-run (Data Gate tier 3): its own `options`, then the rows against its `expect`. If one is wrong, the command prints one line per issue and exits 3 without loading the app.
 
-## queries.json
-
 **Untested controls.** If the run has an `interactions.json`, `local-app.ts` also exits 3 when the app has a dropdown (`<select>`) or chart tooltips that it doesn't test, under `interactions.json doesn't test`. A dropdown is tested by a `select` step with a check before the next control is worked, or by a `value` check that names it. Tooltips are tested by one `hover` step with a check after it. The tool finds them by moving the mouse over the charts of the default load until text appears. It can't see other kinds of dropdown, or tooltips that appear only in another state. The Builder's `--filters` file doesn't count, and the Accessibility Gate leaves this out, so it never costs a try.
+
+## queries.json
 
 `content/queries.json` holds every query the app runs. The Builder writes it, before any chart code. Types: `tools/lib/queries.ts`.
 
@@ -421,8 +421,8 @@ Registered in `.claude/settings.json`. Like the agent guard, they act only in se
 | `data-gate-save.mjs` | after Write or Edit of `queries.json` or a `.js` file in the run's `app/.../content/` | Runs the Data Gate with `--trigger save` (tiers 1 and 2). Issues go to the agent that saved (exit 2). If the Gate can't run, the agent carries on |
 | `guard-names.mjs` | before `publish-workbook` and `publish-datasource` | Only if `HARNESS_PROTECT` is set: denies the names in it (separated by `;`, ignoring case and spacing), and a publish with no name. Applies to every session, not only a build's |
 | `guard-publish.mjs` | before `publish-workbook` | Runs the publish check on `workbookFilePath` and denies the call with its reason. If the check can't run, it denies too |
-
 | `log-publish.mjs` | after a `publish-workbook` that worked | Adds `{"at": "<ISO time>", "loop": "03", "workbook": "Data App"}` to `publishes.jsonl`. `loop` comes from `tmp/loop-NN/` in the path, and is null without it |
+
 Changes made through Bash don't fire the save hook. The publish hook still catches them.
 
 ## Tableau Public workbook
