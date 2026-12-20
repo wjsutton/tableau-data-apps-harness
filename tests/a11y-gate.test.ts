@@ -55,6 +55,23 @@ for (const [name, where, want] of BUGS) {
     assert.equal(a.passed, where === 'feedback');
   });
 }
+test('bars must be as long as their numbers say: from zero, upright, sideways, or both ways from an average', async () => {
+  const bar = (x: number, y: number, w: number, h: number, v?: number | string) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#1f4e79" ${v === undefined ? '' : `data-bar-value="${v}"`}/>`;
+  const judged = async (inner: string) => (await audit(CHART(inner))).issues.filter((i) => i.rule === 'bars from zero');
+  const upright = (floor: number, ...paces: number[]) => paces.map((p, i) => bar(10 + i * 40, 120 - ((p - floor) / (350 - floor)) * 100, 30, ((p - floor) / (350 - floor)) * 100, p)).join('');
+  assert.deepEqual(await judged(upright(0, 283, 300, 350)), []);
+  const [cut] = await judged(upright(275, 283, 300, 350)); // loop 01 of the v1.1.0 test run, scored 59 for it
+  assert.ok(cut.blocks);
+  assert.match(cut.measured, /^350 is 100 px long and 283 is 11 px long, but should be 81 px$/);
+  assert.deepEqual(await judged(bar(10, 10, 100, 20, 10) + bar(10, 40, 50, 20, 5) + bar(10, 70, 2, 20, 0)), [], 'sideways, and a sliver for zero');
+  assert.deepEqual(await judged(bar(10, 20, 20, 50, 10) + bar(40, 70, 20, 25, -5) + bar(70, 45, 20, 25, 5)), [], 'above and below an average');
+  const [bare] = await judged(bar(10, 20, 20, 100) + bar(40, 70, 20, 50) + bar(70, 90, 20, 30));
+  assert.equal(bare.blocks, false);
+  assert.match(bare.measured, /^3 x bar with no data-bar-value/);
+  assert.deepEqual(await judged(bar(10, 20, 30, 30, 1) + bar(40, 20, 30, 30, 9) + bar(70, 20, 30, 30, 4)), [], 'cells of a heat map');
+  assert.deepEqual(await judged(bar(10, 60, 30, 60, 60) + bar(10, 20, 30, 40, 40) + bar(50, 90, 30, 30, 30)), [], 'stacked');
+});
+
 test('a canvas chart says what it could not check', async () => {
   assert.deepEqual([...(await audit(fixture('canvas'))).unread], ['canvas: contrast and colours inside a canvas']);
 });

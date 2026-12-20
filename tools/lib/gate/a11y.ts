@@ -3,7 +3,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Frame, Page } from 'playwright';
 import { PHONE, smallTargets } from '../phone.ts';
-import { readCharts, readReflow, skipRepeats, type ChartFacts, type MarkGroup } from './a11y-page.ts';
+import { readBars, readCharts, readReflow, skipRepeats, type BarFacts, type ChartFacts, type MarkGroup } from './a11y-page.ts';
 import { colourBlindDistance, isScale } from './colours.ts';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -11,6 +11,7 @@ const SKIP = 'data-a11y-gate-skip';
 const FRAME = 'data-a11y-gate-frame';
 const PALE_END = 'the pale end of a colour scale';
 const CHART_TEXT = '1.4.3 contrast of chart text';
+const BARS = 'bars from zero'; // not WCAG: the critic caps an app's score for it, so it is cheaper to catch here
 const ALIKE = 7; // colours closer than this look much the same; black to white is 100. Okabe and Ito's safe palette starts at 7.6
 const REFLOW = { width: 320, height: 640 };
 
@@ -32,8 +33,9 @@ export async function auditState(page: Page, app: Frame, unread: Set<string> = n
     element: t.element, rule: '2.5.8 target size', measured: `${t.width} x ${t.height} px, needs 24 x 24`, fix: t.inChart ? 'Give it a bigger transparent hit area if it can be tapped' : 'Make it bigger, or give it padding',
     blocks: !t.inChart, // WCAG exempts targets whose place and size are the data
   }));
+  const bars = (await app.evaluate(readBars)).map(judgeBars);
   const axe = await runAxe(page, app, unread);
-  return [...axe, ...charts.flatMap((c) => judgeChart(c, axe)), ...small];
+  return [...axe, ...charts.flatMap((c) => judgeChart(c, axe)), ...bars, ...small];
 }
 
 /** The app at 320 CSS px wide, as a desktop browser shows it at 400% zoom. The caller sets the size. */
@@ -119,6 +121,10 @@ function elementOf(html: string): string {
 const round = (ratio: number) => Math.floor(ratio * 100) / 100; // never round a fail up to a pass
 const times = (n: number, what: string) => (n > 1 ? `${n} x ${what}` : what);
 
+const judgeBars = ({ element, count, off }: BarFacts): Found => (off
+  ? { element, rule: BARS, measured: off, fix: "Start the scale at zero, or use dots or a line. Bars from an average: data-bar-value is the gap from it", blocks: true }
+  : { element, rule: BARS, measured: `${times(count, 'bar')} with no data-bar-value, so nothing checked that they start at zero`, fix: 'Put data-bar-value="<the number its length shows>" on each', blocks: false });
+
 /** PRD A5 to A9 for one chart. What axe has already said about a table's text isn't said again. */
 export function judgeChart(c: ChartFacts, axe: Found[] = []): Found[] {
   const found: Found[] = [];
@@ -181,7 +187,7 @@ export class Audit {
   add(found: Found[], state: string): void {
     // Labels and counts change from state to state. Controls need their labels: several can share a class.
     const ratio = (f: Found) => Number(f.measured.match(/ is ([\d.]+):1/)?.[1]);
-    const same = (f: Found) => f.rule === CHART_TEXT ? '' : (f.measured.startsWith(PALE_END) ? PALE_END : f.measured.replace(/^(\d+ x )?(mark|label)\b/, ''));
+    const same = (f: Found) => f.rule === CHART_TEXT ? '' : f.rule === BARS ? String(f.blocks) : (f.measured.startsWith(PALE_END) ? PALE_END : f.measured.replace(/^(\d+ x )?(mark|label)\b/, ''));
     const key = (f: Found) => `${f.rule}|${f.rule.startsWith('2.5.8') ? f.element : f.element.replace(/ "[^"]*"| and others$/g, '')}|${same(f)}`;
     for (const f of found) {
       const seen = this.issues.find((i) => key(i) === key(f));

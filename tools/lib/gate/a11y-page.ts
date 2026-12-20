@@ -359,6 +359,63 @@ export function readCharts(): ChartFacts[] {
   return [...svgs, ...canvases, ...tables, ...readHtml()].filter((c): c is ChartFacts => !!c);
 }
 
+export interface BarFacts { element: string; count: number; off: string | null } // off: the bar furthest from the length its value should have. count: bars with no value
+
+/**
+ * Do the bars start at zero? Each says the number its length shows in data-bar-value, and lengths must be in proportion to it.
+ * Bars are alike shapes in one chart that all start from the same line; stacked or scattered ones are left alone.
+ */
+export function readBars(): BarFacts[] {
+  const DECORATIVE = /(^|[-_\s])(axis|axes|grid|gridlines?|ticks?|guides?|bands?|background|bg|backdrop|frame|hit|hitbox|overlay|legend|swatch)([-_\s]|$)/i;
+  const SAME = 1.5; // px
+  const first = (e: Element) => (e.getAttribute('class') ?? '').trim().split(/\s+/)[0];
+  const label = (e: Element) => e.tagName.toLowerCase() + (first(e) ? `.${first(e)}` : '');
+  const opacity = (e: Element) => {
+    let o = 1;
+    for (let n: Element | null = e; n; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
+    return o;
+  };
+  const groups = new Map<Element, Map<string, Element[]>>();
+  for (const e of document.querySelectorAll('svg rect, [data-bar-value]')) {
+    const svg = e.closest('svg');
+    const chart = svg ?? e.closest('figure,section,article,table,[role=group],[role=region]') ?? document.body;
+    const valued = e.hasAttribute('data-bar-value');
+    if (e.closest('defs,clipPath,mask,pattern,symbol,[data-a11y-context]') || opacity(e) < 0.02 || !e.checkVisibility({ visibilityProperty: true })) continue;
+    if (!valued && (getComputedStyle(e).fill === 'none' || DECORATIVE.test(`${e.getAttribute('class') ?? ''} ${e.parentElement?.getAttribute('class') ?? ''}`))) continue;
+    const key = `${valued} ${label(e)}`;
+    const own = groups.get(chart) ?? groups.set(chart, new Map()).get(chart)!;
+    own.set(key, [...(own.get(key) ?? []), e]);
+  }
+  /** Each bar's length, if they all start from one line: upright bars share a top or bottom edge, sideways ones a left or right. */
+  const lengths = (boxes: DOMRect[]): number[] | null => {
+    for (const [from, to] of [['bottom', 'top'], ['left', 'right']] as const) {
+      const at = (line: number) => boxes.every((b) => Math.abs(b[from] - line) < SAME || Math.abs(b[to] - line) < SAME);
+      const long = boxes.map((b) => Math.abs(b[from] - b[to]));
+      if ((at(boxes[0][from]) || at(boxes[0][to])) && Math.max(...long) - Math.min(...long) > 3) return long;
+    }
+    return null;
+  };
+  const found: BarFacts[] = [];
+  for (const [chart, families] of groups) for (const [key, bars] of families) {
+    if (bars.length < 2) continue;
+    const px = lengths(bars.map((e) => e.getBoundingClientRect()));
+    if (!px) continue;
+    const element = `${label(bars[0])} in ${label(chart)}`;
+    if (!key.startsWith('true')) { found.push({ element, count: bars.length, off: null }); continue; }
+    const values = bars.map((e) => Math.abs(Number(e.getAttribute('data-bar-value') || NaN)));
+    if (values.some((v) => !Number.isFinite(v))) { found.push({ element, count: values.filter((v) => !Number.isFinite(v)).length, off: null }); continue; }
+    const top = values.indexOf(Math.max(...values));
+    if (!values[top]) continue;
+    const want = values.map((v) => (v / values[top]) * px[top]);
+    const gap = px.map((p, i) => Math.abs(p - want[i]));
+    const worst = gap.indexOf(Math.max(...gap));
+    if (gap[worst] <= Math.max(3, 0.04 * px[top])) continue;
+    const bar = (i: number) => `${bars[i].getAttribute('data-bar-value')} is ${Math.round(px[i])} px long`;
+    found.push({ element, count: 0, off: `${bar(top)} and ${bar(worst)}, but should be ${Math.round(want[worst])} px` });
+  }
+  return found;
+}
+
 /** Sideways scrolling at this width: of the page itself, and of boxes that don't say what they hold. */
 export function readReflow(): { page: string | null; unlabelled: string[] } {
   const root = document.documentElement, body = document.body;

@@ -54,6 +54,7 @@ The scripts in `vendor/tableau-data-app/scripts/` are Tableau's own. Run them wi
    - **Testable.** Give every control an accessible name (`<label>` or `aria-label`): the screenshot tool works them by that name. Set `data-app-state` on `<html>` to `loading`, `ready` or `error`, so the tools know when the data has drawn.
    - **True.** Every number the first screen states in words must be in `data-profile.md` or a Fact in `facts.json`; `local-app.ts` fails on any other. Numbers in charts and tables are data and don't count.
    - **Honest.** If a calculation leaves data out (such as stopped miles or outliers), say so next to every number, name or ranking it affects.
+   - **Bars from zero.** A bar's length is its number, so its scale starts at zero, or at an average if it shows the gap from that. A range too narrow for that (4:43 to 5:50 a mile) wants dots or a line. Put `data-bar-value="<the number its length shows>"` on every bar, SVG or HTML: the Accessibility Gate blocks a publish if lengths and numbers aren't in proportion.
    - **Human.** Run the `humanizer` skill over every word the reader sees or hears, alt text and error states included, before the Gates. A changed number, name or caveat is a mistake.
    - **Complete.** Handle loading, empty and error states.
    - **Accessible.** The Accessibility Gate blocks a publish on any of these, in every state and at phone width:

@@ -371,12 +371,14 @@ Checks the app against WCAG 2.2 AA, as far as a machine can tell. It runs the ap
 | Every chart, canvas included, has a name and a text alternative | 1.1.1 | yes |
 | Series are told apart by more than colour; no two look alike to someone with deuteranopia or protanopia | 1.4.1 | no |
 | At 320 px the page doesn't scroll sideways, and boxes that do have a name | 1.4.10 | yes |
+| Bars start at zero: their lengths are in proportion to their `data-bar-value` | none | yes; bars without the attribute are only reported |
 | Controls are at least 24 x 24 CSS px (a label counts; links in a sentence are exempt; the spacing exception isn't applied) | 2.5.8 | yes, except marks in a chart |
 
 - **A chart** is an `svg` or `canvas` of at least 80 x 40 px, a table whose cells are coloured by value, or five or more empty coloured HTML boxes together. Smaller ones count as icons.
 - **Name:** `aria-label`, `aria-labelledby`, `<title>`, `figcaption` or `caption`, on the chart or the `figure`, `role="img"` or `role="group"` around it. For HTML bars, a heading will do.
 - **Text alternative:** at least 40 characters from `aria-describedby`, `aria-details`, `aria-description`, `<desc>` or a `figcaption`, other than the name; or a table in the same `figure`, `section`, `article` or group; or cells or bars whose values are there as text.
 - **`data-a11y-context="<reason>"`**, on a mark or a group around it, says the marks are only background. With a reason they are reported but don't block; with none they do.
+- **`data-bar-value="<number>"`**, on a bar, is the number its length shows; for a bar drawn from an average, the gap from it. Bars are alike shapes in one chart that share a starting line, within 3 px or 4% of the longest. Stacked bars and bars with no common line aren't judged. SVG `rect`s without the attribute are reported; HTML bars without it aren't noticed.
 - **A graded colour scale** is more than 8 colours, or 4 or more running from light to dark within one hue, or 5 or more within two. WCAG exempts heat maps.
 - Left out: gridlines, ticks, and shapes whose class or ID names an axis, grid, band, background or the like.
 - Long runs of alike siblings (30 or more table rows) are sampled for axe. The contrast of chart cells is measured on all of them.
