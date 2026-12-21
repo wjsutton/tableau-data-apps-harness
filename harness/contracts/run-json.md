@@ -26,6 +26,8 @@
 }
 ```
 
+`finished_at` is written by `npx tsx tools/run.ts stamp`, just before `check-run.ts`. Never work the time out yourself.
+
 `week` is the row's Week, or `test` for a test run, which the weekly refresh then leaves out.
 
 `model` is the configured alias. `models` is what each role really ran on: `tools/stats/save-stats.ts` adds it from the transcripts, here and in `stats.json`. Compare runs on `models`.

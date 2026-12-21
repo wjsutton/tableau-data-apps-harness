@@ -38,6 +38,11 @@ export function loopLog(runDir: string, config: { pass_threshold: number; target
 
     const lines = [`## Loop ${loop}`, ''];
     if (critique) {
+      const bySeverity = (items: any[]) => ['high', 'medium', 'low'].map((sev) => `${items.filter((i) => i.severity === sev).length} ${sev}`).join(', ');
+      lines.push(
+        `**Score:** ${critique.score}, ${critique.band}, ${critique.ethics_cap_applied ? 'ethics cap applied' : 'no ethics cap'}. **Open fixes:** ${bySeverity(critique.fixes)}. **Regressions:** ${bySeverity(critique.regressions)}.`,
+        '',
+      );
       lines.push(`**Domains (out of 10):** ${critique.domains.map((d: any) => `${d.domain_name} ${d.score}`).join(', ')}`, '');
       for (const f of critique.fixes) lines.push(`- Fix ${f.id} (${f.severity}, ${f.area}): ${f.issue}`);
       for (const r of critique.regressions) lines.push(`- Regression (${r.severity}): ${r.description}`);

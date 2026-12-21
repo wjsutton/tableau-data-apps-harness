@@ -8,6 +8,9 @@
 //   npx tsx tools/run.ts save-loop <NN>                     app/ -> tmp/loop-NN/app/. Once the loop has no live test left,
 //                                                           refuses any app but the one the last test looked at
 //   npx tsx tools/run.ts finalise <NN>                      tmp/loop-NN/ -> <slug>.twbx and app/
+//   npx tsx tools/run.ts final-from <NN>                    screenshots/loop-NN/ -> screenshots/final/, performance-NN.json ->
+//                                                           performance-final.json. Only for the last loop, if its app is live and tested
+//   npx tsx tools/run.ts stamp                              finished_at = now, in run.json
 //   npx tsx tools/run.ts finish                             delete runs/.current
 // All but `start` act on the run in runs/.current. Contract: harness/contracts.md "Run tools".
 import * as fs from 'node:fs';
@@ -17,16 +20,17 @@ import { contentDir } from './lib/content-dir.ts';
 import { readLines } from './lib/files.ts';
 import { tooLate } from './lib/live-tests.ts';
 import { appHash } from './lib/queries.ts';
+import { untestedWork } from './tested-check.ts';
 import { readCurrentRun, readSessions, RUN_ID_RE } from './lib/run-folder.ts';
 import { TOOL_PHASES } from './stats/phases.ts';
 import { projectTranscriptDir } from './stats/save-stats.ts';
 
 const PHASES = ['brief', 'data', 'story', 'design', 'build', 'critique', 'publish', 'handover'];
 const FOLDERS = ['data', 'app', 'references', 'scratchpad', 'screenshots', 'logs'];
-const USAGE = 'usage: run.ts start <run-id> [--test] | phase <START|END> <phase> [loop] | seed <earlier-run-id> | copy-data <earlier-run-id> | save-loop <NN> | finalise <NN> | finish';
+const USAGE = 'usage: run.ts start <run-id> [--test] | phase <START|END> <phase> [loop] | seed <earlier-run-id> | copy-data <earlier-run-id> | save-loop <NN> | finalise <NN> | final-from <NN> | stamp | finish';
 const OLDEST_CLAUDE = '2.1.242'; // the first with subagentPromptCacheTtl (.claude/settings.json)
 /** Fewest and most arguments of each command. */
-const ARGS = new Map([['start', [1, 2]], ['phase', [2, 3]], ['seed', [1, 1]], ['copy-data', [1, 1]], ['save-loop', [1, 1]], ['finalise', [1, 1]], ['finish', [0, 0]]]);
+const ARGS = new Map([['start', [1, 2]], ['phase', [2, 3]], ['seed', [1, 1]], ['copy-data', [1, 1]], ['save-loop', [1, 1]], ['finalise', [1, 1]], ['final-from', [1, 1]], ['stamp', [0, 0]], ['finish', [0, 0]]]);
 
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const hasFiles = (dir: string) => fs.existsSync(dir) && fs.readdirSync(dir).length > 0;
@@ -46,6 +50,16 @@ export function claudeVersion(repoRoot: string, env: NodeJS.ProcessEnv): string 
   return entries.reverse().find((e) => typeof e?.version === 'string')?.version ?? null;
 }
 
+/** A loop after `loop` that left a trace in the run folder, or null. */
+export function laterLoop(runDir: string, loop: string): string | null {
+  const ls = (...p: string[]) => (fs.existsSync(path.join(runDir, ...p)) ? fs.readdirSync(path.join(runDir, ...p)) : []);
+  const loops = [...ls(), ...ls('screenshots'), ...ls('tmp')].flatMap((f) => f.match(/^(?:critique-|performance-|loop-)(\d\d)(?:\.json)?$/)?.[1] ?? []);
+  return loops.filter((l) => l > loop).sort().at(-1) ?? null;
+}
+
+/** Marks screenshots/final/ as a copy of a loop's, for check-run.ts. */
+export const FROM_LOOP = 'from-loop.json';
+
 const older = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true }) < 0;
 
 function replaceDir(from: string, to: string): void {
@@ -54,7 +68,7 @@ function replaceDir(from: string, to: string): void {
 }
 
 /** Returns the line to print. Throws a one-line error. */
-export function main(argv = process.argv.slice(2), repoRoot = process.cwd(), env: NodeJS.ProcessEnv = process.env): string {
+export function main(argv = process.argv.slice(2), repoRoot = process.cwd(), env: NodeJS.ProcessEnv = process.env, tested = untestedWork): string {
   const [command, ...args] = argv;
   const count = ARGS.get(command);
   if (!count || args.length < count[0] || args.length > count[1]) throw new Error(USAGE);
@@ -84,6 +98,20 @@ export function main(argv = process.argv.slice(2), repoRoot = process.cwd(), env
   }
   const runDir = path.join(repoRoot, 'runs', id);
   if (!fs.existsSync(runDir)) throw new Error(`runs/.current names ${id}, but runs/${id}/ does not exist`);
+
+  if (command === 'stamp') {
+    const file = path.join(runDir, 'run.json');
+    let run: unknown;
+    try {
+      run = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch {
+      throw new Error(`runs/${id}/run.json is missing or not valid JSON: write it first`);
+    }
+    if (!run || typeof run !== 'object' || Array.isArray(run)) throw new Error(`runs/${id}/run.json is not a JSON object`);
+    const at = now();
+    fs.writeFileSync(file, JSON.stringify({ ...run, finished_at: at }, null, 2) + '\n');
+    return at;
+  }
 
   const from = path.join(repoRoot, 'runs', args[0] ?? '');
   if ((command === 'seed' || command === 'copy-data') && (!RUN_ID_RE.test(args[0]) || !fs.existsSync(from))) throw new Error(`no run called "${args[0]}"`);
@@ -131,6 +159,23 @@ export function main(argv = process.argv.slice(2), repoRoot = process.cwd(), env
     if (late) throw new Error(late);
     replaceDir(app, path.join(saved, 'app'));
     return `saved app/ to tmp/loop-${loop}/app/`;
+  }
+
+  if (command === 'final-from') {
+    const later = laterLoop(runDir, loop!);
+    if (later) throw new Error(`loop ${later} came after loop ${loop}: republish loop ${loop} and take new final screenshots`);
+    const why = tested(runDir, loop!);
+    if (why) throw new Error(`the live app may not be the one loop ${loop} tested: ${why}`);
+    const shots = path.join(runDir, 'screenshots', `loop-${loop}`);
+    if (!fs.existsSync(path.join(shots, 'manifest.json'))) throw new Error(`runs/${id}/screenshots/loop-${loop}/manifest.json is missing`);
+    const final = path.join(runDir, 'screenshots', 'final');
+    replaceDir(shots, final);
+    fs.writeFileSync(path.join(final, FROM_LOOP), JSON.stringify({ loop, at: now() }) + '\n');
+    const perf = path.join(runDir, `performance-${loop}.json`);
+    const perfFinal = path.join(runDir, 'performance-final.json');
+    fs.rmSync(perfFinal, { force: true });
+    if (fs.existsSync(perf)) fs.copyFileSync(perf, perfFinal);
+    return `copied loop ${loop}'s screenshots${fs.existsSync(perf) ? ' and timings' : ''} as the final ones: the live app is the one it tested`;
   }
 
   // finalise: check both sources before removing anything.

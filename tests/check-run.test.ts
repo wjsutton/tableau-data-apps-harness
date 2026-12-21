@@ -8,7 +8,7 @@ import { runTool, tmpDir } from './helpers.ts';
 const ID = '2026-12-15-001-test-run';
 const RUN = {
   run_id: ID, inbox_id: '001', week: 'pilot', detective: 'off', route: 'fresh', route_reason: 'r', source: 's', status: 'published', skip_reason: null,
-  loops: 1, best_loop: 1, critic_scores: [], stop_reason: 'passed', published_url: 'https://x.test', published_at: '2026-12-15T09:29:00Z', started_at: 't', finished_at: 't',
+  loops: 1, best_loop: 1, critic_scores: [], stop_reason: 'passed', published_url: 'https://x.test', published_at: '2026-12-15T09:29:00Z', started_at: '2026-12-15T09:00:00Z', finished_at: '2026-12-15T12:00:00Z',
   harness_version: { sha: 'a', tag: null }, vizcritique_version: '0.1.0', mcp_versions: {}, model: 'sonnet', models: { coordinator: ['m'] },
 };
 const FINAL = 'screenshots/final/manifest.json';
@@ -89,9 +89,34 @@ test('a published run: each thing that can be missing or wrong is one problem', 
   ['a final screenshot missing', (r) => r.write(FINAL, SHOTS.slice(0, 2)), /no filter-phone\.png/],
   ['final screenshots copied from a loop', (r) => { r.write('interactions.json', [{ name: 'Men only', device: 'phone' }]); fs.cpSync(path.join(r.dir, 'screenshots/loop-01'), path.join(r.dir, 'screenshots/final'), { recursive: true }); }, /not taken after.*full\.png, filter-men-only\.png/],
   ['a final screenshot with no time', (r) => r.write(FINAL, [SHOTS[0], shot('filter-men-only.png'), SHOTS[2]]), /not taken after.*: filter-men-only\.png/],
+  ['finished_at by hand, before the end', (r) => r.run({ finished_at: '2026-12-15T09:20:00Z' }), /finished_at is before the last phase/],
+  ['finished_at not a time', (r) => r.run({ finished_at: 'soon' }), /finished_at is "soon", not a time/],
   ['a test with no name', (r) => r.write('interactions.json', '[{"steps": []}]'), /entry 0 needs a "name"/],
   ['no interactions.json', (r) => r.rm('interactions.json'), /interactions\.json/],
 ]));
+
+test('final screenshots copied by run.ts final-from stand only for the last loop, if its app is live and tested', () => {
+  const copy = (r: ReturnType<typeof complete>, loop = '01') => {
+    fs.cpSync(path.join(r.dir, `screenshots/loop-${loop}`), path.join(r.dir, 'screenshots/final'), { recursive: true });
+    r.write('screenshots/final/from-loop.json', { loop });
+  };
+  const tested = () => null;
+  const problems = (r: ReturnType<typeof complete>, why: ReturnType<typeof tested> | string = null) => checkRun(r.dir, () => why).problems;
+  const r = complete();
+  r.write('interactions.json', [{ name: 'Men only', device: 'phone' }]);
+  copy(r);
+  assert.deepEqual(checkRun(r.dir, tested).problems, []);
+  assert.match(problems(r, 'it was published at x and never tested').join(), /copied from loop 01, but the live app may not be the one it tested: it was published at x/);
+  assert.match(checkRun(r.dir).problems.join(), /the publish at .* has no app_hash/, 'the real check, by default');
+  r.run({ best_loop: 2 });
+  assert.match(problems(r).join(), /copied from loop 01, but best_loop is 2/);
+  r.run({});
+  r.write('screenshots/loop-02/manifest.json', []);
+  assert.match(problems(r).join(), /loop 02 came after it/);
+  r.rm('screenshots/loop-02');
+  r.write('screenshots/final/manifest.json', SHOTS);
+  assert.deepEqual(problems(r), ["screenshots/final/manifest.json is not loop 01's"]);
+});
 
 const NOT_PUBLISHED = { best_loop: null, published_url: null, published_at: null };
 const SKIPPED = { ...NOT_PUBLISHED, status: 'skipped', loops: 0, route: null };

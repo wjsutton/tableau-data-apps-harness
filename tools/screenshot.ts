@@ -16,8 +16,11 @@
 // Why not Tableau's own "Query View Image"? For a Data App it returned Tableau's sign-in page as a valid image.
 //
 // filters.json drives the app's own controls, found by their accessible name. Tableau's applyFilterAsync has no
-// effect on an app that runs its own queries. Each shot starts from a fresh load, except an entry with no steps, which
-// changes nothing and so shares the plain load of full. The images are as tall as the app, unless --height says otherwise.
+// effect on an app that runs its own queries. An entry with no steps changes nothing, so it shares the plain load of full.
+// Other desktop entries run on full's page too, after reloading only the app's own frame (Tableau's stays loaded): that
+// starts the app afresh, and saves Tableau's load each time. Phone entries, entries with in_view and entries whose first
+// step is a key get a fresh load: a new page size, a screen-high page, and the focus a new page gives. If a reload of the
+// app's frame doesn't settle, the rest get fresh loads. The images are as tall as the app, unless --height says otherwise.
 // An entry with steps must have a check of what they did.
 //   [{"name": "men", "steps": [{"select": "Gender", "value": "Male"}], "expect": [{"text": "111 men"}]},
 //    {"name": "late miles", "steps": [{"click": "Miles 20-26"}], "expect": [{"pressed": "Miles 20-26"}]},
@@ -40,7 +43,7 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import type { Frame } from 'playwright';
+import type { Frame, Page } from 'playwright';
 import { checkPng, type BlankCheck } from './lib/blank-check.ts';
 import { isCheck, numbersAreFacts, recordErrors, runCheck, type Check, type CheckResult } from './lib/checks.ts';
 import { fail, runLiveMain } from './lib/cli.ts';
@@ -57,6 +60,8 @@ import { countVds, recordVds } from './lib/vds-log.ts';
 import { recordPhase } from './stats/phases.ts';
 
 const SCREEN_HEIGHT = 1000;
+const RELOAD_MS = 20_000; // longest wait for a reload of the app's frame, before the entries fall back to fresh loads
+const QUIET_MS = 250; // the gap between two captures that settle compares
 
 export interface Shot {
   name: string; // file stem
@@ -143,6 +148,51 @@ export const shotHeight = (shot: Shot, height: number): number => (usesInView(sh
 /** Entries that only look at the app as it loads can share the load of full, the first shot. */
 export const sharesLoad = (shot: Shot): boolean => shot.name !== 'full' && !shot.device && !usesInView(shot) && shot.steps.every((s) => 'expect' in s);
 
+const firstAction = (shot: Shot) => shot.steps.find((s): s is Step => !('expect' in s));
+
+/** Other desktop entries run on full's page once the app's frame has reloaded. Not an entry with in_view, which needs a
+ * screen-high page, nor one that starts with a key, which needs the focus a new page gives (keys go to the app's first control). */
+export const reloadsApp = (shot: Shot): boolean =>
+  shot.name !== 'full' && !sharesLoad(shot) && !shot.device && !usesInView(shot) && !(firstAction(shot) && 'key' in firstAction(shot)!);
+
+/** Waits until two captures of the embed in a row match the one before, at least minMs and at most maxMs. Never longer than
+ * the fixed wait it replaces; an app that never stops moving (a spinner, say) gets the whole of maxMs. */
+export async function settle(page: Page, minMs: number, maxMs: number): Promise<void> {
+  const start = Date.now();
+  const left = () => maxMs - (Date.now() - start);
+  if (left() <= 0) return;
+  const capture = () => page.locator('tableau-viz').screenshot();
+  let last = await capture();
+  let same = 0;
+  while (left() > 0) {
+    await page.waitForTimeout(Math.min(QUIET_MS, left()));
+    const now = await capture();
+    same = now.equals(last) ? same + 1 : 0;
+    last = now;
+    if (same >= 2 && Date.now() - start >= minMs) return;
+  }
+}
+
+/** Starts the app again on the page it is on: the mouse leaves, scroll and storage are cleared, and only the app's own frame
+ * reloads. Tableau's frame, and its sign-in, stay. Throws if the new app doesn't load and settle within timeoutMs. */
+export async function reloadApp(page: Page, app: Frame, timeoutMs: number): Promise<void> {
+  await page.mouse.move(0, 0); // where a new page's mouse starts, so the last entry's hover doesn't carry over
+  await app
+    .evaluate(() => {
+      try {
+        localStorage.clear();
+        sessionStorage.clear();
+      } catch { /* a sandboxed app has neither */ }
+      history.scrollRestoration = 'manual'; // or the reload keeps the last entry's scroll
+      scrollTo(0, 0);
+      (window as any).__lastEntry = true;
+      location.reload();
+    })
+    .catch(() => {}); // the reload can end the evaluate
+  await app.waitForFunction(() => !(window as any).__lastEntry && document.readyState === 'complete', undefined, { timeout: timeoutMs });
+  await waitForData(app, timeoutMs);
+}
+
 /** Do the steps and checks in order. A step that can't be done is a failed check, and fails the checks after it. */
 export async function runSteps(app: Frame, shot: Shot, timeoutMs: number, settleMs: number): Promise<CheckResult[]> {
   const steps: Shot['steps'] = [...shot.steps, ...(shot.expect ? [{ expect: shot.expect }] : [])];
@@ -224,31 +274,47 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     page.on('pageerror', (e) => debug(`browser page error: ${e.message.slice(0, 300)}`));
 
     const errorsIn = await recordErrors(page, APP_PATH);
-    const app = await openApp(page, timeoutMs, settleMs);
+    // full waits all of settleMs, so errors the app reports late still show on the page the others build on.
+    const app = await openApp(page, timeoutMs, shot.name === 'full' ? settleMs : 0);
     if (shot.name === 'full') {
       const fitted = a.height ? { height, hidden: 0 } : await fitHeight(page, app, width, height);
       height = fitted.height; // the later shots open at this height
       if (fitted.hidden) say(`warning: ${fitted.hidden}px of the app is below the capture, because it grows with the screen or is very tall`);
       await waitForData(app, timeoutMs);
-    }
+    } else await settle(page, Math.min(settleMs, 1_000), settleMs);
     return { context, page, app, errorsIn };
   };
-  let shared: Awaited<ReturnType<typeof load>> | undefined; // full's
-  const seenErrors = new Set<string>(); // on the shared load, so each is reported once
+  let shared: Awaited<ReturnType<typeof load>> | undefined; // full's page
+  let reload = true; // until a reload of the app's frame fails
+  const seenErrors = new Set<string>(); // on full's page, so each is reported once
+  const isFresh = (s: Shot) => s.name !== 'full' && !sharesLoad(s) && !reloadsApp(s);
   try {
-    for (const shot of [...shots.filter((s) => s.name === 'full' || sharesLoad(s)), ...shots.filter((s) => s.name !== 'full' && !sharesLoad(s))]) {
+    for (const shot of [...shots.filter((s) => s.name === 'full' || sharesLoad(s)), ...shots.filter(reloadsApp), ...shots.filter(isFresh)]) {
       const share = shot.name === 'full' || sharesLoad(shot);
-      if (!share && shared) {
+      let onShared = share;
+      if (!share && reloadsApp(shot) && shared && reload) {
+        const t = Date.now();
+        try {
+          await reloadApp(shared.page, shared.app, Math.min(timeoutMs, RELOAD_MS));
+          await settle(shared.page, Math.min(settleMs, 1_000), settleMs);
+          onShared = true;
+          debug(`${shot.name}: reloaded the app's frame in ${Date.now() - t} ms`);
+        } catch (err) {
+          reload = false;
+          say(`warning: reloading only the app's frame didn't work (${(err as Error).message.split('\n')[0]}), so the rest get fresh loads`);
+        }
+      }
+      if (!onShared && shared) {
         await shared.context.close();
         shared = undefined;
       }
-      const loaded = shared ?? (await load(shot));
+      const loaded = onShared && shared ? shared : await load(shot); // full makes the shared page
       if (share) shared = loaded;
       const { context, page, app, errorsIn } = loaded;
       const last = shot.steps.filter((s): s is Step => !('expect' in s)).at(-1);
       const checks = await runSteps(app, shot, timeoutMs, settleMs);
       // Some apps close a tooltip after a few seconds, so don't wait long after the step that opened it.
-      if (last) await page.waitForTimeout('tap' in last || 'hover' in last ? Math.min(settleMs, 1_000) : settleMs);
+      if (last) await ('tap' in last || 'hover' in last ? settle(page, 0, Math.min(settleMs, 1_000)) : settle(page, Math.min(settleMs, 1_000), settleMs));
 
       if (facts && shot.name === 'full') checks.push(await numbersAreFacts(app, facts, profileText));
       // Read everything before capturePhone, which can resize and scroll the app.
@@ -257,8 +323,9 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
       // The embed can differ from local-app.ts, which has been through every state. Nothing here stops the run (PRD decision 5).
       const audit = new Audit();
       const audited = shot.device || shot.name === 'full';
-      const errors = (await errorsIn(app)).filter((e) => !share || !seenErrors.has(e));
-      if (share) errors.forEach((e) => seenErrors.add(e));
+      // A reload starts the app's own list again, but a file that failed to load is listed for the whole page.
+      const errors = (await errorsIn(app)).filter((e) => !onShared || !seenErrors.has(e) || (!share && !/^Failed to load resource/.test(e)));
+      if (onShared) errors.forEach((e) => seenErrors.add(e));
       if (errors.length) checks.push({ check: { no_errors: true }, ok: false, found: [...new Set(errors)].join(' | ') });
       const now = await page.locator('tableau-viz').screenshot();
       if (audited) await audit.checkFrame(page, app, shot.name).catch((err: Error) => say(`warning: ${shot.name}: no accessibility check: ${err.message.split('\n')[0]}`));
@@ -289,7 +356,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
       layout?.forEach((w) => say(`warning: ${shot.name}: ${w}`));
       audit.blocking.slice(0, 10).forEach((i) => say(`warning: accessibility: ${a11yLine(i).slice(2)}`));
       for (const c of checks.filter((c) => !c.ok)) say(`check failed: ${shot.name}: ${JSON.stringify(c.check)}: ${c.found}`);
-      if (!share) await context.close();
+      if (!onShared) await context.close();
     }
     finished = !slept && manifest[0].blank_check.ok; // full comes first
   } finally {

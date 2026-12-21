@@ -110,6 +110,43 @@ test('finalise checks its sources before it removes anything', () => {
   assert.throws(() => r.run('finalise', '02'), /found 2/);
 });
 
+test("final-from copies the last loop's screenshots and timings, only if its app is live and tested", () => {
+  const r = started();
+  let why: string | null = 'it was published at x and never tested';
+  const run = (...argv: string[]) => main(argv, r.repo, {}, () => why);
+  r.write('screenshots/loop-03/manifest.json', '[]');
+  r.write('screenshots/loop-03/full.png', 'loop 3');
+  r.write('performance-03.json', '{"loop":3}');
+  r.write('screenshots/final/old.png', 'old');
+  r.write('performance-final.json', 'old');
+  assert.throws(() => run('final-from', '03'), /may not be the one loop 03 tested: it was published at x and never tested/);
+  why = null;
+  r.write('tmp/loop-04/app/x.js', 'x');
+  assert.throws(() => run('final-from', '03'), /loop 04 came after loop 03/);
+  assert.throws(() => run('final-from', '04'), /screenshots\/loop-04\/manifest\.json is missing/);
+  assert.equal(r.read('screenshots/final/old.png'), 'old', 'nothing changed');
+  fs.rmSync(path.join(r.dir, 'tmp'), { recursive: true });
+  assert.match(run('final-from', '03'), /screenshots and timings/);
+  assert.deepEqual(fs.readdirSync(path.join(r.dir, 'screenshots/final')).sort(), ['from-loop.json', 'full.png', 'manifest.json']);
+  assert.equal(JSON.parse(r.read('screenshots/final/from-loop.json')).loop, '03');
+  assert.equal(r.read('performance-final.json'), '{"loop":3}');
+  fs.rmSync(path.join(r.dir, 'performance-03.json'));
+  run('final-from', '03');
+  assert.equal(fs.existsSync(path.join(r.dir, 'performance-final.json')), false, 'no timings: no old final ones either');
+  assert.throws(() => r.run('final-from', '03'), /publishes\.jsonl has no publish/, 'the real check, by default');
+});
+
+test('stamp writes finished_at into run.json, and needs one', () => {
+  const r = started();
+  assert.throws(() => r.run('stamp'), /run\.json is missing or not valid JSON/);
+  r.write('run.json', '[]');
+  assert.throws(() => r.run('stamp'), /not a JSON object/);
+  r.write('run.json', '{"run_id":"x","finished_at":null,"model":"sonnet"}');
+  const at = r.run('stamp');
+  assert.match(at, NOW);
+  assert.deepEqual(JSON.parse(r.read('run.json')), { run_id: 'x', finished_at: at, model: 'sonnet' });
+});
+
 test('finish removes the marker, and the other commands then need a run', () => {
   const r = started();
   r.run('finish');

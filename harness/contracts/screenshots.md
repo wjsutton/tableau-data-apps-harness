@@ -6,7 +6,7 @@
 npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [--filters filters.json]
 ```
 
-`--filters` file: a list of entries, one image each. Every entry starts from a fresh load, except that entries with no steps (and no `device` or `in_view`) share the load of `full`, because they change nothing. Each needs a `name` and at least one of `steps`, `device` and `expect`. An entry with `steps` must also have a check, in its own `expect` or an `expect` step, or the file is refused (`local-app.ts` too):
+`--filters` file: a list of entries, one image each. Entries with no steps (and no `device` or `in_view`) share the load of `full`, because they change nothing. Other desktop entries with no `in_view` whose first step is not a `key` reuse `full`'s page: only the app's own frame is reloaded first, with hover, storage and scroll reset. Phone entries, `in_view` entries and entries that start with a key get a fresh load. If an app-frame reload doesn't settle, the rest of the run falls back to fresh loads. Each needs a `name` and at least one of `steps`, `device` and `expect`. An entry with `steps` must also have a check, in its own `expect` or an `expect` step, or the file is refused (`local-app.ts` too):
 
 ```json
 [{"name": "men", "steps": [{"select": "Gender", "value": "Male"}], "expect": [{"number": 111, "unit": "runners"}]},

@@ -9,6 +9,8 @@ npx tsx tools/run.ts seed <earlier-run-id>
 npx tsx tools/run.ts copy-data <earlier-run-id>
 npx tsx tools/run.ts save-loop <NN>
 npx tsx tools/run.ts finalise <NN>
+npx tsx tools/run.ts final-from <NN>
+npx tsx tools/run.ts stamp
 npx tsx tools/run.ts finish
 npx tsx tools/check-run.ts --run <run-id>
 ```
@@ -20,6 +22,8 @@ npx tsx tools/check-run.ts --run <run-id>
 - `seed` and `copy-data` refuse the run in progress: it would be copied onto itself.
 - `save-loop` replaces `tmp/loop-NN/app/` with a copy of `app/`, and leaves the `.twbx` there alone. Once the loop has no live test left, it refuses any app but the one the last test looked at (Live tests).
 - `finalise` copies the one `.twbx` in `tmp/loop-NN/` to the run folder and replaces `app/` with `tmp/loop-NN/app/`.
+- `final-from` replaces `screenshots/final/` with a copy of `screenshots/loop-NN/` plus `from-loop.json` (`{"loop": "NN", "at"}`), and `performance-final.json` with a copy of `performance-NN.json` (removed if there is none). It refuses if a later loop left a `critique-`, `performance-`, `screenshots/loop-` or `tmp/loop-` file, or if `tested-check.ts` says the live app isn't the one loop NN tested.
+- `stamp` sets `finished_at` in `run.json` to the current time and prints it. It refuses if `run.json` is missing or not a JSON object.
 - `finish` deletes `runs/.current`.
 
 Each exits 1 with a one-line reason, changing nothing, if its sources are missing.
@@ -27,10 +31,10 @@ Each exits 1 with a one-line reason, changing nothing, if its sources are missin
 `check-run.ts` runs after save-stats and before the commit. It prints one line per problem and exits 1, or `run record is complete` and exits 0. It checks that:
 
 - `sessions.txt` lists at least one session, and each has `logs/<id>.jsonl` and is in `stats.json` `sessions`. If one isn't, run `npx tsx tools/stats/save-stats.ts --run <run-id> --transcript <its .jsonl>`;
-- `run.json` has every field below, `models` included. A published run may have null only in `skip_reason` and `harness_version.tag`; a skipped or blocked run needs `skip_reason`, and may have null in the fields about publishing;
+- `run.json` has every field below, `models` included, and `finished_at` is a time no earlier than the end of the last phase in `phases.log`. A published run may have null only in `skip_reason` and `harness_version.tag`; a skipped or blocked run needs `skip_reason`, and may have null in the fields about publishing;
 - for a published run, `published_at` is the `at` of the last line of `publishes.jsonl` for `best_loop`;
 - for a published or blocked run, every phase in `phases.log` has a START and an END at least 5 s apart (`perf` and `screenshots` may be shorter), and every `critique-NN.json` has a `critique NN` phase;
-- for a published run, `handover.md`, `handover-check.md`, the `.twbx` and `app/` exist, and `screenshots/final/manifest.json` covers `full` and every entry of `interactions.json`, all taken after every loop's screenshots, so copies are caught;
+- for a published run, `handover.md`, `handover-check.md`, the `.twbx` and `app/` exist, and `screenshots/final/manifest.json` covers `full` and every entry of `interactions.json`, all taken after every loop's screenshots, so copies are caught. The exception is a copy by `final-from`: its loop must be `best_loop`, no loop may come after it, `tested-check.ts` must still pass for it, and the manifest must be that loop's;
 - for a published run, the final `full` image states no number that is missing from `facts.json` and `data-profile.md` (facts.json). A blocked run needs only `handover.md`;
 - `detective` in `run.json` is `used`, `off` or `failed`, and if it is `used`, `story/06_story_brief.md` exists.
 

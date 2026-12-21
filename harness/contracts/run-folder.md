@@ -17,7 +17,7 @@ runs/<run-id>/
   screenshots/loop-01/ ...  screenshots/final/
   handover.md  stats.json  run.json  harness-map.json
   handover-check.md         # a Critic's check of every claim in handover.md
-  performance.json          # latest timings; performance-01.json ... one per loop, performance-final.json after a republish
+  performance.json          # latest timings; performance-01.json ... one per loop, performance-final.json after a republish, or copied by `run.ts final-from`
   publishes.jsonl           # every publish of the app: time, loop, name and app hash (Publishing)
   vds-queries.jsonl         # live queries each tool run made (stats.json, vds_queries)
   facts.json                # Facts about the dataset (facts.json)

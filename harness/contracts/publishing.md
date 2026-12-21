@@ -30,7 +30,7 @@ The coordinator runs it before it sends a loop to the Critic. Exit 0 if the run'
 
 ## Gate hooks
 
-Registered in `.claude/settings.json`, except `guard-results.mjs`, which is in `.claude/agents/builder.md` and so acts on the Builder only. Like the agent guard, they act only in sessions listed in the current run's `sessions.txt`; subagents share their session's ID.
+Registered in `.claude/settings.json`, except `guard-results.mjs`, which is in `.claude/agents/builder.md` and so acts on the Builder only. `guard-bash.mjs` (all agents) and `guard-critic-bash.mjs` (Critic only) guard Bash, not publishing: see `harness/components.md`. Like the agent guard, they act only in sessions listed in the current run's `sessions.txt`; subagents share their session's ID.
 
 | Hook | Fires on | Does |
 |---|---|---|

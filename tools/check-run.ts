@@ -7,8 +7,10 @@ import { parseArgs } from 'node:util';
 import { runMain } from './lib/cli.ts';
 import { readJson, readLines, readText } from './lib/files.ts';
 import { readSessions, RUN_ID_RE } from './lib/run-folder.ts';
+import { FROM_LOOP, laterLoop } from './run.ts';
 import { readFiltersFile } from './screenshot.ts';
 import { parsePhasesLog, phaseSpans, TOOL_PHASES } from './stats/phases.ts';
+import { untestedWork } from './tested-check.ts';
 
 // run.json: every contract field must be there. These must also hold a value; the others may be null.
 const ALWAYS = ['run_id', 'inbox_id', 'week', 'status', 'stop_reason', 'started_at', 'finished_at', 'harness_version', 'model', 'models'];
@@ -16,7 +18,7 @@ const PUBLISHED = ['detective', 'route', 'route_reason', 'source', 'loops', 'bes
 
 const SHORTEST_PHASE_S = 5; // no phase is this quick: START and END were both written after the work
 
-export function checkRun(runDir: string): { problems: string[]; notes: string[] } {
+export function checkRun(runDir: string, tested = untestedWork): { problems: string[]; notes: string[] } {
   const problems: string[] = [];
   const notes: string[] = [];
   const at = (...p: string[]) => path.join(runDir, ...p);
@@ -37,6 +39,7 @@ export function checkRun(runDir: string): { problems: string[]; notes: string[] 
     const needValue = [...ALWAYS, ...(skipped || blocked ? ['skip_reason'] : PUBLISHED)];
     const missing = [...ALWAYS, 'skip_reason', ...PUBLISHED].filter((f) => (needValue.includes(f) ? run[f] == null : !(f in run)));
     if (missing.length) problems.push(`run.json has no ${missing.join(', ')}`);
+    if (run.finished_at != null && Number.isNaN(Date.parse(run.finished_at))) problems.push(`run.json finished_at is "${run.finished_at}", not a time: run "npx tsx tools/run.ts stamp"`);
     if (run.status != null && !skipped && !blocked && run.status !== 'published') problems.push(`run.json status is "${run.status}", not published, blocked or skipped`);
   }
   if (run?.status === 'published' && run.published_at != null && run.best_loop != null) {
@@ -57,6 +60,8 @@ export function checkRun(runDir: string): { problems: string[]; notes: string[] 
     if (p.open) problems.push(`phases.log: ${name} has a START but no END`);
     else if (seconds < SHORTEST_PHASE_S && !TOOL_PHASES.includes(p.phase)) problems.push(`phases.log: ${name} took ${seconds} s, so START was not written before the work`);
   }
+  const lastPhase = Math.max(...phases.map((p) => p.end));
+  if (phases.length && Date.parse(run?.finished_at) < lastPhase) problems.push(`run.json finished_at is before the last phase in phases.log ended: run "npx tsx tools/run.ts stamp"`);
   const untimed = fs.readdirSync(runDir).flatMap((f) => f.match(/^critique-(\d\d)\.json$/)?.[1] ?? []).filter((loop) => !phases.some((p) => p.phase === 'critique' && p.loop === Number(loop)));
   if (phases.length && untimed.length) problems.push(`phases.log has no ${untimed.map((loop) => `"critique ${loop}"`).join(', ')}, so the Critic's time is counted as another phase's`);
   for (const f of blocked ? ['handover.md'] : ['handover.md', 'handover-check.md']) if (!fs.existsSync(at(f))) problems.push(`${f} is missing`);
@@ -73,16 +78,26 @@ export function checkRun(runDir: string): { problems: string[]; notes: string[] 
       problems.push(`can't tell which final screenshots are needed: ${(err as Error).message}`);
     }
 
-    // Screenshots copied from a loop keep their old taken_at.
-    const loopTimes = fs
-      .readdirSync(at('screenshots'))
-      .filter((d) => d.startsWith('loop-'))
-      .flatMap((d) => readJson(at('screenshots', d, 'manifest.json')) ?? [])
-      .map((e: any) => Date.parse(e.taken_at))
-      .filter(Number.isFinite);
-    const latest = Math.max(0, ...loopTimes);
-    const old = final.filter((e) => !(Date.parse(e.taken_at) > latest)).map((e) => e.file);
-    if (old.length) problems.push(`final screenshots not taken after the loops' (copied, or no taken_at): ${old.join(', ')}`);
+    // run.ts final-from copies the last loop's, when the live app is the one it tested. Any other copy keeps its old taken_at.
+    const copied = readJson(at('screenshots', 'final', FROM_LOOP))?.loop;
+    if (typeof copied === 'string' && /^\d\d$/.test(copied)) {
+      const why = tested(runDir, copied);
+      const later = laterLoop(runDir, copied);
+      if (run?.best_loop == null || String(run.best_loop).padStart(2, '0') !== copied) problems.push(`screenshots/final/ was copied from loop ${copied}, but best_loop is ${run?.best_loop ?? 'missing'}`);
+      if (later) problems.push(`screenshots/final/ was copied from loop ${copied}, but loop ${later} came after it`);
+      if (why) problems.push(`screenshots/final/ was copied from loop ${copied}, but the live app may not be the one it tested: ${why}`);
+      if (JSON.stringify(final) !== JSON.stringify(readJson(at('screenshots', `loop-${copied}`, 'manifest.json')))) problems.push(`screenshots/final/manifest.json is not loop ${copied}'s`);
+    } else {
+      const loopTimes = fs
+        .readdirSync(at('screenshots'))
+        .filter((d) => d.startsWith('loop-'))
+        .flatMap((d) => readJson(at('screenshots', d, 'manifest.json')) ?? [])
+        .map((e: any) => Date.parse(e.taken_at))
+        .filter(Number.isFinite);
+      const latest = Math.max(0, ...loopTimes);
+      const old = final.filter((e) => !(Date.parse(e.taken_at) > latest)).map((e) => e.file);
+      if (old.length) problems.push(`final screenshots not taken after the loops' (copied, or no taken_at): ${old.join(', ')}`);
+    }
 
     const all: any[] = final.flatMap((e) => e.checks ?? []);
     const isNumbers = (c: any) => c.check?.numbers_are_facts === true;

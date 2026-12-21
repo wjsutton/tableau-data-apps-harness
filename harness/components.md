@@ -24,8 +24,8 @@ Use this file to find the code you need to change. File formats, options and exi
 | File | What it does | Run by | Writes |
 |---|---|---|---|
 | `tools/inbox-add.ts` | Adds a viz or a data file to the queue | Coordinator | `inbox/index.md`, `inbox/data/` |
-| `tools/run.ts` | Makes run folders, marks phases, copies apps and data | Coordinator, Builder | `runs/.current`, `phases.log`, `sessions.txt`, `tmp/loop-NN/` |
-| `tools/twbx.py` | Downloads, unpacks and describes a Tableau Public workbook | Coordinator | `data/source/` |
+| `tools/run.ts` | Makes run folders, marks phases, copies apps and data, stamps `finished_at`, and (`final-from`) takes a tested last loop's results as final | Coordinator, Builder | `runs/.current`, `phases.log`, `sessions.txt`, `tmp/loop-NN/` |
+| `tools/twbx.py` | Downloads, unpacks and describes a Tableau Public workbook; `to-csv` turns its `.hyper` into a typed CSV and a profile | Coordinator | `data/source/`, `data/<slug>.csv` |
 | `tools/clean_csv.py` | Cleans a CSV or TSV and drafts its Data card | Coordinator | `data/<slug>.csv`, `data/card.json` |
 | `tools/make_tdsx.py` | Packages a CSV or extract so that it can be published | Coordinator | `data/*.tdsx` |
 | `tools/tableau-public.ts` | Searches Tableau Public, or fetches one viz's credit, colours and fonts | Coordinator | `search.json` or `viz.json` |
@@ -62,6 +62,7 @@ Use this file to find the code you need to change. File formats, options and exi
 | `tools/tested-check.ts` | Says whether the live app is the one that was tested | Coordinator | Nothing |
 | `tools/stats/save-stats.ts` | Copies the transcripts and works out time and tokens | The SessionEnd hook, Coordinator | `logs/`, `stats.json`, `harness-map.json` |
 | `tools/check-run.ts` | Checks that a finished run's record is complete | Coordinator | Nothing |
+| `tools/csv_sql.py` | Runs one read-only SELECT over the run's CSV (DuckDB, no file access) | Critic | Nothing |
 
 ### Connect to Tableau
 
@@ -149,11 +150,12 @@ Use these in any new tool, so that it behaves like the others.
 
 ## Hooks
 
-`.claude/settings.json` sets the hooks for every session. Three more are set in an agent's own file and apply to that agent only.
+`.claude/settings.json` sets the hooks for every session. Four more are set in an agent's own file and apply to that agent only.
 
 | File in `.claude/hooks/` | Runs | What it does |
 |---|---|---|
 | `guard-agents.mjs` | Before an agent starts | Stops a build starting the wrong agent |
+| `guard-bash.mjs` | Before Bash, in a build | Refuses commands the unattended mode would refuse anyway (`cd`, heredocs, `$VAR`, globs, `sed -i`, chains with a command not on the allow list), with the exact rewrite |
 | `guard-names.mjs` | Before a workbook or data source is published | Refuses the names in `HARNESS_PROTECT`, and in a test run any but the test names |
 | `guard-publish.mjs` | Before a workbook is published | Refuses an app that hasn't passed both Gates |
 | `log-publish.mjs` | After a workbook is published | Adds the time and the app's hash to `publishes.jsonl` |
@@ -162,6 +164,7 @@ Use these in any new tool, so that it behaves like the others.
 | `guard-researcher.mjs` | Before the Researcher reads or writes | Limits it to its own notes file |
 | `guard-results.mjs` | Before the Builder writes, edits or uses Bash | Protects the tests, their results and the Gate reports |
 | `check-critique.mjs` | After the Critic writes | Checks the format of the critique |
+| `guard-critic-bash.mjs` | Before the Critic uses Bash | Allows `python3 tools/csv_sql.py` and nothing else |
 | `gate-run.mjs` | Not a hook | What the `.mjs` hooks share: reading the input, finding the run, refusing a call and running a tool |
 
 ## CI scripts

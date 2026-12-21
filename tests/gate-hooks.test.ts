@@ -157,10 +157,12 @@ test('every hook is there, and is switched on for the right calls and agents onl
   assert.deepEqual(on.sort(), [
     'builder.md: PreToolUse Write|Edit|Bash: .claude/hooks/guard-results.mjs',
     'critic.md: PostToolUse Write: .claude/hooks/check-critique.mjs',
+    'critic.md: PreToolUse Bash: .claude/hooks/guard-critic-bash.mjs',
     'researcher.md: PreToolUse Read|Write: .claude/hooks/guard-researcher.mjs',
     'settings.json: PostToolUse Write|Edit: .claude/hooks/data-gate-save.mjs',
     'settings.json: PostToolUse mcp__tableau__publish-workbook: .claude/hooks/log-publish.mjs',
     'settings.json: PreToolUse Agent: .claude/hooks/guard-agents.mjs',
+    'settings.json: PreToolUse Bash: .claude/hooks/guard-bash.mjs',
     'settings.json: PreToolUse mcp__tableau__publish-workbook: .claude/hooks/guard-publish.mjs',
     'settings.json: PreToolUse mcp__tableau__publish-workbook|mcp__tableau__publish-datasource: .claude/hooks/guard-names.mjs',
     'settings.json: SessionEnd any: tools/stats/save-stats.ts',

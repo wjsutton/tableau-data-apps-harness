@@ -8,7 +8,7 @@ import { numbersAreFacts, recordErrors, runCheck, type Check } from '../tools/li
 import { APP_PATH, runStep, type EmbedSession } from '../tools/lib/embed-session.ts';
 import type { Fact } from '../tools/lib/facts.ts';
 import { ariaTree, capturePhone, fitHeight, layoutWarnings, PHONE, trimTree } from '../tools/lib/phone.ts';
-import { main, readFiltersFile, runSteps, sharesLoad, shotHeight } from '../tools/screenshot.ts';
+import { main, readFiltersFile, reloadsApp, runSteps, settle, sharesLoad, shotHeight } from '../tools/screenshot.ts';
 import { tmpDir, useBrowser } from './helpers.ts';
 
 const browser = useBrowser();
@@ -292,6 +292,16 @@ test('only entries that do nothing share the plain load', () => {
   ] as const) assert.equal(sharesLoad({ ...entry, ...change } as any), shares, JSON.stringify(change));
 });
 
+test('other desktop entries reuse full\'s page after reloading the app; phone, in_view and a first key get a fresh load', () => {
+  const entry = { name: 'a', steps: [{ click: 'x' }], expect };
+  for (const [change, reloads] of [
+    [{}, true], [{ steps: [{ expect }, { hover: 'x' }, { key: 'Escape' }] }, true],
+    [{ steps: [] }, false], // shares the load, no reload needed
+    [{ name: 'full' }, false], [{ device: 'phone' }, false], [{ expect: [{ in_view: 'x' }] }, false],
+    [{ steps: [{ key: 'Tab' }, { click: 'x' }] }, false], [{ steps: [{ expect }, { key: 'Tab' }] }, false],
+  ] as const) assert.equal(reloadsApp({ ...entry, ...change } as any), reloads, JSON.stringify(change));
+});
+
 test('a long accessibility tree is cut to size: the start of each list, and how much was left out', () => {
   const rows = Array.from({ length: 300 }, (_, i) => `    - row "Runner ${i}":\n${Array.from({ length: 27 }, (_, m) => `      - gridcell "Mile ${m}: 5:0${m % 10}"`).join('\n')}`).join('\n');
   const tree = `- heading "Splits" [level=1]\n- main:\n  - grid "Pace":\n${rows}\n- contentinfo: Source`;
@@ -352,6 +362,62 @@ describe('tests that mostly wait run side by side', { concurrency: true }, () =>
     assert.deepEqual(fs.readdirSync(dir).sort(), ['filter-old.png', 'manifest.json'], 'nothing new, so the old evidence stays');
     await go(showing('ready'));
     assert.deepEqual(fs.readdirSync(dir).sort(), ['full.aria.yml', 'full.png', 'manifest.json']);
+  });
+
+  test('settle stops once the embed stops changing, and waits its longest for one that never does', async () => {
+    const time = async (body: string) => {
+      const page = await (await browser().newContext({ viewport: { width: 300, height: 200 } })).newPage();
+      await page.setContent(`<tableau-viz style="display:block;width:200px;height:100px">${body}</tableau-viz>`);
+      const t = Date.now();
+      await settle(page, 300, 4_000);
+      return Date.now() - t;
+    };
+    const [still, moving] = await Promise.all([time('still'), time('<b id="n">0</b><script>setInterval(() => n.textContent++, 50)</script>')]);
+    assert.ok(still >= 300 && still < 2_500, `still: ${still} ms`);
+    assert.ok(moving >= 4_000, `moving: ${moving} ms`);
+  });
+
+  test("entries reuse full's page with a fresh app, and fall back to fresh loads if the app's frame won't reload", async () => {
+    const run = async (stallOn: number) => {
+      const root = tmpDir();
+      fs.mkdirSync(path.join(root, 'runs', 'r1'), { recursive: true });
+      const filters = path.join(root, 'filters.json');
+      fs.writeFileSync(filters, JSON.stringify([
+        { name: 'pin', steps: [{ click: 'Pin' }], expect: [{ text: 'Pinned' }] },
+        { name: 'hover', steps: [{ hover: 'Pin' }], expect: [{ no_text: 'Pinned' }, { text: 'Hovered' }] },
+        { name: 'other', steps: [{ click: 'Other' }], expect: [{ no_text: 'Pinned' }, { no_text: 'Hovered' }, { text: 'Other' }] },
+        { name: 'key', steps: [{ key: 'Tab' }], expect: [{ focused: 'Pin' }] },
+      ]));
+      let embeds = 0, apps = 0;
+      const app = `<p id="out">-</p><button onclick="out.textContent = 'Pinned'" onmouseenter="out.textContent += ' Hovered'">Pin</button>
+        <button onclick="out.textContent += ' Other'">Other</button><script>console.error('load ' + Math.random())</script>`;
+      const open = async () => ({
+        close: async () => {},
+        browser: { newContext: async (options: object) => {
+          const context = await browser().newContext(options);
+          await context.route('http://localhost:8765/**', (r) => {
+            if (!r.request().url().includes(APP_PATH)) return embeds++, r.fulfill({ contentType: 'text/html', body: `<!doctype html><tableau-viz style="display:block"><iframe src="${APP_PATH}index.html"></iframe></tableau-viz><script>window.__vizReady = true</script>` });
+            return r.fulfill({ contentType: 'text/html', body: `<!doctype html><html data-app-state="${++apps === stallOn ? 'loading' : 'ready'}"><body>${app}` });
+          });
+          return context;
+        } } as unknown as Browser,
+      });
+      const code = await main(['--run', 'r1', '--loop', 'final', '--view-url', 'https://x.test/views/a/b', '--filters', filters, '--settle-ms', '0', '--timeout-ms', '3000'], { root, open });
+      const manifest = JSON.parse(fs.readFileSync(path.join(root, 'runs', 'r1', 'screenshots', 'final', 'manifest.json'), 'utf8'));
+      return { code, embeds, apps, manifest };
+    };
+    const [reused, fallback] = await Promise.all([run(0), run(2)]);
+    for (const { code, manifest } of [reused, fallback]) {
+      assert.deepEqual(manifest.map((m: any) => m.file), ['full.png', 'filter-pin.png', 'filter-hover.png', 'filter-other.png', 'filter-key.png']);
+      for (const m of manifest) {
+        const failed = m.checks.filter((c: any) => !c.ok);
+        assert.deepEqual(failed.map((c: any) => Object.keys(c.check)[0]), ['no_errors'], `${m.file}: ${JSON.stringify(failed)}`);
+        assert.equal(failed[0].found.match(/console error: load/g).length, 1, `${m.file}: each load's own error, once`);
+      }
+      assert.equal(code, 2); // a page this bare looks blank, which wins over the failed no_errors checks
+    }
+    assert.deepEqual([reused.embeds, reused.apps], [2, 5], 'one Tableau load for full, pin, hover and other; one for key');
+    assert.deepEqual([fallback.embeds, fallback.apps], [5, 6], 'the first reload stalls, so pin, hover, other and key get fresh loads');
   });
 
   test('a step waits for a visible match, and says if there are only hidden ones', async () => {
