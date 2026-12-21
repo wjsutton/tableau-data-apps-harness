@@ -15,7 +15,13 @@ The critique and scoring package used by the Tableau Data App Harness (in-loop c
 | `examples/critique-02.json` | A valid sample. |
 | `.gitattributes` | `* -text` so Git never converts line endings (upstream files are CRLF and must stay byte-identical). |
 
-The skill itself lives at `.claude/skills/vizcritique-pro/SKILL.md` in the consuming repo and loads `upstream/` by relative path. It changes five things: harness screenshots in Image Only mode with stitching, no confirmation steps, JSON output, fixes against Data App code, and story-led anchors with every gap a fix or a ceiling (0.2.0).
+The skill itself lives at `.claude/skills/vizcritique-pro/SKILL.md` in the consuming repo and loads `upstream/` by relative path. It changes five things:
+
+1. Harness screenshots in Image Only mode with stitching. The whole canvas is a data app under upstream's `data_apps.md`, except that each chart the app draws counts as a chart and the app source, interaction checks and `.aria.yml` files are evidence too (0.3.0).
+2. No confirmation steps.
+3. JSON output, with `ten_looks_like`, `ceiling` and an `anchor_matched` that starts with the anchor's score in each domain (0.2.0). Rounding and bonus order are upstream's (0.3.0).
+4. Fixes against Data App code; every gap a reader would notice is a fix or a `ceiling`, whatever the score (0.2.0).
+5. Story-led anchors for a long-scroll Data App, which upstream doesn't have (0.2.0).
 
 ## Rules
 

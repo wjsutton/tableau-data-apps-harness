@@ -17,9 +17,10 @@ Read these before you score, in this order. They are the source of truth for eve
 2. `vendor/vizcritique-pro/upstream/skill-expertise/rubric_evaluation_framework.md`
 3. `vendor/vizcritique-pro/upstream/skill-expertise/ethics_privacy_gatekeeper.md`
 4. Domain files: `audience_and_context.md`, `chart_selection_guide.md`, `layout_and_hierarchy.md`, `color_typography_accessibility.md`, `interactive_elements.md` (all in `upstream/skill-expertise/`).
-5. `upstream/skill-expertise/scoring_tiers_and_tone.md`, `handoff_schema.md`, `validation_gate.md`.
+5. `upstream/skill-expertise/data_apps.md`: how a data app is scored (see 1 for where this wrapper differs).
+6. `upstream/skill-expertise/scoring_tiers_and_tone.md`, `handoff_schema.md`, `validation_gate.md`.
 
-Skip `report_template.md`: the Tier A chat summary and Tier B file are replaced by the JSON output below.
+Skip `report_template.md` and `examples.md`: the Tier A chat summary and Tier B file are replaced by the JSON output below.
 
 ## Inputs (given by the caller, as file paths)
 
@@ -49,6 +50,7 @@ Do not read anything else in the run folder (build-log, loop-log, `scratchpad/`,
 - `dashboard_name`: the app title as shown, else the brief's title. `dashboard_id`: the view LUID if the caller gives one, else `null`. `workbook_name`: `null`.
 - `brief.md` counts as the user's statement for upstream purposes: stated audience (HC#9, `audience.stated: true`, mapped to upstream's `audience_type` values; a public/social audience is `External`), and a stated genre if it names one. `style-guide.md` counts as user-provided brand colours for upstream's brand-anchored palette check. Neither changes anchors or weights.
 - No `brief.md` (in-loop critiques never get one): the audience is the public on social media, so set `audience.stated: true` and `External`, and `inputs.brief` to `null`.
+- The whole canvas is a data app, as if the user had said so: apply upstream's `data_apps.md` table to it. Two differences, because the harness has the app's code and live checks and upstream's Desktop path does not: each chart the app draws counts as a chart (the app is the canvas, not one zone), and the app source, the manifest's interaction `checks` and the `.aria.yml` files are evidence beside the images (read only; never edit them). Add to `notes`: `Data apps: whole canvas. Scored from screenshots, interaction checks and app source; no workbook XML read.`
 
 ### 2. No confirmation, ever
 
@@ -78,9 +80,7 @@ In each domain:
 - `ten_looks_like` (in a build critique, every domain below 10): one line on what a 10 would look like for this app.
 - `ceiling` (only where the domain has no fix): why no change would help this app's reader.
 
-Scoring is upstream's, unchanged apart from the calibration examples for a story-led app (5): anchor-first, locked order (Domains 1 to 7, weighted sum, ethics, cap, tier), weights, half-points, HC#18 genre and HC#19 primary-chart cap. Two points upstream leaves open, fixed here so scores are reproducible:
-- Rare bonuses/penalties from `rubric_evaluation_framework.md` go into `raw_overall_score` before the cap (so the cap stays the ceiling and the last step); name each one in `notes`.
-- `raw_overall_score` and `overall_score` are rounded half-up to whole numbers; `tier` comes from the rounded post-cap score. Put the unrounded weighted sum in `notes`.
+Scoring is upstream's, unchanged apart from the calibration examples for a story-led app (5): anchor-first, Locked Scoring Order (Domains 1 to 7, weighted sum rounded halves up, any bonus or penalty, ethics, cap, tier from the post-cap score), weights, half-points, HC#18 genre and HC#19 primary-chart cap. `raw_overall_score` is upstream's `overall_pre_cap`; name each bonus or penalty in `notes`.
 
 Order of work, to keep each critique independent:
 1. Score all 7 domains and run ethics from the screenshots (plus brief and style guide) **before** opening the previous critique or the app source.
@@ -108,11 +108,11 @@ Upstream recommendations are Desktop-manual steps or routes to Desktop skills. H
 - IDs: a previous fix that is `partial` or `not_fixed` is listed again in `fixes` with the **same id**. New fixes continue from the highest id in the previous critique (`F1`, `F2`, ...).
 - **Every gap a reader would notice is a fix, whatever the score.** This overrides upstream's recommendation cadence (`scoring_tiers_and_tone.md`: 0-1 recommendations at 90+, 2-3 at 80-89, and so on), which applies to `top_recommendations` only. Every domain below 10 has at least one fix with its name as `area`, or a `ceiling`.
 - Order by severity, then by estimated score impact. `top_recommendations` still follows upstream's per-tier cadence and tone.
-- `rebuild_handoff_payload` keeps upstream semantics (`route_to_viz_planner: true` below 50) for the coordinator to read; the routed skills are not invoked.
+- `rebuild_handoff_payload` keeps upstream semantics (`route_to_viz_planner: true` below 50) for the coordinator to read; the routed skills are not invoked. The per-chart route lists stay `[]`: a data app's charts are never routed to a chart swap or worksheet rebuild (`data_apps.md`).
 
 ### 5. Anchors for a story-led Data App
 
-Upstream's calibration examples are KPI dashboards, and its Data Art anchors expect no controls. Neither fits a **story-led Data App**: one long scroll, prose between the charts, a headline that states a claim, and controls the reader uses (a select, clicking or tapping marks, keyboard). For that kind of app, match each domain to these examples instead (`anchor_matched`: `10: Story 1`, `9: Story 1`, and so on), and write `Genre: Story-led Data App` in `notes`. They put upstream's own score rows into this shape of app: rows, weights, anti-patterns and caps are unchanged, and so is the bar. An app that falls short of the 9 by more than one minor gap scores lower, as upstream's rows say. Audience budget: upstream's External / Public row (30-90 seconds, 0-1 filters, 3-5 charts, pre-scoped).
+Upstream's calibration examples are KPI dashboards, its Data Art anchors expect no controls, and `data_apps.md` says what evidence counts for an app but adds no anchors. None of them fits a **story-led Data App**: one long scroll, prose between the charts, a headline that states a claim, and controls the reader uses (a select, clicking or tapping marks, keyboard). For that kind of app, match each domain to these examples instead (`anchor_matched`: `10: Story 1`, `9: Story 1`, and so on), and write `Genre: Story-led Data App` in `notes`. They put upstream's own score rows into this shape of app: rows, weights, anti-patterns and caps are unchanged, and so is the bar. An app that falls short of the 9 by more than one minor gap scores lower, as upstream's rows say. Audience budget: upstream's External / Public row (30-90 seconds, 0-1 filters, 3-5 charts, pre-scoped).
 
 | Story | 10 | 9 |
 |---|---|---|
