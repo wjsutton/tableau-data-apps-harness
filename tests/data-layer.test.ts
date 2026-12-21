@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { Page } from 'playwright';
-import { dataLayerState, install, syncQueries } from '../tools/data-layer.ts';
+import { dataLayerState, install, queriesTableau, STUB, syncQueries } from '../tools/data-layer.ts';
+import { checkStatic } from '../tools/lib/gate/static.ts';
 import { dryRun } from '../tools/lib/dry-run.ts';
 import type { AppQuery } from '../tools/lib/queries.ts';
 import { tmpDir, useBrowser } from './helpers.ts';
@@ -223,4 +224,43 @@ test('install copies dataLayer.js, and dataLayerState says if it was edited sinc
   assert.equal(dataLayerState(content), 'changed');
   install(content);
   assert.equal(dataLayerState(content), 'ok');
+});
+
+test("install, run straight after the scaffold, moves the starter's own script aside and loads the data layer, so the Data Gate's first save passes", () => {
+  // The marathon's loop 01: the save hook failed three times on the starter's readMetadataAsync and on index.html, code the Builder never wrote.
+  const runDir = tmpDir('starter-');
+  const content = path.join(runDir, 'app', 'App', 'Packages', 'com.x', 'content');
+  const stash = path.join(runDir, 'tmp', 'starter');
+  const starter = '// Starter\ntableau.extensions.initializeAsync().then(async () => {\n  const [ds] = await tableau.extensions.workbook.getAllDataSourcesAsync();\n  console.log(await ds.readMetadataAsync());\n});\n';
+  fs.mkdirSync(path.join(content, 'src'), { recursive: true });
+  fs.writeFileSync(path.join(content, 'src', 'app.js'), starter);
+  fs.writeFileSync(path.join(content, 'src', 'chart.js'), '// queryAsync is only named in this comment\nwindow.draw = () => {};\n');
+  fs.writeFileSync(path.join(content, 'index.html'), '<html>\r\n  <body>\r\n    <script src="./src/tableau.extensions.1.latest.min.js"></script>\r\n    <script src="src/app.js"></script>\r\n    <script src="src/chart.js"></script>\r\n  </body>\r\n</html>\r\n');
+  const said = install(content, stash);
+  assert.match(said, /^installed src\/dataLayer\.js; write queries\.json next/);
+  assert.match(said, /moved src\/app\.js out of the app/);
+  assert.equal(fs.readFileSync(path.join(stash, 'src', 'app.js'), 'utf8'), starter);
+  assert.equal(fs.readFileSync(path.join(content, 'src', 'app.js'), 'utf8'), STUB);
+  assert.match(fs.readFileSync(path.join(content, 'src', 'chart.js'), 'utf8'), /window\.draw/, 'a comment is not a query');
+  const html = fs.readFileSync(path.join(content, 'index.html'), 'utf8');
+  assert.equal(html, '<html>\r\n  <body>\r\n    <script src="./src/tableau.extensions.1.latest.min.js"></script>\r\n    <script src="src/queries.js"></script>\r\n    <script src="src/dataLayer.js"></script>\r\n    <script src="src/app.js"></script>\r\n    <script src="src/chart.js"></script>\r\n  </body>\r\n</html>\r\n');
+
+  // The Builder writes queries.json, and the Gate has nothing to say about files it didn't write.
+  fs.writeFileSync(path.join(content, 'queries.json'), JSON.stringify({ datasource: { luid: 'x', name: 'y' }, queries: [{ name: 'q', fields: [{ fieldCaption: 'name' }] }] }));
+  const ours = checkStatic(runDir, content).filter((i) => !['queries.json', 'q'].includes(i.query));
+  assert.deepEqual(ours, []);
+
+  // Again, as the old step told the Builder: nothing more moves, and the order is kept.
+  assert.equal(install(content, stash), 'installed src/dataLayer.js and src/queries.js');
+  assert.equal(fs.readFileSync(path.join(content, 'index.html'), 'utf8'), html);
+  assert.deepEqual(fs.readdirSync(path.join(stash, 'src')), ['app.js']);
+  assert.ok(queriesTableau('ds.queryAsync(q)'));
+  assert.ok(!queriesTableau('/* ds.queryAsync(q) */ const url = "http://x"; // readMetadataAsync'));
+});
+
+test("install leaves index.html alone when Tableau's library isn't first, and says so", () => {
+  const content = tmpDir();
+  fs.writeFileSync(path.join(content, 'index.html'), '<script src="src/app.js"></script><script src="src/tableau.extensions.1.latest.min.js"></script>');
+  assert.match(install(content), /index\.html doesn't load Tableau's library before its other scripts/);
+  assert.equal(fs.readFileSync(path.join(content, 'index.html'), 'utf8'), '<script src="src/app.js"></script><script src="src/tableau.extensions.1.latest.min.js"></script>');
 });

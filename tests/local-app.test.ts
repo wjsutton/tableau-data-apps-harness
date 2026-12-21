@@ -78,6 +78,29 @@ test("queryAsync's options reach the query function, as they reach Tableau", asy
   assert.deepEqual(asked, [{ disaggregate: true }, undefined]);
 });
 
+test('the plain load measures layout shift as perf.ts does, with its scripts and answers late, and fails above "good"', async () => {
+  // The marathon's loop 01: 0.176 in perf.ts after publishing; a min-height fixed it, at the cost of a second live test cycle.
+  const page = (top: string) => {
+    const { runDir, outDir } = run(`
+      tableau.extensions.initializeAsync().then(async () => {
+        const [ds] = await tableau.extensions.workbook.getAllDataSourcesAsync();
+        await ds.queryAsync({ fields: [{ fieldCaption: 'name' }] });
+        document.getElementById('top').textContent = 'Six runners';
+        document.documentElement.dataset.appState = 'ready';
+      });`);
+    fs.writeFileSync(path.join(contentDir(runDir), 'index.html'), `<!doctype html><html lang="en" data-app-state="loading"><title>Splits</title><body style="margin:0">
+      <div id="top" style="${top};font-size:200px;line-height:300px"></div><p style="height:500px;margin:0;background:#eee">Mile by mile</p>
+      <script src="src/tableau.extensions.1.latest.min.js"></script><script src="src/app.js"></script>`);
+    return tryApp({ browser: browser(), content: contentDir(runDir), shots: [FULL, { name: 'other', steps: [] }], query: async () => ({ data: [] }), outDir, settleMs: 0, clsDelayMs: 100 });
+  };
+  const [moves, still] = await Promise.all([page(''), page('min-height:300px')]);
+  assert.ok(moves[0].cls! > 0.1, String(moves[0].cls));
+  assert.match(moves[0].checks.find((c) => !c.ok)?.found ?? '', /^0\.\d+ \((needs improvement|poor), as perf\.ts rates it: good <=0\.1, poor >0\.25\)\. Something moves after the first paint/);
+  assert.equal(moves[1].cls, undefined, 'only the plain load is measured');
+  assert.equal(still[0].cls, 0);
+  assert.deepEqual(still[0].checks, []);
+});
+
 test("localShots runs the run's interactions.json, then the builder's own file", () => {
   const runDir = tmpDir();
   const own = path.join(runDir, 'tmp', 'mine.json');
@@ -180,6 +203,7 @@ describe('local-app.ts and a11y-gate.ts on a real extract', { skip: noHyper(), c
     const { code, said } = await r.go();
     assert.equal(code, 0, said);
     assert.match(said, /1 different queries on hyper, 0 sent to Tableau/);
+    assert.match(said, /^Layout shift on load \(CLS\): [\d.]+, good \(good <=0\.1, poor >0\.25; scripts came 0\.3 s and each answer 1 s late/m);
     assert.match(said, /^PASS accessibility/m);
     assert.deepEqual(r.asked, []);
     const reports = () => readA11yReports(r.runDir);

@@ -75,6 +75,13 @@ test('READY FOR CRITIC stands only if the app that was published is the one the 
   assert.match(first, /^[0-9a-f]{64}$/);
   assert.match(r.why()!, /never tested/);
   for (let i = 1; i < testAttempts(); i++) r.tested(first);
+  const open = r.check('02');
+  assert.equal(open.status, 2, 'tested, but the Builder left the loop unfinished');
+  assert.match(open.stdout, /no START build 02[\s\S]*no humanizer pass was recorded in loop 02/);
+  fs.writeFileSync(path.join(r.runDir, 'phases.log'), '2020-01-01T00:00:00Z START build 02\n');
+  fs.mkdirSync(path.join(r.runDir, 'scratchpad'));
+  fs.writeFileSync(path.join(r.runDir, 'scratchpad', 'notes.md'), '# Notes\n');
+  assert.equal(runTool('humanized.ts', ['--run', 'r1'], { cwd: r.repo }).status, 0);
   const ok = r.check('02');
   assert.deepEqual([ok.status, ok.stdout.trim()], [0, 'loop 02: the app that was published is the app that was tested']);
 

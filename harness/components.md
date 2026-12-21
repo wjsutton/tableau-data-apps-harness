@@ -45,9 +45,10 @@ Use this file to find the code you need to change. File formats, options and exi
 | File | What it does | Run by | Writes |
 |---|---|---|---|
 | `tools/app/dataLayer.js` | Ships inside every app. Runs its queries and checks each result | The app | Nothing |
-| `tools/data-layer.ts` | Puts `dataLayer.js` and the queries into the app | Builder | `src/dataLayer.js`, `src/queries.js` |
+| `tools/data-layer.ts` | Puts `dataLayer.js` and the queries into the app. Straight after the scaffold, it also orders `index.html`'s scripts and moves the starter's own script aside | Builder | `src/dataLayer.js`, `src/queries.js`, `index.html`, `tmp/starter/` |
 | `tools/truth-checks.ts` | Adds a test that the Facts are on screen | Coordinator | `interactions.json` |
-| `tools/local-app.ts` | Tries the app on real data without Tableau | Coordinator, Builder | `tmp/local/`, `gates/` |
+| `tools/local-app.ts` | Tries the app on real data without Tableau, and measures its layout shift on load as `perf.ts` does | Coordinator, Builder | `tmp/local/`, `gates/` |
+| `tools/palette-check.ts` | Checks the colours in `style-guide.md` with the Accessibility Gate's sums, before any app code | Builder | Nothing |
 | `tools/data-gate.ts` | The Data Gate: checks the app's queries in four tiers | Coordinator, Builder, `data-gate-save.mjs` | `gates/` |
 | `tools/a11y-gate.ts` | The Accessibility Gate: checks the app against WCAG 2.2 AA | Coordinator, Builder | `gates/` |
 | `tools/publish-check.ts` | Says whether a `.twbx` passed both Gates | Builder, `guard-publish.mjs` | Nothing |
@@ -59,7 +60,8 @@ Use this file to find the code you need to change. File formats, options and exi
 | `tools/perf.ts` | Times the published app over several loads | Builder, Coordinator | `performance.json`, `performance-NN.json` |
 | `tools/screenshot.ts` | Runs the interaction tests on the published app and takes its pictures | Builder, Coordinator | `screenshots/` |
 | `tools/loop-log.ts` | Puts speed, tests and critique for each loop in one file | Builder, Coordinator | `loop-log.md` |
-| `tools/tested-check.ts` | Says whether the live app is the one that was tested | Coordinator | Nothing |
+| `tools/tested-check.ts` | Says whether the live app is the one that was tested (exit 1 if not), then whether the Builder finished the loop: `scratchpad/notes.md` changed after `START build NN`, and the tested app's words match the last humanizer record (exit 2 if not) | Coordinator | Nothing |
+| `tools/humanized.ts` | Records the app's words straight after the Builder's humanizer pass, for `tested-check.ts` | Builder | `tmp/loop-NN/humanized.json` |
 | `tools/stats/save-stats.ts` | Copies the transcripts and works out time and tokens | The SessionEnd hook, Coordinator | `logs/`, `stats.json`, `harness-map.json` |
 | `tools/check-run.ts` | Checks that a finished run's record is complete | Coordinator | Nothing |
 | `tools/csv_sql.py` | Runs one read-only SELECT over the run's CSV (DuckDB, no file access) | Critic | Nothing |
@@ -105,6 +107,7 @@ Use these in any new tool, so that it behaves like the others.
 | `numbers.ts` | Finds numbers in text, and says whether one states a given value |
 | `known-numbers.ts` | Finds numbers that no Fact supports |
 | `ai-tells.ts` | Finds AI habits, big claims and words to avoid in the app's text |
+| `app-words.ts` | Reads the app's words from its source (page text, labels, code strings of two words or more), and hashes them |
 
 ### Opening and testing an app
 
@@ -136,7 +139,7 @@ Use these in any new tool, so that it behaves like the others.
 | `reconcile.ts` | Data, tier 4 | Compares the app's totals with the source's |
 | `source.ts` | Data | Gets answers from the extract, or from Tableau, and caches them |
 | `a11y.ts` | Accessibility | Runs axe-core, then judges the charts |
-| `a11y-page.ts`, `colours.ts` | Accessibility | Measure the charts, and compare colours |
+| `a11y-page.ts`, `colours.ts` | Accessibility | Measure the charts, and compare colours. `palette-check.ts` uses `colours.ts` too |
 | `report.ts` | Both | Writes and reads the reports in `gates/` |
 
 ### Run statistics
@@ -163,7 +166,7 @@ Use these in any new tool, so that it behaves like the others.
 | `keep-running.sh` | When the main session stops | Keeps an unattended build going until it is finished |
 | `guard-researcher.mjs` | Before the Researcher reads or writes | Limits it to its own notes file |
 | `guard-results.mjs` | Before the Builder writes, edits or uses Bash | Protects the tests, their results and the Gate reports |
-| `check-critique.mjs` | After the Critic writes | Checks the format of the critique |
+| `check-critique.mjs` | After the Critic writes | Checks the format of the critique, each anchor against its score, a fix or ceiling for every domain below 10, the headline check and any score that fell |
 | `guard-critic-bash.mjs` | Before the Critic uses Bash | Allows `python3 tools/csv_sql.py` and nothing else |
 | `gate-run.mjs` | Not a hook | What the `.mjs` hooks share: reading the input, finding the run, refusing a call and running a tool |
 

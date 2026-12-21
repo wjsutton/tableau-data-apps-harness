@@ -14,7 +14,7 @@ The Builder times and tests its own published app, in the same job as the fixes.
 
 | Reply | Means |
 |---|---|
-| `TESTS NEEDED` | `interactions.json` is missing or no longer fits the app. Nothing is published yet. The coordinator updates it and continues the Builder. Always in loop 01, at most once a loop |
+| `TESTS NEEDED` | `interactions.json` is missing or no longer fits the app. Nothing is published yet. The coordinator updates it and continues the Builder. Always in loop 01, and again whenever a change needs a new test: a feature or fix is never dropped or cut to avoid one |
 | `READY FOR CRITIC` | The last publish is tested and is the loop's work |
 | `NOT PUBLISHED` | A Gate said `STOP`. An earlier publish of the loop, if it was tested, is the loop's work |
 
@@ -26,7 +26,7 @@ Once a loop has used its tests, `save-loop` and the publish check refuse any app
 npx tsx tools/tested-check.ts --run <run-id> --loop <NN>
 ```
 
-The coordinator runs it before it sends a loop to the Critic. Exit 0 if the run's last publish is from that loop, the loop's last test finished on that same app, and `tmp/loop-NN/` still holds it (`app/` and the `.twbx`). Otherwise it prints `Not ready: <reason>` and exits 1.
+The coordinator runs it before it sends a loop to the Critic. Exit 0 if the run's last publish is from that loop, the loop's last test finished on that same app, and `tmp/loop-NN/` still holds it (`app/` and the `.twbx`). Otherwise it prints `Not ready: <reason>` and exits 1. If the app is the tested one but the Builder didn't finish the loop, it lists what is left and exits 2: `scratchpad/notes.md` not changed since the loop's `START build NN` in `phases.log`, or no `tmp/loop-NN/humanized.json`, or the tested app's words differ from it. This proves a record was made after the last change of words, not that the humanizer pass was good, nor that one ran: the Builder could run `humanized.ts` alone. A one-word label ("Men") isn't counted as words, and a two-word selector is.
 
 ## Gate hooks
 

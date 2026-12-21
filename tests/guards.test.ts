@@ -76,14 +76,14 @@ test('guard-results: the Builder cannot write or edit tests and results', async 
   const calls = (files: string[]) => ['Write', 'Edit'].flatMap((tool_name) => files.map((file_path) => ({ tool_name, cwd: root, tool_input: { file_path } })));
   await check('guard-results', root, NOT_YOURS, calls([
     'runs/r1/interactions.json', 'runs/r1/performance.json', 'runs/r1/performance-03.json', 'runs/r1/performance-final.json',
-    'runs/r1/vds-queries.jsonl', 'runs/r1/publishes.jsonl', 'runs/r1/screenshots/loop-01/full.png', 'runs/r2/interactions.json',
+    'runs/r1/vds-queries.jsonl', 'runs/r1/publishes.jsonl', 'runs/r1/screenshots/loop-01/full.png', 'runs/r2/interactions.json', 'runs/r1/tmp/loop-02/humanized.json',
     'runs/r1/app/../interactions.json', 'runs\\r1\\interactions.json', 'RUNS/R1/Interactions.JSON', 'runs/r1/interactions.json.',
     path.join(root, 'runs', 'r1', 'Screenshots', 'x.png'),
     'runs/r1/gates/data-01-1.json', 'runs/r1/gates/a11y-01-1.json', 'runs/r1/gates/log.md', 'runs/r1/gates/cache.json', 'RUNS\\r1\\Gates\\x.json',
   ]));
   await check('guard-results', root, null, calls([
     'runs/r1/app/App/content/main.js', 'runs/r1/app/App/content/interactions.json', 'runs/r1/tmp/filters.json', 'runs/r1/tmp/performance.json',
-    'runs/r1/build-log.md', 'runs/r1/queries.json', 'interactions.json',
+    'runs/r1/build-log.md', 'runs/r1/queries.json', 'interactions.json', 'runs/r1/tmp/humanized.json',
   ]));
 });
 

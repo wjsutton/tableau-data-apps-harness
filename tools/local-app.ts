@@ -7,9 +7,11 @@
 // in the same format. In a run with a facts.json, a number stated on the first screen that is in neither it nor
 // data-profile.md fails. Every state also goes through the Accessibility Gate's checks, at its own size and a phone's, and the
 // result is kept in gates/ (tools/a11y-gate.ts accepts a pass from here). Fails if interactions.json leaves a dropdown or the chart
-// tooltips untested (lib/untested.ts). Lists words that read as AI's, claims to count, and what
-// the Data card says not to say (lib/ai-tells.ts). Writes full.png and one image per entry to
-// runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
+// tooltips untested (lib/untested.ts). Fails if the plain load's layout shift (CLS) is worse than perf.ts's "good": that load gets
+// its scripts 0.3 s late and each answer target_query_s later than the one before, so it paints first, as inside Tableau (a
+// Gate run skips this).
+// Lists words that read as AI's, claims to count, and what the Data card says not to say (lib/ai-tells.ts). Writes full.png
+// and one image per entry to runs/<id>/tmp/local/. It can't show speed, or problems that only happen inside Tableau.
 // Exit codes: 0 ok; 1 error; 3 a check failed (images are still written, unless the dry run stopped it).
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
@@ -21,6 +23,7 @@ import { aiTells, bigClaims, cardWords, readWords } from './lib/ai-tells.ts';
 import { readCard } from './lib/card.ts';
 import { numbersAreFacts, recordErrors, type CheckResult } from './lib/checks.ts';
 import { fail, runMain } from './lib/cli.ts';
+import { readConfig } from './lib/config.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { dryRun, formatIssues } from './lib/dry-run.ts';
 import { waitForData } from './lib/embed-session.ts';
@@ -30,6 +33,7 @@ import { Audit, formatA11y } from './lib/gate/a11y.ts';
 import { buildLoop, readA11yReports, writeReport, type A11yReport } from './lib/gate/report.ts';
 import { openVds } from './lib/gate/source.ts';
 import { CannotTranslate, findExtract, HyperEngine, isNumberType, type HyperTable } from './lib/hyper-query.ts';
+import { clsOf, METRICS, rate } from './lib/perf-metrics.ts';
 import { PHONE } from './lib/phone.ts';
 import { appHash, type Ask, type Options, type QueriesFile } from './lib/queries.ts';
 import { runFolder } from './lib/run-folder.ts';
@@ -63,6 +67,14 @@ const fakeApi = (sourceName: string) => `(() => {
   Object.defineProperty(window, 'tableau', { get: () => ({ extensions }), set: () => {} });
 })()`;
 
+// Layout shifts as perf.ts's recorder takes them (the same observer, in a string because tsx would rewrite a function), so
+// clsOf and the threshold in lib/perf-metrics.ts give the number perf.ts would. perf.ts reads them 2 s after the data is drawn.
+// Inside Tableau the page paints before its scripts arrive, and each answer comes later still. Served at once from disk, it
+// often doesn't, and a shift that the app's own scripts cause (the marathon's loop 01: 0.175 here, 0.176 live) is missed.
+const SHIFTS = `new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (!e.hadRecentInput) (window.__shifts ??= []).push({ t: performance.timeOrigin + e.startTime, value: e.value }); })).observe({ type: 'layout-shift', buffered: true }); window.__shifts ??= [];`;
+const CLS_SETTLE_MS = 2_000;
+const SCRIPT_DELAY_MS = 300;
+
 /** The plain load, the run's own interactions.json if the coordinator has written it, then the builder's --filters file. */
 export function localShots(runDir: string, filters?: string): Shot[] {
   const interactions = path.join(runDir, 'interactions.json');
@@ -87,6 +99,7 @@ export interface LocalOptions {
   profileText?: string;
   onShot?: (page: Page, shot: Shot, checks: CheckResult[]) => Promise<void>; // after its image is saved, so it may resize the page
   parallel?: number; // shots at a time
+  clsDelayMs?: number; // with this, the plain load ("full") gets its scripts late and the nth answer n times this late, and its layout shift (CLS) is measured
   outDir: string;
   width?: number;
   height?: number;
@@ -95,11 +108,11 @@ export interface LocalOptions {
 }
 
 /** Load the app afresh for each shot, do its steps and checks, and save an image. */
-export async function tryApp({ browser, content, shots, query, metadata = async () => ({ data: [] }), sourceName = 'local', facts, profileText = '', onShot, parallel = 1, outDir, width = 1600, height = 1000, settleMs = 500, timeoutMs = 60_000 }: LocalOptions): Promise<{ file: string; checks: CheckResult[] }[]> {
+export async function tryApp({ browser, content, shots, query, metadata = async () => ({ data: [] }), sourceName = 'local', facts, profileText = '', onShot, parallel = 1, clsDelayMs, outDir, width = 1600, height = 1000, settleMs = 500, timeoutMs = 60_000 }: LocalOptions): Promise<{ file: string; checks: CheckResult[]; cls?: number }[]> {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
   const root = path.resolve(content);
-  const results: { file: string; checks: CheckResult[] }[] = [];
+  const results: { file: string; checks: CheckResult[]; cls?: number }[] = [];
   const one = async (shot: Shot, at: number) => {
     const context = await browser.newContext(shot.device ? PHONE : { viewport: { width, height: shotHeight(shot, height) } });
     try {
@@ -107,8 +120,12 @@ export async function tryApp({ browser, content, shots, query, metadata = async 
       page.setDefaultTimeout(timeoutMs);
       const errorsIn = await recordErrors(page, ORIGIN);
       const refused: string[] = [];
+      const measuring = clsDelayMs !== undefined && shot.name === 'full' && !shot.device;
+      if (measuring) await page.addInitScript(SHIFTS);
+      let asked = 0; // the nth query is answered n delays after it is sent, so each arrival can move the page on its own, as live
       const expose = (name: string, what: string, answer: (...args: any[]) => Promise<unknown>) => page.exposeFunction(name, async (...args: unknown[]) => {
         try {
+          if (measuring && name === '__query') await new Promise((r) => setTimeout(r, ++asked * clsDelayMs));
           return await answer(...args);
         } catch (err) {
           const error = (err as Error).message;
@@ -119,9 +136,10 @@ export async function tryApp({ browser, content, shots, query, metadata = async 
       await expose('__query', 'query', query);
       await expose('__metadata', 'metadata', metadata);
       await page.addInitScript(fakeApi(sourceName));
-      await page.route(`${ORIGIN}**`, (r) => {
+      await page.route(`${ORIGIN}**`, async (r) => {
         const rel = decodeURIComponent(new URL(r.request().url()).pathname);
         const file = path.join(root, rel);
+        if (measuring && /\.m?js$/.test(rel)) await new Promise((wait) => setTimeout(wait, SCRIPT_DELAY_MS)); // the page paints first, as live
         if (/tableau\.extensions[^/]*\.js$/.test(rel)) return r.fulfill({ contentType: 'text/javascript', body: '' });
         if (rel === '/favicon.ico') return r.fulfill({ status: 204 });
         if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return r.fulfill({ status: 404 });
@@ -130,18 +148,27 @@ export async function tryApp({ browser, content, shots, query, metadata = async 
       await page.goto(`${ORIGIN}index.html`);
       const app = page.mainFrame();
       const checks: CheckResult[] = [];
+      let drawn: number | undefined;
       try {
         await waitForData(app, timeoutMs);
+        drawn = Date.now();
         checks.push(...await runSteps(app, shot, timeoutMs, settleMs));
         if (facts && shot.name === 'full') checks.push(await numbersAreFacts(app, facts, profileText));
       } catch (err) {
         checks.push({ check: { loads_and_runs: true }, ok: false, found: (err as Error).message });
       }
       await page.waitForTimeout(settleMs);
+      let cls: number | undefined;
+      if (measuring && drawn !== undefined) {
+        await page.waitForTimeout(Math.max(0, CLS_SETTLE_MS - (Date.now() - drawn)));
+        cls = clsOf(await page.evaluate(() => (window as any).__shifts));
+        const rating = rate(cls, METRICS.app_cls);
+        if (rating !== 'good') checks.push({ check: { layout_shift: `CLS at most ${METRICS.app_cls.good}` }, ok: false, found: `${Number(cls.toFixed(3))} (${rating}, as perf.ts rates it: good <=${METRICS.app_cls.good}, poor >${METRICS.app_cls.poor}). Something moves after the first paint, when the scripts run or the data arrives: give each section, chart and number its final height (or a min-height) in the HTML and CSS, before either` });
+      }
       const errors = [...new Set([...refused, ...await errorsIn(app)])];
       if (errors.length) checks.push({ check: { no_errors: true }, ok: false, found: errors.join(' | ') });
       await page.screenshot({ path: path.join(outDir, `${shot.name}.png`), fullPage: !shot.steps.length && !shot.expect });
-      results[at] = { file: `${shot.name}.png`, checks };
+      results[at] = { file: `${shot.name}.png`, checks, ...(cls !== undefined ? { cls } : {}) };
       await onShot?.(page, shot, checks);
     } finally {
       await context.close();
@@ -255,11 +282,14 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
       }
     };
     const outDir = path.join(runDir, 'tmp', 'local');
-    const results = await tryApp({ browser, content, shots, query, metadata, sourceName: app?.datasource?.name, facts, profileText, onShot, parallel: 4, outDir, width: Number(a.width), height: Number(a.height) });
+    const results = await tryApp({ browser, content, shots, query, metadata, sourceName: app?.datasource?.name, facts, profileText, onShot, parallel: 4, outDir, width: Number(a.width), height: Number(a.height),
+      clsDelayMs: trigger === 'run' ? undefined : readConfig().target_query_s * 1000 }); // a Gate run judges accessibility only
     const checks = results.flatMap((r) => r.checks.map((c) => ({ ...c, file: r.file })));
     const failed = checks.filter((c) => !c.ok);
     for (const c of failed) say(await clean(`failed in ${c.file}: ${JSON.stringify(c.check)}, found ${c.found}`));
     say(`${results.length} image(s) in ${path.relative(root, outDir).replaceAll('\\', '/')}; ${checks.length - failed.length} of ${checks.length} checks passed; ${answers.size} different queries on ${a.engine}, ${live} sent to Tableau`);
+    const cls = results.find((r) => r.cls !== undefined)?.cls;
+    if (cls !== undefined) say(`Layout shift on load (CLS): ${Number(cls.toFixed(3))}, ${rate(cls, METRICS.app_cls)} (good <=${METRICS.app_cls.good}, poor >${METRICS.app_cls.poor}; scripts came ${SCRIPT_DELAY_MS / 1000} s and each answer ${readConfig().target_query_s} s late, as inside Tableau)`);
     reportA11y(runDir, loop ?? buildLoop(runDir), trigger, hash, audit);
     say(await clean(formatA11y(audit.blocking, audit.feedback)));
     const list = (title: string, lines: string[]) => lines.length && say(`${title}\n${lines.slice(0, 15).map((l) => `- ${l}`).join('\n')}${lines.length > 15 ? `\nand ${lines.length - 15} more` : ''}`);
@@ -268,7 +298,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     list('Says something about everybody else. Count the exceptions to each, or say less:', bigClaims([...words]));
     if (audit.notReached.length) say(`Not checked for accessibility, because a step failed: ${audit.notReached.join(', ')}`);
     const gaps = tests ? untested(tests, { dropdowns: shots.flatMap((s) => offered.get(s.name) ?? []), tooltip }) : [];
-    if (gaps.length) say(`FAIL: interactions.json doesn't test\n${gaps.map((g) => `- ${g}`).join('\n')}\nThe coordinator adds these. A Builder leaves the file alone and replies TESTS NEEDED, once a loop.`);
+    if (gaps.length) say(`FAIL: interactions.json doesn't test\n${gaps.map((g) => `- ${g}`).join('\n')}\nThe coordinator adds these. A Builder leaves the file alone and replies TESTS NEEDED.`);
     return failed.length || gaps.length || !audit.passed ? 3 : 0;
   } finally {
     await browser?.close();

@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Frame, Page } from 'playwright';
 import { PHONE, smallTargets } from '../phone.ts';
 import { readBars, readCharts, readReflow, skipRepeats, type BarFacts, type ChartFacts, type MarkGroup } from './a11y-page.ts';
-import { colourBlindDistance, isScale } from './colours.ts';
+import { ALIKE, colourBlindDistance, CONTRAST, isScale } from './colours.ts';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const SKIP = 'data-a11y-gate-skip';
@@ -12,7 +12,6 @@ const FRAME = 'data-a11y-gate-frame';
 const PALE_END = 'the pale end of a colour scale';
 const CHART_TEXT = '1.4.3 contrast of chart text';
 const BARS = 'bars from zero'; // not WCAG: the critic caps an app's score for it, so it is cheaper to catch here
-const ALIKE = 7; // colours closer than this look much the same; black to white is 100. Okabe and Ito's safe palette starts at 7.6
 const REFLOW = { width: 320, height: 640 };
 
 export interface A11yIssue {
@@ -140,7 +139,7 @@ export function judgeChart(c: ChartFacts, axe: Found[] = []): Found[] {
   for (const m of c.marks) families.set(m.family, [...(families.get(m.family) ?? []), m]);
   const contrast = '1.4.11 contrast of marks';
   for (const [family, marks] of families) {
-    const pale = marks.filter((m) => m.ratio < 3).sort((a, b) => a.ratio - b.ratio);
+    const pale = marks.filter((m) => m.ratio < CONTRAST.marks).sort((a, b) => a.ratio - b.ratio);
     if (!pale.length) continue;
     const where = `${family} in ${c.element}`;
     const worst = ({ colour, background, ratio }: MarkGroup) => `${colour} on ${background} is ${round(ratio)}:1`;

@@ -12,7 +12,7 @@ let dir = cwd ?? root;
 // Lower case, forward slashes, ".." resolved, and without the trailing dots and spaces that Windows ignores.
 const full = (p) => resolve(dir, p.replaceAll('\\', '/')).replaceAll('\\', '/').toLowerCase().replace(/[. ]+(?=\/|$)/g, '');
 const NAMES = ['interactions.json', 'performance.json', 'performance-01.json', 'vds-queries.jsonl', 'publishes.jsonl', 'screenshots', 'gates'];
-const isProtected = (p) => /\/runs\/[^/]+\/((interactions|performance(-[^/]*)?)\.json|vds-queries\.jsonl|publishes\.jsonl|(screenshots|gates)(\/.*)?)$/.test(full(p));
+const isProtected = (p) => /\/runs\/[^/]+\/((interactions|performance(-[^/]*)?)\.json|vds-queries\.jsonl|publishes\.jsonl|(screenshots|gates)(\/.*)?|tmp\/loop-[^/]+\/humanized\.json)$/.test(full(p));
 const isRunFolder = (p) => /\/runs(\/[^/]+)?$/.test(full(p));
 // A wildcard in the last part counts if it could match one of the names, or is inside a protected folder.
 const hits = (p) => {
@@ -60,4 +60,4 @@ function writesResults({ words, outputs }) {
 
 const writes = tool_name === 'Bash' ? parse(tool_input.command ?? '').some(writesResults) : isProtected(tool_input.file_path ?? '');
 if (writes)
-  deny('The tests and their results are not yours to change: interactions.json, performance*.json, vds-queries.jsonl, publishes.jsonl, screenshots/ and gates/ in a run folder, and tools/truth-checks.ts. You can read them. If a test is wrong or missing, say so in your reply.');
+  deny('The tests and their results are not yours to change: interactions.json, performance*.json, vds-queries.jsonl, publishes.jsonl, screenshots/, gates/ and tmp/loop-NN/humanized.json in a run folder (run tools/humanized.ts to record a humanizer pass), and tools/truth-checks.ts. You can read them. If a test is wrong or missing, say so in your reply.');

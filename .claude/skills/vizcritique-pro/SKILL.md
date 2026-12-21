@@ -37,7 +37,7 @@ Skip `report_template.md`: the Tier A chat summary and Tier B file are replaced 
 
 Do not read anything else in the run folder (build-log, loop-log, `scratchpad/`, `references/` unless you are scoring the original): the critique must stand on the published app as seen.
 
-## What this wrapper changes (only these four things)
+## What this wrapper changes (only these five things)
 
 ### 1. Harness screenshots, Image Only mode, stitched
 
@@ -73,7 +73,12 @@ Write one JSON object to the output path: upstream `viz_critique_report/1` (fiel
 | `previous_fixes_verified[]` | `[{id, status: fixed|partial|not_fixed, evidence}]` for every fix in the previous critique; `[]` if none |
 | `regressions[]` | `[{description, severity: high|medium|low}]`: things that were fine in the previous critique's evidence and are now worse; `[]` if none |
 
-Scoring is upstream's, unchanged: anchor-first, locked order (Domains 1 to 7, weighted sum, ethics, cap, tier), weights, half-points, HC#18 genre and HC#19 primary-chart cap. Two points upstream leaves open, fixed here so scores are reproducible:
+In each domain:
+- `anchor_matched` starts with the anchor's score or row, then names it: `9: Example 1.1`, `8-9: score table`, `10: Story 3`. The score sits within half a point of it; if it doesn't, the app matches a different anchor: name that one.
+- `ten_looks_like` (in a build critique, every domain below 10): one line on what a 10 would look like for this app.
+- `ceiling` (only where the domain has no fix): why no change would help this app's reader.
+
+Scoring is upstream's, unchanged apart from the calibration examples for a story-led app (5): anchor-first, locked order (Domains 1 to 7, weighted sum, ethics, cap, tier), weights, half-points, HC#18 genre and HC#19 primary-chart cap. Two points upstream leaves open, fixed here so scores are reproducible:
 - Rare bonuses/penalties from `rubric_evaluation_framework.md` go into `raw_overall_score` before the cap (so the cap stays the ceiling and the last step); name each one in `notes`.
 - `raw_overall_score` and `overall_score` are rounded half-up to whole numbers; `tier` comes from the rounded post-cap score. Put the unrounded weighted sum in `notes`.
 
@@ -101,5 +106,20 @@ Upstream recommendations are Desktop-manual steps or routes to Desktop skills. H
 - `area`: the upstream domain name, or `Ethics and Privacy` for ethics fixes.
 - `severity`, by effect on the reader: `high` stops the reader getting the main point, misstates data, or is a Critical/Warning ethics fix or an HC#19 trigger; `medium` visibly costs clarity or polish; `low` is refinement, or an Info ethics observation.
 - IDs: a previous fix that is `partial` or `not_fixed` is listed again in `fixes` with the **same id**. New fixes continue from the highest id in the previous critique (`F1`, `F2`, ...).
+- **Every gap a reader would notice is a fix, whatever the score.** This overrides upstream's recommendation cadence (`scoring_tiers_and_tone.md`: 0-1 recommendations at 90+, 2-3 at 80-89, and so on), which applies to `top_recommendations` only. Every domain below 10 has at least one fix with its name as `area`, or a `ceiling`.
 - Order by severity, then by estimated score impact. `top_recommendations` still follows upstream's per-tier cadence and tone.
 - `rebuild_handoff_payload` keeps upstream semantics (`route_to_viz_planner: true` below 50) for the coordinator to read; the routed skills are not invoked.
+
+### 5. Anchors for a story-led Data App
+
+Upstream's calibration examples are KPI dashboards, and its Data Art anchors expect no controls. Neither fits a **story-led Data App**: one long scroll, prose between the charts, a headline that states a claim, and controls the reader uses (a select, clicking or tapping marks, keyboard). For that kind of app, match each domain to these examples instead (`anchor_matched`: `10: Story 1`, `9: Story 1`, and so on), and write `Genre: Story-led Data App` in `notes`. They put upstream's own score rows into this shape of app: rows, weights, anti-patterns and caps are unchanged, and so is the bar. An app that falls short of the 9 by more than one minor gap scores lower, as upstream's rows say. Audience budget: upstream's External / Public row (30-90 seconds, 0-1 filters, 3-5 charts, pre-scoped).
+
+| Story | 10 | 9 |
+|---|---|---|
+| 1 Audience | A public reader gets the answer in 30-90 seconds from the first screen; 3-5 charts, each one step of the story; one main control, set to a useful default; plain words throughout; caveats sit where they matter, method and full tables are folded away. | The same, with one minor mismatch: one block of method text or one extra chart to get past, or one term left unexplained. |
+| 2 Message | The headline is a claim that is true as written, and the chart that shows it is in the first screen: the point reads in 5 seconds. Every section heading states that section's finding; every section moves the claim on or tests it; nothing repeats or competes. | Reads in 10 seconds; one or two elements are off-message, or two claims near the top repeat each other. |
+| 3 Chart | Each chart answers its section's question in the form upstream's taxonomy gives that question (line for time, sorted bar for ranking, dots or strips for distribution); charts compared side by side share scales; no anti-pattern at any tier, Info included. | One Info-tier issue or one minor mismatch, such as an axis that changes with the selection (disclosed) or one crowded label cluster. |
+| 4 Layout | One column in story order (claim, evidence, the reader's own runner or item, caveats, credit). The main finding's chart is the largest thing on the first screen; each section is heading, chart, words; controls sit beside what they change; widths, rules and spacing line up the whole length; no section longer than its point needs. | One minor issue: one block off the grid, one competing element, or one over-long section. |
+| 5 Colour and type | Style-guide palette; each hue means one thing in every chart, key and sentence; the highlight colour is kept for the selected or named item; every meaningful colour has a second channel (shape, label or text); one type ladder used the same in every section; keys and labels quieter than the data. | One or two minor drifts, such as a key heavier than the marks it explains, or a hue to learn where a direct label would do. |
+| 6 Accessibility | Gates pass, and judged: each chart's text alternative states its finding and stays true after every control change; read in order, a screen reader meets the claim first; nothing needed is only on hover; everything that responds to a pointer responds to the keyboard and announces what changed. | One or two gaps, such as a selection change that isn't announced, or a long text alternative that buries its finding. |
+| 7 Interaction | The story reads fully without touching anything. One main control (External budget), labelled, with a default and a visible reset; everything clickable looks clickable and says what it does; a mark that stands for people or items the reader may want to follow lets them follow it, with the same result as the control; plain tooltip labels; works by touch on a phone. | One or two minor gaps, such as one chart that counts things the reader can't reach from it, or a control that is hard to find from where it's needed. |

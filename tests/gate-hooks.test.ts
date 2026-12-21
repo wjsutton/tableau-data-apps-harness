@@ -69,7 +69,9 @@ test('log-publish: each publish of a build is logged with its time, loop and nam
   for (const { at } of lines) assert.ok(Date.parse(at) >= start && Date.parse(at) <= Date.now(), at);
 });
 
-const EXAMPLE = JSON.parse(fs.readFileSync('vendor/vizcritique-pro/examples/critique-02.json', 'utf8'));
+const UPSTREAM_EXAMPLE = JSON.parse(fs.readFileSync('vendor/vizcritique-pro/examples/critique-02.json', 'utf8'));
+/** The vendored example, finished as the hook asks: anchors that start with their score, and a 10 and a ceiling for every domain. */
+const EXAMPLE = { ...UPSTREAM_EXAMPLE, domains: UPSTREAM_EXAMPLE.domains.map((d: any) => ({ ...d, anchor_matched: `${d.score}: ${d.anchor_matched}`, ten_looks_like: 'a 10', ceiling: 'nothing more would help' })) };
 const HEADLINE = 'Headline check: "Women fade less": holds for 152 of 152, true.';
 
 function critic() {
@@ -123,6 +125,37 @@ test('check-critique: a domain score that falls a point needs a regression or a 
   next({}, 'a loop that was never published has no critique', fell(LAYOUT, 3));
   write('critique-01.json', '{');
   next({}, "an unreadable earlier critique isn't this Critic's fault");
+});
+
+test('check-critique: every domain below 10 says what a 10 would be, and has a fix or a ceiling', () => {
+  const { runDir, save } = critic();
+  const AUDIENCE = 'Audience Adaptation';
+  /** EXAMPLE with Audience Adaptation changed. */
+  const audience = (change: object, rest: object = {}) => ({ ...EXAMPLE, notes: HEADLINE, ...rest, domains: EXAMPLE.domains.map((d: any) => (d.domain_name === AUDIENCE ? { ...d, ...change } : d)) });
+  const noFix = new RegExp(`${AUDIENCE} scored 8 but has no fix[^]*"${AUDIENCE}"`);
+
+  save('critique-02.json', audience({ ceiling: undefined }), 'a gap the builder is never told about', noFix);
+  save('critique-02.json', audience({ ceiling: ' ' }), 'a blank ceiling', noFix);
+  const fix = { id: 'F9', severity: 'low', area: AUDIENCE, location: 'app/index.html:#lead', issue: 'x', suggested_fix: 'y' };
+  save('critique-02.json', audience({ ceiling: undefined }, { fixes: [...EXAMPLE.fixes, fix] }), 'a fix in its area is enough');
+  save('critique-02.json', audience({ ten_looks_like: '' }), 'it must say what a 10 would be', new RegExp(`${AUDIENCE} scored 8: add \`ten_looks_like\``));
+  save('critique-02.json', audience({ score: 10, anchor_matched: '10: Story 1', ten_looks_like: undefined, ceiling: undefined }), 'a 10 needs neither');
+
+  fs.mkdirSync(path.join(runDir, 'references', 'original'), { recursive: true });
+  const original = { ...UPSTREAM_EXAMPLE, fixes: [], domains: UPSTREAM_EXAMPLE.domains.map((d: any) => ({ ...d, anchor_matched: `${d.score}: ${d.anchor_matched}` })) };
+  save('references/original/critique.json', original, 'the original has no code to fix, so only the anchors are checked');
+  save('references/original/critique.json', UPSTREAM_EXAMPLE, 'its anchors still name their score', /doesn't name the score row in Audience Adaptation, Message Alignment/);
+});
+
+test('check-critique: anchor_matched names its score row, and the score is within half a point of it', () => {
+  const { save } = critic();
+  const CHARTS = 'Chart Usage';
+  const charts = (score: number, anchor_matched: string) => ({ ...EXAMPLE, notes: HEADLINE, domains: EXAMPLE.domains.map((d: any) => (d.domain_name === CHARTS ? { ...d, score, anchor_matched } : d)) });
+  save('critique-02.json', charts(9, 'Example 3.1'), 'an example with no score', new RegExp(`doesn't name the score row in ${CHARTS}\\.`));
+  save('critique-02.json', charts(9, '10: Example 3.1'), 'loop 03 of the marathon run: a 9 matched to a 10', new RegExp(`${CHARTS} scored 9 against an anchor of 10`));
+  save('critique-02.json', charts(7, '8-9: score table'), 'below a row', /scored 7 against an anchor of 8-9/);
+  for (const [score, anchor] of [[9.5, '10: Story 3'], [8.5, '9: Example 3.1'], [7.5, '8-9: score table'], [9, ' 8 - 9 : score table']] as const)
+    save('critique-02.json', charts(score, anchor), `${score} on "${anchor}"`);
 });
 
 test('keep-running: an unattended build is held until run.json exists, but five times at most', () => {
