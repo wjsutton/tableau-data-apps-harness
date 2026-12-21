@@ -1,6 +1,6 @@
 # Component map
 
-Use this file to find the code you need to change. File formats, options and exit codes are in `harness/contracts.md`, and each file starts with a comment on how it works. When you add, move or delete a tool, hook or CI script, change its row here.
+Use this file to find the code you need to change. File formats, options and exit codes are in `harness/contracts/`, one file per section (index: `harness/contracts.md`), and each file starts with a comment on how it works. When you add, move or delete a tool, hook or CI script, change its row here.
 
 ## How the folders fit together
 
@@ -60,14 +60,14 @@ Use this file to find the code you need to change. File formats, options and exi
 | `tools/screenshot.ts` | Runs the interaction tests on the published app and takes its pictures | Builder, Coordinator | `screenshots/` |
 | `tools/loop-log.ts` | Puts speed, tests and critique for each loop in one file | Builder, Coordinator | `loop-log.md` |
 | `tools/tested-check.ts` | Says whether the live app is the one that was tested | Coordinator | Nothing |
-| `tools/stats/save-stats.ts` | Copies the transcripts and works out time and tokens | `save-stats.sh` | `logs/`, `stats.json`, `harness-map.json` |
+| `tools/stats/save-stats.ts` | Copies the transcripts and works out time and tokens | The SessionEnd hook, Coordinator | `logs/`, `stats.json`, `harness-map.json` |
 | `tools/check-run.ts` | Checks that a finished run's record is complete | Coordinator | Nothing |
 
 ### Connect to Tableau
 
 | File | What it does | Used by |
 |---|---|---|
-| `tools/with-env.mjs` | Reads `.env`, then starts a command. The only code that reads that file | `.mcp.json`, `load-env.sh`, and the tools that sign in |
+| `tools/with-env.mjs` | Reads `.env`, then starts a command. The only code that reads that file | `.mcp.json`, and the tools that sign in |
 | `tools/tableau-feature-gate.cjs` | Turns on `publish-datasource` in the Tableau MCP server | `.mcp.json` |
 
 ## Shared code
@@ -153,14 +153,12 @@ Use these in any new tool, so that it behaves like the others.
 
 | File in `.claude/hooks/` | Runs | What it does |
 |---|---|---|
-| `session-start.sh` | When a session starts | Makes `.env` available to Bash commands, through `load-env.sh` |
 | `guard-agents.mjs` | Before an agent starts | Stops a build starting the wrong agent |
 | `guard-names.mjs` | Before a workbook or data source is published | Refuses the names in `HARNESS_PROTECT`, and in a test run any but the test names |
 | `guard-publish.mjs` | Before a workbook is published | Refuses an app that hasn't passed both Gates |
 | `log-publish.mjs` | After a workbook is published | Adds the time and the app's hash to `publishes.jsonl` |
 | `data-gate-save.mjs` | After a Write or Edit | Runs Data Gate tiers 1 and 2 when the app's queries or JavaScript change |
 | `keep-running.sh` | When the main session stops | Keeps an unattended build going until it is finished |
-| `save-stats.sh` | When a session ends | Runs `tools/stats/save-stats.ts` |
 | `guard-researcher.mjs` | Before the Researcher reads or writes | Limits it to its own notes file |
 | `guard-results.mjs` | Before the Builder writes, edits or uses Bash | Protects the tests, their results and the Gate reports |
 | `check-critique.mjs` | After the Critic writes | Checks the format of the critique |
@@ -175,7 +173,7 @@ Use these in any new tool, so that it behaves like the others.
 | `topic-check.mjs` | `inbox-topic-check`, Coordinator | Screens inbox rows for sensitive topics |
 | `release.mjs` | `tag-on-merge` | Works out the next version and writes the changelog |
 | `vizcritique-sync.mjs` | `vizcritique-sync` | Brings in a new version of the scoring rubric |
-| `vizcritique-compare.mjs` | `pr-checks` | Checks that our copy of the rubric is unchanged |
+| `vizcritique-compare.mjs` | `vizcritique-sync.mjs` | Compares our copy of the rubric with upstream, file by file. `pr-checks` checks the copy offline, with its git tree hash |
 | `lib/frontmatter.mjs` | `validate-config.mjs`, `tools/stats/harness-map.ts` | Reads frontmatter, and holds the rules for each kind of config file |
 | `lib/inbox-table.mjs` | `topic-check.mjs`, `tools/inbox-add.ts` | Reads and edits the inbox table |
 | `lib/release.mjs` | `release.mjs`, `vizcritique-sync.mjs` | Version numbers and changelog text |
@@ -189,8 +187,8 @@ Use these in any new tool, so that it behaves like the others.
 | A speed threshold for a rating | `tools/lib/perf-metrics.ts` |
 | A rule about queries | The file for its tier in `tools/lib/gate/`, or `dry-run.ts` for tier 3 |
 | An accessibility rule | `tools/lib/gate/a11y.ts` |
-| A kind of check in `interactions.json` | `tools/lib/checks.ts`, then "Screenshots" in `harness/contracts.md` |
-| What an agent may not do | Its hook in `.claude/hooks/`, then "Gate hooks" in `harness/contracts.md` if the hook is listed there |
+| A kind of check in `interactions.json` | `tools/lib/checks.ts`, then `harness/contracts/screenshots.md` |
+| What an agent may not do | Its hook in `.claude/hooks/`, then "Gate hooks" in `harness/contracts/publishing.md` if the hook is listed there |
 | The steps of a build | `.claude/commands/data-app.md`, or the `build-data-app` skill for the Builder's part |
 
 ## Tests

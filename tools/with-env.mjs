@@ -2,8 +2,6 @@
 // TABLEAU_* variables. Cloud runs have no .env and use the environment's secrets as they are.
 // Accepts either naming: SERVER, SITE_NAME, PAT_NAME, PAT_VALUE or TABLEAU_SERVER, TABLEAU_SITE, ...
 //   node tools/with-env.mjs <command> [args...]     (.mcp.json starts the tableau server this way)
-//   node tools/with-env.mjs --export                prints them, secrets included, as shell exports. Only for
-//                                                   .claude/hooks/load-env.sh: never run it by hand
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -52,13 +50,8 @@ export function dotEnvSettings(file = path.join(ROOT, '.env')) {
 if (isMain(import.meta.url)) {
   const [command, ...args] = process.argv.slice(2);
   if (!command) throw new Error('usage: node tools/with-env.mjs <command> [args...]');
-  if (command === '--export') {
-    for (const [name, value] of Object.entries(dotEnvSettings()))
-      if (name.startsWith('TABLEAU_')) console.log(`export ${name}='${value.replaceAll("'", "'\\''")}'`); // nothing is special inside single quotes
-  } else {
-    // npx is a .cmd file on Windows, which only runs through a shell.
-    const child = spawn(command, args, { stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, ...dotEnvSettings() } });
-    child.on('error', (e) => { console.error(e.message); process.exit(1); });
-    child.on('exit', (code) => process.exit(code ?? 1));
-  }
+  // npx is a .cmd file on Windows, which only runs through a shell.
+  const child = spawn(command, args, { stdio: 'inherit', shell: process.platform === 'win32', env: { ...process.env, ...dotEnvSettings() } });
+  child.on('error', (e) => { console.error(e.message); process.exit(1); });
+  child.on('exit', (code) => process.exit(code ?? 1));
 }

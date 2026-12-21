@@ -1,6 +1,6 @@
 # Tableau Data App harness
 
-An experiment: an unattended Claude Code harness that builds Tableau Data Apps from an inbox item (a dataset, or a Tableau Public viz to remake), critiques and rebuilds them, and improves itself through weekly refresh PRs. `docs/PRD.md` is the spec (the why); `harness/contracts.md` is the exact shared interfaces (run IDs, folder layout, inbox, env vars, JSON shapes, screenshot CLI). When the two disagree, contracts.md wins.
+An experiment: an unattended Claude Code harness that builds Tableau Data Apps from an inbox item (a dataset, or a Tableau Public viz to remake), critiques and rebuilds them, and improves itself through weekly refresh PRs. `docs/PRD.md` is the spec (the why); `harness/contracts/` is the exact shared interfaces (run IDs, folder layout, inbox, env vars, JSON shapes, screenshot CLI), one file per section, indexed in `harness/contracts.md`. When the two disagree, the contracts win.
 
 ## Where things live
 

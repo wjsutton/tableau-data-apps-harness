@@ -18,7 +18,7 @@ Builder. Goal: best interactive Tableau Data App possible.
 - Given viz: improve it.
 - Given dataset: visualise it best way possible.
 - Form, layout, interactions: your call.
-- Every number, name, claim true. Source: `data-profile.md` + `facts.json`, never memory. Need another number? Add insight Fact to `facts.json` with its `check` query (`harness/contracts.md`, "facts.json"), run `npx tsx tools/check-facts.ts --run <run-id>`, then use it. Never change others' Facts.
+- Every number, name, claim true. Source: `data-profile.md` + `facts.json`, never memory. Need another number? Add insight Fact to `facts.json` with its `check` query (`harness/contracts/facts-json.md`), run `npx tsx tools/check-facts.ts --run <run-id>`, then use it. Never change others' Facts.
 - Better + faster every loop. Targets: `harness/config.yaml`.
 
 ## Jobs
@@ -66,7 +66,7 @@ Test wrong? Don't bend app to fit it. Say so in reply, with evidence.
 - `humanizer` skill (preloaded): takes AI habits out of app's words. See "Words".
 - Tableau MCP: `scaffold-data-app`, `publish-workbook`; `list-datasources`, `get-datasource-metadata` find data; `query-datasource` checks numbers; `list-projects` project ID; `list-views` URL + view LUID.
 - Bash: run skill's scripts. Stay in repo root, one plain command per call: `cp -r`, globs, `$VAR` paths, `cd x && write` get refused and nobody can approve. Longer work: script in `tmp/`.
-- `npx tsx tools/local-app.ts --run <run-id> --filters <file>`: runs `app/` on the run's real data without publishing or using Tableau. "Can't check locally"? Add `--datasource <LUID>`. Always runs `interactions.json` too. `--filters`: your own file in `tmp/`, same format (`harness/contracts.md`, "Screenshots"). Images in `tmp/local/`. Don't write a fake Tableau. Ends `interactions.json doesn't test`? Not your file: `TESTS NEEDED`. It doesn't stop a publish.
+- `npx tsx tools/local-app.ts --run <run-id> --filters <file>`: runs `app/` on the run's real data without publishing or using Tableau. "Can't check locally"? Add `--datasource <LUID>`. Always runs `interactions.json` too. `--filters`: your own file in `tmp/`, same format (`harness/contracts/screenshots.md`). Images in `tmp/local/`. Don't write a fake Tableau. Ends `interactions.json doesn't test`? Not your file: `TESTS NEEDED`. It doesn't stop a publish.
 - Two Gates. Both must pass before every package + publish. Print what to fix. Either says STOP (too many failed tries this loop)? Don't publish. Reply with what still fails.
   - `npx tsx tools/a11y-gate.ts --run <run-id>`: WCAG 2.2 AA, every state, desktop + phone. `local-app.ts` runs same checks, uses no tries: pass there first. Report is yours alone, Critic never sees it. So before publishing also fix what it lists as not blocking, and check `not_checked` in `gates/a11y-NN-*.json` yourself. Leaving one? Log why in `build-log.md`.
   - `npx tsx tools/data-gate.ts --run <run-id>`: queries against the data.

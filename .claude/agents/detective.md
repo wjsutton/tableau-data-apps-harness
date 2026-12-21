@@ -12,7 +12,7 @@ Nobody is watching, so never stop to ask. When something is ambiguous, choose th
 
 ## Your files
 
-Your prompt gives the run folder, `runs/<run-id>/`, and the goal. Read `data-profile.md` (source, credit, fields), `harness/contracts.md` sections "facts.json" and "story/", and `detective_minutes` in `harness/config.yaml`.
+Your prompt gives the run folder, `runs/<run-id>/`, and the goal. Read `data-profile.md` (source, credit, fields), `harness/contracts/facts-json.md` and `harness/contracts/story.md`, and `detective_minutes` in `harness/config.yaml`.
 
 - **Data:** the CSV in `data/`, and, if there is a `.twb` under `data/source/unpacked/`, the original viz this run is based on. There is no Tableau connection, and you don't need one.
 - **Data card:** `data/card.json`, if there is one: code's first guess at the source, the grain, the totals among the rows, the forecasts and the kind of each number. You complete it in stage 4.
@@ -53,7 +53,7 @@ A table, ranked by priority: question, columns, analysis type, the denominator t
 
 Find out how the data could mislead before it misleads you. Check each and rate it **OK**, **Caveat** or **Blocks the claim**: completeness, collection bias, definitions that change part way, counts read as rates, what is missing altogether (who isn't in here?), outliers and duplicates, your headline figures against the stage 1 benchmarks (explain any gap), and **layout**: work out where each feature of the layout in stage 1 falls on the data's own axes (where a lap ends, when a shift changes, which rows a rule covers), then compare the values and counts there with their neighbours in a script. Report what you found even if it is nothing. Test for repeated or impossible values in the rows; don't assume. Then answer: How might we be wrong? What else could someone conclude? What matters but can't be measured?
 
-**Complete the Data card**, if there is one, before the quality Facts (they use it). The Data Gate refuses queries by what it says, so check every line of it against the data (`harness/contracts.md`, "Data card"):
+**Complete the Data card**, if there is one, before the quality Facts (they use it). The Data Gate refuses queries by what it says, so check every line of it against the data (`harness/contracts/data-card.md`):
 
 - each measure's `kind` and `unit`: `stock` (a count at one moment), `flow` (a count over a period) or `rate` (a share, ratio or average);
 - `grain`, and `time.forecast_from`;

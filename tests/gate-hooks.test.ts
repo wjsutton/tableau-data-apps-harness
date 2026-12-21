@@ -151,21 +151,20 @@ test('keep-running: an unattended build is held until run.json exists, but five 
 
 test('every hook is there, and is switched on for the right calls and agents only', () => {
   const settings = (file: string, config: any) => Object.entries<any[]>(config.hooks ?? {}).flatMap(([event, groups]) => groups.flatMap(({ matcher = 'any', hooks }) =>
-    hooks.map(({ command }: any) => `${file}: ${event} ${matcher}: ${command.match(/^(?:node|bash) "\$CLAUDE_PROJECT_DIR\/\.claude\/hooks\/([\w.-]+)"$/)?.[1]}`)));
+    hooks.map(({ command }: any) => `${file}: ${event} ${matcher}: ${command.match(/^(?:node|bash|npx --no-install tsx) "\$CLAUDE_PROJECT_DIR\/([\w./-]+)"$/)?.[1]}`)));
   const agents = fs.readdirSync('.claude/agents').flatMap((f) => settings(f, parse(fs.readFileSync(`.claude/agents/${f}`, 'utf8').split(/^---\r?$/m)[1])));
   const on = [...settings('settings.json', JSON.parse(fs.readFileSync('.claude/settings.json', 'utf8'))), ...agents];
   assert.deepEqual(on.sort(), [
-    'builder.md: PreToolUse Write|Edit|Bash: guard-results.mjs',
-    'critic.md: PostToolUse Write: check-critique.mjs',
-    'researcher.md: PreToolUse Read|Write: guard-researcher.mjs',
-    'settings.json: PostToolUse Write|Edit: data-gate-save.mjs',
-    'settings.json: PostToolUse mcp__tableau__publish-workbook: log-publish.mjs',
-    'settings.json: PreToolUse Agent: guard-agents.mjs',
-    'settings.json: PreToolUse mcp__tableau__publish-workbook: guard-publish.mjs',
-    'settings.json: PreToolUse mcp__tableau__publish-workbook|mcp__tableau__publish-datasource: guard-names.mjs',
-    'settings.json: SessionEnd any: save-stats.sh',
-    'settings.json: SessionStart any: session-start.sh',
-    'settings.json: Stop any: keep-running.sh',
+    'builder.md: PreToolUse Write|Edit|Bash: .claude/hooks/guard-results.mjs',
+    'critic.md: PostToolUse Write: .claude/hooks/check-critique.mjs',
+    'researcher.md: PreToolUse Read|Write: .claude/hooks/guard-researcher.mjs',
+    'settings.json: PostToolUse Write|Edit: .claude/hooks/data-gate-save.mjs',
+    'settings.json: PostToolUse mcp__tableau__publish-workbook: .claude/hooks/log-publish.mjs',
+    'settings.json: PreToolUse Agent: .claude/hooks/guard-agents.mjs',
+    'settings.json: PreToolUse mcp__tableau__publish-workbook: .claude/hooks/guard-publish.mjs',
+    'settings.json: PreToolUse mcp__tableau__publish-workbook|mcp__tableau__publish-datasource: .claude/hooks/guard-names.mjs',
+    'settings.json: SessionEnd any: tools/stats/save-stats.ts',
+    'settings.json: Stop any: .claude/hooks/keep-running.sh',
   ]);
-  for (const hook of on.map((line) => line.split(': ')[2])) assert.ok(fs.existsSync(`.claude/hooks/${hook}`), `${hook} does not exist`);
+  for (const hook of on.map((line) => line.split(': ')[2])) assert.ok(fs.existsSync(hook), `${hook} does not exist`);
 });

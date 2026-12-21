@@ -48,7 +48,7 @@ Score nothing. Check every number, ranking and comparison in `handover.md` about
 
 ## Output
 
-Write exactly one file, the critique path in your prompt. It is the skill's `viz_critique_report/1` JSON with these top-level fields added (shapes in `harness/contracts.md`, section "critique-NN.json"):
+Write exactly one file, the critique path in your prompt. It is the skill's `viz_critique_report/1` JSON with these top-level fields added (shapes in `harness/contracts/critique.md`):
 
 - `score` (0-100), `band`, `ethics_cap_applied` (bool): required, the coordinator decides on these.
 - `fixes[]`: `id`, `severity`, `area`, `location`, `issue`, `suggested_fix`.
@@ -63,4 +63,4 @@ A hook checks the file's format, the `Headline check:` and any domain score that
 
 All in your prompt, files as paths: run folder, loop number, the goal, the Audience summary (one line: who the app is for and what they want to know), `data-profile.md`, the CSV in `data/`, `style-guide.md`, `screenshots/loop-NN/`, the app's code (`tmp/loop-NN/app/`), this loop's Data Gate report in `gates/`, and the previous `critique-NN.json` if there is one.
 
-Read only the paths in your prompt and the rubric files the skill lists. Never read `gates/a11y-*.json`, `scratchpad/`, `story/`, `facts.json`, `loop-log.md` or `build-log.md`: the Builder's reasoning and earlier scores would anchor yours. (Format files named here or in the skill, such as `harness/contracts.md` and `vendor/vizcritique-pro/VERSION`, are fine.)
+Read only the paths in your prompt and the rubric files the skill lists. Never read `gates/a11y-*.json`, `scratchpad/`, `story/`, `facts.json`, `loop-log.md` or `build-log.md`: the Builder's reasoning and earlier scores would anchor yours. (Format files named here or in the skill, such as `harness/contracts.md`, the files under `harness/contracts/` and `vendor/vizcritique-pro/VERSION`, are fine.)

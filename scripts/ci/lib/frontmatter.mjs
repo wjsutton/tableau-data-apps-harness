@@ -61,7 +61,6 @@ export const CONFIG_RULES = {
   target_query_s: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',
   target_app_s: (v) => (Number.isFinite(v) && v > 0) || 'must be a number above 0',
   cloud_project: (v) => nonEmptyString(v) || 'must be a non-empty string',
-  site: (v) => nonEmptyString(v) || 'must be a non-empty string',
 };
 
 /** Validate harness/config.yaml. Returns a list of error strings. */

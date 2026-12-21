@@ -53,7 +53,7 @@ test('config: the one in the repo is valid; missing keys and bad values each hav
   const errors = validateConfig('pass_threshold: 180\nmax_loops: 0\ngate_attempts: 1.5\ntest_attempts: 0\ndetective: maybe\ncloud_project: Will\n');
   for (const e of [
     /"pass_threshold" must be/, /"max_loops" must be/, /"gate_attempts" must be an integer/, /"test_attempts" must be an integer/, /"detective" must be on or off/,
-    /missing required key "target_query_s"/, /missing required key "site"/,
+    /missing required key "target_query_s"/, /missing required key "score_noise"/,
   ]) assert.ok(errors.some((got) => e.test(got)), `${e} in:\n${errors.join('\n')}`);
   assert.ok(!errors.some((got) => /cloud_project/.test(got)));
   assert.match(validateConfig('a: 1\n  bad: indent')[0], /does not parse/);

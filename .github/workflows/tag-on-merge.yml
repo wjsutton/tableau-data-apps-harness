@@ -3,7 +3,7 @@
 # an entry to harness/CHANGELOG.md (PRD §12.3 "On merge"): the "## Changelog" section of the PR body, or
 # the PR title. Then make a GitHub Release for the tag, with that entry as its notes.
 # The PR title and body are untrusted text: they go from step to step in files, never in an expression.
-# Pushes that only touch runs/ or inbox/ are build outputs, not harness changes, and are skipped.
+# Pushes that only touch inbox/ are build outputs, not harness changes, and are skipped.
 # Loop guard: the release commit is pushed with GITHUB_TOKEN (which does not trigger workflows),
 # carries [skip ci], and is also skipped by actor/message checks below.
 name: tag-on-merge
@@ -12,7 +12,6 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - 'runs/**'
       - 'inbox/**'
 
 permissions:

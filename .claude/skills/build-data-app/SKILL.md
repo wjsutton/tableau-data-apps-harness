@@ -34,7 +34,7 @@ The scripts in `vendor/tableau-data-app/scripts/` are Tableau's own. Run them wi
    <datasources><datasource caption='NAME' name='sqlproxy.harness' /></datasources>
    ```
 
-3. **Write the queries before any chart code.** Put every query the app runs in `content/queries.json`, by name. The format is in `harness/contracts.md`, "queries.json":
+3. **Write the queries before any chart code.** Put every query the app runs in `content/queries.json`, by name. The format is in `harness/contracts/queries-json.md`:
 
    ```json
    {"datasource": {"luid": "...", "name": "<published name>", "dimensions": ["mile_number"]},

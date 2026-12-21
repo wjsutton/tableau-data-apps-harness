@@ -15,6 +15,6 @@ Run the Researcher and the Story Detective by themselves on the data of `$ARGUME
    If the researcher fails, start the detective anyway: it works from the data alone.
 
 5. Run `npx tsx tools/check-facts.ts --run <new-id> --story` yourself. If it fails, send the detective its output once, with SendMessage (load it with ToolSearch, `select:SendMessage`). Then `npx tsx tools/run.ts phase END story`.
-6. `bash .claude/hooks/save-stats.sh`, then `npx tsx tools/run.ts finish`. Do this even if the detective failed. It adds The subject, Caveats and Findings to `data-profile.md`: that is its job, so leave them.
+6. `npx tsx tools/stats/save-stats.ts < /dev/null`, then `npx tsx tools/run.ts finish`. Do this even if the detective failed. It adds The subject, Caveats and Findings to `data-profile.md`: that is its job, so leave them.
 
 Reply with the new folder, the Audience summary, the stories in order, what `check-facts.ts` says, the time and estimated cost from `stats.json`, and the paths of the documents to review, `story/06_story_brief.md` first.

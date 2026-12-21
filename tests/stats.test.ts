@@ -273,10 +273,8 @@ describe('save-stats', { concurrency: true }, () => {
       assert.deepEqual(fs.readdirSync(path.join(r.repo, 'runs'), { recursive: true }).map((f) => `${f}`.replaceAll('\\', '/')).sort(), wrote);
     });
 
-  test('the hook script with no stdin finds the newest project transcript via CLAUDE_CONFIG_DIR', async () => {
+  test('with no stdin it finds the newest project transcript via CLAUDE_CONFIG_DIR', async () => {
     const r = repoWith('2026-12-15-002-no-stdin');
-    // The hook runs tools/stats/save-stats.ts from the repo root, so point it at this checkout's code.
-    for (const dir of ['tools', 'node_modules']) fs.symlinkSync(path.resolve(dir), path.join(r.repo, dir), 'junction');
     const config = tmpDir('claude-config-');
     const projDir = path.join(config, 'projects', path.resolve(r.repo).replace(/[^A-Za-z0-9]/g, '-'));
     fs.mkdirSync(projDir, { recursive: true });
@@ -287,13 +285,14 @@ describe('save-stats', { concurrency: true }, () => {
 
     const env: NodeJS.ProcessEnv = { ...process.env, CLAUDE_PROJECT_DIR: r.repo, CLAUDE_CONFIG_DIR: config };
     delete env.CLAUDE_CODE_SESSION_ID;
-    await run('bash', ['.claude/hooks/save-stats.sh'], { env });
+    const saveStats: [string, string[]] = [process.execPath, ['--import', 'tsx', path.resolve('tools/stats/save-stats.ts')]];
+    await run(...saveStats, { env });
     assert.equal(r.read('stats.json').totals.output_tokens, 722); // sess-1 (newest), not old.jsonl
     assert.ok(fs.existsSync(path.join(r.runDir, 'logs', 'sess-1', 'subagents', 'agent-ccc.jsonl')));
 
     // After the coordinator deletes runs/.current, the real SessionEnd hook is a quiet no-op.
     fs.rmSync(path.join(r.repo, 'runs', '.current'));
-    assert.deepEqual(await run('bash', ['.claude/hooks/save-stats.sh'], { env, input: '{"transcript_path":"x"}' }), { stdout: '', stderr: '' });
+    assert.deepEqual(await run(...saveStats, { env, input: '{"transcript_path":"x"}' }), { stdout: '', stderr: '' });
   });
 
   test('with sessions.txt, only the sessions it lists are copied and counted', async () => {

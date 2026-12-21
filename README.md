@@ -111,7 +111,7 @@ Do these steps once.
 
 5. Make a PAT in Tableau Cloud. Give it only the access it needs to publish to your project.
 6. Make a connected app. Refer to "Make a connected app".
-7. Set `cloud_project` and `site` in `harness/config.yaml` to your own Tableau Cloud project and site.
+7. Set `cloud_project` in `harness/config.yaml` to your own Tableau Cloud project. The site comes from `.env`.
 8. Make a file called `.env` in the top folder of the repository, with these settings:
 
    ```
@@ -253,7 +253,7 @@ To change the harness, start with [the component map](harness/components.md). It
 | `vendor/tableau-data-app/` | Scripts from Tableau. The Builder uses them to prepare a Data App, connect its data and make the `.twbx` file. |
 | `.claude/hooks/` | Scripts that run by themselves: they load the settings, limit what the agents can do, check each save and publish, and save the statistics of a build. |
 | `.github/workflows/` | The checks and the automatic tasks in GitHub. |
-| `harness/contracts.md` | The exact file formats and commands. |
+| `harness/contracts/` | The exact file formats and commands, one file per section. `harness/contracts.md` lists them. |
 | `harness/config.yaml` | The targets and the limits. |
 | `harness/learnings.md` | The lessons from earlier builds. The weekly improvement uses them. A build does not read them. |
 | `inbox/` | The items to build, and their data files. |

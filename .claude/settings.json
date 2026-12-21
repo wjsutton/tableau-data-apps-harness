@@ -21,7 +21,6 @@
       "Bash(npx:*)",
       "Bash(node:*)",
       "Bash(git:*)",
-      "Bash(bash .claude/hooks/save-stats.sh)",
       "Bash(mkdir:*)",
       "Bash(cp:*)",
       "Bash(mv:*)",
@@ -52,16 +51,6 @@
     ]
   },
   "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.sh\""
-          }
-        ]
-      }
-    ],
     "PreToolUse": [
       {
         "matcher": "Agent",
@@ -128,7 +117,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/save-stats.sh\"",
+            "command": "npx --no-install tsx \"$CLAUDE_PROJECT_DIR/tools/stats/save-stats.ts\"",
             "timeout": 60
           }
         ]

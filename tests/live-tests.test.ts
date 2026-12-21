@@ -103,7 +103,7 @@ test('READY FOR CRITIC stands only if the app that was published is the one the 
 
 test('the Builder and the coordinator use the same replies, and only the Builder runs a loop\'s live tests', () => {
   const read = (f: string) => fs.readFileSync(f, 'utf8');
-  const [builder, coordinator, contract] = ['.claude/agents/builder.md', '.claude/commands/data-app.md', 'harness/contracts.md'].map(read);
+  const [builder, coordinator, contract] = ['.claude/agents/builder.md', '.claude/commands/data-app.md', 'harness/contracts/publishing.md'].map(read);
   for (const reply of ['TESTS NEEDED', 'READY FOR CRITIC', 'NOT PUBLISHED'])
     for (const file of [builder, coordinator, contract]) assert.ok(file.includes(`\`${reply}\``), reply);
   for (const name of ['perf.ts', 'screenshot.ts']) assert.ok(read('.claude/skills/build-data-app/SKILL.md').includes(`tools/${name} --run <run-id> --loop NN`), name);

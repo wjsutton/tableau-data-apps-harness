@@ -42,34 +42,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Compare vendor/vizcritique-pro/upstream with the pinned upstream commit
+      # Git hashes the folder's bytes (vendor .gitattributes: -text), and vizcritique-sync writes tree_sha
+      # from upstream's own tree, so equal hashes mean our copy is byte-identical to upstream.
+      - name: Our rubric copy matches the pinned upstream tree
         shell: bash
         run: |
-          set -euo pipefail
-          META=vendor/vizcritique-pro/UPSTREAM.json
-          if [ ! -f "$META" ]; then echo "::error::$META is missing"; exit 1; fi
-          REPO=$(node -p "require('./$META').repo")
-          UPATH=$(node -p "require('./$META').path")
-          SHA=$(node -p "require('./$META').sha")
-          TREE=$(node -p "require('./$META').tree_sha || ''")
-          for v in REPO UPATH SHA; do
-            if [ -z "${!v}" ] || [ "${!v}" = "undefined" ]; then echo "::error::$META has no ${v,,}"; exit 1; fi
-          done
-          UP="$RUNNER_TEMP/upstream"
-          git init -q "$UP"
-          git -C "$UP" remote add origin "https://github.com/$REPO.git"
-          git -C "$UP" sparse-checkout set "$UPATH"
-          git -C "$UP" fetch -q --depth 1 --filter=blob:none origin "$SHA"
-          git -C "$UP" checkout -q FETCH_HEAD
-          if [ ! -d "$UP/$UPATH" ]; then echo "::error::$UPATH not found in $REPO@$SHA"; exit 1; fi
-          UP_TREE=$(git -C "$UP" rev-parse "FETCH_HEAD:$UPATH")
-          if [ -n "$TREE" ] && [ "$TREE" != "$UP_TREE" ]; then
-            echo "::error::$META tree_sha ($TREE) does not match upstream tree at $SHA ($UP_TREE)"; exit 1
+          WANT=$(node -p "require('./vendor/vizcritique-pro/UPSTREAM.json').tree_sha")
+          HAVE=$(git rev-parse HEAD:vendor/vizcritique-pro/upstream)
+          if [ "$WANT" != "$HAVE" ]; then
+            echo "::error::vendor/vizcritique-pro/upstream ($HAVE) differs from UPSTREAM.json tree_sha ($WANT). Do not edit the rubric; updates come through the vizcritique-sync workflow."
+            exit 1
           fi
-          node scripts/ci/vizcritique-compare.mjs vendor/vizcritique-pro/upstream "$UP/$UPATH"
 
   secrets-scan:
     name: secrets-scan

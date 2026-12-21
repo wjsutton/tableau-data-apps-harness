@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // Weekly VizCritique sync (PRD §9). Compares a fresh upstream checkout with our copy; when the
 // content differs, replaces our copy, updates UPSTREAM.json, bumps VERSION (minor) and writes a
-// PR body listing every historical run that needs rescoring.
+// PR body saying which runs need rescoring.
 // Usage: node scripts/ci/vizcritique-sync.mjs --upstream-dir <dir> --sha <commit> [--tree-sha <tree>]
 //        [--root .] [--body-file pr-body.md]
-import { readFileSync, writeFileSync, rmSync, cpSync, existsSync, readdirSync, appendFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, cpSync, appendFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { compareDirs } from './vizcritique-compare.mjs';
@@ -44,19 +44,6 @@ const oldVersion = readFileSync(versionPath, 'utf8').trim();
 const newVersion = bumpMinor(oldVersion);
 writeFileSync(versionPath, newVersion + '\n');
 
-// Historical runs to rescore: every runs/*/run.json.
-const runsDir = join(root, 'runs');
-const runs = [];
-for (const name of existsSync(runsDir) ? readdirSync(runsDir) : []) {
-  const p = join(runsDir, name, 'run.json');
-  if (!existsSync(p)) continue;
-  try {
-    const j = JSON.parse(readFileSync(p, 'utf8'));
-    runs.push({ id: j.run_id ?? name, url: j.published_url ?? '', v: j.vizcritique_version ?? '?' });
-  } catch { runs.push({ id: name, url: '', v: '? (run.json unreadable)' }); }
-}
-runs.sort((a, b) => a.id.localeCompare(b.id));
-
 const list = (xs) => (xs.length ? xs.map((f) => `- \`${f}\``).join('\n') : '- none');
 const body = `Upstream \`${meta.repo}\` (\`${meta.path}\`) changed since our pinned copy.
 
@@ -74,16 +61,14 @@ Removed upstream:
 ${list(diff.extra)}
 
 ### Historical apps need rescoring
-Scores are tied to the VizCritique version that produced them (PRD §9), so every historical app must be rescored on ${newVersion} after this merges. Rescoring runs in a Claude session after merge (Tableau Public MCP, with saved screenshots as backup); this PR only lists the runs.
-
-${runs.length ? runs.map((r) => `- [ ] \`${r.id}\` (scored on ${r.v})${r.url ? ` — ${r.url}` : ''}`).join('\n') : '_No runs yet._'}
+Scores are tied to the VizCritique version that produced them (PRD §9), so every historical app must be rescored on ${newVersion} after this merges. Rescoring runs in a Claude session after merge (Tableau Public MCP, with saved screenshots as backup). Git ignores \`runs/\`, so this PR can't list them: rescore every local \`runs/*/run.json\` whose \`vizcritique_version\` is older than ${newVersion}.
 
 ### Review
 - The rubric copy must stay byte-identical to upstream: do not edit these files by hand.
 - Check whether the wrapper (\`.claude/skills/vizcritique-pro/\`) needs updating for any changed fields.
 `;
 writeFileSync(bodyFile, body);
-console.log(`Rubric changed: ${diff.different.length} changed, ${diff.missing.length} added, ${diff.extra.length} removed. Version ${oldVersion} -> ${newVersion}. ${runs.length} run(s) to rescore.`);
+console.log(`Rubric changed: ${diff.different.length} changed, ${diff.missing.length} added, ${diff.extra.length} removed. Version ${oldVersion} -> ${newVersion}. `);
 out('changed', 'true');
 out('version', newVersion);
 out('short_sha', sha.slice(0, 7));
