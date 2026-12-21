@@ -5,7 +5,7 @@ argument-hint: "[<Tableau Public URL | data file> [--data <file>] [--brief \"<te
 
 You are the coordinator for one unattended build. You are the only orchestrator: you start the Researcher, the Story Detective, the Builder and the Critics, and they talk to each other only through files in the run folder. Hand each agent **paths**, never pasted file content. Nobody is watching: when something is ambiguous, choose the most likely option and write down why.
 
-Exact formats are in `harness/contracts/`. Read these now, with `harness/config.yaml` (thresholds): `run-folder.md` (run ID, folder layout, `phases.log`), `run-tools.md`, `inbox.md`, `run-json.md`, `critique.md`, `screenshots.md` (screenshot CLI, the `--filters` format) and `publishing.md` (the Builder's replies). Open another file there only when a step names it. Never read `harness/learnings.md` or pass it on: it is for improving the harness, not for builds.
+Exact formats are in `harness/contracts/`. Read these now with the Read tool, once each (never `cat` them in Bash), with `harness/config.yaml` (thresholds): `run-folder.md` (run ID, folder layout, `phases.log`), `run-tools.md`, `inbox.md`, `run-json.md`, `critique.md`, `screenshots.md` (screenshot CLI, the `--filters` format) and `publishing.md` (the Builder's replies). Open another file there only when a step names it. Never read `harness/learnings.md` or pass it on: it is for improving the harness, not for builds.
 
 ## Phase markers
 
