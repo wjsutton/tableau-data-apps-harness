@@ -25,7 +25,7 @@ Use this file to find the code you need to change. File formats, options and exi
 |---|---|---|---|
 | `tools/inbox-add.ts` | Adds a viz or a data file to the queue | Coordinator | `inbox/index.md`, `inbox/data/` |
 | `tools/run.ts` | Makes run folders, marks phases, copies apps and data, stamps `finished_at`, and (`final-from`) takes a tested last loop's results as final | Coordinator, Builder | `runs/.current`, `phases.log`, `sessions.txt`, `tmp/loop-NN/` |
-| `tools/twbx.py` | Downloads, unpacks and describes a Tableau Public workbook; `to-csv` turns its `.hyper` into a typed CSV and a profile | Coordinator | `data/source/`, `data/<slug>.csv` |
+| `tools/twbx.py` | Downloads, unpacks and describes a Tableau Public workbook; `to-csv` turns its `.hyper` into a typed CSV with snake_case column names, and a profile whose `renamed` maps each original name to the new one | Coordinator | `data/source/`, `data/<slug>.csv` |
 | `tools/clean_csv.py` | Cleans a CSV or TSV and drafts its Data card | Coordinator | `data/<slug>.csv`, `data/card.json` |
 | `tools/make_tdsx.py` | Packages a CSV or extract so that it can be published | Coordinator | `data/*.tdsx` |
 | `tools/tableau-public.ts` | Searches Tableau Public, or fetches one viz's credit, colours and fonts | Coordinator | `search.json` or `viz.json` |
@@ -48,7 +48,7 @@ Use this file to find the code you need to change. File formats, options and exi
 | `tools/data-layer.ts` | Puts `dataLayer.js` and the queries into the app. Straight after the scaffold, it also orders `index.html`'s scripts and moves the starter's own script aside | Builder | `src/dataLayer.js`, `src/queries.js`, `index.html`, `tmp/starter/` |
 | `tools/truth-checks.ts` | Adds a test that the Facts are on screen | Coordinator | `interactions.json` |
 | `tools/local-app.ts` | Tries the app on real data without Tableau, and measures its layout shift on load as `perf.ts` does | Coordinator, Builder | `tmp/local/`, `gates/` |
-| `tools/palette-check.ts` | Checks the colours in `style-guide.md` with the Accessibility Gate's sums, before any app code | Builder | Nothing |
+| `tools/palette-check.ts` | Checks the colours in `style-guide.md` with the Accessibility Gate's sums, before any app code. A `Label: #hex` bullet takes its role from the label | Builder | Nothing |
 | `tools/data-gate.ts` | The Data Gate: checks the app's queries in four tiers | Coordinator, Builder, `data-gate-save.mjs` | `gates/` |
 | `tools/a11y-gate.ts` | The Accessibility Gate: checks the app against WCAG 2.2 AA | Coordinator, Builder | `gates/` |
 | `tools/publish-check.ts` | Says whether a `.twbx` passed both Gates | Builder, `guard-publish.mjs` | Nothing |
@@ -60,11 +60,12 @@ Use this file to find the code you need to change. File formats, options and exi
 | `tools/perf.ts` | Times the published app over several loads | Builder, Coordinator | `performance.json`, `performance-NN.json` |
 | `tools/screenshot.ts` | Takes the published app's pictures for the Critic and runs their interaction tests (the critic set); `--all` and `--loop final` run every test | Builder, Coordinator | `screenshots/` |
 | `tools/loop-log.ts` | Puts speed, tests and critique for each loop in one file | Builder, Coordinator | `loop-log.md` |
+| `tools/brief.ts` | The Builder's first call each loop: loop, publish name, live tests used, the app's files with each top-level function's line, the last critique's fixes and regressions pointed at file:line, and build-log.md's last line as the Edit anchor | Builder | Nothing |
 | `tools/tested-check.ts` | Says whether the live app is the one that was tested (exit 1 if not), then whether the Builder finished the loop: `scratchpad/notes.md` changed after `START build NN`, and the tested app's words match the last humanizer record (exit 2 if not) | Coordinator | Nothing |
 | `tools/humanized.ts` | Records the app's words straight after the Builder's humanizer pass, for `tested-check.ts` | Builder | `tmp/loop-NN/humanized.json` |
 | `tools/stats/save-stats.ts` | Copies the transcripts and works out time and tokens | The SessionEnd hook, Coordinator | `logs/`, `stats.json`, `harness-map.json` |
 | `tools/check-run.ts` | Checks that a finished run's record is complete | Coordinator | Nothing |
-| `tools/csv_sql.py` | Runs one read-only SELECT over the run's CSV (DuckDB, no file access) | Critic | Nothing |
+| `tools/csv_sql.py` | Runs one read-only SELECT over the run's CSV (DuckDB, no file access); on an error it lists every table's columns (quoted where needed) and suggests the closest name | Critic | Nothing |
 
 ### Connect to Tableau
 

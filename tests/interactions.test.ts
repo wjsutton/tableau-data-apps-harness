@@ -427,7 +427,7 @@ describe('tests that mostly wait run side by side', { concurrency: true }, () =>
     assert.ok(moving >= 4_000, `moving: ${moving} ms`);
   });
 
-  test("entries reuse full's page with a fresh app, and fall back to fresh loads if the app's frame won't reload", async () => {
+  test("entries reuse full's page with a new app frame, and load the page again if a revert doesn't give one", async () => {
     const run = async (stallOn: number) => {
       const root = tmpDir();
       fs.mkdirSync(path.join(root, 'runs', 'r1'), { recursive: true });
@@ -446,7 +446,9 @@ describe('tests that mostly wait run side by side', { concurrency: true }, () =>
         browser: { newContext: async (options: object) => {
           const context = await browser().newContext(options);
           await context.route('http://localhost:8765/**', (r) => {
-            if (!r.request().url().includes(APP_PATH)) return embeds++, r.fulfill({ contentType: 'text/html', body: `<!doctype html><tableau-viz style="display:block"><iframe src="${APP_PATH}index.html"></iframe></tableau-viz><script>window.__vizReady = true</script>` });
+            // Like Tableau, a revert builds the app a new frame; a reload of the frame alone would hang in initializeAsync.
+            if (!r.request().url().includes(APP_PATH)) return embeds++, r.fulfill({ contentType: 'text/html', body: `<!doctype html><tableau-viz style="display:block"><iframe src="${APP_PATH}index.html"></iframe></tableau-viz><script>window.__vizReady = true;
+              document.querySelector('tableau-viz').revertAllAsync = async () => { document.querySelector('tableau-viz').innerHTML = '<iframe src="${APP_PATH}index.html"></iframe>'; };</script>` });
             return r.fulfill({ contentType: 'text/html', body: `<!doctype html><html data-app-state="${++apps === stallOn ? 'loading' : 'ready'}"><body>${app}` });
           });
           return context;
@@ -467,7 +469,7 @@ describe('tests that mostly wait run side by side', { concurrency: true }, () =>
       assert.equal(code, 2); // a page this bare looks blank, which wins over the failed no_errors checks
     }
     assert.deepEqual([reused.embeds, reused.apps], [2, 5], 'one Tableau load for full, pin, hover and other; one for key');
-    assert.deepEqual([fallback.embeds, fallback.apps], [5, 6], 'the first reload stalls, so pin, hover, other and key get fresh loads');
+    assert.deepEqual([fallback.embeds, fallback.apps], [5, 6], 'the first revert stalls, so pin, hover and other load the page again, and key gets a fresh load');
   });
 
   test('a step waits for a visible match, and says if there are only hidden ones', async () => {

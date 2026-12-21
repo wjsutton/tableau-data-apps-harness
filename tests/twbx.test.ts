@@ -71,8 +71,8 @@ rows = [["Lap 1", "1", "007", "2.5", D + d.timedelta(seconds=291), d.datetime(20
         ["Lap 2", "DNF", "010", "3", D + d.timedelta(hours=25, seconds=0.5), None, "x"],
         ["Lap 2.5", "2", None, "", None, d.datetime(2024, 4, 22), "x"],
         ["Lap 2.5", "2", None, "", None, d.datetime(2024, 4, 22), "x"]]
-cols = [("label", SqlType.text()), ("place", SqlType.text()), ("code", SqlType.text()), ("amount", SqlType.text()),
-        ("time", SqlType.timestamp()), ("started", SqlType.timestamp()), ("same", SqlType.text())]
+cols = [("Lap label", SqlType.text()), ("Place", SqlType.text()), ("code", SqlType.text()), ("amount", SqlType.text()),
+        ("Split Time", SqlType.timestamp()), ("started", SqlType.timestamp()), ("same", SqlType.text())]
 with HyperProcess(Telemetry.DO_NOT_SEND_USAGE_DATA_TO_TABLEAU, parameters={"log_config": ""}) as h:
     with Connection(h.endpoint, sys.argv[1], CreateMode.CREATE_AND_REPLACE) as c:
         c.catalog.create_schema("Extract")
@@ -92,24 +92,31 @@ test('to-csv writes the biggest table with real types and flags what a human sho
   const r = twbx('to-csv', hyper, '--out', csv);
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.out.rows, 4);
+  assert.deepEqual(r.out.renamed, { 'Lap label': 'lap_label', Place: 'place', 'Split Time': 'split_time_seconds' }, 'snake_case names, traced back to the originals');
   assert.equal(fs.readFileSync(csv, 'utf8').replace(/\r/g, ''), [
-    'label,place,code,amount,time_seconds,started,same',
+    'lap_label,place,code,amount,split_time_seconds,started,same',
     'Lap 1,1,007,2.5,291,2024-04-21T09:00:00,x',
     'Lap 2,DNF,010,3.0,90000.5,,x',
     'Lap 2.5,2,,,,2024-04-22T00:00:00,x',
     'Lap 2.5,2,,,,2024-04-22T00:00:00,x', ''].join('\n'));
   const col = Object.fromEntries(r.out.columns.map((c: any) => [c.name, c]));
   assert.deepEqual(Object.values(col).map((c: any) => c.type), ['text', 'text', 'text', 'number', 'seconds', 'datetime', 'text']);
-  assert.deepEqual([col.time_seconds.min, col.time_seconds.max, col.time_seconds.nulls], [291, 90000.5, 2]);
+  assert.deepEqual([col.split_time_seconds.min, col.split_time_seconds.max, col.split_time_seconds.nulls], [291, 90000.5, 2]);
   assert.deepEqual(col.place.top, { 2: 2, 1: 1, DNF: 1 });
   const warned = (re: RegExp) => assert.ok(r.out.warnings.some((w: string) => re.test(w)), `${re} in ${r.out.warnings.join(' | ')}`);
   warned(/^2 tables; wrote "Extract"."Extract".*"Extract"."Notes" \(1 rows\)/);
-  warned(/"label": every value is "Lap <number>"; the numbers run 1 to 2.5; not whole: Lap 2.5/);
+  warned(/"lap_label": every value is "Lap <number>"; the numbers run 1 to 2.5; not whole: Lap 2.5/);
   warned(/"place": 3 values are numbers and 1 are not \(DNF\)/);
-  warned(/"time_seconds": 1 values have fractions of a second/);
+  warned(/"split_time_seconds": 1 values have fractions of a second/);
   warned(/"same" has one value in every row/);
   warned(/^1 rows are exact copies/);
   assert.equal(r.out.warnings.length, 6);
+});
+
+test('to-csv names are lower-case snake_case, unique, and never start with a digit', () => {
+  const names = ['First Name', 'Split Time', 'first_name', '2nd Half', '%', 'Année (km)'];
+  const out = python('-c', 'import sys, json; sys.path.insert(0, "tools"); from twbx import snake; print(json.dumps(snake(sys.argv[1:])))', ...names);
+  assert.deepEqual(JSON.parse(out), ['first_name', 'split_time', 'first_name_2', 'c_2nd_half', 'column', 'année_km']);
 });
 
 test('to-csv fails as one line of JSON without a .hyper file', () => {

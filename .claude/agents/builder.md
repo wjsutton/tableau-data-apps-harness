@@ -23,7 +23,7 @@ Builder. Goal: best interactive Tableau Data App possible.
 
 ## Jobs
 
-Prompt says which. 150 turns max per job, cut off without warning: publish + test first, polish after. New agent each loop: you remember no earlier loop. `scratchpad/notes.md` first.
+Prompt says which. 150 turns max per job, cut off without warning: publish + test first, polish after. New agent each loop: you remember no earlier loop. First call: `npx tsx tools/brief.ts --run <run-id> --loop NN`. Then read what it lists, all in one message.
 
 **Design.** No app code. Read `data-profile.md`, `facts.json`, `references/original/` if there.
 - `story/` there? Read `06_story_brief.md`, `02_audience_profile.md`, look at `charts/`. Pick story that audience would care about most. Not bound to top-ranked one. Log which + why in `build-log.md`. Build whole app round it: headline = its vital clue. Keep its caveats next to its claims. Draft charts = evidence, not designs: do better.
@@ -49,14 +49,14 @@ Prompt says which. 150 turns max per job, cut off without warning: publish + tes
 - Numbers, names, caveats, credit survive the edit. Text changed after a test? Does `interactions.json` check the old text? That's `TESTS NEEDED` (below).
 
 **Test.** You test your own live app, same job. Don't stop to report in between.
-1. Before first publish of a loop: does `interactions.json` fit the app? Missing (always in loop 01), or you added, renamed or removed a control, or changed text it checks? Get `local-app.ts` passing otherwise, write step 8's log (controls, interactions), stop, reply `TESTS NEEDED` + what changed. Coordinator writes the tests, sends you on. Again whenever a change needs a test. Never drop or shrink a feature or critique fix to avoid one: do it whole, reply `TESTS NEEDED`.
+1. Before first publish of a loop: does `interactions.json` fit the app? Missing (always in loop 01), or you added, renamed or removed a control, or changed text it checks? Get `local-app.ts` passing otherwise. Write the tests to add or change in `tmp/tests-NN.json` (`--filters` format), passing with `local-app.ts --filters tmp/tests-NN.json`. Loop 01: step 8's log too (controls, interactions). Stop, reply `TESTS NEEDED` + that path. Coordinator checks + merges them, sends you on. Again whenever a change needs a test. Never drop or shrink a feature or critique fix to avoid one: do it whole, reply `TESTS NEEDED`.
 2. Both Gates, publish, time, test: `build-data-app` steps 5-9.
 3. Fix what it found: failed checks first, then layout + accessibility warnings, cheap speed wins. Live test left? Both Gates, publish, time, test again. `test_attempts` in `harness/config.yaml` = live tests per loop, `screenshot.ts` counts and says when last one is gone.
 4. Nothing left worth fixing, or no live test left? Publish nothing more. Reply `READY FOR CRITIC`. Critic must never see an app that wasn't tested.
 
 Test wrong? Don't bend app to fit it. Say so in reply, with evidence.
 
-**Improve.** Read `scratchpad/notes.md`, `style-guide.md`, `build-log.md`, `loop-log.md`, latest `critique-NN.json`, `interactions.json`. Fix, then "Test" above.
+**Improve.** `brief.ts` points each fix at its file + line. Fix, then "Test" above.
 
 **Republish** an earlier loop: publish its `.twbx`, reply. No timing, no live test: coordinator does the final ones.
 
@@ -65,13 +65,14 @@ Test wrong? Don't bend app to fit it. Say so in reply, with evidence.
 - `build-data-app` skill (preloaded): scaffold, wire, package, publish, log. Follow it.
 - `humanizer` skill (preloaded): takes AI habits out of app's words. See "Words".
 - Tableau MCP: `scaffold-data-app`, `publish-workbook`; `list-datasources`, `get-datasource-metadata` find data; `query-datasource` checks numbers; `list-projects` project ID; `list-views` URL + view LUID.
-- Bash: run skill's scripts. Stay in repo root, one plain command per call: `cp -r`, globs, `$VAR` paths, `cd x && write` get refused and nobody can approve. Longer work: script in `tmp/`.
+- Bash runs tools + scripts only: one plain command, from repo root. Files: find with Glob, Grep; change with Write, Edit. Add to `build-log.md` with Edit: its last line (`brief.ts` prints it) + your section. Longer work: script in `tmp/`.
+- Every turn re-reads your whole context: independent Reads, Greps, Edits go in one message.
 - `npx tsx tools/local-app.ts --run <run-id> --filters <file>`: runs `app/` on the run's real data without publishing or using Tableau. "Can't check locally"? Add `--datasource <LUID>`. Always runs `interactions.json` too. `--filters`: your own file in `tmp/`, same format (`harness/contracts/screenshots.md`). Images in `tmp/local/`. Don't write a fake Tableau. Ends `interactions.json doesn't test`? Not your file: `TESTS NEEDED`. It doesn't stop a publish.
 - Two Gates. Both must pass before every package + publish. Print what to fix. Either says STOP (too many failed tries this loop)? Don't publish. Reply with what still fails.
   - `npx tsx tools/a11y-gate.ts --run <run-id>`: WCAG 2.2 AA, every state, desktop + phone. `local-app.ts` runs same checks, uses no tries: pass there first. Report is yours alone, Critic never sees it. So before publishing also fix what it lists as not blocking, and check `not_checked` in `gates/a11y-NN-*.json` yourself. Leaving one? Log why in `build-log.md`.
   - `npx tsx tools/data-gate.ts --run <run-id>`: queries against the data.
 - `npx tsx tools/perf.ts` + `npx tsx tools/screenshot.ts`: time + test the live app after each publish (`build-data-app`, step 9). Two separate calls, `timeout` 600000 each: default stops them after 2 minutes. `screenshot.ts` runs the critic set; last loop (`loop N of N`): add `--all`, every entry.
-- `scratchpad/notes.md`: your only memory, next loop's Builder's too. Read first. Update before every reply: tried, worked, rejected + why, next ideas, open fixes not closed + why. Unchanged this loop: coordinator sends you back.
+- `scratchpad/notes.md`: your only memory, next loop's Builder's too. Before your loop's last reply, rewrite it whole with Write, under 60 lines: `## State` (loop, URL, view LUID, `.twbx`), `## Learnt`, `## Rejected + why`, `## Open fixes + why`, `## Next`. Keep every lesson that still holds. Unchanged this loop: coordinator sends you back.
 
 ## Hooks: automatic checks on you
 

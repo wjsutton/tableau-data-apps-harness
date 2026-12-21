@@ -4,11 +4,14 @@
 
 Each runs/<run-id>/data/*.csv becomes a table named after its file (marathon_mile_splits.csv -> marathon_mile_splits).
 Prints at most --limit rows (default 50, never more than 200) as a table, and says when it cut the result short.
+On an error it lists every table's columns (quoted where SQL needs quotes) and, for a column that isn't there, the
+closest one that is ("Split_Time_seconds" -> "Split Time_seconds").
 
 It cannot write or read anything else: the CSVs are loaded into an in-memory database, then DuckDB's external
 access is switched off and its settings locked, so COPY, ATTACH, INSTALL, LOAD, read_csv of another path and getenv
 all fail. Only one SELECT is run; any other statement is refused before it runs.
 """
+import difflib
 import re
 import sys
 from pathlib import Path
@@ -62,10 +65,34 @@ def connect(csvs: dict[str, Path]) -> duckdb.DuckDBPyConnection:
     return con
 
 
+def quoted(name: str) -> str:
+    """A column name as SQL needs it written: in double quotes when it has a space or other mark."""
+    return name if re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', name) else '"' + name.replace('"', '""') + '"'
+
+
+def columns(con: duckdb.DuckDBPyConnection) -> list[tuple[str, str, str]]:
+    return con.execute('SELECT table_name, column_name, data_type FROM information_schema.columns '
+                       'ORDER BY table_name, ordinal_position').fetchall()
+
+
 def schema(con: duckdb.DuckDBPyConnection) -> str:
-    rows = con.execute("SELECT table_name, string_agg(column_name || ' ' || data_type, ', ' ORDER BY ordinal_position) "
-                       "FROM information_schema.columns GROUP BY table_name ORDER BY table_name").fetchall()
-    return '\n'.join(f'  {t}({cols})' for t, cols in rows)
+    tables: dict[str, list[str]] = {}
+    for t, c, kind in columns(con):
+        tables.setdefault(t, []).append(f'{quoted(c)} {kind}')
+    return '\n'.join(f'  {t}({", ".join(cols)})' for t, cols in tables.items())
+
+
+def suggest(con: duckdb.DuckDBPyConnection, error: str) -> str:
+    """For a column that isn't there, the closest that is: same letters ignoring case, spaces and _, else the nearest spelling."""
+    m = re.search(r'column (?:named )?"([^"]+)"', error)
+    if not m:
+        return ''
+    wanted, names = m.group(1), list(dict.fromkeys(c for _, c, _ in columns(con)))
+    bare = lambda s: re.sub(r'[\W_]+', '', s.lower())
+    near = [c for c in names if bare(c) == bare(wanted)] or [
+        c for low in difflib.get_close_matches(wanted.lower(), [c.lower() for c in names], n=3, cutoff=0.6)
+        for c in names if c.lower() == low]
+    return f'\nno column {wanted!r}; did you mean {" or ".join(quoted(c) for c in near)}?' if near else ''
 
 
 def show(columns: list[str], rows: list[tuple]) -> str:
@@ -82,14 +109,14 @@ def main() -> None:
     try:
         statements = con.extract_statements(sql)
     except duckdb.Error as e:
-        fail(f'{e}\ntables:\n{schema(con)}')
+        fail(f'{e}{suggest(con, str(e))}\ntables:\n{schema(con)}')
     if len(statements) != 1 or statements[0].type != duckdb.StatementType.SELECT:
         fail('only one SELECT is allowed: this tool reads the run\'s CSVs and nothing else')
     try:
         cur = con.execute(sql)
         rows = cur.fetchmany(limit + 1)
     except duckdb.Error as e:
-        fail(f'{e}\ntables:\n{schema(con)}')
+        fail(f'{e}{suggest(con, str(e))}\ntables:\n{schema(con)}')
     print(show([d[0] for d in cur.description], rows[:limit]))
     print(f'{min(len(rows), limit)} row(s)' + (f', cut at {limit}: add ORDER BY and LIMIT, or aggregate' if len(rows) > limit else ''))
 

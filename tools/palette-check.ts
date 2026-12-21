@@ -1,8 +1,9 @@
 // Check the style guide's colours before any app code: the sums the Accessibility Gate does on the finished app, done once on the palette.
 //   npx tsx tools/palette-check.ts --run <run-id>
 // Reads the "## Colours" section of runs/<id>/style-guide.md. Each bullet's #rrggbb colours take their role from the words just
-// before them in the bullet (since the last colour, full stop, semicolon or bracket), or from a "Role:" at the bullet's start:
-//   background (page, background, panel, tint, card, surface), text (text), decoration (rules, gridlines, borders, dividers:
+// before them in the bullet (since the last colour, full stop, semicolon, colon or bracket; a colon right before the colour, as in
+// "Page background: #FAF8F5", keeps the label), or from a "Role:" at the bullet's start:
+//   background (page, background, panel, tint, card, surface), text (text, labels, headings, titles), decoration (rules, gridlines, borders, dividers:
 //   not checked), ui (focus: 3:1 only), and anything else is a data colour. A colour the bullet only mentions ("never paler
 //   than #x", "changed from #x", "instead of #x", "#x is no longer used") is skipped.
 // Checks every text colour on every background at 4.5:1 (WCAG 1.4.3), every data and ui colour on every background at 3:1
@@ -25,7 +26,7 @@ const MENTION_BEFORE = /never (paler|darker|lighter) than|changed from|instead o
 const MENTION_AFTER = /^[`*_\s]*(\([^)]*\)\s*)?(is|are|was|were)?\s*(no longer|not) used|^[`*_\s]*(is|was)?\s*(replaced|retired)/i; // "#B5252D is no longer used"
 const ROLE_PREFIX = /^\s*(background|text|data|ui|decoration)s?\s*:/i;
 const ROLES: [Role, RegExp][] = [
-  ['text', /\btext\b/i],
+  ['text', /\b(text|labels?|headings?|titles?)\b/i],
   ['background', /\b(page|backgrounds?|panels?|tint|cards?|surface)\b/i],
   ['decoration', /\b(rules?|gridlines?|grid lines?|borders?|dividers?)\b/i],
   ['ui', /\bfocus\b/i],
@@ -45,7 +46,9 @@ export function parsePalette(markdown: string): { swatches: Swatch[]; skipped: s
     found.forEach((m, i) => {
       const hex = full(m[0]);
       const start = i ? found[i - 1].index! + found[i - 1][0].length : 0;
-      const before = bullet.slice(start, m.index).split(/[.;:(]\s*|\)\s*/).at(-1)!.replace(/[`*_]/g, '').trim();
+      // A label written just before its colour, as in "Page background: #FAF8F5", keeps its words: drop the colon first.
+      const lead = bullet.slice(start, m.index).replace(/[`*_]/g, '').replace(/[\s:=\u2013\u2014-]+$/, '');
+      const before = lead.split(/[.;:(]\s*|\)\s*/).at(-1)!.trim();
       const after = bullet.slice(m.index! + m[0].length, found[i + 1]?.index ?? bullet.length);
       if (MENTION_BEFORE.test(bullet.slice(start, m.index)) || MENTION_AFTER.test(after)) return void skipped.add(hex);
       const role = fixed ?? ROLES.find(([, re]) => re.test(before))?.[0] ?? 'data';

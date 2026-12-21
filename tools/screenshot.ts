@@ -20,10 +20,12 @@
 // each loop; this full live run is the safety net, once for the app that is published (run.ts final-from, check-run.ts).
 // filters.json drives the app's own controls, found by their accessible name. Tableau's applyFilterAsync has no
 // effect on an app that runs its own queries. An entry with no steps changes nothing, so it shares the plain load of full.
-// Other desktop entries run on full's page too, after reloading only the app's own frame (Tableau's stays loaded): that
-// starts the app afresh, and saves Tableau's load each time. Phone entries, entries with in_view and entries whose first
-// step is a key get a fresh load: a new page size, a screen-high page, and the focus a new page gives. If a reload of the
-// app's frame doesn't settle, the rest get fresh loads. The images are as tall as the app, unless --height says otherwise.
+// Other desktop entries run on full's page too, after the embed's revertAllAsync, which makes Tableau build the app a new
+// frame (Tableau's own stays loaded): that starts the app afresh in about 5 s, against about 9 s for a fresh load. A reload
+// of the app's frame alone hangs in initializeAsync (harness/tableau-notes.md). Phone entries, entries with in_view and
+// entries whose first step is a key get a fresh load: a new page size, a screen-high page, and the focus a new page gives.
+// If a revert doesn't work, the rest load full's page again in the same browser context (about 6 s).
+// The images are as tall as the app, unless --height says otherwise.
 // An entry with steps must have a check of what they did.
 //   [{"name": "men", "steps": [{"select": "Gender", "value": "Male"}], "expect": [{"text": "111 men"}]},
 //    {"name": "late miles", "steps": [{"click": "Miles 20-26"}], "expect": [{"pressed": "Miles 20-26"}]},
@@ -63,7 +65,8 @@ import { countVds, recordVds } from './lib/vds-log.ts';
 import { recordPhase } from './stats/phases.ts';
 
 const SCREEN_HEIGHT = 1000;
-const RELOAD_MS = 20_000; // longest wait for a reload of the app's frame, before the entries fall back to fresh loads
+const RELOAD_MS = 15_000; // longest wait for the app's new frame after a revert (seen: 4.7-5.4 s), before the entries reload the page
+const DETACH_MS = 5_000; // longest wait for Tableau to replace the app's frame after a revert (seen: under 2 s)
 const QUIET_MS = 250; // the gap between two captures that settle compares
 
 export interface Shot {
@@ -173,7 +176,7 @@ export const sharesLoad = (shot: Shot): boolean => shot.name !== 'full' && !shot
 
 const firstAction = (shot: Shot) => shot.steps.find((s): s is Step => !('expect' in s));
 
-/** Other desktop entries run on full's page once the app's frame has reloaded. Not an entry with in_view, which needs a
+/** Other desktop entries run on full's page once the app has started again (reloadApp). Not an entry with in_view, which needs a
  * screen-high page, nor one that starts with a key, which needs the focus a new page gives (keys go to the app's first control). */
 export const reloadsApp = (shot: Shot): boolean =>
   shot.name !== 'full' && !sharesLoad(shot) && !shot.device && !usesInView(shot) && !(firstAction(shot) && 'key' in firstAction(shot)!);
@@ -196,24 +199,43 @@ export async function settle(page: Page, minMs: number, maxMs: number): Promise<
   }
 }
 
-/** Starts the app again on the page it is on: the mouse leaves, scroll and storage are cleared, and only the app's own frame
- * reloads. Tableau's frame, and its sign-in, stay. Throws if the new app doesn't load and settle within timeoutMs. */
-export async function reloadApp(page: Page, app: Frame, timeoutMs: number): Promise<void> {
-  await page.mouse.move(0, 0); // where a new page's mouse starts, so the last entry's hover doesn't carry over
+/** So the last entry leaves nothing behind: the mouse goes where a new page's starts, and the app's storage is cleared. */
+async function forget(page: Page, app: Frame): Promise<void> {
+  await page.mouse.move(0, 0);
   await app
     .evaluate(() => {
       try {
         localStorage.clear();
         sessionStorage.clear();
       } catch { /* a sandboxed app has neither */ }
-      history.scrollRestoration = 'manual'; // or the reload keeps the last entry's scroll
-      scrollTo(0, 0);
-      (window as any).__lastEntry = true;
-      location.reload();
     })
-    .catch(() => {}); // the reload can end the evaluate
-  await app.waitForFunction(() => !(window as any).__lastEntry && document.readyState === 'complete', undefined, { timeout: timeoutMs });
-  await waitForData(app, timeoutMs);
+    .catch(() => {}); // a frame that has gone has nothing to clear
+}
+
+/** Starts the app again on the page it is on, and returns its new frame. Reloading the app's frame itself doesn't work: the
+ * new copy's initializeAsync never resolves, because Tableau answers it once per frame it builds. So this asks the embed to
+ * revert the viz, which makes Tableau build the app a new frame; Tableau's own frame stays. Throws if Tableau keeps the old
+ * frame for DETACH_MS, or the new app hasn't loaded its data within timeoutMs. */
+export async function reloadApp(page: Page, app: Frame, timeoutMs: number): Promise<Frame> {
+  await forget(page, app);
+  let failed: Error | undefined;
+  page.evaluate(() => (document.querySelector('tableau-viz') as any).revertAllAsync()).catch((err: Error) => (failed = err));
+  const deadline = Date.now() + DETACH_MS;
+  let next: Frame | undefined;
+  while (!(next = page.frames().find((f) => f !== app && !f.isDetached() && f.url().includes(APP_PATH)))) {
+    if (failed) throw new Error(`the embed's revertAllAsync failed: ${failed.message.split('\n')[0]}`);
+    if (Date.now() > deadline) throw new Error(`Tableau didn't give the app a new frame within ${DETACH_MS} ms of revertAllAsync`);
+    await page.waitForTimeout(100);
+  }
+  await next.waitForLoadState('load', { timeout: timeoutMs });
+  await waitForData(next, timeoutMs);
+  return next;
+}
+
+/** Loads the page again in the same browser context, which keeps the browser's cache of Tableau's files. */
+export async function reopenApp(page: Page, app: Frame, timeoutMs: number): Promise<Frame> {
+  await forget(page, app);
+  return openApp(page, timeoutMs, 0);
 }
 
 /** Do the steps and checks in order. A step that can't be done is a failed check, and fails the checks after it. */
@@ -312,24 +334,27 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
     return { context, page, app, errorsIn };
   };
   let shared: Awaited<ReturnType<typeof load>> | undefined; // full's page
-  let reload = true; // until a reload of the app's frame fails
+  let revert = true; // until a revert fails; then the entries load full's page again
   const seenErrors = new Set<string>(); // on full's page, so each is reported once
   const isFresh = (s: Shot) => s.name !== 'full' && !sharesLoad(s) && !reloadsApp(s);
   try {
     for (const shot of [...shots.filter((s) => s.name === 'full' || sharesLoad(s)), ...shots.filter(reloadsApp), ...shots.filter(isFresh)]) {
       const share = shot.name === 'full' || sharesLoad(shot);
       let onShared = share;
-      if (!share && reloadsApp(shot) && shared && reload) {
+      if (!share && reloadsApp(shot) && shared) {
         const t = Date.now();
-        try {
-          await reloadApp(shared.page, shared.app, Math.min(timeoutMs, RELOAD_MS));
-          await settle(shared.page, Math.min(settleMs, 1_000), settleMs);
-          onShared = true;
-          debug(`${shot.name}: reloaded the app's frame in ${Date.now() - t} ms`);
-        } catch (err) {
-          reload = false;
-          say(`warning: reloading only the app's frame didn't work (${(err as Error).message.split('\n')[0]}), so the rest get fresh loads`);
+        if (revert) {
+          try {
+            shared.app = await reloadApp(shared.page, shared.app, Math.min(timeoutMs, RELOAD_MS));
+          } catch (err) {
+            revert = false;
+            say(`warning: starting the app again with a revert didn't work (${(err as Error).message.split('\n')[0]}), so the rest load the page again`);
+          }
         }
+        if (!revert) shared.app = await reopenApp(shared.page, shared.app, timeoutMs);
+        await settle(shared.page, Math.min(settleMs, 1_000), settleMs);
+        onShared = true;
+        debug(`${shot.name}: ${revert ? 'reverted' : 'reloaded'} in ${Date.now() - t} ms`);
       }
       if (!onShared && shared) {
         await shared.context.close();

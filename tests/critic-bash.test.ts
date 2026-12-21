@@ -36,6 +36,17 @@ test('csv_sql: one SELECT over the run\'s CSVs, as a capped table', () => {
   assert.match(bad.stderr, /mile_splits\(runner VARCHAR, mile_number BIGINT, elapsed_seconds BIGINT\)/); // says what it does have
 });
 
+test('csv_sql: a column that isn\'t there gets the closest that is, quoted when it needs quotes', () => {
+  const { root, sql } = repo();
+  fs.writeFileSync(path.join(root, 'runs', 'r1', 'data', 'splits.csv'), 'Last Name,Split Time_seconds\nHall,300\n');
+  const spaced = sql('r1', 'SELECT Split_Time_seconds FROM splits');
+  assert.equal(spaced.status, 1);
+  assert.match(spaced.stderr, /no column 'Split_Time_seconds'; did you mean "Split Time_seconds"\?/);
+  assert.match(spaced.stderr, /splits\("Last Name" VARCHAR, "Split Time_seconds" BIGINT\)/);
+  assert.match(sql('r1', 'SELECT elapsed_secs FROM mile_splits').stderr, /did you mean elapsed_seconds\?/);
+  assert.doesNotMatch(sql('r1', 'SELEC 1').stderr, /did you mean/);
+});
+
 test('csv_sql: it writes nothing and reads nothing outside runs/<run-id>/data/*.csv', async () => {
   const { root, later } = repo();
   const before = fs.readdirSync(root, { recursive: true }).sort();

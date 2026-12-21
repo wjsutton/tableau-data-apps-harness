@@ -14,7 +14,7 @@ The Builder times and tests its own published app, in the same job as the fixes.
 
 | Reply | Means |
 |---|---|
-| `TESTS NEEDED` | `interactions.json` is missing or no longer fits the app. Nothing is published yet. The coordinator updates it and continues the Builder. Always in loop 01, and again whenever a change needs a new test: a feature or fix is never dropped or cut to avoid one |
+| `TESTS NEEDED` | `interactions.json` is missing or no longer fits the app. Nothing is published yet. The Builder names `tmp/tests-NN.json`, the tests it proposes (`--filters` format, passing in `local-app.ts`); the coordinator checks every expected value itself, merges them into `interactions.json` and continues the Builder. Always in loop 01, and again whenever a change needs a new test: a feature or fix is never dropped or cut to avoid one |
 | `READY FOR CRITIC` | The last publish is tested and is the loop's work |
 | `NOT PUBLISHED` | A Gate said `STOP`. An earlier publish of the loop, if it was tested, is the loop's work |
 

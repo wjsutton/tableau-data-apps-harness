@@ -32,6 +32,32 @@ test('each colour takes its role from the words before it; a colour only mention
   assert.throws(() => parsePalette('## Type\n- `#000`'), /no "## Colours" section/);
 });
 
+test('a "Label: #hex" bullet takes its role from the label, as written in the 2026-12-21 test build', () => {
+  // runs/2026-12-21-001-marathon-mile-splits-test/style-guide.md as the designer first wrote it. The colon used to hide the
+  // label, so the page background was checked as a data colour on the panel.
+  const written = `## Colours
+- Page background: #FAF8F5
+- Panel background: #FFFFFF
+- Text: #14233A
+- Muted text: #55606C
+- Rules and gridlines: #D9D4CC
+- Focus: #0B57D0
+- Data: #B5252D (slower)
+- Data: #1F5FA8 (faster)
+- Decoration: #EFEAE2 (neutral grid cells)
+`;
+  assert.deepEqual(roles(written), [
+    'background #FAF8F5', 'background #FFFFFF', 'text #14233A', 'text #55606C', 'decoration #D9D4CC', 'ui #0B57D0',
+    'data #B5252D', 'data #1F5FA8', 'decoration #EFEAE2',
+  ]);
+  assert.ok(!checkPalette(parsePalette(written).swatches).issues.some((i) => i.text.includes('#FAF8F5 on')), 'the page is not a data colour');
+  // The same file after the builder rewrote it with explicit roles: the override still wins over the words after it.
+  assert.deepEqual(roles('## Colours\n- Background: #FAF8F5 (page)\n- Text: #55606C (muted)\n- Decoration: #D9D4CC (rules and gridlines)\n- UI: #0B57D0 (focus ring)\n- Data: #14233A (selected runner, drawn with a thick outline and a label)\n'),
+    ['background #FAF8F5', 'text #55606C', 'decoration #D9D4CC', 'ui #0B57D0', 'data #14233A']);
+  assert.deepEqual(roles('## Colours\n- Card surface: #F7F7F7\n- Body text: #222222\n- Axis labels: #595959\n- Gridlines: #E0E0E0\n- **Men**: `#0C2338`\n'),
+    ['background #F7F7F7', 'text #222222', 'text #595959', 'decoration #E0E0E0', 'data #0C2338']);
+});
+
 test("the sums are the Gate's: WCAG contrast, and colour-blind distance with blue-yellow added on request", () => {
   assert.equal(contrastRatio('#FFFFFF', '#000000'), 21);
   assert.equal(contrastRatio('#767676', '#FFFFFF').toFixed(2), '4.54');

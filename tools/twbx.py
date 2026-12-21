@@ -14,7 +14,9 @@ needs no MCP server. No login is needed.
   python3 tools/twbx.py to-csv    <file.hyper> --out <file.csv>      -> the extract's main table as a typed CSV, and a profile
 
 <workbook> is a Tableau Public URL (.../viz/<workbook>/<view>) or the workbook name in it.
-to-csv writes the table with the most rows (the others are named in warnings). Timestamps that all sit within
+to-csv writes the table with the most rows (the others are named in warnings). Column names become lower-case
+snake_case ("Split Time" -> split_time), so SQL over the CSV needs no quotes; "renamed" in the profile maps each
+changed name from the original, so credits and fields can be traced. Timestamps that all sit within
 31 days of 1899-12-30 are durations stored as Excel day 0 plus time: they become whole seconds in "<name>_seconds".
 Text where every value is a number becomes a number (not codes such as 007). The profile lists each column's type,
 nulls and range or top values, plus warnings for a human: labels that wrap a number ("Lap 26.2"), columns mixing
@@ -409,6 +411,19 @@ def text_warnings(name, values):
     return out
 
 
+def snake(names):
+    """Lower-case snake_case names, each unique, so SQL over the CSV needs no quotes: "Split Time" -> split_time."""
+    out = []
+    for n in names:
+        s = re.sub(r"[\W_]+", "_", n).strip("_").lower() or "column"
+        s = "c_" + s if s[0].isdigit() else s
+        base, k = s, 2
+        while s in out:
+            s, k = f"{base}_{k}", k + 1
+        out.append(s)
+    return out
+
+
 def to_csv(hyper, out):
     hyper = Path(hyper)
     if not hyper.is_file() or hyper.suffix.lower() != ".hyper":
@@ -434,6 +449,8 @@ def to_csv(hyper, out):
             rows = c.execute_list_query(f"SELECT * FROM {table}")
     columns = list(zip(*rows)) if rows else [()] * len(names)
     typed = [retype(n, [plain(v) for v in col]) for n, col in zip(names, columns)]
+    typed = [(new, vals, t) for new, (_, vals, t) in zip(snake([n for n, _, _ in typed]), typed)]  # after "_seconds", so names stay unique
+    renamed = {old: new for old, (new, _, _) in zip(names, typed) if old != new}
     out = Path(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w", newline="", encoding="utf-8") as f:
@@ -456,7 +473,7 @@ def to_csv(hyper, out):
     if dupes:
         warnings.append(f"{dupes} rows are exact copies of an earlier row")
     return {"success": True, "source_file": str(hyper), "table": table_name, "csv": str(out), "rows": len(rows),
-            "columns": profile_cols, "warnings": warnings}
+            "renamed": renamed, "columns": profile_cols, "warnings": warnings}
 
 
 def main():

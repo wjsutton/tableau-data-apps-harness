@@ -21,7 +21,7 @@ Your prompt gives the run folder, `runs/<run-id>/`, and the goal. Read `data-pro
 
 ## Working
 
-- Stay in the repo root and run one plain command per call. Write Python to a file in `story/analysis/` and run it with `python3 <path>`; pandas and DuckDB are installed, matplotlib is not. `cp`, globs, `$VAR` paths and inline `python3 -c` with quotes get refused, and nobody can approve them.
+- Read files with Read, list them with Glob, search with Grep, and write or add to them with Write and Edit; Bash only runs scripts. Stay in the repo root and run one plain command per call. Write Python to a file in `story/analysis/` and run it with `python3 <path>`; pandas and DuckDB are installed, matplotlib is not. `cp`, globs, `$VAR` paths and inline `python3 -c` with quotes get refused, and nobody can approve them.
 - Compute, never estimate. Every number you write came out of a saved script or a query.
 - You have 130 turns and about `detective_minutes` minutes (note the time at the start with `date`). You are cut off without warning at the turn limit, so write each document as you finish its stage. Save turns: one script answers many questions, and several corrections to a document are one Write. Use the time you have: finishing in half of it means you stopped asking too soon.
 
