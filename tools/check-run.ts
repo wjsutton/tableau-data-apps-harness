@@ -8,7 +8,7 @@ import { runMain } from './lib/cli.ts';
 import { readJson, readLines, readText } from './lib/files.ts';
 import { readSessions, RUN_ID_RE } from './lib/run-folder.ts';
 import { FROM_LOOP, laterLoop } from './run.ts';
-import { readFiltersFile } from './screenshot.ts';
+import { notShot } from './screenshot.ts';
 import { parsePhasesLog, phaseSpans, TOOL_PHASES } from './stats/phases.ts';
 import { untestedWork } from './tested-check.ts';
 
@@ -71,9 +71,8 @@ export function checkRun(runDir: string, tested = untestedWork): { problems: str
   if (!Array.isArray(final)) problems.push('screenshots/final/manifest.json is missing or not valid: take the final screenshots');
   else {
     try {
-      const wanted = ['full', ...readFiltersFile(at('interactions.json')).map((s) => s.name)].map((n) => `${n}.png`);
-      const missing = wanted.filter((f) => !final.some((e) => e.file === f));
-      if (missing.length) problems.push(`screenshots/final/ has no ${missing.join(', ')}`);
+      const missing = notShot(runDir, final);
+      if (missing.length) problems.push(`screenshots/final/ has no ${missing.join(', ')}, so the published app never had a full live run: take final screenshots (screenshot.ts --loop final)`);
     } catch (err) {
       problems.push(`can't tell which final screenshots are needed: ${(err as Error).message}`);
     }

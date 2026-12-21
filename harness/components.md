@@ -58,7 +58,7 @@ Use this file to find the code you need to change. File formats, options and exi
 | File | What it does | Run by | Writes |
 |---|---|---|---|
 | `tools/perf.ts` | Times the published app over several loads | Builder, Coordinator | `performance.json`, `performance-NN.json` |
-| `tools/screenshot.ts` | Runs the interaction tests on the published app and takes its pictures | Builder, Coordinator | `screenshots/` |
+| `tools/screenshot.ts` | Takes the published app's pictures for the Critic and runs their interaction tests (the critic set); `--all` and `--loop final` run every test | Builder, Coordinator | `screenshots/` |
 | `tools/loop-log.ts` | Puts speed, tests and critique for each loop in one file | Builder, Coordinator | `loop-log.md` |
 | `tools/tested-check.ts` | Says whether the live app is the one that was tested (exit 1 if not), then whether the Builder finished the loop: `scratchpad/notes.md` changed after `START build NN`, and the tested app's words match the last humanizer record (exit 2 if not) | Coordinator | Nothing |
 | `tools/humanized.ts` | Records the app's words straight after the Builder's humanizer pass, for `tested-check.ts` | Builder | `tmp/loop-NN/humanized.json` |

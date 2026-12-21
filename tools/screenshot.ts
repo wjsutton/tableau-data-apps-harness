@@ -1,7 +1,7 @@
 // Screenshot a published Tableau Data App for the critic, scoring and social images.
 // Contract: harness/contracts.md "Screenshots"; design: PRD §7.4.
 //
-//   npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [--filters filters.json]
+//   npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [--filters filters.json] [--all]
 //       [--width 1600] [--height <px>] [--settle-ms 5000] [--timeout-ms 90000] [--verbose]
 //
 // Signs in with the PAT to look up the user, then for each shot signs an embed token with the connected app
@@ -15,6 +15,9 @@
 //
 // Why not Tableau's own "Query View Image"? For a Data App it returned Tableau's sign-in page as a valid image.
 //
+// A loop runs the critic set (criticSet): full, entries with no steps, the first entry with each of hover, select, tap
+// and key, and any marked "live": true. --all, and always --loop final, runs every entry. local-app.ts runs every entry
+// each loop; this full live run is the safety net, once for the app that is published (run.ts final-from, check-run.ts).
 // filters.json drives the app's own controls, found by their accessible name. Tableau's applyFilterAsync has no
 // effect on an app that runs its own queries. An entry with no steps changes nothing, so it shares the plain load of full.
 // Other desktop entries run on full's page too, after reloading only the app's own frame (Tableau's stays loaded): that
@@ -68,7 +71,10 @@ export interface Shot {
   steps: (Step | { expect: Check[] })[];
   device?: 'phone';
   expect?: Check[]; // run after the steps
+  live?: true; // always in the critic set
 }
+
+export type Suite = 'critic' | 'all';
 
 interface ManifestEntry {
   file: string;
@@ -77,6 +83,7 @@ interface ManifestEntry {
   filters: Shot['steps'] | null;
   blank_check: BlankCheck;
   checks: CheckResult[];
+  suite: Suite; // which entries the run took: the critic set or all of them
   device?: 'phone';
   screens?: string[]; // the rest of a phone shot that needs more than one image
   aria?: string;
@@ -127,6 +134,7 @@ export function readFiltersFile(p: string): Shot[] {
     const steps = e?.steps ?? [];
     if (!e?.name || !Array.isArray(steps) || !steps.every(isStep) || (!steps.length && !e.device && !e.expect))
       fail(`--filters entry ${i} needs a "name" and "steps" (or a "device" or "expect"); each step is {"select"|"fill": <control>, "value": "..."}, {"click"|"tap"|"hover": <control>, "at": [x, y]} with x and y from 0 to 1, {"key": "Enter"} or {"expect": [<check>]}`);
+    if (e.live !== undefined && typeof e.live !== 'boolean') fail(`--filters entry ${i} (${e.name}): "live" must be true or false`);
     if (e.device !== undefined && e.device !== 'phone') fail(`--filters entry ${i} (${e.name}): "device" can only be "phone"`);
     if (e.expect !== undefined && !isExpect(e.expect))
       fail(`--filters entry ${i} (${e.name}): "expect" must be a list of {"text"|"no_text"|"announced"|"pressed"|"not_pressed"|"focused"|"in_view": "..."}, {"value": <dropdown>, "is": <option>} or {"number": 7748, "unit": "seconds"}`);
@@ -136,8 +144,23 @@ export function readFiltersFile(p: string): Shot[] {
     let name = `filter-${slug(String(e.name))}`;
     while (seen.has(name)) name += '-x';
     seen.add(name);
-    return { name, steps, ...(e.device && { device: e.device }), ...(e.expect && { expect: e.expect }) };
+    return { name, steps, ...(e.device && { device: e.device }), ...(e.expect && { expect: e.expect }), ...(e.live === true && { live: true as const }) };
   });
+}
+
+/** The images a full live run of the run's interactions.json takes that this manifest lacks: none means it was one. */
+export function notShot(runDir: string, manifest: { file: string }[]): string[] {
+  const wanted = ['full', ...readFiltersFile(path.join(runDir, 'interactions.json')).map((s) => s.name)].map((n) => `${n}.png`);
+  return wanted.filter((f) => !manifest.some((e) => e.file === f));
+}
+
+const CRITIC_KINDS = ['hover', 'select', 'tap', 'key'] as const;
+
+/** What the Critic sees of the entries, in file order: those with no steps (the phone view, and desktop ones that share full's
+ * load), the first entry that hovers, selects, taps and presses a key, and any marked "live". */
+export function criticSet(shots: Shot[]): Shot[] {
+  const firsts = CRITIC_KINDS.map((k) => shots.find((s) => s.steps.some((step) => k in step)));
+  return shots.filter((s) => s.live || s.steps.every((step) => 'expect' in step) || firsts.includes(s));
 }
 
 const usesInView = (shot: Shot) => [...shot.steps.flatMap((s) => ('expect' in s ? s.expect : [])), ...(shot.expect ?? [])].some((c) => 'in_view' in c);
@@ -229,6 +252,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
       height: { type: 'string' },
       'settle-ms': { type: 'string', default: '5000' },
       'timeout-ms': { type: 'string', default: '90000' },
+      all: { type: 'boolean', default: false },
       verbose: { type: 'boolean', default: false },
       help: { type: 'boolean', default: false },
     },
@@ -244,7 +268,10 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const width = Number(a.width), settleMs = Number(a['settle-ms']), timeoutMs = Number(a['timeout-ms']);
   const loopDir = loopDirName(a.loop);
   const outDir = path.join(runDir, 'screenshots', loopDir);
-  const shots: Shot[] = [{ name: 'full', steps: [] }, ...(a.filters ? readFiltersFile(a.filters) : [])];
+  const entries = a.filters ? readFiltersFile(a.filters) : [];
+  const suite: Suite = a.all || loopDir === 'final' ? 'all' : 'critic';
+  const shots: Shot[] = [{ name: 'full', steps: [] }, ...(suite === 'all' ? entries : criticSet(entries))];
+  if (suite === 'critic' && shots.length <= entries.length) say(`the critic set: ${shots.length - 1} of ${entries.length} entries (local-app.ts runs them all; --all runs them all here)`);
 
   const loop = loopDir.replace('loop-', '');
   if (loop !== 'final' && testsUsed(runDir, loop))
@@ -346,6 +373,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
         filters: shot.steps.length ? shot.steps : null,
         blank_check: check,
         checks: checks.map((c) => ({ ...c, found: scrub(c.found, secrets) })),
+        suite,
         ...(shot.device && { device: shot.device }),
         ...(screens.length && { screens: screens.map((_, i) => `${shot.name}-screen-${i + 2}.png`) }),
         ...(aria && { aria: `${shot.name}.aria.yml` }),

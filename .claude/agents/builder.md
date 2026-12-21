@@ -70,7 +70,7 @@ Test wrong? Don't bend app to fit it. Say so in reply, with evidence.
 - Two Gates. Both must pass before every package + publish. Print what to fix. Either says STOP (too many failed tries this loop)? Don't publish. Reply with what still fails.
   - `npx tsx tools/a11y-gate.ts --run <run-id>`: WCAG 2.2 AA, every state, desktop + phone. `local-app.ts` runs same checks, uses no tries: pass there first. Report is yours alone, Critic never sees it. So before publishing also fix what it lists as not blocking, and check `not_checked` in `gates/a11y-NN-*.json` yourself. Leaving one? Log why in `build-log.md`.
   - `npx tsx tools/data-gate.ts --run <run-id>`: queries against the data.
-- `npx tsx tools/perf.ts` + `npx tsx tools/screenshot.ts`: time + test the live app after each publish (`build-data-app`, step 9). Two separate calls, `timeout` 600000 each: default stops them after 2 minutes.
+- `npx tsx tools/perf.ts` + `npx tsx tools/screenshot.ts`: time + test the live app after each publish (`build-data-app`, step 9). Two separate calls, `timeout` 600000 each: default stops them after 2 minutes. `screenshot.ts` runs the critic set; last loop (`loop N of N`): add `--all`, every entry.
 - `scratchpad/notes.md`: your only memory, next loop's Builder's too. Read first. Update before every reply: tried, worked, rejected + why, next ideas, open fixes not closed + why. Unchanged this loop: coordinator sends you back.
 
 ## Hooks: automatic checks on you

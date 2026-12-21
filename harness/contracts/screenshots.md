@@ -3,10 +3,12 @@
 `tools/screenshot.ts` CLI:
 
 ```
-npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [--filters filters.json]
+npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [--filters filters.json] [--all]
 ```
 
-`--filters` file: a list of entries, one image each. Entries with no steps (and no `device` or `in_view`) share the load of `full`, because they change nothing. Other desktop entries with no `in_view` whose first step is not a `key` reuse `full`'s page: only the app's own frame is reloaded first, with hover, storage and scroll reset. Phone entries, `in_view` entries and entries that start with a key get a fresh load. If an app-frame reload doesn't settle, the rest of the run falls back to fresh loads. Each needs a `name` and at least one of `steps`, `device` and `expect`. An entry with `steps` must also have a check, in its own `expect` or an `expect` step, or the file is refused (`local-app.ts` too):
+**Critic set.** A loop runs only the entries the Critic needs to see: entries with no steps (the phone view, and desktop ones, which share `full`'s load), the first entry in file order with a `hover`, a `select`, a `tap` and a `key` step, and any entry with `"live": true`. Their checks count as usual. `--all`, and always `--loop final`, runs every entry. `local-app.ts` runs every entry every loop; the full live run is the safety net against a local stand-in that differs from Tableau, once for the app that is published: the Builder uses `--all` on the last loop, `run.ts final-from` refuses a loop whose screenshots lack an entry, and `check-run.ts` fails a `screenshots/final/` that does.
+
+`--filters` file: a list of entries, one image each. Entries with no steps (and no `device` or `in_view`) share the load of `full`, because they change nothing. Other desktop entries with no `in_view` whose first step is not a `key` reuse `full`'s page: only the app's own frame is reloaded first, with hover, storage and scroll reset. Phone entries, `in_view` entries and entries that start with a key get a fresh load. If an app-frame reload doesn't settle, the rest of the run falls back to fresh loads. Each needs a `name` and at least one of `steps`, `device` and `expect`; `"live": true` puts it in the critic set. An entry with `steps` must also have a check, in its own `expect` or an `expect` step, or the file is refused (`local-app.ts` too):
 
 ```json
 [{"name": "men", "steps": [{"select": "Gender", "value": "Male"}], "expect": [{"number": 111, "unit": "runners"}]},
@@ -48,7 +50,7 @@ Writes to `runs/<id>/screenshots/<loop-NN|final>/`, which it empties just before
 
 ```
 [{file, taken_at: "<ISO time>", method: "playwright", filters: <steps or null>, blank_check: {...},
-  checks: [{check: <the check or step>, ok, found}],
+  checks: [{check: <the check or step>, ok, found}], suite: "critic" | "all",
   aria: "full.aria.yml",                                      full and phone
   accessibility: [{blocks: true, issue: "..."}],              full and phone
   device: "phone", layout_warnings: ["..."], screens: ["..."]}]   phone; screens only if there is more than one image

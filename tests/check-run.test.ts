@@ -106,6 +106,9 @@ test('final screenshots copied by run.ts final-from stand only for the last loop
   r.write('interactions.json', [{ name: 'Men only', device: 'phone' }]);
   copy(r);
   assert.deepEqual(checkRun(r.dir, tested).problems, []);
+  r.write('interactions.json', [{ name: 'Men only', device: 'phone' }, { name: 'tip', steps: [{ hover: 'Chart' }], expect: [{ text: 'x' }] }]);
+  assert.deepEqual(problems(r), ['screenshots/final/ has no filter-tip.png, so the published app never had a full live run: take final screenshots (screenshot.ts --loop final)'], 'a copy of a critic-set loop');
+  r.write('interactions.json', [{ name: 'Men only', device: 'phone' }]);
   assert.match(problems(r, 'it was published at x and never tested').join(), /copied from loop 01, but the live app may not be the one it tested: it was published at x/);
   assert.match(checkRun(r.dir).problems.join(), /the publish at .* has no app_hash/, 'the real check, by default');
   r.run({ best_loop: 2 });

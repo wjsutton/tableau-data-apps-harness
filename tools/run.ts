@@ -10,6 +10,7 @@
 //   npx tsx tools/run.ts finalise <NN>                      tmp/loop-NN/ -> <slug>.twbx and app/
 //   npx tsx tools/run.ts final-from <NN>                    screenshots/loop-NN/ -> screenshots/final/, performance-NN.json ->
 //                                                           performance-final.json. Only for the last loop, if its app is live and tested
+//                                                           and its live run took every entry of interactions.json (--all)
 //   npx tsx tools/run.ts stamp                              finished_at = now, in run.json
 //   npx tsx tools/run.ts finish                             delete runs/.current
 // All but `start` act on the run in runs/.current. Contract: harness/contracts.md "Run tools".
@@ -17,9 +18,10 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { runMain } from './lib/cli.ts';
 import { contentDir } from './lib/content-dir.ts';
-import { readLines } from './lib/files.ts';
+import { readJson, readLines } from './lib/files.ts';
 import { tooLate } from './lib/live-tests.ts';
 import { appHash } from './lib/queries.ts';
+import { notShot } from './screenshot.ts';
 import { untestedWork } from './tested-check.ts';
 import { readCurrentRun, readSessions, RUN_ID_RE } from './lib/run-folder.ts';
 import { TOOL_PHASES } from './stats/phases.ts';
@@ -168,6 +170,8 @@ export function main(argv = process.argv.slice(2), repoRoot = process.cwd(), env
     if (why) throw new Error(`the live app may not be the one loop ${loop} tested: ${why}`);
     const shots = path.join(runDir, 'screenshots', `loop-${loop}`);
     if (!fs.existsSync(path.join(shots, 'manifest.json'))) throw new Error(`runs/${id}/screenshots/loop-${loop}/manifest.json is missing`);
+    const missing = notShot(runDir, readJson(path.join(shots, 'manifest.json')) ?? []);
+    if (missing.length) throw new Error(`loop ${loop}'s live run was the critic set (no ${missing.join(', ')}), not the full suite: take final screenshots with screenshot.ts --loop final, which runs every entry`);
     const final = path.join(runDir, 'screenshots', 'final');
     replaceDir(shots, final);
     fs.writeFileSync(path.join(final, FROM_LOOP), JSON.stringify({ loop, at: now() }) + '\n');

@@ -8,7 +8,7 @@ import { numbersAreFacts, recordErrors, runCheck, type Check } from '../tools/li
 import { APP_PATH, runStep, type EmbedSession } from '../tools/lib/embed-session.ts';
 import type { Fact } from '../tools/lib/facts.ts';
 import { ariaTree, capturePhone, fitHeight, layoutWarnings, PHONE, trimTree } from '../tools/lib/phone.ts';
-import { main, readFiltersFile, reloadsApp, runSteps, settle, sharesLoad, shotHeight } from '../tools/screenshot.ts';
+import { criticSet, main, readFiltersFile, reloadsApp, runSteps, settle, sharesLoad, shotHeight } from '../tools/screenshot.ts';
 import { tmpDir, useBrowser } from './helpers.ts';
 
 const browser = useBrowser();
@@ -47,6 +47,10 @@ test('filters.json: every kind of step and check is read, and each entry gets a 
     { name: 'filter-p', steps: [], device: 'phone' },
   ]);
   assert.equal(readFilters([{ name: 'p', steps }]).length, 1, 'a check among the steps is enough');
+  assert.deepEqual(readFilters([{ name: 'a', live: true, expect }, { name: 'b', live: false, expect }]), [
+    { name: 'filter-a', steps: [], expect, live: true },
+    { name: 'filter-b', steps: [], expect },
+  ]);
 });
 
 test('filters.json: a wrong entry is refused, with the reason', () => {
@@ -63,6 +67,7 @@ test('filters.json: a wrong entry is refused, with the reason', () => {
     [{}, /steps/],
     [{ expect: [{ txt: 'a' }] }, /expect.*in_view/],
     [{ expect: [] }, /expect/],
+    [{ expect, live: 'yes' }, /"live" must be true or false/],
     ...[{ value: 'Gender' }, { is: 'Men' }, { value: 'Gender', is: '' }, { value: 'Gender', is: 'Men', text: 'a' }]
       .map((bad): [object, RegExp] => [{ expect: [bad] }, /"value": <dropdown>, "is": <option>/]),
     ...[{ number: '7748' }, { number: 1, unit: 2 }, { unit: 'seconds' }, { number: 1, text: 'a' }]
@@ -292,6 +297,19 @@ test('only entries that do nothing share the plain load', () => {
   ] as const) assert.equal(sharesLoad({ ...entry, ...change } as any), shares, JSON.stringify(change));
 });
 
+test('the critic set: no-step entries, the first of each kind of step, and those marked live, in file order', () => {
+  const e = (name: string, steps: object[] = [], more = {}) => ({ name, steps, expect, ...more }) as any;
+  const shots = [
+    e('facts'), e('jump', [{ key: 'Tab' }, { key: 'Enter' }]), e('click', [{ click: 'x' }]), e('men', [{ select: 'G', value: 'M' }]),
+    e('women', [{ select: 'G', value: 'W' }]), e('keys', [{ click: 'x' }, { key: 'Home' }]), e('tip', [{ expect }, { hover: 'x' }]),
+    e('tip 2', [{ hover: 'y' }]), e('phone', [], { device: 'phone' }), e('tap', [tap], { device: 'phone' }), e('tap 2', [tap], { device: 'phone' }),
+    e('table', [{ click: 'Table' }], { live: true }),
+  ];
+  assert.deepEqual(criticSet(shots).map((s) => s.name), ['facts', 'jump', 'men', 'tip', 'phone', 'tap', 'table']);
+  assert.deepEqual(criticSet([]), []);
+  assert.deepEqual(criticSet([e('a', [{ click: 'x' }])]), [], 'a click alone is not a kind the Critic needs');
+});
+
 test('other desktop entries reuse full\'s page after reloading the app; phone, in_view and a first key get a fresh load', () => {
   const entry = { name: 'a', steps: [{ click: 'x' }], expect };
   for (const [change, reloads] of [
@@ -362,6 +380,38 @@ describe('tests that mostly wait run side by side', { concurrency: true }, () =>
     assert.deepEqual(fs.readdirSync(dir).sort(), ['filter-old.png', 'manifest.json'], 'nothing new, so the old evidence stays');
     await go(showing('ready'));
     assert.deepEqual(fs.readdirSync(dir).sort(), ['full.aria.yml', 'full.png', 'manifest.json']);
+  });
+
+  test('a loop runs the critic set, --all and --loop final run every entry, and the manifest says which', async () => {
+    const root = tmpDir();
+    fs.mkdirSync(path.join(root, 'runs', 'r1'), { recursive: true });
+    const filters = path.join(root, 'filters.json');
+    fs.writeFileSync(filters, JSON.stringify([
+      { name: 'facts', expect: [{ text: 'Splits' }] },
+      { name: 'pin', steps: [{ click: 'Pin' }], expect: [{ text: 'Pinned' }] },
+      { name: 'tip', steps: [{ hover: 'Pin' }], expect: [{ text: 'Hovered' }] },
+      { name: 'tip 2', steps: [{ hover: 'Pin' }], expect: [{ text: 'Hovered' }] },
+      { name: 'other', steps: [{ click: 'Other' }], expect: [{ text: 'Other' }], live: true },
+    ]));
+    const open = async () => ({
+      close: async () => {},
+      browser: { newContext: async (options: object) => {
+        const context = await browser().newContext(options);
+        await context.route('http://localhost:8765/**', (r) => r.fulfill({ contentType: 'text/html', body: r.request().url().includes(APP_PATH)
+          ? `<!doctype html><html data-app-state="ready"><body><h1>Splits</h1><p id="out">-</p><button onclick="out.textContent = 'Pinned'" onmouseenter="out.textContent = 'Hovered'">Pin</button><button onclick="out.textContent = 'Other'">Other</button>`
+          : `<!doctype html><tableau-viz style="display:block"><iframe src="${APP_PATH}index.html"></iframe></tableau-viz><script>window.__vizReady = true</script>` }));
+        return context;
+      } } as unknown as Browser,
+    });
+    const shoot = async (loop: string, ...more: string[]) => {
+      await main(['--run', 'r1', '--loop', loop, '--view-url', 'https://x.test/views/a/b', '--filters', filters, '--settle-ms', '0', '--timeout-ms', '5000', ...more], { root, open });
+      const manifest = JSON.parse(fs.readFileSync(path.join(root, 'runs', 'r1', 'screenshots', loop === 'final' ? 'final' : `loop-${loop}`, 'manifest.json'), 'utf8'));
+      return { files: manifest.map((m: any) => m.file.replace(/\.png$/, '')), suites: [...new Set(manifest.map((m: any) => m.suite))] };
+    };
+    const every = ['full', 'filter-facts', 'filter-pin', 'filter-tip', 'filter-tip-2', 'filter-other'];
+    assert.deepEqual(await shoot('01'), { files: ['full', 'filter-facts', 'filter-tip', 'filter-other'], suites: ['critic'] });
+    assert.deepEqual(await shoot('02', '--all'), { files: every, suites: ['all'] });
+    assert.deepEqual(await shoot('final'), { files: every, suites: ['all'] });
   });
 
   test('settle stops once the embed stops changing, and waits its longest for one that never does', async () => {

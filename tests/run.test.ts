@@ -114,7 +114,8 @@ test("final-from copies the last loop's screenshots and timings, only if its app
   const r = started();
   let why: string | null = 'it was published at x and never tested';
   const run = (...argv: string[]) => main(argv, r.repo, {}, () => why);
-  r.write('screenshots/loop-03/manifest.json', '[]');
+  r.write('interactions.json', JSON.stringify([{ name: 'phone', device: 'phone' }, { name: 'tip', steps: [{ hover: 'Chart' }], expect: [{ text: 'x' }] }]));
+  r.write('screenshots/loop-03/manifest.json', JSON.stringify([{ file: 'full.png' }, { file: 'filter-phone.png' }]));
   r.write('screenshots/loop-03/full.png', 'loop 3');
   r.write('performance-03.json', '{"loop":3}');
   r.write('screenshots/final/old.png', 'old');
@@ -126,6 +127,9 @@ test("final-from copies the last loop's screenshots and timings, only if its app
   assert.throws(() => run('final-from', '04'), /screenshots\/loop-04\/manifest\.json is missing/);
   assert.equal(r.read('screenshots/final/old.png'), 'old', 'nothing changed');
   fs.rmSync(path.join(r.dir, 'tmp'), { recursive: true });
+  assert.throws(() => run('final-from', '03'), /loop 03's live run was the critic set \(no filter-tip\.png\), not the full suite: .*--loop final/);
+  assert.equal(r.read('screenshots/final/old.png'), 'old', 'nothing changed');
+  r.write('screenshots/loop-03/manifest.json', JSON.stringify([{ file: 'full.png' }, { file: 'filter-phone.png' }, { file: 'filter-tip.png' }]));
   assert.match(run('final-from', '03'), /screenshots and timings/);
   assert.deepEqual(fs.readdirSync(path.join(r.dir, 'screenshots/final')).sort(), ['from-loop.json', 'full.png', 'manifest.json']);
   assert.equal(JSON.parse(r.read('screenshots/final/from-loop.json')).loop, '03');
