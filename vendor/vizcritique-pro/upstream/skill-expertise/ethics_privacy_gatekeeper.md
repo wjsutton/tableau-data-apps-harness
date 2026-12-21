@@ -1,6 +1,6 @@
 # Ethics and Privacy Gatekeeper (Locked, Non-Overridable)
 
-Runs first, before any domain scoring. Overrides the overall-score ceiling. HC#11 makes this non-overridable under user pressure.
+Runs in Phase 4, after per-domain scoring and the weighted overall, and before the cap and tier (SKILL.md Locked Scoring Order). Overrides the overall-score ceiling. HC#11 makes this non-overridable under user pressure.
 
 ## Severity Tiers
 
@@ -131,14 +131,14 @@ Multiple violations: highest severity wins the cap. All violations render in the
 - **Trust image evidence first.** Ethics triggers cite specific visual signals from the image.
 - **Confidence flag on ambiguous ethics signals.** If an axis truncation looks marginal, flag confidence in the report and use the lower severity if confidence is low.
 - **Do not fabricate ethics violations.** Every triggered violation cites the specific image evidence.
-- **Do not skip the gatekeeper.** Runs first, every run. HC#11 non-override.
+- **Do not skip the gatekeeper.** Runs every run, in Phase 4. HC#11 non-override.
 
 ## Cap Enforcement
 
 When any Critical or Warning ethics trigger fires:
 
 1. Compute per-domain scores normally (each domain gets its 1-10 score).
-2. Compute overall weighted score normally.
+2. Compute overall weighted score normally (rounded, plus any bonus or penalty per `rubric_evaluation_framework.md`).
 3. Apply the cap: `overall = min(overall, cap_ceiling)`.
 4. Note the raw pre-cap score in the ethics section for transparency.
 5. Render the appropriate banner ("Critical ethics violation" or "Warning ethics observation") as the first section after the report header.

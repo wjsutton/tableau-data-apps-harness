@@ -21,6 +21,8 @@ Every critique passes V1-V4 before delivery. V5 (Drift-Sample) fires only on sec
 
 Never acceptable for Domains 1, 2, 3, 5, 6.
 
+**Data app zones.** XML checks skipped on data app or extension zones are not applicable: they never make a domain `"unscanned"` and never fail V1. Score those zones from the image. A content-not-readable zone is named as not checked in the Domain 3 rationale and the handoff `notes` (`data_apps.md`).
+
 **Fail action.** Re-derive the score from the domain's reference file. If a second run still fails, refuse delivery per HC#8. Never leave the score blank.
 
 ## V2: Ethics Cap Enforcement

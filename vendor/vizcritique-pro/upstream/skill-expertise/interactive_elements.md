@@ -97,6 +97,7 @@ When workbook is open and `get-xml` (`kind: dashboard` or `kind: worksheet`) are
 - Cross-reference visible filter controls against declared filter actions.
 - Detect parameter references in calc formulas (via `list-available-fields`).
 - Detect dynamic-zone-visibility bindings.
+- Controls drawn inside a data app aren't in the workbook XML. Score them from the image only, and never call an interaction gap from the XML alone for a data app zone (`data_apps.md`).
 
 Note that action-configuration XML is partially unreliable (`get-xml` (`kind: dashboard`) action-block gap). If action-config is unavailable, score from image signals only and note the limitation in the rationale.
 

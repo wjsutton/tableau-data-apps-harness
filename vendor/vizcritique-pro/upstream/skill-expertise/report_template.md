@@ -4,7 +4,7 @@ Every `viz-critique-pro-studio` delivery follows this shape. Compact chat summar
 
 ## Two-Tier Delivery
 
-**Tier A: Compact chat summary.** Renders every run. Target: under 25 lines total. Includes mode, overall score, tier, ethics banner if capped, 7-domain scoreline, top 3 one-line recommendations, and file-save offer. Never includes per-domain rationale, full recommendation list, or improvement plan.
+**Tier A: Compact chat summary.** Renders every run. Target: under 25 lines total. Includes mode, overall score, tier, ethics banner if capped, 7-domain scoreline, up to 3 one-line recommendations (count per tier cadence), and file-save offer. Never includes per-domain rationale, full recommendation list, or improvement plan.
 
 **Tier B: Longform review file with improvement plan.** Written to Downloads only when user opts in. Full per-domain rationale, ethics section, prioritized improvement plan, calibration-anchor cross-reference, and handoff payload.
 
@@ -14,12 +14,13 @@ Every `viz-critique-pro-studio` delivery follows this shape. Compact chat summar
 **VizCritique Pro: {dashboard_name}**
 Mode: {Workbook Scan | Image Only (reduced accuracy on Domain 4 and 7)}
 Overall: {N}/100 · Tier: {Showcase-Ready | Vizzy Good | On the Right Track | Work in Progress | Needs a Rework | Back to the Drawing Board}
-{Ethics banner rendered here if capped, one line, e.g.: "Critical ethics violation: E-DECEPTIVE-SCALE. Score capped at 59/100."}
+{Ethics banner rendered here if capped, one line, e.g.: "Critical ethics violation: truncated bar-chart y-axis. Score capped at 59/100."}
 {Drift banner rendered here if V5 fired, one line, e.g.: "Score drift detected: Domain 3 shifted 2 points from prior run. User decides which run to trust."}
+{Data apps line rendered here only when Phase 1a found any, one line, per data_apps.md}
 
 Domain scores: Aud {N} · Ctx {N} · Chart {N} · Layout {N} · Type {N} · A11y {N} · Interact {N}
 
-Top 3 recommendations:
+Top recommendations:
 1. {one-line teaser, no rationale}
 2. {one-line teaser, no rationale}
 3. {one-line teaser, no rationale}
@@ -33,8 +34,11 @@ Save the full critique and improvement plan to Downloads? (.md default, .txt opt
 - Mode line always shown, second line after the header.
 - Overall score and tier always shown, third line.
 - Ethics banner only rendered when capped; if rendered, one line.
+- Data apps line only rendered when the dashboard holds a data app or extension (or a possible one); one line, naming them, saying they were scored from the screenshot only, and naming any content-not-readable zone as not checked.
 - 7-domain scoreline as a single line for scan-ability.
-- Top 3 recommendations as one-line teasers only. No "because ..." rationale, no anchor cross-reference, no impact estimate.
+- Recommendations as one-line teasers only. No "because ..." rationale, no anchor cross-reference, no impact estimate.
+- Recommendation count follows the tier cadence in `scoring_tiers_and_tone.md`, never more than 3: Showcase-Ready 0-1, Vizzy Good 2-3, On the Right Track 3, Work in Progress 3, Needs a Rework 2-3, Back to the Drawing Board 1-2. Use the upper bound when at least that many distinct issues were found. The decline-path list uses the same count.
+- Plain-language labels only. No rule IDs (E-*, AB-*, W-*, I-*, A11y-*) in Tier A or the decline-path list; IDs appear only in Tier B and the handoff payload.
 - Save-file offer is the last line.
 
 **Never in Tier A:**
@@ -45,11 +49,12 @@ Save the full critique and improvement plan to Downloads? (.md default, .txt opt
 - Calibration anchor citations.
 - Handoff schema payload.
 - V-gate output.
+- Rule IDs.
 
 **Ethics banner formatting (one line each):**
 
-- Critical: `Critical ethics violation: {rule_id}. Score capped at 59/100.`
-- Warning: `Warning ethics observation: {rule_id}. Score capped at 79/100.`
+- Critical: `Critical ethics violation: {plain-language label}. Score capped at 59/100.` (for example, "truncated bar-chart y-axis")
+- Warning: `Warning ethics observation: {plain-language label}. Score capped at 79/100.` (for example, "red used for target met")
 - Info: not rendered in Tier A; appears in Tier B ethics section only.
 
 **Mode line variants:**
@@ -75,6 +80,9 @@ Path: `{Downloads}/{workbook_name_or_dashboard_name}_viz-critique.md` (or `.txt`
 
 {If Image Only mode, render this line immediately after the header block:}
 **Mode disclaimer:** Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.
+
+{If Phase 1a found data apps or extensions, render this line after the header block:}
+**Data apps:** {the Tier A Data apps line, per data_apps.md}
 
 ## Ethics and Privacy
 
@@ -133,7 +141,7 @@ Path: `{Downloads}/{workbook_name_or_dashboard_name}_viz-critique.md` (or `.txt`
 
 **Score:** UNSCANNED
 **Reason:** {layout_requires_full_canvas}
-**Recommendation:** {Paste the middle and bottom sections for full coverage.}
+**Recommendation:** {Attach the middle and bottom sections with the + icon for full coverage.}
 
 ### Domain 5: Color and Typography ({N}/10)
 
@@ -224,7 +232,7 @@ routing:
 
 ## Section Rendering Rules (Longform, Tier B)
 
-**Header block.** Always renders skill version, timestamp, mode, workbook + dashboard, aspect ratio, overall score, and tier. Image Only mode adds the disclaimer line immediately after.
+**Header block.** Always renders skill version, timestamp, mode, workbook + dashboard, aspect ratio, overall score, and tier. Image Only mode adds the disclaimer line immediately after. A dashboard with data apps or extensions adds the Data apps line after that.
 
 **Ethics section.** Always rendered. When no violations fired, render:
 
@@ -265,7 +273,7 @@ Never omit the section; empty is a signal.
    - Confirm the exact save path before writing.
    - Write the file per Tier B shape.
    - Report the path back in chat.
-3. If the user declines, no file is written. Handoff schema still emits to session context regardless. Chat then offers the top 3 recommendations with one-line rationale each and asks: "Want the full 7-domain breakdown in chat? [yes/no]".
+3. If the user declines, no file is written. Handoff schema still emits to session context regardless. Chat then offers the Tier A recommendations (same count, up to 3) with one-line rationale each and asks: "Want the full 7-domain breakdown in chat? [yes/no]".
 4. If the user says yes to the in-chat breakdown, render the per-domain rationale (still without the improvement plan; improvement plan lives in the file only).
 
 **Never write a file silently.** HC#13 non-override.
@@ -276,7 +284,7 @@ Never omit the section; empty is a signal.
 
 ## Improvement Plan Discipline
 
-The improvement plan lives in the saved file only. Never in the Tier A chat summary. If the user declines the file, chat renders top 3 recommendations with one-line rationale each, and offers the per-domain breakdown as a final escape hatch. The full improvement plan (Desktop-fix steps, impact estimates, handoff routing) is only ever written to the file.
+The improvement plan lives in the saved file only. Never in the Tier A chat summary. If the user declines the file, chat renders the Tier A recommendations (up to 3) with one-line rationale each, and offers the per-domain breakdown as a final escape hatch. The full improvement plan (Desktop-fix steps, impact estimates, handoff routing) is only ever written to the file.
 
 ## Refuse to Fabricate
 

@@ -56,7 +56,7 @@ Audience is either stated by the user or inferred from dashboard signals (title 
 - Subtitle or caption. Does it disclose the audience, time window, or filter context?
 - Primary-metric hierarchy. Is the most important number the largest, first, or most-emphasized element?
 - Supporting-chart alignment. Do secondary charts elaborate on the primary metric, or do they compete for attention?
-- Empty-canvas discipline. Are unused zones minimized? Are decorative elements minimized?
+- Empty-canvas discipline. Are unused zones minimized? Are decorative elements minimized? A data app or dashboard extension zone is not an unused zone (`data_apps.md`).
 
 **Score anchors:**
 

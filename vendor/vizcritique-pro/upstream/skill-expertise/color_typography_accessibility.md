@@ -141,6 +141,7 @@ If Domain 5 or 6 scores below 7, the report handoff payload includes:
 
 - Routing to `format-drift-scanner` for text-format drift (which owns font family, font size, and format-string consistency).
 - Manual Desktop fixes for palette issues (right-click > Format > Color; right-click > Edit Colors).
+- Exception: colors and fonts drawn inside a data app live in the extension, not the workbook. Score them from the image, say the fix is made in the app, and don't route them to `format-drift-scanner` (`data_apps.md`).
 
 ## Refuse to Fabricate
 

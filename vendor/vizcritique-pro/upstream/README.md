@@ -21,11 +21,11 @@
 
 ## How It Works
 
-**Image required.** Paste a screenshot of the dashboard. Skill asks if missing. If your dashboard scrolls beyond one screen (aspect ratio 2:1+), paste the top half and the skill will offer per-section re-runs.
+**Image required.** With the workbook open, the skill captures the dashboard itself (`capture-window-screenshot`). Otherwise, or if the capture is cut off, attach a screenshot with the + icon beneath the chat box (images cannot be pasted). If your dashboard scrolls beyond one screen (aspect ratio 2:1+), a single image leaves Layout and Interaction unscored; attach the remaining sections as more images and the skill combines them into one critique.
 
 **Workbook open (optional).** If your workbook is open, the skill pulls dashboard structure via `get-xml` (`kind: dashboard`) to sharpen chart-type and layout scoring. If closed, the skill runs image-only.
 
-**Ethics first.** Every run starts with an ethics-and-privacy gatekeeper. Critical violations cap the score at 59/100. Warning violations cap at 79/100. Info observations don't cap.
+**Ethics check after scoring.** After the 7 domains are scored, an ethics-and-privacy gatekeeper runs and caps the overall score: Critical violations at 59/100, Warning violations at 79/100. Info observations don't cap. The cap is the last step that changes the number.
 
 **7 domains, locked weights.**
 
@@ -41,19 +41,19 @@
 
 **Two-tier delivery.**
 
-- **Tier A (chat):** Overall score, tier, top 2 strengths, top 3 recommendations, per-domain scores, next-step routing. Under 15 lines.
-- **Tier B (optional file):** Full longform review to your Downloads folder as `.md` or `.txt`. Executive summary, ethics section, per-domain rationale with signals, rebuild handoff payload.
+- **Tier A (chat):** Mode, genre, overall score, tier, ethics banner if capped, per-domain scores, up to 3 one-line recommendations (count set by the tier), and the file-save offer. Under 25 lines.
+- **Tier B (optional file):** Full longform review to your Downloads folder as `.md` or `.txt`. Executive summary, ethics section, per-domain rationale with signals, improvement plan, rebuild handoff payload.
 
 ## Tier Table
 
 | Score | Tier | What It Means |
 |---|---|---|
-| 90-100 | Exemplary | Best-in-class. Publishable as a template. |
-| 80-89 | Strong | Meets professional bar. Minor sharpening. |
-| 70-79 | Solid | Functional and defensible. Some gaps. |
-| 60-69 | Developing | Ships with reservations. |
-| 50-59 | Needs work | Not ready for stakeholder review. |
-| 0-49 | Rework | Redesign recommended. Route to viz-planner. |
+| 90-100 | Showcase-Ready | Best-in-class. Publishable as a template. |
+| 80-89 | Vizzy Good | Meets professional bar. Minor sharpening. |
+| 70-79 | On the Right Track | Functional and defensible. Some gaps. |
+| 60-69 | Work in Progress | Ships with reservations. |
+| 50-59 | Needs a Rework | Not ready for stakeholder review. |
+| 0-49 | Back to the Drawing Board | Redesign recommended. Route to viz-planner. |
 
 ## Example Trigger Phrases
 
@@ -72,7 +72,7 @@
 
 ## Output Handoff
 
-Emits `viz_critique_report/1` per the locked schema. Consumed by `viz-planner` (redesign input at Rework tier), `worksheet-builder` and `chart-swap-advisor` (per-chart rebuild payloads), `dashboard-preflight` (layout findings), `format-drift-scanner` (color and typography drift), `interaction-validator` (runtime verification), and `workbook-auditor` (critique score deltas across runs).
+Emits `viz_critique_report/1` per the locked schema. Consumed by `viz-planner` (redesign input at Back to the Drawing Board tier), `worksheet-builder` and `chart-swap-advisor` (per-chart rebuild payloads), `dashboard-preflight` (layout findings), `format-drift-scanner` (color and typography drift), `interaction-validator` (runtime verification), and `workbook-auditor` (critique score deltas across runs).
 
 ## Known Limitations
 
@@ -81,6 +81,11 @@ Emits `viz_critique_report/1` per the locked schema. Consumed by `viz-planner` (
 - Cannot verify interaction runtime behavior.
 - Cannot evaluate pixel-level palette compliance beyond accessibility scoring.
 - Cannot audit workbook data content.
+- Can't see inside data apps or dashboard extensions from the workbook. It finds them, skips the XML checks that read marks, and scores only what the screenshot shows.
+
+## Troubleshooting
+
+- **"It called my data app an empty zone, or judged its chart type from the workbook."** It no longer does. In Workbook Scan mode, data app sheets and dashboard extensions are found first (from the workbook's extension list, or from sheet contents if that list isn't available). They're scored from the screenshot only, never counted as empty zones and never sent to a chart swap. If the app hadn't loaded when the screenshot was taken, attach a screenshot that shows it.
 
 ## Distribution
 

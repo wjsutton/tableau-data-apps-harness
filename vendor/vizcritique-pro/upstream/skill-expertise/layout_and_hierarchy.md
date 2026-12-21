@@ -34,13 +34,18 @@ Evaluates dashboard layout structure, visual hierarchy, scan path, container use
 **Canvas discipline.**
 
 - Is the canvas size appropriate for the audience? Executive dashboard on a 4K canvas is a mismatch.
-- Are empty zones minimized? Excess whitespace suggests incomplete design or missing content.
+- Are empty zones minimized? Excess whitespace suggests incomplete design or missing content. A zone holding a data app or dashboard extension is never an empty zone, even if the app looks blank in the screenshot (`data_apps.md`).
 - Are decorative elements (logos, banners) proportional to their information value?
 
 **Zone density.**
 
 - Compact dashboards should not exceed 8 zones. Wide dashboards should have clear zone grouping (headers, filters, primary, secondary).
 - Do filter zones cluster together (left rail, top strip) rather than scatter across the canvas?
+
+**Sizing.**
+
+- Tiny dashboards (1-2 sheets): skip the zone-density check and score Domain 4 on scan path, hierarchy and canvas discipline only. Say so in the rationale.
+- Very large dashboard XML (40+ zones): do not list zones one by one. Summarize zone counts by type (worksheet, filter or parameter control, legend, text, image, blank, container) in the rationale and cite only the zones that drive a downgrade.
 
 ## Common Downgrades
 
