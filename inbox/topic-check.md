@@ -1,9 +1,9 @@
 <!--
-Topic check prompt (PRD §6.4). Used verbatim as the system prompt by
-.github/workflows/inbox-topic-check.yml (scripts/ci/topic-check.mjs).
+Topic check prompt (PRD §6.4). Used by /data-app, and verbatim as the system prompt by
+scripts/ci/topic-check.mjs.
 Monday refresh sessions may SHARPEN this prompt (clearer wording, more examples, closing gaps)
 but must NEVER LOOSEN it: no removing categories, no narrowing what counts as sensitive, no
-"allow if..." exceptions. Any change here makes every inbox row rescan.
+"allow if..." exceptions. Any change here makes the script rescan every inbox row.
 -->
 
 # Inbox topic check

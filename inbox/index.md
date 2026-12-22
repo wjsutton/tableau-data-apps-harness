@@ -3,11 +3,11 @@
 One row per item. The table is empty by default. Run `/data-app <Tableau Public URL or data file>` and the harness adds the row for you, then builds it. To run on a schedule instead, queue items yourself (see "Adding items"): the harness builds the first `queued` row at 06:00 UK on each scheduled day.
 Statuses: `queued` → `building` → `published` → `posted` → `reviewed` (or `skipped`, with the reason in notes).
 
-**Topic check:** no political or sensitive topics. Every time this file changes, a scan fills in the **Topic check** column. Only `ok` items are built. Flagged items include a reason and, where possible, a suggested neutral angle: rewrite the row to use it (which triggers a new scan), replace it, or delete it.
+**Topic check:** no political or sensitive topics. `/data-app` fills in the **Topic check** column before it builds. Only `ok` items are built. Flagged items include a reason and, where possible, a suggested neutral angle: rewrite the row to use it and blank its Topic check (so it is checked again), replace it, or delete it.
 
 | ID | Week | Type | Source | Brief (one line, optional) | Topic check | Status | Run ID | Published URL | Posted | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 001 | 2026-W51 · adhoc | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | | | published | 2026-12-15-001-marathon-mile-splits | https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/USATrackandField2012OlympicMarathonTrialMileSplits | | |
+| 001 | 2026-W51 · adhoc | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | | ok | published | 2026-12-15-001-marathon-mile-splits | https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/USATrackandField2012OlympicMarathonTrialMileSplits | | |
 
 ## Columns
 
@@ -15,7 +15,7 @@ Statuses: `queued` → `building` → `published` → `posted` → `reviewed` (o
 - **Type**: `fresh` (dataset only), `remake` (Tableau Public URL, with data taken from the original .twbx), `style-transfer` (URL and a new dataset) or `iterate` (an earlier run ID)
 - **Source**: a Tableau Public URL, a path under `inbox/data/`, or a run ID
 - **Brief**: optional. Anything you want the app to do. Left blank, the goal is to improve the given viz, or to visualise the given dataset in the best possible way
-- **Topic check**: set by the scan, never by hand. `ok`, or `flagged: <reason>` with a suggested neutral angle or replacement dataset
+- **Topic check**: set by `/data-app`, never by hand. `ok`, or `flagged: <reason>` with a suggested neutral angle or replacement dataset
 - **Run ID / Published URL / Posted**: filled in by the harness and the social repo
 
 ## Weekly rhythm (UK)
@@ -32,5 +32,5 @@ To queue items for a scheduled run:
 
 1. Put any data files in `inbox/data/`.
 2. Add rows with status `queued`, the week in `Week` and an empty Topic check. `npx tsx tools/inbox-add.ts <URL or file>` adds a row for you.
-3. Commit and push. The scan fills in Topic check within a few minutes.
-4. If anything is flagged, use the suggested angle or swap the item before the build. A flagged item is skipped, and the build moves to the next `ok` item.
+3. Commit and push. `/data-app` fills in Topic check when it runs.
+4. If anything is flagged, use the suggested angle or swap the item, then run `/data-app` again. A flagged item is skipped, and the build moves to the next `ok` item.
