@@ -8,7 +8,7 @@ Statuses: `queued` → `building` → `published` → `posted` → `reviewed` (o
 | ID | Week | Type | Source | Brief (one line, optional) | Topic check | Status | Run ID | Published URL | Posted | Notes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 001 | 2026-W51 · adhoc | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | | ok | published | 2026-12-21-001-marathon-mile-splits | https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/MarathonTrials2012MilebyMile | | |
-| 002 | 2026-W52 · adhoc | fresh | inbox/data/population-by-age-group.csv | | ok | building | 2026-12-21-002-population-age-groups | | | source: Our |
+| 002 | 2026-W52 · adhoc | fresh | inbox/data/population-by-age-group.csv | | ok | published | 2026-12-21-002-population-age-groups | https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/OldMeetsYoung | | source: Our |
 
 ## Columns
 
