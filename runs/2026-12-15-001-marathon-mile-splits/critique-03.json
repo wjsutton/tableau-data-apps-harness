@@ -1,0 +1,340 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.1.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from 14 stitched images (1 full canvas plus filter/device states); cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "USA Track & Field 2012 Olympic Marathon Trials — Mile Splits",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "1600:10000",
+    "long_form_detected": true,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {
+    "stated": true,
+    "audience_type": "External",
+    "inference_confidence": null
+  },
+  "ethics_violations": [
+    {
+      "trigger_id": "E-DECEPTIVE-SCALE",
+      "severity": "Info",
+      "rationale": "Carried over, unchanged: the hero/popup pace chart's y-axis still defaults to a non-zero start (buildBarChartSVG: yMin = Math.max(0, Math.min(dataMin, avgPace) - pad) when opts.zeroAxis is false). The working 'Show axis from 0:00' checkbox (index.html #zero-axis-toggle; app.js wireStaticControls) that downgraded this from Warning to Info in loop 2 is unaffected by this loop's changes and still present and functional, confirmed in index.html and styles.css (.axis-toggle input now 24x24px, fixing F11 — see Domain 6). No cap action needed.",
+      "fix_recommendation": "No cap action needed this loop; unchanged from loop 2's Info-tier observation."
+    }
+  ],
+  "ethics_cap_applied": {
+    "triggered": false,
+    "cap_ceiling": null,
+    "raw_overall_score": null
+  },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 4,
+      "anchor_matched": "Example 1.2 (adapted — worse than documented)",
+      "confidence": "High",
+      "rationale": "Structural counts are unchanged from loop 2 (2 charts, 2 controls, inside the External 3-5 chart budget with a small residual filter-count overrun already scored before). What has changed is the realistic reading-time signal for this External/Public audience (budget 30-90 seconds): the grid module — the second of the app's two charts, and by far the largest by canvas area — now renders roughly 7,315 rows instead of 297 (confirmed via full.png, which shows the same runner name — 'Meb Keflezighi', 'Ryan Hall', 'Abdi Abdirahman', 'Daniel Browne' etc. — repeated dozens of times consecutively with '0:00 · 0:00/mi avg' and every mile cell reading 'no data recorded'). A public reader scrolling or using the grid's own documented keyboard pattern must pass through dozens of duplicate placeholder rows per runner before reaching any differentiated content, which blows through the External audience's time budget by a wide margin — a reading-time mismatch far more severe than the anchor table's 'one clear mismatch' examples.",
+      "signals_evaluated": [
+        "full.png: consecutive blocks of 20-27 duplicate rowhead entries per runner name, each showing '0:00 · 0:00/mi avg' and all-nodata cells, before any row with real data is reached",
+        "Chart count (2) and control count (2) remain within/near the External budget, unchanged from loop 2's structural assessment",
+        "filter-search-flanagan.png: searching and pressing Enter for a specific runner does not bring a pinned, data-bearing row into the visible first ~10,000px of the page, consistent with the real row being buried far down among thousands of duplicates"
+      ],
+      "recommendations": [
+        "Fix the duplicate-row defect (see F12) before any other Domain 1 polish — no audience-fit refinement matters while the second chart is unusable within a public reader's time budget."
+      ]
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 2,
+      "anchor_matched": "Example 2.3 (adapted — worse than documented)",
+      "confidence": "High",
+      "rationale": "The headline strip — the single most emphasized, first-read element on the page — now states fabricated population figures that contradict the footer of the same page. full.aria.yml line 3-4 renders: 'Almost every finisher faded in the second half... 227 slowed down. (2708 men and 4607 women started; 413 men and 503 women did not finish.)' The footer (index.html, static text, line 128-129) states the true figures: '297 runners (111 men, 186 women)... 60 runners (26 men, 34 women) did not finish.' I independently verified the true figures against the published data source via query-datasource: COUNTD(name) by gender = 111 Male / 186 Female; COUNTD(name) filtered to place='DNF' by gender = 26 Male / 34 Female — matching the footer, not the headline. I also ran COUNT(name) by gender (no DISTINCT) and got exactly 2708 Male / 4607 Female — proving the headline's wrong numbers are literally the raw per-mile row count, not a distinct-runner count (see F12 for the mechanism). A reader who reads both the headline and the footer sees two different population counts for the same race on the same page; the core finding (237/10/227, unaffected by this bug — verified unchanged) is still true, but it is now delivered inside a sentence whose parenthetical is false, which undermines trust in the whole headline.",
+      "signals_evaluated": [
+        "full.aria.yml line 3-4: headline text states '2708 men and 4607 women started; 413 men and 503 women did not finish'",
+        "index.html line 128-129 (static footer text): '297 runners (111 men, 186 women)... 60 runners (26 men, 34 women) did not finish' — contradicts the headline directly, on the same rendered page",
+        "query-datasource COUNTD(name) by gender = {Male: 111, Female: 186}; filtered place='DNF' = {Male: 26, Female: 34} — confirms the footer, not the headline",
+        "query-datasource COUNT(name) by gender (non-distinct) = {Male: 2708, Female: 4607} — exact match to the headline's wrong figures, confirming the root cause is an un-deduplicated row count, not a different data error",
+        "The '237 runners... only 10... 227 slowed down' core claim is unaffected (its code path, halvesForRunner/updateHeadline's consideredCount/faster/slower loop, only counts objects with a populated milesMap, which excludes the duplicate/ghost objects created by the same bug — see F12)"
+      ],
+      "recommendations": [
+        "Fix F12 (the lookup-query duplication) so totalMen/totalWomen/dnfMen/dnfWomen are computed from distinct runners, matching the footer.",
+        "Add a defensive consistency check (F13) so the headline and footer can never silently disagree again."
+      ]
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 3,
+      "anchor_matched": "Example 3.4 (adapted — data-integrity failure, not a chart-type anti-pattern)",
+      "confidence": "High",
+      "rationale": "Chart TYPE selection remains correct (labelled bar chart for the per-mile temporal trend; sorted grid/heatmap for the 297-runner comparison) — no Auto-Block or Warning-tier chart-type anti-pattern fires. However, the grid chart's actual output now fails at its core encoding purpose just as thoroughly as a wrong-chart-type choice would: full.png shows the 'All finishers, sorted by finishing time' section dominated by long consecutive runs of duplicate, zero-value, all-nodata rows for each runner, so the sorted-by-time comparison the chart exists to support is not visible without scrolling past thousands of decoy rows. This is not a chart-selection problem (the grid is still the right idea) but produces the same reader-facing failure the Primary-Chart-Fails-Purpose rule exists to catch: the largest-by-canvas-area visual element on the page does not deliver its comparison at first (or even tenth) glance.",
+      "signals_evaluated": [
+        "full.png: dozens of consecutive identical-name rows ('Meb Keflezighi' ×~25, 'Ryan Hall' ×~25, 'Abdi Abdirahman' ×~25, 'Dathan Ritzenhein' ×~25, 'Daniel Browne' ×8+ confirmed in aria.yml grep) each reading '0:00 · 0:00/mi avg' and 'no data recorded' for all 27 mile cells",
+        "app.js processRows: lookupRows.forEach pushes one runner object per row returned by the lookup query, with no de-duplication by name",
+        "buildSections()/renderGrid() iterate the raw (undeduplicated) `runners` array directly, rendering one <tr> per array entry rather than one per distinct runner"
+      ],
+      "recommendations": [
+        "Fix F12 so the grid renders exactly 297 rows (one per runner), restoring the sorted-by-finishing-time comparison the grid exists to show."
+      ]
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 3,
+      "anchor_matched": "Example 4.3 (adapted)",
+      "confidence": "Medium",
+      "rationale": "Top-to-bottom module order is unchanged and sound in principle (header, headline, context, hero, grid, footer). But canvas discipline is severely violated by this loop's own regression: the grid section, meant to hold ~297 rows, now renders roughly 7,315 rows (confirmed by the repeated-name blocks in full.png and by the arithmetic check that 2,708 + 4,607 = 7,315, the data source's exact total row count). This is an 'orphan content' failure at a scale the anchor table doesn't explicitly anticipate — not an alignment-grid issue, but a canvas that is now roughly 24x longer than its content requires, almost all of it non-informative duplicate rows. As in prior loops, the full-page screenshot capture style makes it impossible to confirm from images alone whether `.grid-scroll`'s internal `max-height:70vh; overflow:auto` genuinely contains this bloat in a scrollable box at runtime (carried-forward image-only limitation, not scored as a separate defect) — but even inside a scroll container, a reader would face ~24x more scrolling to reach real content.",
+      "signals_evaluated": [
+        "full.png: the grid section's rendered length is dominated by duplicate placeholder rows rather than the intended 297 distinct runners",
+        "styles.css .grid-scroll { max-height: 70vh; overflow: auto } unchanged from loop 2 — still can't be confirmed as a working runtime scroll container from a full-page capture",
+        "Sticky header/sticky name column/legend chip markup (table.grid thead th { position: sticky }, td.rowhead { position: sticky; left:0 }) remains in styles.css, unaffected by this regression in principle but now has vastly more content to keep sticky through"
+      ],
+      "recommendations": [
+        "Fix F12; re-screenshot afterward to confirm the grid returns to its intended ~297-row length and the sticky-header/legend pattern functions over a canvas of the right size."
+      ]
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 5,
+      "anchor_matched": "Example 5.2 (adapted)",
+      "confidence": "High",
+      "rationale": "The palette and typography system itself is unchanged and correctly implemented (brand-anchored navy #0C2338 / red #B5252D, Inter type hierarchy matching style-guide.md). The per-runner maxAbsDeviation colour-normalisation fix from loop 2 (praised as a top strength in critique-02) is still present in code (app.js colorForDeviation(md.dev, r.maxAbsDeviation || 1)) and still correct where it is exercised. But in the actual rendered output, the overwhelming majority of visible grid rows are now the duplicate 'nodata' ghost rows (grey hatch fill, no colour), so the diverging navy-cream-red gradient that was this loop's predecessor's standout strength is only visible on a small fraction of rows a reader will actually scroll to before giving up — the design choice is sound but its realised impact is substantially undone by the Domain 3/4 regression.",
+      "signals_evaluated": [
+        "app.js colorForDeviation/buildRowHtml: per-runner normalisation logic unchanged from loop 2, confirmed correct in code",
+        "full.png: visible grid area is dominated by grey hatch (.nodata) cells rather than the navy-to-red gradient, because most rendered rows are duplicate ghost rows with no milesMap data",
+        "Typography sizes/weights unchanged from loop 2's Domain 5 signals (header, headline, section headers, grid text) and still match style-guide.md"
+      ],
+      "recommendations": [
+        "No typography/palette change needed; fixing F12 restores the practical visibility of the per-runner colour scale across the grid."
+      ]
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 3,
+      "anchor_matched": "Example 6.3 (adapted)",
+      "confidence": "High",
+      "rationale": "F11 is genuinely fixed: the zero-axis checkbox is now 24x24 CSS px on desktop and 40x40 CSS px on phone (styles.css .axis-toggle input, and the @media (max-width:860px) override), clearing the WCAG 2.2 (2.5.8) minimum flagged in loop 2. ARIA roles (grid/row/columnheader/gridcell/rowheader) remain correctly applied in markup. However, two accessibility regressions now dominate: (1) the grid's role=\"grid\" structure, confirmed in full.aria.yml, now announces thousands of duplicate, contradictory rows ('Daniel Browne, mile 1: no data recorded' through 'mile 26.2', repeated for every ghost duplicate) to a screen-reader user before any real data row — turning a previously well-labelled grid into a source of severe, misleading repetition; (2) the keyboard dead-end flagged in loop 2 as F10 is confirmed still present (manifest's own failed check on filter-keyboard-grid.png), now via a different, newly-introduced mechanism: see Domain 7 and F12/F10 for the mechanism (clicking a runner's name most likely resolves to one of many all-'.nodata' duplicate rows, and the grid's keydown handler explicitly refuses to act on Enter for '.nodata' cells).",
+      "signals_evaluated": [
+        "styles.css .axis-toggle input { width:24px; height:24px } and the 40x40px phone override — F11 confirmed fixed",
+        "full.aria.yml: role=grid/row/columnheader/gridcell/rowheader present, but the extracted tree now contains thousands of duplicate 'no data recorded' gridcell announcements per runner rather than one clean row per runner",
+        "manifest.json filter-keyboard-grid check {\"text\":\"Close runner detail\"} = false — the keyboard dead-end from loop 2 (F10) is confirmed still reproducible",
+        "app.js wireGridInteractions keydown handler: `if (tr && !cell.classList.contains('nodata'))` — explicitly skips Enter/Space activation when the focused cell is '.nodata', which is true for every cell in every duplicate ghost row"
+      ],
+      "recommendations": [
+        "Fix F12 (duplicate rows) first — most of the screen-reader repetition and the keyboard dead-end disappear once the grid is back to one row per runner.",
+        "Re-verify F10's own fix (rowhead-click-to-firstCell focus handoff, app.js wireGridInteractions click handler) once F12 lands; the mechanism is logically sound in isolation (traced in code) and should work correctly against a real, non-'.nodata' row."
+      ]
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 3,
+      "anchor_matched": "Example 7.3 (adapted)",
+      "confidence": "High",
+      "rationale": "The Gender-sync (F4), rowhead hover/click wiring (F3), and popup-close label (F9) mechanisms all remain correctly wired in code and still produce correct popup content in screenshots (filter-tooltip.png, filter-pin.png, filter-gender-women.png) because showPopupAt() always resolves a runner by name through the `runnersByName` dictionary, which happens to always point at the one object that received real mile data — sidestepping the duplicate-array problem for popup content specifically. But the keyboard-navigation flow is confirmed broken again: manifest's filter-keyboard-grid.png check for 'Close runner detail' after click→Escape→ArrowRight→Enter is explicitly false ('closest text: closing miles... the same pattern behind the headline above' — i.e. the popup never reopened). Code tracing shows why: Playwright's click on the text 'Daniel Browne' most plausibly resolves to one of the ~20+ duplicate rowhead elements with that exact text (confirmed present in full.aria.yml at multiple positions, each reading 'Daniel Browne 0:00 · 0:00/mi avg' with every mile cell 'no data recorded') rather than the single real row; when the click lands on a ghost row, app.js's own rowhead→firstCell focus-handoff (the F10 fix) moves focus onto a '.nodata' cell (since every cell in a ghost row is nodata), and the keydown handler explicitly refuses to act on Enter for '.nodata' cells, re-creating the exact dead-end F10 was meant to close — via a different, newly-introduced cause. Search-driven navigation is also now less reliable: selectRunner()'s `gridBodyEl.querySelector('tr[data-name=\"...\"]')` returns the FIRST matching `<tr>` in the DOM, which — with many duplicate `data-name` rows per runner — is not guaranteed to be the one real, data-bearing row.",
+      "signals_evaluated": [
+        "manifest.json filter-keyboard-grid.png: check {\"text\":\"Close runner detail\"} ok:false — confirmed, reproducible failure of the exact sequence click→Escape→ArrowRight→Enter",
+        "full.aria.yml: multiple 'Daniel Browne 0:00 · 0:00/mi avg' rowheader entries, each followed by 27 'no data recorded' gridcells — duplicate elements with identical clickable text",
+        "app.js wireGridInteractions click handler: rowhead→firstCell focus handoff (F10's own fix) is present and, traced against a real non-ghost row, would work correctly — the defect is the click landing on a ghost row in the first place, not the handoff logic itself",
+        "app.js wireGridInteractions keydown handler: Enter/Space is a no-op when `cell.classList.contains('nodata')`, which is true for every cell in a ghost row",
+        "app.js selectRunner(): `gridBodyEl.querySelector('tr[data-name=\"...\"]')` picks the first DOM match among what are now many duplicate `data-name` rows per runner"
+      ],
+      "recommendations": [
+        "Fix F12 first — this removes the duplicate rowhead elements that make the keyboard test (and any real keyboard user) land on a ghost row.",
+        "Re-run the exact click→Escape→ArrowRight→Enter sequence via interaction-validator after F12 lands to confirm F10's existing focus-handoff code is sufficient on its own, since code tracing suggests it should be."
+      ]
+    }
+  ],
+  "overall_score": 32,
+  "raw_overall_score": 32,
+  "tier": "Back to the Drawing Board",
+  "top_strengths": [
+    "The hero module's popup/stat rendering is resilient to the new bug by design: because showPopupAt() and renderHero() always resolve a runner by name through the `runnersByName` dictionary rather than by array position, the hero chart, popup chart, finishing time, and pace all still display correct values (e.g., Meb Keflezighi's 2:09:08, Shalane Flanagan's 2:25:38) even while the grid array itself is badly duplicated. Preserve this name-keyed lookup pattern — it is the reason the damage is contained rather than total.",
+    "F11 (phone tap-target size on the zero-axis toggle) and F9 (visible 'Close runner detail' label) are both genuinely and completely fixed this loop, confirmed in styles.css and index.html respectively.",
+    "The core '237 runners... only 10 ran miles 14-26 faster... 227 slowed down' finding is unaffected by this loop's regression — its own code path only counts runners whose mile-by-mile data was actually populated, which excludes the duplicate ghost objects. This is the one number in the headline that remains trustworthy; it is still independently correct."
+  ],
+  "top_recommendations": [
+    "Fix F12 before anything else: the lookup query (app.js boot(), `ds.queryAsync(lookupQuery, { disaggregate: true })`) returns one row per the data source's runner-mile grain (~7,315 rows) rather than one row per runner (297), because `disaggregate: true` asks for record-level output and the query has no aggregation/grouping. This single bug is the root cause of: the headline and hero stat showing '2708 men'/'4607 women' instead of 111/186 (directly contradicting the app's own footer), the 297-row grid rendering as ~7,315 rows dominated by duplicate zero-value 'no data' ghost rows, the confirmed keyboard dead-end (F10) reappearing via ghost-row '.nodata' cells, and the dominant share of this loop's performance regression (render phase 0.25s → 1.83s median, App TBT 0.14s → 1.72s median per performance-02.json vs performance-03.json — not primarily the cost of summing split times, but of running per-runner processing and DOM construction over ~24x more records than intended).",
+    "This is not a redesign problem — the chart choices, palette, and typography are all sound — but the regression is severe enough, and touches enough of the app's core claims and its flagship visualization, that it needs a full re-verification pass (re-screenshot every state, re-run performance, and re-check F10 specifically) after the query fix lands, rather than a quick patch-and-ship."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": true,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": true,
+    "rationale": "Overall score is below 50, which per the handoff schema's verdict contract requires route_to_viz_planner: true — but the underlying issue here is a data-processing/query bug (F12), not a chart-type or layout design failure; no chart-swap or format-drift routing is warranted. route_to_interaction_validator is set true so the keyboard dead-end (F10) and the grid's row count can both be re-verified at runtime once F12 is fixed, since code tracing indicates both should resolve once the duplicate rows are removed."
+  },
+  "delivery": {
+    "tier_a_rendered": false,
+    "tier_b_saved": false,
+    "tier_b_file_path": null,
+    "tier_b_format": null
+  },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-15T11:10:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "score": 32,
+  "band": "Back to the Drawing Board",
+  "ethics_cap_applied": false,
+  "ethics_cap": {
+    "triggered": false,
+    "cap_ceiling": null,
+    "raw_overall_score": null
+  },
+  "inputs": {
+    "run_id": "2026-12-15-001-marathon-mile-splits",
+    "loop": "03",
+    "screenshots": [
+      {"file": "full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-axis-disclosure.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-search-flanagan.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Flanagan"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-search-no-match.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Zzzznotarunner"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-gender-men.png", "method": "playwright", "filters": [{"select": "Gender", "value": "Men"}], "role": "state"},
+      {"file": "filter-gender-women.png", "method": "playwright", "filters": [{"select": "Gender", "value": "Women"}], "role": "state"},
+      {"file": "filter-gender-all-disclosure.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-tooltip.png", "method": "playwright", "filters": [{"hover": "Daniel Browne"}], "role": "state"},
+      {"file": "filter-pin.png", "method": "playwright", "filters": [{"click": "Daniel Browne"}, {"expect": [{"text": "Close runner detail"}]}, {"key": "Escape"}], "role": "state"},
+      {"file": "filter-keyboard-grid.png", "method": "playwright", "filters": [{"click": "Daniel Browne"}, {"key": "Escape"}, {"key": "ArrowRight"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-dnf-badge.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Diana Bowser"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-phone.png", "method": "playwright", "filters": null, "role": "state"},
+      {"file": "filter-phone-row.png", "method": "playwright", "filters": [{"tap": "Daniel Browne"}], "role": "state"}
+    ],
+    "manifest": "screenshots/loop-03/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": "critique-02.json",
+    "app_dir": "app/"
+  },
+  "fixes": [
+    {
+      "id": "F12",
+      "severity": "high",
+      "area": "Chart Usage",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/app.js:boot (lookupQuery) and processRows",
+      "issue": "`boot()` runs `ds.queryAsync(lookupQuery, { disaggregate: true })` where lookupQuery asks only for name/gender/place with no aggregation function, intending (per the function's own comment) 'one row per runner (~297 rows)'. Because `disaggregate: true` returns record-level rows at the data source's underlying grain (one row per runner-per-mile, 7,315 rows total), the query instead returns ~7,315 rows with name/gender/place repeated for every mile. Confirmed independently via query-datasource against the published data source: COUNTD(name) by gender = 111 Male / 186 Female (true runner counts, matching the app's own footer), but COUNT(name) by gender (non-distinct) = exactly 2708 Male / 4607 Female — identical to the headline's wrong figures, and 2708+4607=7315 matches the data source's total row count exactly. `processRows`'s `lookupRows.forEach` creates and `runners.push()`es a new runner object for every one of these ~7,315 rows with no de-duplication by name, so: (1) `totalMen`/`totalWomen` (incremented once per row) are inflated ~24x, producing the false '2708 men and 4607 women started; 413 men and 503 women did not finish' headline text and the false '1st of 2708 men' hero stat, both directly contradicting the correct, hardcoded footer text on the same page; (2) `buildSections()`/`renderGrid()` render the raw, undeduplicated `runners` array, so the grid shows ~24 duplicate 'ghost' rows per runner (all-zero stats, all-'.nodata' cells) ahead of the one real row, confirmed visually in full.png and textually in full.aria.yml (multiple 'Daniel Browne 0:00 · 0:00/mi avg' / 'no data recorded' blocks); (3) this is the dominant cause of the loop's performance regression — performance-02.json's render phase was 0.22-0.33s (median 0.25s) and App TBT 0.09-0.18s (median 0.14s), while performance-03.json's render phase is 1.78-2.01s (median 1.83s) and App TBT is 1.67-1.90s (median 1.72s) — consistent with per-runner processing and DOM construction now running over ~24x more records; (4) it is the root cause of F10's keyboard dead-end reappearing (see F10).",
+      "suggested_fix": "Remove `{ disaggregate: true }` from the lookup query call — change `ds.queryAsync(lookupQuery, { disaggregate: true })` to `ds.queryAsync(lookupQuery)` — so VizQL Data Service aggregates/groups to distinct (name, gender, place) combinations, returning one row per runner as the code's own comment already assumes. As a defensive second layer in case the data source's grain ever changes again, also guard `processRows`'s lookupRows.forEach against duplicates: `lookupRows.forEach(function (row) { if (runnersByName[row.name]) return; ... });` before creating and pushing a new runner object, so a future grain mismatch produces a smaller dataset rather than a silent 24x duplication."
+    },
+    {
+      "id": "F10",
+      "severity": "high",
+      "area": "Interactive-Design Signals",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/app.js:wireGridInteractions",
+      "issue": "Confirmed still failing: manifest.json's filter-keyboard-grid.png check for 'Close runner detail' after click 'Daniel Browne' → Escape → ArrowRight → Enter is false. This loop's own fix for the previous version of this bug (rowhead click now hands roving-tabindex focus to that row's first `td.cell` via `focusCell(firstCell)`) is logically sound when traced against a single, real, data-bearing row — but F12's duplicate-row regression means a click on the text 'Daniel Browne' most plausibly lands on one of ~20+ duplicate ghost rowhead elements with identical text (confirmed present repeatedly in full.aria.yml), whose cells are all `.nodata`. `focusCell` then parks focus on a `.nodata` cell, and the delegated keydown handler explicitly no-ops Enter/Space when `cell.classList.contains('nodata')` is true, re-creating the exact dead-end this fix was meant to close. This is not runner-specific — every runner's name is duplicated the same way (visible for Meb Keflezighi, Ryan Hall, Abdi Abdirahman, Daniel Browne and others in full.png) — so a prior manual test that happened to land on a real, non-duplicate row (e.g. via a different selection method, or before this loop's query change) would not have reproduced it, while this re-test and any Playwright text-locator click are likely to hit a ghost row first.",
+      "suggested_fix": "Fix F12 first; once the lookup query returns one row per runner, every rowhead click will land on the single real row, whose first `td.cell` is a genuine data cell, and the existing `focusCell(firstCell)` handoff plus the keydown handler's `!cell.classList.contains('nodata')` guard should both behave correctly without further change (confirmed by code tracing). Re-run the exact click→Escape→ArrowRight→Enter sequence afterward to confirm rather than assuming — route to `interaction-validator` for this specific re-check."
+    },
+    {
+      "id": "F13",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/app.js:updateHeadline",
+      "issue": "The headline's population figures (`totalMen`/`totalWomen`/`dnfMen`/`dnfWomen`) are computed independently from the footer's hardcoded '297 runners (111 men, 186 women)... 60 runners (26 men, 34 women)' text in index.html, with nothing to catch the two disagreeing. This loop shows exactly how silently that can go wrong: the computed figures were off by ~24x and shipped to screenshots without any visible warning, while the correct numbers sat two screens below in the footer.",
+      "suggested_fix": "After fixing F12, add a cheap runtime sanity check in `updateHeadline()` (or right after `processRows` returns) such as `if (runners.length !== 297) console.warn('Expected 297 runners, got ' + runners.length);` or, more robustly, derive the footer's runner/DNF counts from the same `totalMen`/`totalWomen`/`dnfMen`/`dnfWomen` variables the headline uses (via a small template function) instead of a separately hand-written string in index.html, so the two can never silently diverge again."
+    }
+  ],
+  "previous_fixes_verified": [
+    {
+      "id": "F1",
+      "status": "fixed",
+      "evidence": "index.html still has '#zero-axis-toggle'; app.js wireStaticControls still wires its change handler to re-render the hero chart and any open popup with zeroAxis set; buildBarChartSVG still sets yMin=0 when opts.zeroAxis is true. Unaffected by this loop's changes, confirmed present in index.html and app.js."
+    },
+    {
+      "id": "F2",
+      "status": "partial",
+      "evidence": "The per-runner maxAbsDeviation normalisation code (app.js processRows/buildRowHtml) is unchanged and still correct where exercised. But full.png shows the visible grid area now overwhelmingly filled with duplicate '.nodata' ghost rows (grey hatch, no colour) rather than the varied navy-to-red gradient loop 2's screenshots showed across almost every row — the fix's visible benefit is now largely hidden behind the new F12 regression, not because the colour logic itself regressed."
+    },
+    {
+      "id": "F3",
+      "status": "fixed",
+      "evidence": "CELL_SELECTOR still includes 'td.rowhead'; mouseover/click handlers in wireGridInteractions still wire it. filter-tooltip.png and filter-pin.png still show the popup opening with correct content ('Daniel Browne', '2:42:21 · 6:12/mi avg') on hover/click, because showPopupAt() resolves by name through runnersByName regardless of which duplicate DOM row was clicked."
+    },
+    {
+      "id": "F4",
+      "status": "fixed",
+      "evidence": "app.js wireStaticControls' gender-select change handler still calls fastestFinisher(state.gender)/renderHero() when the hero runner's gender no longer matches. filter-gender-women.png confirms the hero module still switches to Shalane Flanagan (2:25:38) after selecting Women. (The downstream 'of N women' denominator is wrong, but that is F12's defect, not a regression in F4's own gender-sync mechanism.)"
+    },
+    {
+      "id": "F5",
+      "status": "fixed",
+      "evidence": "app.js halvesForRunner()/fadeNoteFor() unchanged; full.aria.yml line 20 confirms the rendered note for Meb Keflezighi is unchanged from loop 2 and still correctly ties the hero runner's own fade to the headline's claim."
+    },
+    {
+      "id": "F6",
+      "status": "fixed",
+      "evidence": "index.html #runner-grid role=\"grid\" and app.js buildRowHtml's role=\"row\"/\"gridcell\"/\"rowheader\" are all still present, confirmed in full.aria.yml. (The accessibility VALUE of these roles is undermined by the new F12 regression's duplicate-row repetition, scored separately under Domain 6, but the roles themselves are not a regression.)"
+    },
+    {
+      "id": "F7",
+      "status": "fixed",
+      "evidence": "styles.css @media (max-width: 860px) still sets table.grid td.cell { width: 40px; height: 40px; min-width: 40px; }, unchanged from loop 2."
+    },
+    {
+      "id": "F8",
+      "status": "fixed",
+      "evidence": "index.html still has only one '#grid-search' input plus the '#jump-to-search' button in the hero column; no duplicate search input has been reintroduced."
+    },
+    {
+      "id": "F9",
+      "status": "fixed",
+      "evidence": "index.html #popup-close still contains the visible '<span class=\"popup-close-label\">Close runner detail</span>'; styles.css .popup-close-label is still a normal visible label, not .sr-only. Confirmed by filter-tooltip.png and filter-pin.png checks passing."
+    },
+    {
+      "id": "F10",
+      "status": "not_fixed",
+      "evidence": "manifest.json filter-keyboard-grid.png: check {\"text\": \"Close runner detail\"} is explicitly false, identical in symptom to loop 2's failure. The specific loop-2 mechanism (rowhead never wired into the keydown handler) is now fixed in app.js, but the fix is defeated by this loop's own new F12 regression (duplicate ghost rows with all-'.nodata' cells intercept the click before it reaches the real row) — see F10/F12 in fixes[] for the full mechanism."
+    },
+    {
+      "id": "F11",
+      "status": "fixed",
+      "evidence": "styles.css .axis-toggle input is now 24x24px (`width: 24px; height: 24px`), with a 40x40px override in the @media (max-width:860px) block — both confirmed present, clearing the WCAG 2.2 (2.5.8) minimum flagged in loop 2's phone layout_warnings."
+    }
+  ],
+  "regressions": [
+    {
+      "description": "The headline strip and the hero stats card now state fabricated population figures ('2708 men and 4607 women started; 413 men and 503 women did not finish'; '1st of 2708 men') that directly contradict the app's own correct, hardcoded footer text ('297 runners (111 men, 186 women)... 60 runners (26 men, 34 women) did not finish') on the same page. Confirmed wrong against the published data source via query-datasource (true figures: 111/186 runners, 26/34 DNF). This did not exist in critique-02's evidence, where the headline and footer figures were consistent.",
+      "severity": "high"
+    },
+    {
+      "description": "The 297-row, 27-column grid — the app's second flagship visualization, specifically praised in critique-02 for its per-runner colour normalisation — now renders roughly 7,315 rows, dominated by duplicate 'ghost' rows (all-zero stats, all-nodata cells) for every runner, confirmed visually in full.png (repeated blocks of 20-27 identical rowhead entries per name) and textually in full.aria.yml. This is a new defect; critique-02's screenshots showed one row per runner.",
+      "severity": "high"
+    },
+    {
+      "description": "Performance regressed sharply in the client-side render phase and main-thread blocking time: performance-02.json's render phase (0.22-0.33s, median 0.25s) and App TBT (0.09-0.18s, median 0.14s, rated 'needs improvement') became performance-03.json's render phase (1.78-2.01s, median 1.83s) and App TBT (1.67-1.90s, median 1.72s, rated 'poor') — consistent with the duplicate-row regression (F12) forcing per-runner processing and DOM construction over ~24x more records than intended, not primarily the cost of the client-side split-time summation the loop's own commit message attributes it to.",
+      "severity": "high"
+    },
+    {
+      "description": "The keyboard dead-end flagged as F10 in critique-02 (click a rowhead → Escape → ArrowRight → Enter never reopens the popup) is confirmed still reproducible this loop, via a newly-introduced mechanism (duplicate ghost rows intercepting the click) rather than the original one (rowhead not wired into keydown), which this loop's own code change did fix in isolation.",
+      "severity": "high"
+    }
+  ],
+  "notes": "Independently re-verified via query-datasource against the published data source (LUID f0010f3b-d39f-4ede-8763-50133087587d), not reused from data-profile.md: COUNTD(name) by gender = {Male: 111, Female: 186}; COUNTD(name) filtered to place='DNF' by gender = {Male: 26, Female: 34} — both match the app's own footer text, not its headline/hero stats. COUNT(name) by gender (non-distinct) = {Male: 2708, Female: 4607} — an exact match to the app's wrong headline/hero figures, which combined with 2708+4607=7315 (the data source's total row count, per data-profile.md) proves the mechanism: the app's lookup query returns one row per mile-record rather than one row per runner. I did not re-run the '237 runners... 10 faster... 227 slower' second-half-fade query this loop, because its code path (halvesForRunner/updateHeadline) is byte-for-byte unchanged from loop 2, where it was independently verified against query-datasource using the rawest columns (data-profile.md finding #6, re-confirmed in critique-02's notes); only the unrelated lookup-query code path changed this loop. Unchecked claims: the 'Conditions on the day' and 'Course profile' context cards (Houston, Texas; January 14, 2012; 15-17C; ~6.8mph wind; a 2.2-mile inner loop plus three 8-mile loops) assert facts not present in the published data source, as data-profile.md itself notes; carried over unchanged from loops 1-2, still unconfirmed by any tool I have access to. Code-only judgement, carried over unchanged: I could not confirm at runtime whether styles.css .grid-scroll's max-height:70vh; overflow:auto genuinely keeps the (now far larger) grid in a contained, internally-scrolling box, since the full-page screenshot capture shows the grid unclipped; not scored as a separate fault. Rare bonus/penalty per rubric_evaluation_framework.md: I considered the '-5 penalty for a dashboard that is technically clean but fundamentally misleading in a way the ethics gatekeeper did not flag' but did not apply it on top of the domain scores, since Domains 2, 3, 4, 6 and 7 already score this specific failure directly and severely; applying both would double-count the same defect. No ethics Critical/Warning trigger fires under the gatekeeper's specific listed trigger IDs for this bug (it is a data-processing defect, not an axis truncation, cherry-picked comparison, hidden filter, or PII exposure), so ethics_cap_applied.triggered remains false — but the headline/footer self-contradiction and the false '1st of 2708 men' stat are, in effect, as serious a trust failure as several of the listed triggers, and are reflected in the very low raw score instead of a cap. Genre judgement, unchanged from prior loops: Analytical Dashboard (not Data Art/Infographic) given the substantial interactive budget (search, gender filter, keyboard-navigable grid with hover/pin popups), despite some narrative/editorial framing signals. Unrounded weighted overall before rounding = 32.4 (4*1.2 + 2*1.2 + 3*1.8 + 3*1.8 + 5*1.2 + 3*1.4 + 3*1.4), rounded half-up to 32. This is the final loop (loop 3 of 3, max_loops reached); the score of record will come from an independent scoring session on the published app, which should re-check F12 directly since it is confirmed via code, data-source query, and screenshot evidence, not inferred."
+}

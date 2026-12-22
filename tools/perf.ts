@@ -1,26 +1,31 @@
 // Time a published Tableau Data App: page load, query and one click. The build compares it with the targets in harness/config.yaml; ratings never change the exit code.
 // Contract: harness/contracts.md "Performance". Metrics, thresholds and sources: lib/perf-metrics.ts.
 //
-//   npx tsx tools/perf.ts --run <run-id> --view-url <url> [--loop NN|final] [--samples 5] [--click "Women"]
+//   npx tsx tools/perf.ts --run <run-id> --view-url <url> [--loop NN|final] [--samples 5] [--click "Women" | --select "Gender=Women"]
 //       [--width 1600] [--height 1000] [--timeout-ms 90000] [--verbose]
 //
 // Each sample is a cold load in a new browser context (empty cache, no cookies). Tableau's own server caches can't be
 // cleared, so they may be warm. Times are taken inside the page's frames, not from this script's polling.
-// --click names a button, tab or text that changes the view; without it the two interaction metrics are left out.
+// --click names a button, tab or text that changes the view; --select a dropdown, by its label, and the option to choose. Without
+// either, the two interaction metrics are left out.
 // This is a lab test on one machine and network. Core Web Vitals are defined on real users' visits at p75.
-// Writes runs/<id>/performance.json, and with --loop the same file as performance-<loop>.json. Exit codes: 0 measured, whatever the ratings; 1 error (reason on stderr).
+// Writes runs/<id>/performance.json, and with --loop the same file as performance-<loop>.json. Adds the VDS queries its loads made
+// to runs/<id>/vds-queries.jsonl, and its own start and end to phases.log. Exit codes: 0 measured, whatever the ratings; 1 error (reason on stderr).
 
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
 import type { Frame, Page } from 'playwright';
-import { APP_PATH, fail, isSettled, NAME_SHIM, openApp, openEmbedSession, RUN_ID_RE, runStep, type EmbedSession } from './lib/embed-session.ts';
-import { clsOf, firstViewQueries, METRICS, PHASES, summarise, tbtOf, type Sample } from './lib/perf-metrics.ts';
+import { fail, runLiveMain } from './lib/cli.ts';
+import { APP_PATH, isSettled, NAME_SHIM, openApp, openEmbedSession, runStep, type EmbedSession } from './lib/embed-session.ts';
+import { clsOf, firstViewQueries, PHASES, summarise, tbtOf, type Sample } from './lib/perf-metrics.ts';
+import { runFolder } from './lib/run-folder.ts';
 import { scrub } from './lib/secrets.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
 import { parseViewUrl } from './lib/tableau-rest.ts';
+import { countVds, recordVds } from './lib/vds-log.ts';
+import { recordPhase } from './stats/phases.ts';
 
 let verbose = false;
 const secrets: string[] = [];
@@ -38,7 +43,7 @@ interface Recording {
   sent: { id: string; verb: string; t: number }[]; // Extensions API calls reaching Tableau's frame
   answered: Record<string, number>; // call id -> when the answer reached the app's frame
   drawn: number | null; // when the app's data reached the screen
-  click: number | null;
+  click: number | null; // or the choice in a dropdown
   inp: number | null;
   changed: number; // last DOM change
   painted: number | null; // when the last DOM change after the click reached the screen
@@ -73,7 +78,7 @@ function recorder(appPath: string): void {
   }, true);
 
   if (!location.href.includes(appPath)) return;
-  addEventListener('click', (e) => { r.click ??= epoch(e.timeStamp); }, true);
+  for (const type of ['click', 'input']) addEventListener(type, (e) => { r.click ??= epoch(e.timeStamp); }, true); // a dropdown sends no click
   // When the current DOM reaches the screen. requestAnimationFrame fires before the frame is presented, so add a 1px
   // marker to the same frame and let Element Timing report its presentation time. It sits outside <body>.
   const markers = new Map<string, (t: number) => void>();
@@ -136,11 +141,22 @@ async function firstAnsweredQuery(page: Page, app: Frame): Promise<{ sent: numbe
   return null;
 }
 
-/** One cold load, and the click if there is one. prepare() lets a check slow something down on purpose. */
+/** "<label>=<option>" */
+export function parseSelect(text: string): Action {
+  const [label, ...rest] = text.split('=');
+  const value = rest.join('=').trim();
+  if (!label.trim() || !value) fail('--select needs "<the dropdown\'s label>=<option>", such as "Gender=Women"');
+  return { select: label.trim(), value };
+}
+
+type Action = { click: string } | { select: string; value: string };
+const inWords = (a: Action) => ('click' in a ? `the click on "${a.click}"` : `choosing "${a.value}" in "${a.select}"`);
+
+/** One cold load, and the action if there is one. prepare() runs before the page opens: to count queries, or to let a check slow something down on purpose. */
 export async function measure(
   session: EmbedSession,
-  o: { width: number; height: number; timeoutMs: number; click?: string; prepare?: (page: Page) => Promise<void>; inspect?: (page: Page) => Promise<void> },
-): Promise<{ sample: Sample; warnings: string[] }> {
+  o: { width: number; height: number; timeoutMs: number; action?: Action; prepare?: (page: Page) => Promise<void>; inspect?: (page: Page) => Promise<void> },
+): Promise<{ sample: Sample; warnings: string[]; idleClick: boolean }> {
   const context = await session.browser.newContext({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: 1 });
   try {
     const page = await context.newPage();
@@ -195,8 +211,11 @@ export async function measure(
     }
     await o.inspect?.(page);
 
-    if (o.click) {
-      await runStep(app, { click: o.click }).catch((err: Error) => fail(`could not click "${o.click}": ${err.message.split('\n')[0]}`));
+    let idleClick = false;
+    if (o.action) {
+      await runStep(app, o.action).catch((err: Error) => {
+        throw Object.assign(new Error(`${inWords(o.action!)} failed: ${err.message.split('\n')[0]}`), { userFacing: true, noControl: true });
+      });
       // Done once nothing has changed for 1 s and no query is still running.
       const giveUp = Date.now() + o.timeoutMs;
       let after: Awaited<ReturnType<typeof readAll>>;
@@ -210,9 +229,10 @@ export async function measure(
       const { click, inp, changed, painted } = after.own;
       if (inp !== null) metrics.interaction_inp = inp / 1000;
       if (quiet && click && painted && changed > click) metrics.interaction_update = Math.max(secs(click, painted), (inp ?? 0) / 1000);
-      else warnings.push(`the click on "${o.click}" ${quiet ? 'changed nothing in the DOM' : 'never settled'}, so its update time is left out`);
+      else idleClick = quiet;
+      if (metrics.interaction_update === undefined) warnings.push(`${inWords(o.action)} ${quiet ? 'changed nothing in the DOM' : 'never settled'}, so its update time is left out`);
     }
-    return { sample: { metrics, phases, queries: initial?.count ?? 0, query_kb: queryKb }, warnings };
+    return { sample: { metrics, phases, queries: initial?.count ?? 0, query_kb: queryKb }, warnings, idleClick };
   } finally {
     await context.close();
   }
@@ -244,6 +264,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
       loop: { type: 'string' },
       samples: { type: 'string', default: '5' },
       click: { type: 'string' },
+      select: { type: 'string' },
       width: { type: 'string', default: '1600' },
       height: { type: 'string', default: '1000' },
       'timeout-ms': { type: 'string', default: '90000' },
@@ -256,13 +277,14 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     process.stdout.write(fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n').filter((l) => l.startsWith('//')).map((l) => l.slice(3)).join('\n') + '\n');
     return 0;
   }
-  if (!a.run || !RUN_ID_RE.test(a.run)) fail('--run <run-id> is required');
+  const runDir = runFolder(a.run);
   if (!a['view-url']) fail('--view-url is required');
   if (a.loop && !/^(\d\d|final)$/.test(a.loop)) fail('--loop must be two digits, such as 01, or final');
   const wanted = Number(a.samples);
   if (!Number.isInteger(wanted) || wanted < 1) fail('--samples must be a whole number, 1 or more');
+  if (a.click && a.select) fail('give --click or --select, not both');
+  const action = a.click ? { click: a.click } : a.select ? parseSelect(a.select) : undefined;
   const width = Number(a.width), height = Number(a.height), timeoutMs = Number(a['timeout-ms']);
-  const runDir = path.join(process.cwd(), 'runs', a.run);
   if (!fs.existsSync(runDir)) fail(`no run folder at runs/${a.run}`);
 
   const slept: string[] = [];
@@ -270,28 +292,43 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     slept.push(m);
     say(`warning: ${m}`);
   });
+  const started = new Date();
   const session = await openEmbedSession({ viewUrl: a['view-url'], secrets, say, debug, portWaitMs: 300_000 });
   const samples: Sample[] = [];
+  let queries = 0;
+  const prepare = async (page: Page) => countVds(page, () => queries++);
   const warnings = new Set<string>();
+  let stopped = ''; // why the first load's action timed nothing: four more loads wouldn't either
   const measuredAt = new Date().toISOString();
   const chromium = session.browser.version();
   try {
     for (let i = 1; i <= wanted; i++) {
       try {
-        const { sample, warnings: w } = await measure(session, { width, height, timeoutMs, click: a.click });
+        const { sample, warnings: w, idleClick } = await measure(session, { width, height, timeoutMs, action, prepare });
+        if (idleClick && i === 1) {
+          stopped = `${inWords(action!)} changed nothing on the page. Is it already selected? Name a control that changes the view, or leave it out`;
+          break;
+        }
         samples.push(sample);
         w.forEach((m) => warnings.add(m));
         say(`load ${i}/${wanted}: data drawn after ${sample.metrics.data_ready?.toFixed(2)} s, query ${sample.metrics.query_time?.toFixed(2) ?? '-'} s`);
       } catch (err) {
+        if ((err as any).noControl && i === 1) {
+          stopped = `${(err as Error).message.replace(/\.$/, '')}. Is that its accessible name${'select' in action! ? ", and the option's exact words" : ''}?`;
+          break;
+        }
         warnings.add(scrub(`load ${i} failed: ${(err as Error).message.split('\n')[0]}`, secrets));
       }
     }
   } finally {
     await session.close();
     stopWatch();
+    recordVds(runDir, { tool: 'perf', loop: a.loop ?? null, queries });
+    recordPhase(runDir, 'perf', a.loop ?? null, started);
   }
+  if (stopped) fail(`${stopped}; no timings were written, ${queries} VDS queries`);
   warnings.forEach((w) => say(`warning: ${w}`));
-  if (!samples.length) fail('every load failed, so nothing was written');
+  if (!samples.length) fail(`every load failed, so no timings were written; ${queries} VDS queries`);
 
   const report = summarise(samples);
   const { workbook, sheet } = parseViewUrl(a['view-url']);
@@ -304,6 +341,7 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
     environment: { chromium, platform: process.platform, cpu: os.cpus()[0]?.model.trim() ?? null, viewport: { width, height } },
     samples_requested: wanted,
     click: a.click ?? null,
+    select: a.select ?? null,
     warnings: [...slept, ...warnings],
     ...report,
     samples,
@@ -312,17 +350,8 @@ export async function main(argv = process.argv.slice(2)): Promise<number> {
   const files = ['performance.json', ...(a.loop ? [`performance-${a.loop}.json`] : [])];
   for (const f of files) fs.writeFileSync(path.join(runDir, f), text);
   process.stdout.write(table(report) + '\n');
-  say(`wrote ${files.join(' and ')} in runs/${a.run} from ${samples.length} of ${wanted} loads`);
+  say(`wrote ${files.join(' and ')} in runs/${a.run} from ${samples.length} of ${wanted} loads; ${queries} VDS queries`);
   return 0;
 }
 
-const isEntry = !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
-if (isEntry) {
-  main()
-    .then((code) => process.exit(code))
-    .catch((err) => {
-      say(`error: ${(err as Error).message}`);
-      if (!(err as any).userFacing) debug((err as Error).stack ?? '');
-      process.exit(1);
-    });
-}
+runLiveMain(import.meta.url, main, say, debug);

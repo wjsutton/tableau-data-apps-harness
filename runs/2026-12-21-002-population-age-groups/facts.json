@@ -1,0 +1,1062 @@
+{
+ "facts": [
+  {
+   "id": "Q1",
+   "kind": "quality",
+   "claim": "The data has 19,388 rows",
+   "value": 19388,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Entity",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q2",
+   "kind": "quality",
+   "claim": "Entity has 262 different values",
+   "value": 262,
+   "unit": "values",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Entity",
+      "function": "COUNTD"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q3",
+   "kind": "quality",
+   "claim": "Year has 74 different values",
+   "value": 74,
+   "unit": "values",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Year",
+      "function": "COUNTD"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q4",
+   "kind": "quality",
+   "claim": "0 combinations of Entity and Year are on more than one row",
+   "value": 0,
+   "unit": "combinations",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Entity"
+     },
+     {
+      "fieldCaption": "Year"
+     }
+    ],
+    "filters": [
+     {
+      "field": {
+       "fieldCaption": "Entity",
+       "function": "COUNT"
+      },
+      "filterType": "QUANTITATIVE_NUMERICAL",
+      "quantitativeFilterType": "MIN",
+      "min": 2
+     }
+    ],
+    "count": "rows"
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q5",
+   "kind": "quality",
+   "claim": "Entity is filled in on 19,388 rows, so never empty",
+   "value": 19388,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Entity",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q6",
+   "kind": "quality",
+   "claim": "Code is filled in on 18,796 rows and empty on 592",
+   "value": 18796,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Code",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q7",
+   "kind": "quality",
+   "claim": "Year is filled in on 19,388 rows, so never empty",
+   "value": 19388,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Year",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q8",
+   "kind": "quality",
+   "claim": "Ages 65+ is filled in on 19,388 rows, so never empty",
+   "value": 19388,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 65+",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q9",
+   "kind": "quality",
+   "claim": "Ages 25-64 is filled in on 19,388 rows, so never empty",
+   "value": 19388,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 25-64",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q10",
+   "kind": "quality",
+   "claim": "Ages 15-24 is filled in on 19,388 rows, so never empty",
+   "value": 19388,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 15-24",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q11",
+   "kind": "quality",
+   "claim": "Ages 5-14 is filled in on 19,388 rows, so never empty",
+   "value": 19388,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 5-14",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q12",
+   "kind": "quality",
+   "claim": "Under-5s is filled in on 19,388 rows, so never empty",
+   "value": 19388,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Under-5s",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q13",
+   "kind": "quality",
+   "claim": "Year is at least 1,950",
+   "value": 1950,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Year",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q14",
+   "kind": "quality",
+   "claim": "Year is at most 2,023",
+   "value": 2023,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Year",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q15",
+   "kind": "quality",
+   "claim": "Ages 65+ is at least 31",
+   "value": 31,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 65+",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q16",
+   "kind": "quality",
+   "claim": "Ages 65+ is at most 808,366,312",
+   "value": 808366312,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 65+",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q17",
+   "kind": "quality",
+   "claim": "Ages 25-64 is at least 218",
+   "value": 218,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 25-64",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q18",
+   "kind": "quality",
+   "claim": "Ages 25-64 is at most 3,999,849,869",
+   "value": 3999849869,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 25-64",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q19",
+   "kind": "quality",
+   "claim": "Ages 15-24 is at least 28",
+   "value": 28,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 15-24",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q20",
+   "kind": "quality",
+   "claim": "Ages 15-24 is at most 1,258,386,228",
+   "value": 1258386228,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 15-24",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q21",
+   "kind": "quality",
+   "claim": "Ages 5-14 is at least 20",
+   "value": 20,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 5-14",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q22",
+   "kind": "quality",
+   "claim": "Ages 5-14 is at most 1,370,554,431",
+   "value": 1370554431,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Ages 5-14",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q23",
+   "kind": "quality",
+   "claim": "Under-5s is at least 10",
+   "value": 10,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Under-5s",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q24",
+   "kind": "quality",
+   "claim": "Under-5s is at most 697,928,078",
+   "value": 697928078,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Under-5s",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "F1",
+   "kind": "insight",
+   "claim": "The world had 2,493,078,259 people in 1950, the sum of the five age bands for World",
+   "value": 2493078259,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F2",
+   "kind": "insight",
+   "claim": "The world had 8,091,185,162 people in 2023, the sum of the five age bands for World",
+   "value": 8091185162,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "A modelled estimate, not a census count."
+  },
+  {
+   "id": "F3",
+   "kind": "insight",
+   "claim": "The world population in 2023 was 3.2 times its 1950 size",
+   "value": 3.2,
+   "unit": "times",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F4",
+   "kind": "insight",
+   "claim": "The world had 808,366,312 people aged 65 and over in 2023",
+   "value": 808366312,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Estimate."
+  },
+  {
+   "id": "F5",
+   "kind": "insight",
+   "claim": "The world had 654,028,322 children under 5 in 2023",
+   "value": 654028322,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Estimate."
+  },
+  {
+   "id": "F6",
+   "kind": "insight",
+   "claim": "2019 was the first year in which the world had more people aged 65 and over than under-5s",
+   "value": 2019,
+   "unit": "year",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "The web page the Researcher found says 2018: a different vintage of estimates. This file says 2019."
+  },
+  {
+   "id": "F7",
+   "kind": "insight",
+   "claim": "The number of under-5s in the world peaked in 2017",
+   "value": 2017,
+   "unit": "year",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Matches the benchmark."
+  },
+  {
+   "id": "F8",
+   "kind": "insight",
+   "claim": "The world had 697,928,078 under-5s at the 2017 peak",
+   "value": 697928078,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F9",
+   "kind": "insight",
+   "claim": "The world had 126,304,100 people aged 65 and over in 1950",
+   "value": 126304100,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F10",
+   "kind": "insight",
+   "claim": "The world has 6.4 times as many people aged 65 and over in 2023 as in 1950",
+   "value": 6.4,
+   "unit": "times",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Compare 3.2 times for the whole population (F3)."
+  },
+  {
+   "id": "F11",
+   "kind": "insight",
+   "claim": "People aged 65 and over were 5.1% of the world in 1950",
+   "value": 5.1,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Share of the sum of the five bands."
+  },
+  {
+   "id": "F12",
+   "kind": "insight",
+   "claim": "People aged 65 and over were 10.0% of the world in 2023",
+   "value": 10.0,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Share of the sum of the five bands."
+  },
+  {
+   "id": "F13",
+   "kind": "insight",
+   "claim": "People under 15 (Under-5s plus Ages 5-14) were 34.8% of the world in 1950",
+   "value": 34.8,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F14",
+   "kind": "insight",
+   "claim": "People under 15 (Under-5s plus Ages 5-14) were 25.0% of the world in 2023",
+   "value": 25.0,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F15",
+   "kind": "insight",
+   "claim": "In 1950, 18 of the 237 countries and territories had more people aged 65 and over than under-5s",
+   "value": 18,
+   "unit": "countries",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F16",
+   "kind": "insight",
+   "claim": "In 2023, 130 of the 237 countries and territories had more people aged 65 and over than under-5s",
+   "value": 130,
+   "unit": "countries",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F17",
+   "kind": "insight",
+   "claim": "The file has 237 countries and territories, meaning entities with a country code",
+   "value": 237,
+   "unit": "countries",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F18",
+   "kind": "insight",
+   "claim": "In 2023, 56 of the 237 countries and territories had more people aged 65 and over than under 15",
+   "value": 56,
+   "unit": "countries",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F19",
+   "kind": "insight",
+   "claim": "In 1950, 1 of the 237 countries and territories had more people aged 65 and over than under 15",
+   "value": 1,
+   "unit": "countries",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F20",
+   "kind": "insight",
+   "claim": "In 2023, 29.5% of Japan was aged 65 and over, the highest of the 161 countries with at least 1 million people",
+   "value": 29.5,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Vatican (44.9%) and Monaco (35.7%) are higher but have a few hundred and a few tens of thousands of people."
+  },
+  {
+   "id": "F21",
+   "kind": "insight",
+   "claim": "In 2023, 24.2% of Italy was aged 65 and over, the second highest of the 161 countries with at least 1 million people",
+   "value": 24.2,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F22",
+   "kind": "insight",
+   "claim": "In 2023, 11.7% of Japan was under 15",
+   "value": 11.7,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F23",
+   "kind": "insight",
+   "claim": "In 2023, 49.2% of the Central African Republic was under 15, the highest of the 161 countries with at least 1 million people",
+   "value": 49.2,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F24",
+   "kind": "insight",
+   "claim": "In 2023, 47.0% of Niger was under 15, the second highest of the 161 countries with at least 1 million people",
+   "value": 47.0,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F25",
+   "kind": "insight",
+   "claim": "161 countries had at least 1 million people in 2023",
+   "value": 161,
+   "unit": "countries",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Used to leave out tiny places in rankings."
+  },
+  {
+   "id": "F26",
+   "kind": "insight",
+   "claim": "Africa (UN) held 10.9% of the world's people under 15 in 1950",
+   "value": 10.9,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F27",
+   "kind": "insight",
+   "claim": "Africa (UN) held 28.8% of the world's people under 15 in 2023",
+   "value": 28.8,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F28",
+   "kind": "insight",
+   "claim": "Europe (UN) held 16.8% of the world's people under 15 in 1950",
+   "value": 16.8,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F29",
+   "kind": "insight",
+   "claim": "Europe (UN) held 5.7% of the world's people under 15 in 2023",
+   "value": 5.7,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F30",
+   "kind": "insight",
+   "claim": "Asia (UN) held 58.5% of the world's people under 15 in 1950",
+   "value": 58.5,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F31",
+   "kind": "insight",
+   "claim": "Asia (UN) held 54.2% of the world's people under 15 in 2023",
+   "value": 54.2,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F32",
+   "kind": "insight",
+   "claim": "Africa (UN) had 583,925,019 people under 15 in 2023",
+   "value": 583925019,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F33",
+   "kind": "insight",
+   "claim": "Africa (UN) had 53,036,512 people aged 65 and over in 2023",
+   "value": 53036512,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F34",
+   "kind": "insight",
+   "claim": "World population growth was fastest at 2.2% a year in 1964",
+   "value": 2.2,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Year-on-year change in the sum of the five bands."
+  },
+  {
+   "id": "F35",
+   "kind": "insight",
+   "claim": "The year of fastest world population growth was 1964",
+   "value": 1964,
+   "unit": "year",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F36",
+   "kind": "insight",
+   "claim": "World population grew 0.9% in 2023",
+   "value": 0.9,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Year-on-year change in the sum of the five bands."
+  },
+  {
+   "id": "F37",
+   "kind": "insight",
+   "claim": "Japan's population peaked in 2009",
+   "value": 2009,
+   "unit": "year",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F38",
+   "kind": "insight",
+   "claim": "Japan's population at its 2009 peak was 128,139,937",
+   "value": 128139937,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F39",
+   "kind": "insight",
+   "claim": "Japan had 124,250,923 people in 2023",
+   "value": 124250923,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F40",
+   "kind": "insight",
+   "claim": "Japan had 11,946,581 under-5s in 1950",
+   "value": 11946581,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F41",
+   "kind": "insight",
+   "claim": "Japan had 4,142,120 under-5s in 2023",
+   "value": 4142120,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F42",
+   "kind": "insight",
+   "claim": "Japan had 36,646,281 people aged 65 and over in 2023",
+   "value": 36646281,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F43",
+   "kind": "insight",
+   "claim": "Ecuador: 5.2% were aged 65 and over in 1950",
+   "value": 5.2,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Ecuador is the country whose rise in the 65+ share (2.9 points) is the median of the 161 countries with at least 1 million people."
+  },
+  {
+   "id": "F44",
+   "kind": "insight",
+   "claim": "Ecuador: 8.1% were aged 65 and over in 2023",
+   "value": 8.1,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F45",
+   "kind": "insight",
+   "claim": "Ecuador: 40.6% were under 15 in 1950",
+   "value": 40.6,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F46",
+   "kind": "insight",
+   "claim": "Ecuador: 25.0% were under 15 in 2023",
+   "value": 25.0,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F47",
+   "kind": "insight",
+   "claim": "Ecuador had 3,516,717 people in 1950",
+   "value": 3516717,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F48",
+   "kind": "insight",
+   "claim": "Ecuador had 17,979,281 people in 2023",
+   "value": 17979281,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F49",
+   "kind": "insight",
+   "claim": "2023 was the first year Ecuador had more people aged 65 and over than under-5s",
+   "value": 2023,
+   "unit": "year",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F50",
+   "kind": "insight",
+   "claim": "The middle country of the 161 with at least 1 million people saw its 65+ share rise 2.9 percentage points between 1950 and 2023",
+   "value": 2.9,
+   "unit": "percentage points",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Ecuador is that country."
+  },
+  {
+   "id": "F51",
+   "kind": "insight",
+   "claim": "The middle country of the 161 with at least 1 million people had 7.1% aged 65 and over in 2023",
+   "value": 7.1,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F52",
+   "kind": "insight",
+   "claim": "The middle country of the 161 with at least 1 million people had 25.2% under 15 in 2023",
+   "value": 25.2,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F53",
+   "kind": "insight",
+   "claim": "Europe (UN) had 1.3 times as many people aged 65 and over as under 15 in 2023",
+   "value": 1.3,
+   "unit": "times",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F54",
+   "kind": "insight",
+   "claim": "Europe (UN) first had more people aged 65 and over than under 15 in 2006",
+   "value": 2006,
+   "unit": "year",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F55",
+   "kind": "insight",
+   "claim": "Africa (UN) had 5.4 times as many under-5s in 2023 as in 1950",
+   "value": 5.4,
+   "unit": "times",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F56",
+   "kind": "insight",
+   "claim": "228 times a band repeats exactly from one year to the next in the same entity",
+   "value": 228,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Mostly small places; harmless for the stories here."
+  },
+  {
+   "id": "F57",
+   "kind": "insight",
+   "claim": "Those 228 repeats come from 43 entities",
+   "value": 43,
+   "unit": "entities",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F58",
+   "kind": "insight",
+   "claim": "The world has 1.9 times as many under-5s in 2023 as in 1950",
+   "value": 1.9,
+   "unit": "times",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F60",
+   "kind": "insight",
+   "claim": "Japan had 8.8 times as many people aged 65 and over as under-5s in 2023",
+   "value": 8.8,
+   "unit": "times",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F61",
+   "kind": "insight",
+   "claim": "Japan's 65+ share is 5.3 percentage points above second-placed Italy among the 161 countries with at least 1 million people",
+   "value": 5.3,
+   "unit": "percentage points",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F62",
+   "kind": "insight",
+   "claim": "96 country-years saw the total population move by more than 10% in one year",
+   "value": 96,
+   "unit": "country-years",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": "Computed in story/analysis/sceptic.py; the data cannot say why."
+  },
+  {
+   "id": "F59",
+   "kind": "insight",
+   "claim": "The world has 43,899,756 fewer under-5s in 2023 than at the 2017 peak",
+   "value": 43899756,
+   "unit": "people",
+   "check": null,
+   "script": "story/analysis/insights.py",
+   "caveat": null
+  },
+  {
+   "id": "F63",
+   "kind": "insight",
+   "claim": "In 2023 the world had 124 people aged 65 and over for every 100 under-5s",
+   "value": 124,
+   "unit": "people per 100",
+   "check": null,
+   "script": "story/analysis/ratio.py",
+   "caveat": null
+  },
+  {
+   "id": "F64",
+   "kind": "insight",
+   "claim": "In 1950 the world had 37 people aged 65 and over for every 100 under-5s",
+   "value": 37,
+   "unit": "people per 100",
+   "check": null,
+   "script": "story/analysis/ratio.py",
+   "caveat": null
+  },
+  {
+   "id": "F65",
+   "kind": "insight",
+   "claim": "In 2023 Ecuador had 104 people aged 65 and over for every 100 under-5s",
+   "value": 104,
+   "unit": "people per 100",
+   "check": null,
+   "script": "story/analysis/ratio.py",
+   "caveat": null
+  },
+  {
+   "id": "F66",
+   "kind": "insight",
+   "claim": "In 1950 Ecuador had 31 people aged 65 and over for every 100 under-5s",
+   "value": 31,
+   "unit": "people per 100",
+   "check": null,
+   "script": "story/analysis/ratio.py",
+   "caveat": null
+  }
+ ]
+}

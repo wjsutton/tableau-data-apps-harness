@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseEnv } from 'node:util';
+import { isMain } from './lib/is-main.mjs';
 
 const NAMES = [
   ['TABLEAU_SERVER', 'SERVER'],
@@ -46,7 +47,7 @@ export function dotEnvSettings(file = path.join(ROOT, '.env')) {
   return out;
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const [command, ...args] = process.argv.slice(2);
   if (!command) throw new Error('usage: node tools/with-env.mjs <command> [args...]');
   // npx is a .cmd file on Windows, which only runs through a shell.

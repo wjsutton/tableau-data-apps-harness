@@ -1,0 +1,20 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-22T00:15:34.917Z",
+ "app_hash": "a2fca9be657f9f6bcd2983e1fff9f7522995d1051260e8582bcd26546c900918",
+ "interactions_hash": null,
+ "passed": true,
+ "issues": [],
+ "feedback": [],
+ "states": [
+  "full"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "axe could not decide \"Elements must only use permitted ARIA attributes\""
+ ],
+ "reused": null
+}

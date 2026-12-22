@@ -7,8 +7,9 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { parseLines, readJson } from '../lib/files.ts';
 
-export type AgentRole = 'coordinator' | 'scout' | 'builder' | 'critic';
+export type AgentRole = 'coordinator' | 'scout' | 'researcher' | 'detective' | 'builder' | 'critic';
 
 export interface UsageRecord {
   messageId: string;
@@ -28,6 +29,8 @@ export interface FileTimes {
   file: string;
   agent: AgentRole;
   timestamps: number[]; // every entry with a timestamp, epoch ms, sorted
+  /** A subagent's jobs: its start, then each time the coordinator continued it. Empty for the main session. */
+  jobs: { start: number; turns: number }[];
 }
 
 export interface ParsedTranscript {
@@ -41,6 +44,8 @@ export interface ParsedTranscript {
 export function normalizeAgent(type: string | null | undefined): AgentRole {
   const t = (type ?? '').toLowerCase();
   if (t.includes('scout')) return 'scout'; // only in runs from before the Scout was merged into the Builder
+  if (t.includes('researcher')) return 'researcher';
+  if (t.includes('detective')) return 'detective';
   if (t.includes('builder')) return 'builder';
   if (t.includes('critic')) return 'critic';
   return 'coordinator'; // the main session, and any other helper agent it spawned
@@ -63,22 +68,18 @@ export function parseTranscriptText(text: string, file: string, defaultType: str
   const timestamps: number[] = [];
   const agentToolUses = new Map<string, string>();
   let sessionId: string | null = null;
+  const jobs: { start: number; ids: Set<string> }[] = [];
 
-  for (const line of text.split(/\r?\n/)) {
-    if (!line.trim()) continue;
-    let e: any;
-    try {
-      e = JSON.parse(line);
-    } catch {
-      continue;
-    }
+  for (const e of parseLines(text)) {
     if (!e || typeof e !== 'object') continue;
     if (!sessionId && typeof e.sessionId === 'string') sessionId = e.sessionId;
     const ts = parseTs(e.timestamp);
-    if (ts !== null) timestamps.push(ts);
+    if (ts !== null && e.type !== 'attachment') timestamps.push(ts); // a subagent's copies of the main session's attachments keep their old times
 
     const msg = e.message;
     if (!msg || typeof msg !== 'object') continue;
+    // A message from the coordinator starts a new job, which gets its own maxTurns. One API response is one turn.
+    if (defaultType && ts !== null && (!jobs.length || (e.type === 'user' && e.origin?.kind === 'coordinator'))) jobs.push({ start: ts, ids: new Set() });
 
     // Record which subagent type each Agent/Task tool call started (main transcript).
     if (Array.isArray(msg.content)) {
@@ -98,6 +99,7 @@ export function parseTranscriptText(text: string, file: string, defaultType: str
       defaultType ?? (e.isSidechain && typeof e.attributionAgent === 'string' ? e.attributionAgent : null);
     const cacheWrite = num(u.cache_creation_input_tokens);
     const w1h = num(u.cache_creation?.ephemeral_1h_input_tokens);
+    jobs.at(-1)?.ids.add(id);
     const rec: UsageRecord = {
       messageId: id,
       agent: normalizeAgent(type),
@@ -124,7 +126,7 @@ export function parseTranscriptText(text: string, file: string, defaultType: str
   timestamps.sort((a, b) => a - b);
   return {
     records: [...byId.values()],
-    times: { file, agent: normalizeAgent(defaultType), timestamps },
+    times: { file, agent: normalizeAgent(defaultType), timestamps, jobs: jobs.map((j) => ({ start: j.start, turns: j.ids.size })) },
     agentToolUses,
     sessionId,
   };
@@ -149,15 +151,6 @@ export function findSessionFiles(mainTranscript: string): SessionFiles {
     }
   }
   return { main: mainTranscript, subagents };
-}
-
-function readMeta(metaPath: string | null): { agentType?: string; toolUseId?: string } {
-  if (!metaPath) return {};
-  try {
-    return JSON.parse(fs.readFileSync(metaPath, 'utf8'));
-  } catch {
-    return {};
-  }
 }
 
 export interface Collected {
@@ -188,7 +181,7 @@ export function collectSessions(sessions: SessionFiles[], log: (m: string) => vo
       mainTimes.push(...mainParsed.times.timestamps);
     }
     for (const sub of s.subagents) {
-      const meta = readMeta(sub.meta);
+      const meta: { agentType?: string; toolUseId?: string } = (sub.meta && readJson(sub.meta)) ?? {};
       const type =
         meta.agentType ?? (meta.toolUseId ? mainParsed?.agentToolUses.get(meta.toolUseId) : undefined) ?? 'unknown-subagent';
       try {

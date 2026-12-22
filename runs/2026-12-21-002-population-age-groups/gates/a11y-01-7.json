@@ -1,0 +1,30 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 1,
+ "trigger": "check",
+ "at": "2026-12-22T00:20:24.531Z",
+ "app_hash": "fe894a5fa7bf00ec580bedf171e1b6b7be3a84fe8bd1d590d4a4115d566e2bd7",
+ "interactions_hash": "fc4f2a5e057c1071",
+ "passed": true,
+ "issues": [],
+ "feedback": [],
+ "states": [
+  "filter-facts",
+  "filter-phone",
+  "filter-headline",
+  "filter-pick-japan",
+  "filter-quick-car",
+  "filter-share-mode",
+  "full",
+  "filter-hover-world",
+  "filter-key-world",
+  "filter-regions-over-65",
+  "filter-phone-tap"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "axe could not decide \"Elements must only use permitted ARIA attributes\""
+ ],
+ "reused": null
+}

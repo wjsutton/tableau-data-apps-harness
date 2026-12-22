@@ -1,0 +1,1 @@
+{"extract":"f0af1e80ca85c75ec04a88cdd253ab5201ee7b4d0a894a7829d64d7241a3e5c8","columns":[{"name":"Entity","type":"TEXT"},{"name":"Code","type":"TEXT"},{"name":"Year","type":"BIG_INT"},{"name":"Ages 65+","type":"BIG_INT"},{"name":"Ages 25-64","type":"BIG_INT"},{"name":"Ages 15-24","type":"BIG_INT"},{"name":"Ages 5-14","type":"BIG_INT"},{"name":"Under-5s","type":"BIG_INT"}]}

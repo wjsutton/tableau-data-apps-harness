@@ -1,0 +1,341 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "score": 81,
+  "band": "Vizzy Good",
+  "ethics_cap_applied": false,
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from 8 stitched images and states; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Old Meets Young",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "1600:2828 (desktop full page); 780:7512 (phone)",
+    "long_form_detected": true,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": { "stated": true, "audience_type": "External", "inference_confidence": null },
+  "ethics_violations": [
+    {
+      "trigger_id": "E-SOURCE-CITATION-ABSENT",
+      "severity": "Info",
+      "rationale": "Not triggered as an absence: the footer credits UN WPP 2024 via Our World in Data and says 'Source not fully confirmed'. Noted as Info only because the credit has no 'last updated' or vintage line beyond '2024' and the licence terms are unknown.",
+      "fix_recommendation": "Optional: add 'Estimates to 2023' to the footer credit line."
+    }
+  ],
+  "ethics_cap": { "triggered": false, "cap_ceiling": null, "raw_overall_score": 81 },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 8,
+      "anchor_matched": "8-9: score table (Story 1 minus one more gap)",
+      "confidence": "High",
+      "rationale": "Plain words, one clear default (Ecuador), caveats beside claims and the source credited. Five charts sits at the top of the External 3-5 budget, and the controls (select, five quick buttons, two radio groups, two year sliders) go well past the 0-1 budget. The audience's last question, 'what it means for me and my children', is never answered in a sentence: the app shows shares and a crossing year but never turns them into a plain read (for example 'for every 100 under-5s there are 124 people aged 65 and over, against 37 in 1950').",
+      "signals_evaluated": [
+        "5 charts: A world line, B country line, age-mix strip, C countries count, D regions",
+        "Controls: 1 select, 5 quick buttons, 2 radio groups, 2 sliders",
+        "Plain wording: 'under-5s', 'Typical country' defined in a note; 'Millions of people' axis",
+        "Deck says '262 places' but 25 of the 262 are regions and income groups",
+        "Reading time to the first answer about 30 seconds"
+      ],
+      "recommendations": [
+        "Add one plain 'what this means' line.",
+        "Cut control count: drop the year slider under chart A.",
+        "Reword '262 places'."
+      ],
+      "ten_looks_like": "A reader gets the world answer, then their own country, then a one-line plain meaning for them and their children, with a single obvious control and a deck that counts exactly what it says."
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 8.5,
+      "anchor_matched": "9: Story 2",
+      "confidence": "High",
+      "rationale": "The headline is true as written and its chart is in the first screen. But the same claim is made four times near the top: the h2 'Since 2019...', the 808/654 stat cards, the section heading 'the two lines met in 2019', and the chart end labels. Section D (Africa's share of under-15s) moves to a different claim, with a weaker link to the crossover thread.",
+      "signals_evaluated": [
+        "Headline h2 'Since 2019, the world has had more people aged 65 and over than under-5s'",
+        "Stat cards 808 million / 654 million repeat chart A end labels",
+        "Section headings: A restates the headline; C and D state findings",
+        "Caveat 'Other published estimates put the crossing in 2018' beside the claim"
+      ],
+      "recommendations": [
+        "Make section A's heading move the claim on, not repeat it.",
+        "Tie section D back to old meets young."
+      ],
+      "ten_looks_like": "Each heading adds a new step: the world crossed, here is the peak and the 6.4 times, your country, how many countries, where the young now live; no repeated number."
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 8,
+      "anchor_matched": "8-9: score table (Story 3 with two minor mismatches)",
+      "confidence": "High",
+      "rationale": "Line for time (A, B, C), 100% stacked bar for composition (strip, D), all y axes from zero, end labels and a 2019 crossing marker. The weak spot is D: five of six segments are the same grey and are named only in a key row beneath that is not aligned to the segments, and Africa, the subject, sits second so its start position differs between 1950 and 2023. The strip repeats the Ecuador bar as 'Typical country' by default, and on phone the 65+ segment, the key number, has no label. B's y axis changes with the pick (tick labels disclose it).",
+      "signals_evaluated": [
+        "Chart A two-series line, zero baseline, peak marker",
+        "Chart B axis max changes per country (2 million for Ecuador, 40 for Japan)",
+        "Strip: three rows, two identical by default",
+        "Chart D: grey segments, detached key, Africa not on the baseline",
+        "Phone strip: 65+ segment unlabelled"
+      ],
+      "recommendations": [
+        "Align D labels to segments and put Africa first.",
+        "Drop the duplicate strip row; label 65+ on phone."
+      ],
+      "ten_looks_like": "Every segment is named at its own position, the subject region starts both bars at the same baseline, and no chart repeats a row."
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 8,
+      "anchor_matched": "8-9: score table (Story 4 with a few off-grid items)",
+      "confidence": "Medium",
+      "rationale": "One column in story order with chart A the largest element on the first screen. Gaps: the header band has about 70 px of dead cream under the deck; '808 million' and '654 million' wrap onto two lines in their 130 px cards; in section B the controls panel is taller than the chart panel so the two bottoms do not line up; chart D's panel has about 50 px of empty space under the 2023 bar; on phone the sentence block holds a large empty area (min-height 190 px) and the sticky picker does not stay with the chart.",
+      "signals_evaluated": [
+        "Header .head min-height 230 px vs content",
+        "Stat card wrapping at 32 px serif",
+        "Section B panel heights unequal (controls vs chart)",
+        "Chart D bottom padding",
+        "Phone full-page capture: gap under the sentence, chart 800 px below the select"
+      ],
+      "recommendations": [
+        "Tidy header and stat cards.",
+        "Equalise section B panel heights.",
+        "Trim chart D height; fix phone order."
+      ],
+      "ten_looks_like": "Header, stat cards, paired panels and every chart panel are sized to their content, and on phone the chart sits right under the picker."
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 8,
+      "anchor_matched": "8-9: score table (Story 5 with one or two drifts)",
+      "confidence": "High",
+      "rationale": "Style-guide palette, one serif and one sans ladder, direct labels on the lines, every colour paired with text. Drift: orange means under-5s, then under-15s, then 'Africa' in D, and in D's over-65 view Africa is still orange though teal is 65+ everywhere else; grey means 25 to 64 in the strip and 'all other regions' in D; blue appears only on chart C's pick tick and not on the pick in B. The strip legend swatches are light against the bars.",
+      "signals_evaluated": [
+        "Teal = 65+, orange = under-5s / under-15s in A, B, strip",
+        "Orange = Africa in D (both views)",
+        "Grey = 25-64 and non-Africa regions",
+        "Blue = picked country on C only",
+        "Georgia headings and system sans body; 13-14 px notes"
+      ],
+      "recommendations": [
+        "Stop using orange for Africa in D's over-65 view.",
+        "Show the pick with the same blue in B's title or a marker."
+      ],
+      "ten_looks_like": "Each hue keeps one meaning in every chart, key and sentence, and the reader's own pick is the same blue everywhere."
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 8,
+      "anchor_matched": "8-9: score table (Story 6 with one or two gaps)",
+      "confidence": "Medium",
+      "rationale": "Judged, not tested: charts carry a described-by sentence that updates with the pick (descB, descS) and a data table; the picker, buttons and sliders have names; the chart readout works by arrow keys, Home, End and Esc. Gaps: the group labels on A and B say what kind of chart it is and the finding sits only in the described-by text; the year readout card is visual, and the slider's output announces only the year, not the values; two 74-row tables sit in reading order between charts so a screen reader meets 150 rows before the next section; D's heading and note change on a radio toggle with no announcement. Colour is never the only channel (direct labels and numbers). Contrast was not re-tested here.",
+      "signals_evaluated": [
+        "full.aria.yml: headings 1-2-3 in order; claim is the second heading",
+        "aria-label on chart groups is type-only; description holds the finding",
+        "Readout via keyboard in filter-key-world.png (2022: 782 million vs 663 million)",
+        "Inline sr-only tables A and B (74 rows each)",
+        "Radio change in D updates h2 text silently",
+        "Marks labelled data-a11y-context: none seen that the reader needs"
+      ],
+      "recommendations": [
+        "Announce chart values for the chosen year.",
+        "Collapse long tables.",
+        "Put the finding in each chart label."
+      ],
+      "ten_looks_like": "Each chart's label states its finding, values for a chosen year are announced, long tables are skippable, and every control change says what happened."
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 8,
+      "anchor_matched": "8-9: score table (Story 7 with one or two gaps)",
+      "confidence": "Medium",
+      "rationale": "The story reads without touching anything, and every interaction check passed: picking Japan redraws the line, sentence, strip and C's tick; hover and arrow keys give a year readout; phone tap places the readout. Gaps: the controls are many for an External audience; the picker's phone stickiness does not work because it sits inside .controls, so on phone the reader changes the country and has to scroll about 800 px to see the chart move; chart C counts countries but the reader cannot reach which ones; the quick picks (Central African Republic, Italy) do not include the likeliest reader countries; there is no visible reset beyond the Ecuador quick button, and the sliders have no reset. Share mode and the Over-65s toggle were not in the screenshots: judged from code only.",
+      "signals_evaluated": [
+        "filter-pick-japan.png: all four dependent views updated, blue tick at 1978",
+        "filter-hover-world.png: card reads 1992, 342 million vs 649 million",
+        "filter-key-world.png: ArrowLeft moved 2023 to 2022",
+        "filter-phone-tap.png: readout at 1983",
+        "styles.css .picker sticky inside .controls",
+        "Chart C has no pointer or key handler"
+      ],
+      "recommendations": [
+        "Make the phone picker stay with the chart.",
+        "Give chart C a year readout.",
+        "Choose quick picks by likely reader."
+      ],
+      "ten_looks_like": "One obvious country control stays beside the chart it changes on every device, every chart gives a year readout the same way, and the quick picks are the places readers most want."
+    }
+  ],
+  "overall_score": 81,
+  "raw_overall_score": 81,
+  "tier": "Vizzy Good",
+  "top_strengths": [
+    "The headline is true as written (65+ above under-5s every year 2019 to 2023; 2018 was 686.7 million against 695.3 million) and its chart, with the 2019 crossing and 2017 peak marked, fills the first screen.",
+    "The country picker answers 'my country' with four linked views (line, sentence, age mix, tick on the count chart) and works by mouse, keyboard and tap.",
+    "Caveats sit beside the claims they limit: the 2018 vintage, 'estimates, not counts', the small-place note, and the source credit."
+  ],
+  "top_recommendations": [
+    "Name each region segment in chart D where it sits, and start Africa on the baseline.",
+    "Make the phone picker stay with the chart it changes, and trim the empty space in the phone sentence block.",
+    "Stop repeating the 2019 claim in four places, and add one plain line on what the crossing means for a reader and their children."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "Score 81; fixes are small code changes in the app."
+  },
+  "delivery": { "tier_a_rendered": false, "tier_b_saved": false, "tier_b_file_path": null, "tier_b_format": null },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-22T01:00:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "notes": "Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, interaction checks and app source; no workbook XML read. Headline check: heading 'Since 2019, the world has had more people aged 65 and over than under-5s' names only the world and says nothing of other places. Data (world rows): 2017 662.2m vs 697.9m, 2018 686.7m vs 695.3m (under-5s higher), 2019 712.0m vs 690.6m, and every year 2019 to 2023 has 65+ higher, 2023 808,366,312 vs 654,028,322. true. Other claims checked: 130 of 237 countries in 2023 and 18 in 1950 (my query gave 129 of 236 and 18 of 236 with an OWID_/UN_ code filter; the extra place is Kosovo, code OWID_KOS, which the app counts, so 130 of 237 holds); Ecuador first crossed in 2023 (2022 1,398,464 vs 1,431,214; 2023 1,454,309 vs 1,403,735); 6.4 times (808.4m / 126.3m); 'about 44 million lower' (697.9m - 654.0m); Ecuador is rank 81 of 161 countries of 1 million or more by rise in 65+ share, the median, so 'Typical country' matches its stated rule, though that rule does not make its age mix typical. Unchecked claims: 'Other published estimates put the crossing in 2018' (web source, not in the data); 3.2 times for the whole population; Africa 28.8% and 10.9% share of under-15s and the 583,925,019 count (the build's own numbers_are_facts check passed 26 numbers, not re-queried); Japan 29.5%; the Share of population view, the Over-65s view of chart D and the small-place note were not in the screenshots, judged from code only. Card check: no addition across Entity (regions added only as the six UN continents, which the card says add up to World); no forecast (data ends 2023, said under the title and in the footer); credit present; no word from 'avoid' seen (no 'children' for under-5s, no 'retired', 'workers', 'census'); no allowMixed read. Ethics: none fired; no cap. No bonus or penalty applied. Accessibility gate files were not read, per instruction; Accessibility judged for alt text, reading order and announcements only. No previous critique, so no regression check. Score is the weighted sum 8.06 x 10 = 80.6, rounded half up to 81.",
+  "inputs": {
+    "run_id": "2026-12-21-002-population-age-groups",
+    "loop": "01",
+    "screenshots": [
+      { "file": "full.png", "method": "playwright", "filters": null, "role": "canvas" },
+      { "file": "filter-facts.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-headline.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-phone.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-pick-japan.png", "method": "playwright", "filters": [{ "select": "Choose a country", "value": "Japan" }], "role": "state" },
+      { "file": "filter-hover-world.png", "method": "playwright", "filters": [{ "hover": "Line chart: world" }], "role": "state" },
+      { "file": "filter-key-world.png", "method": "playwright", "filters": [{ "click": "Line chart: world" }, { "key": "ArrowLeft" }], "role": "state" },
+      { "file": "filter-phone-tap.png", "method": "playwright", "filters": [{ "tap": "Line chart: world" }], "role": "state" }
+    ],
+    "manifest": "screenshots/loop-01/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": null,
+    "app_dir": "tmp/loop-01/app"
+  },
+  "fixes": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "area": "Chart Usage",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:drawD",
+      "issue": "In chart D five of six regions are the same grey. Segments are named only by a wrapped key row under the bar that is not aligned to them, so on desktop the reader matches '8.0%' and '5.3%' to 'Latin America' and 'Northern America' by order, and on phone by a stacked list. Africa, the subject, is second after Asia, so its bar starts at a different x in 1950 and 2023 and the 10.9% to 28.8% rise is hard to compare by length. The 3.3% and 0.5% segments carry no label at all.",
+      "suggested_fix": "In drawD, order REGIONS so Africa comes first (then the rest by size) so both years start Africa at x = labelW. Replace the wrapped key with labels placed at each segment's centre x, staggered on two lines below the bar where w is under 60, with a thin leader line; keep in-bar labels where they fit. On phone (W < 600) put the label list directly under each bar as 'Region value' rows in the same order as the segments, each with a small swatch. Add the segment names to data-bar-value rects via aria-hidden title text is not needed; the table already has them."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "area": "Chart Usage",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:drawStrip",
+      "issue": "With the default pick (Ecuador) the 'Typical country' row is an exact copy of the Ecuador row (25.0 / 17.4 / 49.5 / 8.1), labelled 'Ecuador, same as above', so the default view shows a duplicated bar. On phone the 65+ segment (the figure the story is about) is too narrow for a label (w < 44), so '8.1%' or '10.0%' appears nowhere in the bar. 'Typical country' is also chosen by how far its 65+ share has risen, which does not make its age mix typical.",
+      "suggested_fix": "In drawStrip, skip the typical row when S.typical === S.pick (and say so once in the #typical note), and rename the row 'Middle country' with sub-label S.typical. When a segment is under 44 px wide, draw its percentage just outside the right end of the bar (x = barW + labelW + 4, text-anchor start) or above the segment; always do this for the 65+ segment. Reserve right margin of 48 px in barW."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/index.html:#ha",
+      "issue": "The 2019 crossing is stated four times above chart B: the h2.finding, the 808 and 654 million stat cards, the section A heading 'The world: the two lines met in 2019', and the chart end labels and 'Lines cross, 2019'. Section D then changes subject to Africa's share of under-15s with no sentence tying it to the crossing.",
+      "suggested_fix": "Change #ha to a heading that moves the claim on, for example 'Under-5s peaked in 2017; people aged 65 and over have kept rising' (both numbers are Facts F4/F5 and the peak is in the data), and keep the 2019 wording only in the h2.finding. Add one sentence at the top of #sec-d such as 'The same shift in reverse: the world's young people now live mostly in Asia and Africa.' (check it against the 1950 and 2023 shares and add a Fact before shipping), and keep the stat cards or the end labels, not both repeating at equal weight."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "area": "Audience Adaptation",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/index.html:#sentence",
+      "issue": "The audience asks what this means for them and their children, but no sentence turns the lines into a plain read. The pick sentence gives a crossing year and shares, and nothing about what that means for the number of young and old people around the reader. The deck also says '262 places' while 25 of those are regions and income groups.",
+      "suggested_fix": "In app.js:drawSentence append one plain sentence for the pick computed from the series, for example 'For every 100 under-5s there are X people aged 65 and over, up from Y in 1950' (ratio of last.over65/last.under5 and first.over65/first.under5; the world figures are 124 and 37), and add these to facts.json as Facts so the numbers check passes. In index.html .deck change to 'Estimated people by age group for 237 countries, plus regions and groups, 1950 to 2023.' and update the aria text of the 'Find your country' description if it repeats the count."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "area": "Interactive-Design Signals",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/styles.css:.picker",
+      "issue": "On phone the picker is position: sticky inside .controls, whose box ends before the chart panel, so it never stays on screen while the reader looks at the chart. After choosing a country the chart that changed is about 800 px below the select in filter-phone.png, and the sentence block holds a large empty gap (.sentence min-height 190 px at under 600 px).",
+      "suggested_fix": "In the max-width 599px block, make .b-grid display: flex; flex-direction: column and give .controls display: contents (or move .picker and .quick out of .controls in index.html) so the order is picker, quick buttons, chart B panel, mode radios, sentence. Set .picker/.quick wrapper position: sticky; top: 0; background: var(--page) with the sticky parent being #sec-b's .b-grid. Remove .sentence min-height on phone (set min-height: 0) and keep it only on desktop to stop layout shift."
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "area": "Layout and Hierarchy",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/styles.css:.head",
+      "issue": "The header band keeps min-height 230 px, leaving about 70 px of empty cream under the vintage note. '808 million' and '654 million' wrap onto two lines at 32 px in 130 px-wide cards, so the two stat cards read as clumsy tall boxes.",
+      "suggested_fix": "Set .head { min-height: 0 } and .stats { grid-template-columns: 1fr 1fr; } with .stat-n { font-size: 28px; white-space: nowrap } and .stats width 340px in .head grid columns (1fr 340px); keep .stat min-height 110px."
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "area": "Layout and Hierarchy",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/styles.css:.b-grid",
+      "issue": "In section B the controls panel (min-height 340 px plus the 110 px sentence) ends about 40 px lower than the chart panel beside it, so the two bottoms do not line up. Chart D's panel keeps about 50 px of empty space under the 2023 bar (#chartD height 230 px).",
+      "suggested_fix": "Set .b-grid { align-items: stretch } and drop .controls min-height; set .sentence min-height to 0 on desktop and let the grid equalise. Set #chartD { height: 190px } on desktop (row pitch is 96 px, so two bars plus key need about 190 px)."
+    },
+    {
+      "id": "F8",
+      "severity": "medium",
+      "area": "Color and Typography",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:drawD",
+      "issue": "Orange is the colour of under-5s and under-15s in A, B and the strip, but chart D also uses it for Africa, and keeps it for Africa when the toggle is Over-65s, where teal is the colour for 65+ in every other chart. Grey means '25 to 64' in the strip and 'all other regions' in D. The pick's blue appears only on chart C.",
+      "suggested_fix": "In drawD set color by the selected band: in u15 mode Africa keeps COL.orange (the under-15 hue); in o65 mode highlight the region the heading names in COL.teal, and give the o65 heading a claim with the region, backed by a Fact. Colour the non-highlighted regions with a tint of the band hue (for example #E8C9B3 for under-15, #BFDCD9 for 65+) rather than neutral grey, so grey is kept for 25 to 64 only. In app.js:drawB add COL.blue to the title text span or a small marker next to the picked name so the pick colour matches the tick on C."
+    },
+    {
+      "id": "F9",
+      "severity": "medium",
+      "area": "Accessibility",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:paintReadout",
+      "issue": "The year readout (hover, tap, arrow keys) is drawn only as SVG shapes. A screen reader user who presses ArrowLeft hears the slider's output change to the year but not the values (e.g. '2022: aged 65+ 782 million, under 5 663 million'). The sr-only tables for A and B hold 74 rows each and sit in reading order before the next section, so the next heading is 150 rows away. D's heading and note change on a radio toggle with no announcement.",
+      "suggested_fix": "Add <p id='liveA' class='sr-only' aria-live='polite'> (and liveB) to index.html and in paintReadout set its textContent to lines.join(', ') when S.active[key]. Wrap tableA and tableB output in <details><summary>Table of every year</summary>...</details> in app.js:table callers (drawA, drawB), so the tables are skippable. In drawD set aria-live='polite' on #noteD or write the new heading into a sr-only live region on toggle."
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:lineChart",
+      "issue": "The aria-label on the A and B chart groups ('Line chart: people aged 65 and over and under-5s in the world, 1950 to 2023') says only that it is a chart; the finding sits in the separate described-by sentence, which gives the crossing year but not the 2023 values.",
+      "suggested_fix": "Build o.label from the finding: in drawA, label: 'Line chart. People aged 65 and over overtook under-5s in 2019; in 2023 there were 808 million against 654 million.' (use people() on the last values) and in drawB the same pattern from crossYear(ser) and the last row, so the label stays true after each pick. Add the 2023 values to descA and descB."
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/index.html:.quick",
+      "issue": "Chart C counts 130 countries but the reader cannot reach which ones, or read a year off it, though A and B give a year readout. The quick picks include the Central African Republic and Italy but not the countries this audience most likely lives in. There is a year slider under chart A as well as hover and keys, adding a second control block where one suffices.",
+      "suggested_fix": "In app.js:drawC add the same pointermove/keydown readout as lineChart (a card with 'YEAR: N of 237 countries'), with a tabindex and aria-label update. Replace the Italy and Central African Republic buttons with United Kingdom and United States (keep World, Japan, Ecuador or swap Ecuador for India) in index.html .quick, and keep Central African Republic as the youngest example in the age-mix note only. Remove #sliderA row (.yr under chartA) since the chart is focusable and hover and tap already give the readout, or hide it under a 'Step through years' disclosure."
+    },
+    {
+      "id": "F12",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:setPick",
+      "issue": "There is no visible reset: after exploring, the way back to the default is to know that Ecuador is the default and press its quick button, and the sliders and the share mode have no reset either.",
+      "suggested_fix": "Add a text button 'Reset' next to the picker in index.html (id='reset') that calls setPick('Ecuador'), sets S.mode = 'people' and checks the People radio, then drawB(); announce via the existing aria-live #sentence. Show it only when the state differs from the default."
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": []
+}

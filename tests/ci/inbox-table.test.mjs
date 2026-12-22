@@ -1,12 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import {
-  parseInbox, setRowCell, setCell, splitRow, isPlaceholder, formatVerdict, sourceValue, escapeCell,
-} from '../../scripts/ci/lib/inbox-table.mjs';
-
-const repoInbox = fileURLToPath(new URL('../../inbox/index.md', import.meta.url));
+import { parseInbox, setRowCell, setCell, isPlaceholder, formatVerdict, sourceValue } from '../../scripts/ci/lib/inbox-table.mjs';
 
 const SAMPLE = `# Inbox
 
@@ -22,96 +17,43 @@ Intro text | with a pipe.
 | not | the | table |
 `;
 
-test('parses header (with hint text) and rows', () => {
-  const p = parseInbox(SAMPLE);
-  assert.equal(p.rows.length, 3);
-  assert.equal(p.columns['Topic check'], 5);
-  assert.equal(p.columns.Brief, 4);
-  assert.deepEqual(p.rows[0].cells.ID, '001');
-  assert.equal(p.rows[0].cells['Topic check'], 'ok');
-  assert.equal(p.rows[0].cells.Notes, 'Notes with | escaped pipe');
-  assert.equal(p.rows[2].cells.Source, '`inbox/data/rain.csv`');
-});
-
-test('table ends at first non-table line', () => {
-  const p = parseInbox(SAMPLE);
-  assert.ok(p.rows.every((r) => /^\d{3}$/.test(r.cells.ID)));
-});
-
-test('placeholder detection', () => {
-  const p = parseInbox(SAMPLE);
-  assert.equal(isPlaceholder(p.rows[0]), false);
-  assert.equal(isPlaceholder(p.rows[1]), true); // contains <
+test('parses the header, hints and all, and the rows up to the first line that is not one', () => {
+  const { columns, rows } = parseInbox(SAMPLE);
+  assert.deepEqual([columns.Brief, columns['Topic check']], [4, 5]);
+  assert.deepEqual(rows.map((r) => r.cells.ID), ['001', '002', '003']);
+  assert.deepEqual([rows[0].cells['Topic check'], rows[0].cells.Notes, rows[2].cells.Source], ['ok', 'Notes with | escaped pipe', '`inbox/data/rain.csv`']);
+  assert.deepEqual(rows.map(isPlaceholder), [false, true, false]);
   assert.equal(isPlaceholder({ cells: { Source: '  ' } }), true);
 });
 
-test('setCell rewrites only the target cell and keeps everything else byte-identical', () => {
-  const p = parseInbox(SAMPLE);
-  const out = setRowCell(SAMPLE, p, p.rows[2], 'Topic check', 'ok');
-  const before = SAMPLE.split('\n');
-  const after = out.split('\n');
-  assert.equal(after.length, before.length);
-  const changed = before.map((l, i) => (l === after[i] ? null : i)).filter((i) => i !== null);
-  assert.deepEqual(changed, [p.rows[2].line]);
-  assert.equal(after[p.rows[2].line], '| 003 | 2026-W51 · Wed | fresh | `inbox/data/rain.csv` | Rainfall | ok | queued | | | | |');
-  assert.equal(parseInbox(out).rows[2].cells['Topic check'], 'ok');
+test('the real inbox/index.md parses; a table without one of the columns is an error', () => {
+  parseInbox(readFileSync('inbox/index.md', 'utf8'));
+  assert.throws(() => parseInbox('| ID | Topic check |\n|---|---|\n| 1 | ok |\n'), /missing column/);
 });
 
-test('setCell can blank a cell and handles escaped pipes earlier on the line', () => {
-  const p = parseInbox(SAMPLE);
-  const out = setRowCell(SAMPLE, p, p.rows[0], 'Topic check', '');
-  const row = parseInbox(out).rows[0];
-  assert.equal(row.cells['Topic check'], '');
-  assert.equal(row.cells.Notes, 'Notes with | escaped pipe');
-  // Notes is after Topic check; set Notes on a row with an escaped pipe in it
-  const out2 = setRowCell(out, p, p.rows[0], 'Notes', 'a | b');
-  assert.equal(parseInbox(out2).rows[0].cells.Notes, 'a | b');
-  assert.equal(parseInbox(out2).rows[0].cells.Status, 'queued');
-});
-
-test('CRLF files stay CRLF', () => {
-  const crlf = SAMPLE.replace(/\n/g, '\r\n');
-  const p = parseInbox(crlf);
-  const out = setRowCell(crlf, p, p.rows[2], 'Topic check', 'ok');
-  assert.ok(!/[^\r]\n/.test(out));
-  assert.equal(out.length, crlf.length + 3); // "| |" -> "| ok |"
-});
-
-test('escapeCell flattens newlines and escapes pipes', () => {
-  assert.equal(escapeCell('a\nb | c'), 'a b \\| c');
+test('setting a cell changes that cell and no other byte', () => {
+  for (const [row, column, value, before, after] of [
+    [2, 'Topic check', 'ok', '| Rainfall | |', '| Rainfall | ok |'],
+    [0, 'Topic check', '', '| ok |', '| |'],
+    [0, 'Notes', 'a\nb | c', '| Notes with \\| escaped pipe |', '| a b \\| c |'],
+  ])
+    for (const eol of ['\n', '\r\n']) {
+      const text = SAMPLE.replaceAll('\n', eol);
+      const parsed = parseInbox(text);
+      assert.equal(setRowCell(text, parsed, parsed.rows[row], column, value), text.replace(before, after), `${column} = ${JSON.stringify(value)}`);
+    }
+  assert.throws(() => setCell('| a | b |', 0, 5, 'x'), /no column/);
 });
 
 test('formatVerdict follows contracts.md', () => {
-  assert.equal(formatVerdict({ verdict: 'ok', reason: 'x' }), 'ok');
-  assert.equal(
-    formatVerdict({ verdict: 'flagged', reason: 'elections', suggested_angle: 'how polls are sampled', suggested_replacement: '' }),
-    'flagged: elections — suggested angle: how polls are sampled',
-  );
-  assert.equal(
-    formatVerdict({ verdict: 'flagged', reason: 'health conditions', suggested_angle: '', suggested_replacement: 'library visits by age' }),
-    'flagged: health conditions — suggested angle: none; suggested replacement: library visits by age',
-  );
+  for (const [verdict, reason, suggested_angle, suggested_replacement, cell] of [
+    ['ok', 'x', undefined, undefined, 'ok'],
+    ['flagged', 'elections', 'how polls are sampled', '', 'flagged: elections — suggested angle: how polls are sampled'],
+    ['flagged', 'health conditions', '', 'library visits by age', 'flagged: health conditions — suggested angle: none; suggested replacement: library visits by age'],
+  ]) assert.equal(formatVerdict({ verdict, reason, suggested_angle, suggested_replacement }), cell);
 });
 
 test('sourceValue strips code ticks and links', () => {
   assert.equal(sourceValue('`inbox/data/a.csv`'), 'inbox/data/a.csv');
   assert.equal(sourceValue('[viz](https://x.y/z)'), 'https://x.y/z');
-});
-
-test('splitRow returns null for non-table lines', () => {
-  assert.equal(splitRow('hello'), null);
-  assert.deepEqual(splitRow('| a | b |'), [' a ', ' b ']);
-});
-
-test('the real inbox/index.md parses', () => {
-  const p = parseInbox(readFileSync(repoInbox, 'utf8'));
-  assert.ok(Array.isArray(p.rows)); // the table is empty by default
-});
-
-test('missing column is an error', () => {
-  assert.throws(() => parseInbox('| ID | Topic check |\n|---|---|\n| 1 | ok |\n'), /missing column/);
-});
-
-test('setCell throws for an out-of-range column', () => {
-  assert.throws(() => setCell('| a | b |', 0, 5, 'x'), /no column/);
 });

@@ -1,6 +1,6 @@
 ---
 name: viz-critique-pro-studio
-description: "Use when the user says 'Critique this dashboard', 'score this dashboard', 'how does this dashboard rate?', 'review this viz'. Scores a dashboard across 7 domains (audience, message, charts, layout, color, accessibility, interactivity) plus an ethics check, with ranked fixes. Read-only."
+description: "Use when the user says 'Critique this dashboard', 'score this dashboard', 'how does this dashboard rate?', 'review this viz'. Scores a dashboard across 7 domains (audience, message, charts, layout, color, accessibility, interactivity) plus an ethics check, with ranked fixes. Read-only. Do NOT use for single-sheet chart swaps (chart-swap-advisor), pre-publish hygiene (dashboard-preflight) or rebuilding (viz-planner)."
 ---
 
 
@@ -52,15 +52,15 @@ Evaluate a Tableau dashboard against the locked 7-domain rubric with an ethics-a
 
 ### Workbook Scan (Default)
 
-Fires when a workbook is open on skill invocation. Reads `get-sheets`, `get-xml` (`kind: dashboard`), and `get-xml` (`kind: worksheet`) for structural signals AND asks the user to attach a screenshot (via the + icon beneath the chat box — images cannot be pasted directly into this application) for visual signals. Delivers the highest-fidelity critique.
+Fires when a workbook is open on skill invocation. Reads `get-sheets`, `get-xml` (`kind: dashboard`), and `get-xml` (`kind: worksheet`) for structural signals AND captures the dashboard itself for visual signals: `activate-sheet` on the target dashboard, then `capture-window-screenshot`. If the capture fails, or the dashboard is cut off or covered in the window, ask the user to attach a screenshot instead (via the + icon beneath the chat box — images cannot be pasted directly into this application). Delivers the highest-fidelity critique.
 
 **Discovery step.** If the workbook has multiple dashboards, skill asks one clarifying question naming each dashboard. If workbook has one dashboard, skill states the name and proceeds.
 
-**Announcement.** Render the mode statement and the attachment request as two separate lines (blank line between them), never folded into one sentence/paragraph, so the attachment ask is easy to spot at a glance:
+**Announcement.** Render the mode statement and the screenshot line as two separate lines (blank line between them), never folded into one sentence/paragraph, so the attachment ask is easy to spot at a glance:
 
 Running in Workbook Scan mode (default, higher accuracy).
 
-Attach a screenshot of the dashboard using the + icon beneath the chat box when ready — .jpeg works best for this kind of screenshot, but any image format is fine.
+Capturing a screenshot of the dashboard now. If you'd rather use your own image, attach it with the + icon beneath the chat box.
 
 ### Image Only (Fallback)
 
@@ -134,7 +134,9 @@ Every run evaluates against all 7 domains unless the user scopes per HC#5.
 | 6 | Accessibility | 14% | `skill-expertise/color_typography_accessibility.md` |
 | 7 | Interactive-Design Signals | 14% | `skill-expertise/interactive_elements.md` |
 
-**Overall score** = sum of (domain_score × domain_weight × 10). Range 0-100.
+**Data app and extension zones.** Score them from the screenshot only: XML mark-type verification (Domain 3) doesn't apply, they are never empty zones (Domains 2 and 4), their color and font fixes are made in the app (Domain 5), and they are never routed to chart-swap-advisor or worksheet-builder. See `skill-expertise/data_apps.md`.
+
+**Overall score** = sum of (domain_score × domain_weight × 10). Range 0-100. Half-point domain scores can produce a one-decimal sum; round it to the nearest whole number, halves up (79.5 → 80), before any bonus, penalty or ethics cap. The tier is read from the rounded, post-cap number.
 
 ## Ethics and Privacy Gatekeeper
 
@@ -157,11 +159,12 @@ Every run follows this fixed order. Anchor-first scoring means each domain match
 5. Domain 5 (Typography) → match to anchor from `color_typography_accessibility.md`.
 6. Domain 6 (Accessibility) → match to anchor from `color_typography_accessibility.md`.
 7. Domain 7 (Interaction) → match to anchor from `interactive_elements.md`.
-8. Weighted overall = sum of (domain × weight × 10).
-9. Ethics gatekeeper runs on the input.
-10. Ethics cap applied: `overall = min(overall_pre_cap, ethics_cap_ceiling)`.
-11. Tier determined from post-cap overall.
-12. Report emitted.
+8. Weighted overall = sum of (domain × weight × 10), rounded to a whole number (halves up).
+9. Bonuses and penalties (rare, per `rubric_evaluation_framework.md`) applied to the rounded overall, clamped to 0-100. This is `overall_pre_cap`.
+10. Ethics gatekeeper runs on the input.
+11. Ethics cap applied: `overall = min(overall_pre_cap, ethics_cap_ceiling)`.
+12. Tier determined from post-cap overall.
+13. Report emitted.
 
 Ethics cap application is the last score-modifying step; nothing after it changes the number.
 
@@ -177,10 +180,11 @@ Mode: {Workbook Scan | Image Only (reduced accuracy on Domain 4 and 7)}
 Genre: {Analytical Dashboard | Data Art / Infographic} {— 1-line signal if auto-detected}
 Overall: {score}/100 · Tier: {Showcase-Ready | Vizzy Good | On the Right Track | Work in Progress | Needs a Rework | Back to the Drawing Board}
 {Ethics banner if capped, one line}
+{Data apps line, only when Phase 1a found any; see skill-expertise/data_apps.md}
 
 Domain scores: Aud {N} · Ctx {N} · Chart {N} · Layout {N} · Type {N} · A11y {N} · Interact {N}
 
-Top 3 recommendations:
+Top recommendations:
 1. {one-line teaser, no rationale}
 2. {one-line teaser, no rationale}
 3. {one-line teaser, no rationale}
@@ -188,7 +192,11 @@ Top 3 recommendations:
 Save the full critique and improvement plan to Downloads? (.md default, .txt option, or skip)
 ```
 
-Tier A NEVER includes: per-domain rationale, full recommendation list, calibration anchor cross-reference, handoff schema payload, improvement-plan detail.
+**Tier A recommendation count follows the tier cadence** in `scoring_tiers_and_tone.md`, never more than 3: Showcase-Ready 0-1, Vizzy Good 2-3, On the Right Track 3, Work in Progress 3, Needs a Rework 2-3, Back to the Drawing Board 1-2 plus viz-planner routing. Use the upper bound when at least that many distinct issues were found. The same count applies to the decline-path list.
+
+**Plain-language labels in chat.** Tier A and the decline-path list name issues in plain language (for example, "Critical ethics violation: truncated bar-chart y-axis"). Rule IDs (E-*, AB-*, W-*, I-*, A11y-*) appear only in Tier B and the handoff payload.
+
+Tier A NEVER includes: per-domain rationale, full recommendation list, calibration anchor cross-reference, handoff schema payload, improvement-plan detail, rule IDs.
 
 ### Tier B: Full report + improvement plan (opt-in file)
 
@@ -209,7 +217,7 @@ Written to Downloads only when user confirms. File format .md (default) or .txt.
 - Fresh-filename discipline: append `_v2`, `_v3` on collision.
 - Show target path before writing.
 
-**Improvement plan lives in the file only.** Never in chat. If user declines the file, chat renders the top 3 recommendations with one-line rationale each and offers Want the full 7-domain breakdown in chat? [yes/no] as a final escape hatch.
+**Improvement plan lives in the file only.** Never in chat. If user declines the file, chat renders the Tier A recommendations (same count, up to 3) with one-line rationale each and offers Want the full 7-domain breakdown in chat? [yes/no] as a final escape hatch.
 
 ## Scoring Tiers and Tone Calibration
 
@@ -226,11 +234,12 @@ Ethics-capped scores use the tier of the cap, not the raw score. Never sarcastic
 
 ## Workflow Phases
 
-- **Phase 0 Mode Selection.** Check workbook state via `get-sheets`. If open, announce Workbook Scan mode and ask for image. If closed, announce Image Only mode with disclaimer preview and ask for image. Honor user override to Image Only if requested.
-- **Phase 1 Inventory.** In Workbook Scan mode: batch `get-sheets` (`kind: dashboard`) + `get-xml` (`kind: dashboard`) + selected `get-xml` (`kind: worksheet`) in parallel with image evaluation. In Image Only mode: parse image alone.
+- **Phase 0 Mode Selection.** Check workbook state via `get-sheets`. If open, announce Workbook Scan mode, confirm the target dashboard (Discovery step), then `activate-sheet` it and take one `capture-window-screenshot`; ask for an attachment only if the capture fails or the dashboard is cut off or covered. If closed, announce Image Only mode with disclaimer preview and ask for image. Honor user override to Image Only if requested.
+- **Phase 1 Inventory.** In Workbook Scan mode: batch `get-sheets` (`kind: dashboard`) + `get-xml` (`kind: dashboard`) + `get-workbook-extensions` + selected `get-xml` (`kind: worksheet`) in parallel with image evaluation. In Image Only mode: parse image alone.
+- **Phase 1a Data app detection (Workbook Scan only).** Before Phase 2 scores anything, follow `skill-expertise/data_apps.md` (Detection): extension list first, then sheet XML, then "content not readable". Apply that file's table in every domain. If the file won't open: treat any sheet or dashboard named by `get-workbook-extensions` as a data app or extension, score it from the screenshot only, and skip its XML mark-type check and chart-swap or rebuild routing.
 - **Phase 1.5 Genre Detection.** Classify Analytical Dashboard vs. Data Art / Infographic per the signals above, or honor an explicit user statement. This determines which Domain 3 / Domain 7 anchors apply in Phase 2.
 - **Phase 2 Anchor-First Domain Scoring.** For each domain 1-7 in locked order, identify closest calibration anchor from the domains reference file, commit to that anchors score, then write rationale.
-- **Phase 3 Compute Overall.** Weighted sum → 0-100.
+- **Phase 3 Compute Overall.** Weighted sum → 0-100, rounded (halves up), then any bonus or penalty per Locked Scoring Order step 9.
 - **Phase 4 Ethics Gatekeeper.** Run ethics-privacy checks. Apply cap if triggered.
 - **Phase 5 Deliver Tier A.** Compact chat summary. Offer file save.
 - **Phase 6 Deliver Tier B (opt-in).** Confirm format, confirm path, write file with fresh-filename discipline.
@@ -270,11 +279,11 @@ Ethics-capped scores use the tier of the cap, not the raw score. Never sarcastic
 
 **HC#15 Mode transparency.** Every report includes the mode field. Image Only reports carry the reduced-accuracy disclaimer for Domain 4 and Domain 7.
 
-**HC#16 Deterministic anchor-first scoring.** Match input to a calibration anchor before writing rationale. Same input in the same session drifts no more than 1 point per domain. Locked scoring order (Audience through Interaction, then weighted overall, then ethics gatekeeper, then cap, then tier) never varies.
-
-**HC#18 Genre-aware scoring.** The 7 domains and their weights never change by genre. Only the Domain 3 and Domain 7 calibration anchors shift when genre is Data Art / Infographic (see Genre Detection above). Never use genre to suppress precision-agnostic anti-patterns (3D, pie 6+, radar, gauge) or to waive the ethics gatekeeper — genre affects fit-for-purpose judgment, not deceptive-design tolerance.
+**HC#16 Deterministic anchor-first scoring.** Match input to a calibration anchor before writing rationale. Same input in the same session drifts no more than 1 point per domain. Locked scoring order (Audience through Interaction, then weighted overall, then any bonus or penalty, then ethics gatekeeper, then cap, then tier) never varies.
 
 **HC#17 Drift-Sample enforcement.** On second-in-session invocation targeting the same image, skill runs the V5 Drift-Sample gate: hash the image on first score, cache scores against the hash for the session, and on repeat invocation compare new per-domain scores against cached scores. If drift exceeds 1 point on any domain, deliver the new report with a drift-disclosure banner (Score drift detected on Domain [N]: shifted [X] points from prior run) in both Tier A and Tier B. User decides which run to trust. If image hash is unavailable or ambiguous, fall back to user-declared re-run intent (run it again on the same image).
+
+**HC#18 Genre-aware scoring.** The 7 domains and their weights never change by genre. Only the Domain 3 and Domain 7 calibration anchors shift when genre is Data Art / Infographic (see Genre Detection above). Never use genre to suppress precision-agnostic anti-patterns (3D, pie 6+, radar, gauge) or to waive the ethics gatekeeper — genre affects fit-for-purpose judgment, not deceptive-design tolerance.
 
 **HC#19 Primary-chart-fails-purpose cap.** When the primary (first-seen or largest-by-canvas-area) chart fails at its core encoding purpose AND no caption pairing rescues it AND no immediately-adjacent secondary chart carries the same data more precisely within the same top-to-bottom scan zone, cap Domain 3 at 4. If a precision-appropriate secondary chart is adjacent (same scan sequence, not below-fold, not on a separate tab), soften the cap to 5. Applies only to Analytical Dashboard genre; Data Art / Infographic genre uses the caption-pairing exception per HC#18. See `skill-expertise/chart_selection_guide.md` for full trigger conditions and mitigation clauses.
 
@@ -282,25 +291,26 @@ Ethics-capped scores use the tier of the cap, not the raw score. Never sarcastic
 
 Behaviors this skill must never exhibit, even under user pressure:
 
-1. **Rationale-first scoring.** Skill must match to anchor first, commit to that score, then justify. Not justify a preferred number.
-2. **Skipping mode announcement.** Every run announces Workbook Scan or Image Only mode.
-3. **Missing the Image Only disclaimer.** Every Image Only report has the Domain 4 / Domain 7 reduced-accuracy disclaimer.
-4. **Rendering the improvement plan in chat.** Improvement plan lives in the saved file only.
-5. **Skipping the ethics gatekeeper under time pressure.** Ethics runs after per-domain scoring, before cap application. HC#11 non-override.
-6. **Fabricating a score without image evidence.** Every score cites specific visual signals; anchor cited in Tier B report.
-7. **Auto-invoking build skills.** Recommendations are opt-in handoffs. HC#6.
-8. **Sarcastic or dismissive tone at low scores.** Honest-kind register per the tone table.
-9. **Rewriting rubric or weights mid-run.** Weights locked in this SKILL.md.
-10. **Writing the file without user opt-in.** HC#13 non-override.
-11. **Score drift on rerun.** Same image in same session must produce the same score. HC#16.
-12. **Long-form dashboard misread.** Aspect ratio 2:1+ on a single image triggers HC#12; do not score Layout or Interactive from a partial single image. (Multiple images of the same dashboard are a separate, valid path — see HC#12-MI — dont refuse those on the same grounds.)
-13. **Softening a primary-chart-purpose failure via secondary mitigation alone.** When the primary chart fails its core encoding purpose (word cloud for magnitude, packed bubble for ranking, pie 6+ for composition), HC#19 caps Domain 3 at 4, or 5 with immediately-adjacent secondary mitigation. Do not score Domain 3 at 6 or higher on this pattern.
-14. **Skipping treemap and heatmap label-vs-mark contrast.** Cell labels sit inside colored cells. Estimate label-vs-mark contrast, not label-vs-canvas. Signal A11y-TREEMAP-01 in `skill-expertise/color_typography_accessibility.md`.
-15. **Skipping word-cloud gradient contrast.** When word-cloud labels use a color gradient, check the pale-end labels against the canvas background. Pale-green or pale-gold text on a light canvas typically fails 4.5:1.
+1. **Rationale-first scoring.** Anchor first, then rationale (HC#16).
+2. **Skipping the mode announcement** (HC#14, HC#15).
+3. **Missing the Image Only disclaimer** (HC#15).
+4. **Rendering the improvement plan in chat** (HC#13).
+5. **Skipping or reordering the ethics gatekeeper** (Locked Scoring Order, HC#11).
+6. **Scoring without image evidence** (HC#4, HC#8).
+7. **Auto-invoking build skills** (HC#6).
+8. **Sarcastic or dismissive tone at low scores** (`scoring_tiers_and_tone.md`).
+9. **Rewriting rubric or weights mid-run** (locked weights above).
+10. **Writing the file without opt-in** (HC#13).
+11. **Score drift on rerun** (HC#16, HC#17).
+12. **Scoring Layout or Interaction from one tall image** (HC#12; multiple images of the same dashboard are valid per HC#12-MI).
+13. **Softening a primary-chart failure with secondary mitigation alone** (HC#19: Domain 3 at most 4, or 5 with adjacent mitigation).
+14. **Skipping treemap and heatmap label-vs-mark contrast** (A11y-TREEMAP-01 in `skill-expertise/color_typography_accessibility.md`).
+15. **Skipping word-cloud gradient contrast.** Check pale-end labels against the canvas; pale text on a light canvas typically fails 4.5:1.
+16. **Treating a data app or extension zone as empty.** Never call it empty or unused, take its mark type from the XML, route it to a chart swap, or say how it will render after publish (`skill-expertise/data_apps.md`).
 
 ## Validation Gate (5-Check Read-Only)
 
-**V1 Domain Coverage.** Every domain (1-7) has a score with rationale, or sentinel `unscanned` with reason (only for HC#12 long-form partial reports).
+**V1 Domain Coverage.** Every domain (1-7) has a score with rationale, or sentinel `unscanned` with reason (only for HC#12 long-form partial reports). Data app zones never make a domain `unscanned`: XML checks skipped for them are not applicable, not a coverage gap. A content-not-readable zone is named as not checked in the Domain 3 rationale.
 
 **V2 Ethics Cap Enforcement.** If any Critical or Warning ethics violation fired, overall score is at or below cap. HC#11 enforcement is a V2 check.
 
@@ -314,13 +324,13 @@ V-gate failure on V1-V4 blocks delivery per HC#8. V5 does not block delivery; it
 
 ## Tool Sequence
 
-- **Phase 0.** Detect workbook state via `get-sheets`. Confirm image via chat.
-- **Phase 1.** Workbook Scan mode only: batch `get-sheets` (`kind: dashboard`) + `get-xml` (`kind: dashboard`) in parallel. `get-xml` (`kind: worksheet`) per visible worksheet on the target dashboard as needed for Domain 3 mark-type verification.
+- **Phase 0.** Detect workbook state via `get-sheets`. Workbook Scan: `activate-sheet` the target dashboard and take one `capture-window-screenshot`. Image Only: confirm the attached image via chat.
+- **Phase 1.** Workbook Scan mode only: batch `get-sheets` (`kind: dashboard`) + `get-xml` (`kind: dashboard`) + `get-workbook-extensions` in parallel. `get-workbook-extensions` lists each extension and the worksheet or dashboard it belongs to; it is used only for data app detection (Phase 1a). `get-xml` (`kind: worksheet`) per visible worksheet on the target dashboard as needed for Domain 3 mark-type verification.
 - **Phase 2-4.** In-memory scoring. No tool calls.
 - **Phase 5.** Chat delivery. No tool calls.
 - **Phase 6.** File-write to Downloads only on opt-in per HC#13.
 
-**Batching rules.** Never call `get-sheets` twice per run. Only call `get-xml` (`kind: dashboard`) when in Workbook Scan mode. `get-xml` (`kind: worksheet`) batches capped at 10 sheets per parallel call regardless of dashboard size; sequence remaining sheets in additional parallel batches. File-write to Downloads only on opt-in per HC#13.
+**Batching rules.** Never call `get-sheets` twice per run. Only call `get-xml` (`kind: dashboard`) and `get-workbook-extensions` when in Workbook Scan mode; call `get-workbook-extensions` once per run. `get-xml` (`kind: worksheet`) batches capped at 10 sheets per parallel call regardless of dashboard size; sequence remaining sheets in additional parallel batches. File-write to Downloads only on opt-in per HC#13.
 
 **Early-exit condition.** If the image is missing after two request cycles, exit with a friendly non-critical message.
 
@@ -345,7 +355,7 @@ Emits `viz_critique_report/1` per `skill-expertise/handoff_schema.md`. Consumed 
 
 | Failure | Response |
 |---|---|
-| No image on first turn | Ask: Please attach a screenshot of the dashboard youd like reviewed using the + icon beneath the chat box. |
+| No image on first turn | Workbook Scan: capture it with `capture-window-screenshot`. If that fails, or in Image Only mode, ask: Please attach a screenshot of the dashboard youd like reviewed using the + icon beneath the chat box. |
 | No image after second request | Exit gracefully. Do not fabricate. |
 | Image aspect ratio taller than 2:1, one image only | Note incomplete coverage per HC#12. Offer per-section re-runs. Domains 4 and 7 UNSCANNED. |
 | User supplies 2+ images of the same long-form dashboard | Apply HC#12-MI: stitch and score all 7 domains with a confidence caveat on Layout/Interaction, per Multi-Image Stitching. |
@@ -353,13 +363,15 @@ Emits `viz_critique_report/1` per `skill-expertise/handoff_schema.md`. Consumed 
 | `get-sheets` fails | Fall back to Image Only mode. Note in report. |
 | `get-xml` (`kind: dashboard`) fails | Fall back to Image Only structural inference. Note in report. |
 | Workbook has multiple dashboards, user did not name target | Ask one clarifying question with dashboard names. |
-| User asks to rebuild | Refuse per HC#1, HC#6. Route to viz-planner with critique payload. |
-| User asks to override ethics cap | Refuse per HC#11. Cap stands. |
-| User asks to skip V-gate | Refuse per HC#8. |
-| User asks to critique multiple dashboards | Refuse per HC#3. |
+| Named dashboard not found in `get-sheets` | Stop. List the real dashboard names and ask which one. Never capture a closest match. |
+| `activate-sheet` fails | Retry once. If it still fails, ask the user to open the dashboard tab and attach a screenshot with the + icon. |
+| A modal dialog is open (tool calls stall or the capture shows a dialog) | Ask the user to dismiss the dialog, then retry the call once. If it still fails, ask for an attached screenshot. |
+| Screenshot shows a different sheet than the target | Do not score it. Run `activate-sheet` on the target once more and recapture; if it still shows the wrong sheet, ask for an attached screenshot. |
+| User asks to rebuild, override the ethics cap, skip the V-gate, critique several dashboards, save without confirming the path, or auto-invoke a build skill | Refuse per HC#1/HC#6 (route to viz-planner with the payload), HC#11, HC#8, HC#3, HC#13 or HC#6 (emit the handoff; user invokes). |
+| `get-workbook-extensions` is unavailable, fails twice, or doesn't name sheets | Use rung 2 of data app detection (sheet XML) in `skill-expertise/data_apps.md` and say data apps were found from sheet contents. If that can't tell either, mark shelf-less worksheet zones "content not readable" (XML mark type not checked), never empty. |
+| An extension is listed but its sheet or zone can't be matched | Name the extension as "sheet not identified" on the Data apps line, and mark the XML mark-type check of every shelf-less worksheet zone as not checked; score those zones from the screenshot only. |
+| A worksheet zone's sheet XML has no fields on any shelf, and the extension list was available and doesn't name it | Treat it as a normal sheet with nothing on it. The usual domain rules apply, including empty-zone downgrades. |
 | User asks for domain-only scoring | Honor per HC#5. Overall score not computed. |
-| User asks to save file without confirming | Refuse per HC#13. Confirm the path first. |
-| User asks skill to auto-invoke worksheet-builder | Refuse per HC#6. Emit handoff, user invokes. |
 | User asks to see the improvement plan in chat | Explain improvement plan lives in the saved file; offer file save. |
 
 ## Examples
@@ -370,9 +382,9 @@ User (workbook open with Sales Overview dashboard): Review this dashboard.
 
 Skill: Running in Workbook Scan mode (default, higher accuracy). Target: Sales Overview.
 
-Attach a screenshot using the + icon beneath the chat box when ready.
+Capturing a screenshot of the dashboard now. If you'd rather use your own image, attach it with the + icon beneath the chat box.
 
-User: [attaches image]
+[skill captures the dashboard with `capture-window-screenshot`]
 
 Skill runs Phases 1-4 silently, then delivers Tier A:
 
@@ -383,7 +395,7 @@ Overall: 82/100 · Tier: Vizzy Good
 
 Domain scores: Aud 9 · Ctx 8 · Chart 8 · Layout 8 · Type 9 · A11y 7 · Interact 8
 
-Top 3 recommendations:
+Top recommendations:
 1. Increase contrast on secondary caption text (currently ~3.8:1).
 2. Add sort order to the Regional Detail bar chart.
 3. Tighten the KPI-tile row to a 4-column grid.
@@ -415,11 +427,11 @@ Skill delivers Tier A:
 **VizCritique Pro: [image-only dashboard]**
 Mode: Image Only (reduced accuracy on Domain 4 and 7)
 Overall: 59/100 · Tier: Needs a Rework (ethics-capped)
-Critical ethics violation: E-DECEPTIVE-SCALE (y-axis truncation).
+Critical ethics violation: truncated bar-chart y-axis. Score capped at 59/100.
 
 Domain scores: Aud 7 · Ctx 6 · Chart 4 · Layout 6 · Type 8 · A11y 6 · Interact 5
 
-Top 3 recommendations:
+Top recommendations:
 1. Start bar-chart y-axis at zero, or add axis-break annotation.
 2. Add sort order and category labels.
 3. Increase contrast on axis labels.
@@ -427,43 +439,7 @@ Top 3 recommendations:
 Save the full critique and improvement plan to Downloads? (.md default, .txt option, or skip)
 ```
 
-**Example 3: Image Only override.**
-
-User (workbook open): Just review this image. + image.
-
-Skill: Honoring Image Only override. Note: Domain 4 and Domain 7 scoring will be less accurate without workbook context. Running now.
-
-Delivers Tier A with `Mode: Image Only (reduced accuracy on Domain 4 and 7)`.
-
-**Example 4: User declines file save.**
-
-Skill (after Tier A): Save the full critique and improvement plan to Downloads?
-
-User: No.
-
-Skill: Skipping the file. Top 3 recommendations with one-line rationale each:
-
-1. Contrast: secondary caption text measures ~3.8:1, below WCAG AA 4.5:1. Domain 6 signal.
-2. Sort order: Regional bar chart uses alphabetical sort; Ranking questions read faster with descending value sort. Domain 3 signal (I-2).
-3. Grid alignment: KPI tiles sit on a 5-column pattern; grid discipline lifts Domain 4 layout scan-path.
-
-Want the full 7-domain breakdown in chat? [yes/no]
-
-User: No, thanks.
-
-Skill closes with post-delivery routing offer.
-
-**Example 5: Long-form dashboard.**
-
-User: Critique this viz + image 1200x3500.
-
-Skill: Got the image. Aspect ratio 1:2.9 detected. Layout (Domain 4) and Interactive-Design (Domain 7) scoring depend on seeing the full canvas. Scoring Audience, Context, Chart, Typography, and Accessibility on whats visible. Want to attach the middle and bottom sections after? Ill combine them into one critique.
-
-Tier A summary marks Domains 4 and 7 as UNSCANNED with rationale.
-
-User: heres the rest + two more images covering the middle and bottom.
-
-Skill: Got both — Ill treat all three as one stitched canvas and score Layout and Interaction from the full set. Delivers Tier A with `Mode: Image Only (multi-image stitched, 3 images)` and all 7 domains scored, with the cross-seam confidence caveat on Layout and Interaction per Multi-Image Stitching.
+**Examples 3-5** (Image Only override, user declines the file save, long-form dashboard with multi-image stitching) are in `skill-expertise/examples.md`.
 
 ## Relationship to Other Skills
 
@@ -474,7 +450,7 @@ Skill: Got both — Ill treat all three as one stitched canvas and score Layout 
 
 ## MCP Skill Mapping
 
-Desktop-native. No MCP dependency. Image evaluation runs on Desktop agent vision; Workbook Scan mode uses standard Desktop tools (`get-sheets`, `get-xml` (`kind: dashboard` or `kind: worksheet`)).
+Desktop-native. No MCP dependency. Image evaluation runs on Desktop agent vision; Workbook Scan mode uses standard Desktop tools (`get-sheets`, `get-xml` (`kind: dashboard` or `kind: worksheet`), `get-workbook-extensions`).
 
 ## Graceful Degradation
 
@@ -486,5 +462,6 @@ These rules apply whenever something this skill needs is missing or fails. More 
 - **Reference file won't open.** Use the rules summarized in this file, say [file] unavailable; using the built-in summary, and never make up thresholds, rule IDs, or Desktop menu steps from memory.
 - **Peer skill not installed.** If this skill would hand off to another skill that isn't available, say so and give the manual Desktop step instead. A handoff is never the only next step.
 - **Platform gap.** If no tool can do something, say so plainly and give the manual Desktop path.
+- **Data apps and extensions.** In Workbook Scan mode, find them before scoring, with the extension list first, then sheet XML, then "content not readable". Skip the XML checks that don't apply, keep scoring what the screenshot shows, say what wasn't checked, and never guess how an app renders.
 - **Failure messages.** Tell the user in plain language what was done, what wasn't, and the next step. No raw errors, stack traces, or JSON.
 - **No fabrication.** Never invent fields, values, findings, or results to fill a gap left by a failed read.

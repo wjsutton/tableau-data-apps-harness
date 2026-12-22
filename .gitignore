@@ -3,11 +3,32 @@ node_modules/
 .env
 .env.*
 *.log
-!runs/**/phases.log
 .claude/settings.local.json
-runs/*/tmp/
 playwright-report/
 test-results/
 __pycache__/
 docs/
-runs/
+# Run folders stay on this computer, apart from the README's examples. To publish another, add a line for it.
+runs/*
+!runs/.gitkeep
+!runs/2026-12-15-001-marathon-mile-splits/
+!runs/2026-12-21-002-population-age-groups/
+# Never published, even from an example. Transcripts hold local paths and email addresses.
+runs/*/logs/
+runs/*/tmp/
+runs/*/data/*
+!runs/*/data/card.json
+runs/*/gates/cache.json
+# Other people's vizzes, fetched for ideas.
+runs/*/scratchpad/tableau-public/
+# Each loop shares only its full-page image. screenshots/final/ has every state of the published app.
+runs/*/screenshots/loop-*/*
+!runs/*/screenshots/loop-*/full.png
+# What a screen reader hears, up to 13 MB each.
+runs/*/screenshots/**/*.aria.yml
+!runs/*/phases.log
+# Its paths are too long for a Windows clone. The same app is in the run's .twbx.
+runs/2026-12-15-001-marathon-mile-splits/app/
+# Data files stay on this computer: the repo is public.
+inbox/data/*
+!inbox/data/.gitkeep

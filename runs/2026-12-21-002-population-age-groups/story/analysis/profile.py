@@ -1,0 +1,11 @@
+import os, pandas as pd
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+df = pd.read_csv('data/population-by-age-group.csv')
+print(df.dtypes)
+print(df.isna().sum())
+print(df.nunique())
+print(df.describe().T.to_string())
+print((df.select_dtypes('number') == 0).sum())
+print(df.duplicated(['Entity', 'Year']).sum())
+ents = df.groupby('Entity').agg(code=('Code', 'first'), n=('Year', 'size'))
+print(ents.to_string())

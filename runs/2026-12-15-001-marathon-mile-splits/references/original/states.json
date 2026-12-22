@@ -1,0 +1,6 @@
+[
+  {"name": "tooltip", "steps": [{"hover": [610, 654]}]},
+  {"name": "gender-female", "steps": [{"click": [727, 572]}, {"click": "Female"}]},
+  {"name": "gender-male", "steps": [{"click": [727, 572]}, {"click": "Male"}]},
+  {"name": "select-runner", "steps": [{"click": [610, 942]}]}
+]

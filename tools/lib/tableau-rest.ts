@@ -72,12 +72,7 @@ export class TableauRest {
     this.log(`${method} ${this.url(p)}`);
     const res = await fetch(this.url(p), { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
     if (!res.ok) {
-      let detail = '';
-      try {
-        detail = (await res.text()).slice(0, 500);
-      } catch {
-        /* ignore */
-      }
+      const detail = (await res.text().catch(() => '')).slice(0, 500);
       throw new TableauError(`${method} ${p} -> HTTP ${res.status} ${res.statusText}${detail ? `: ${detail}` : ''}`, res.status);
     }
     return res;
@@ -134,10 +129,17 @@ export class TableauRest {
     return j.user.name;
   }
 
-  /** Query a published data source through VizQL Data Service: the same query shape as queryAsync in the app. */
-  async queryDatasource(luid: string, query: unknown): Promise<{ data: unknown[] }> {
-    const j: any = await (await this.req('POST', '/api/v1/vizql-data-service/query-datasource', { datasource: { datasourceLuid: luid }, query })).json();
+  /** Query a published data source through VizQL Data Service: the same query and options as queryAsync in the app. */
+  async queryDatasource(luid: string, query: unknown, options?: unknown): Promise<{ data: unknown[] }> {
+    const j: any = await (await this.req('POST', '/api/v1/vizql-data-service/query-datasource', { datasource: { datasourceLuid: luid }, query, options })).json();
     if (!Array.isArray(j?.data)) throw new TableauError(`the query returned no rows list: ${JSON.stringify(j).slice(0, 300)}`);
+    return j;
+  }
+
+  /** A published data source's fields and their roles: the same answer as readMetadataAsync in the app. */
+  async readMetadata(luid: string): Promise<{ data: unknown[] }> {
+    const j: any = await (await this.req('POST', '/api/v1/vizql-data-service/read-metadata', { datasource: { datasourceLuid: luid } })).json();
+    if (!Array.isArray(j?.data)) throw new TableauError(`the metadata has no list of fields: ${JSON.stringify(j).slice(0, 300)}`);
     return j;
   }
 

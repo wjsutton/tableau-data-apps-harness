@@ -8,16 +8,20 @@
 //   - it has no entry in inbox/.topic-check-state.json, or
 //   - its Type/Source/Brief/Notes, its data sample or the prompt changed since the last scan, or
 //   - its Topic check cell differs from what this workflow last wrote (hand edit -> reset + rescan).
+// A row whose data file isn't here is left as it is: git ignores inbox/data/, so only the computer that has the file can
+// screen it, and a verdict from the file's name alone would be a guess.
 // Placeholder rows (Source empty or containing `<`) are never scanned; any value in their
 // Topic check cell is cleared.
 //
 // Usage: node scripts/ci/topic-check.mjs [--root .] [--full] [--dry-run]
-// Env: ANTHROPIC_API_KEY (required unless nothing needs scanning), TOPIC_CHECK_MODEL (optional).
+// Env: ANTHROPIC_API_KEY, TOPIC_CHECK_MODEL (optional). Without a key it prints "skipped", changes nothing and exits 0,
+// except on GitHub, where a missing secret is an error if a row needs scanning.
 import { readFileSync, writeFileSync, existsSync, appendFileSync } from 'node:fs';
 import { join, resolve, extname } from 'node:path';
 import { createHash } from 'node:crypto';
-import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { parseInbox, setRowCell, isPlaceholder, formatVerdict } from './lib/inbox-table.mjs';
+import { isMain } from '../../tools/lib/is-main.mjs';
 
 export const MODEL = process.env.TOPIC_CHECK_MODEL || 'claude-sonnet-5-5';
 export const INBOX = 'inbox/index.md';
@@ -111,17 +115,19 @@ export async function callClaude(system, user, { apiKey = process.env.ANTHROPIC_
 /**
  * Core logic, testable with an injected classifier.
  * @param {{root: string, full?: boolean, classify?: (system: string, user: string) => Promise<object>}} opts
- * @returns {Promise<{text: string, state: object, changed: boolean, scanned: string[], reset: string[], errors: string[]}>}
+ * @returns {Promise<{text: string, state: object, changed: boolean, scanned: string[], unseen: string[], reset: string[], errors: string[]}>}
  */
 export async function runTopicCheck({ root, full = false, classify = callClaude }) {
   const original = readFileSync(join(root, INBOX), 'utf8');
   const prompt = readFileSync(join(root, PROMPT), 'utf8');
   const promptHash = shortHash(prompt);
-  const prev = existsSync(join(root, STATE)) && !full ? JSON.parse(readFileSync(join(root, STATE), 'utf8')) : { rows: {} };
+  const prevText = existsSync(join(root, STATE)) ? readFileSync(join(root, STATE), 'utf8') : '{}';
+  const prev = JSON.parse(prevText);
   const state = { version: 1, model: MODEL, prompt: promptHash, rows: {} };
 
   let text = original;
   const scanned = [];
+  const unseen = [];
   const reset = [];
   const errors = [];
   const parsed = parseInbox(text);
@@ -139,17 +145,22 @@ export async function runTopicCheck({ root, full = false, classify = callClaude 
       continue;
     }
 
-    const samples = {};
-    for (const p of dataPaths(c.Source)) samples[p] = dataSample(root, p);
-    const input = shortHash(JSON.stringify([c.Type, c.Source, c.Brief, c.Notes, samples, promptHash]));
-    const last = prev.rows?.[key];
+    const paths = dataPaths(c.Source);
+    if (paths.some((p) => !existsSync(join(root, p)))) {
+      if (prev.rows?.[key]) state.rows[key] = prev.rows[key];
+      unseen.push(key);
+      continue;
+    }
 
-    if (last && last.input === input && last.cell === current && current !== '') {
+    const samples = Object.fromEntries(paths.map((p) => [p, dataSample(root, p)]));
+    const input = shortHash(JSON.stringify([c.Type, c.Source, c.Brief, c.Notes, samples, promptHash]));
+    const last = full ? undefined : prev.rows?.[key];
+
+    if (last?.input === input && last.cell === current && current !== '') {
       state.rows[key] = last; // unchanged and untouched
       continue;
     }
-    if (current !== '' && last && last.cell !== current) reset.push(key); // hand edit
-    else if (current !== '' && !last) reset.push(key); // never written by this workflow
+    if (current !== '' && last?.cell !== current) reset.push(key); // a hand edit, or never written by this workflow
 
     text = setRowCell(text, parsed, row, 'Topic check', ''); // blank until a fresh verdict lands
     try {
@@ -163,21 +174,24 @@ export async function runTopicCheck({ root, full = false, classify = callClaude 
     }
   }
 
-  const prevSerialised = existsSync(join(root, STATE)) ? readFileSync(join(root, STATE), 'utf8') : '';
   const stateText = JSON.stringify(state, null, 2) + '\n';
-  const changed = text !== original || stateText !== prevSerialised;
-  return { text, state, stateText, changed, scanned, reset, errors };
+  const changed = text !== original || stateText !== prevText;
+  return { text, state, stateText, changed, scanned, unseen, reset, errors };
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
-  const args = process.argv.slice(2);
-  const opt = (n) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : undefined; };
-  const root = resolve(opt('--root') ?? '.');
-  const r = await runTopicCheck({ root, full: args.includes('--full') });
+if (isMain(import.meta.url)) {
+  const { values: opt } = parseArgs({ options: { root: { type: 'string', default: '.' }, full: { type: 'boolean' }, 'dry-run': { type: 'boolean' } } });
+  const root = resolve(opt.root);
+  if (!process.env.ANTHROPIC_API_KEY && !process.env.GITHUB_ACTIONS) {
+    console.log('skipped: ANTHROPIC_API_KEY is not set. Screen the new rows with inbox/topic-check.md instead.');
+    process.exit(0);
+  }
+  const r = await runTopicCheck({ root, full: opt.full });
   for (const k of r.reset) console.log(`::warning::Row ${k}: Topic check was not written by this workflow; reset and rescanned.`);
+  for (const k of r.unseen) console.log(`Row ${k}: its data file isn't here, so its Topic check was left as it is.`);
   for (const s of r.scanned) console.log(`scanned ${s}`);
   for (const e of r.errors) console.log(`::error::Row ${e}`);
-  if (!args.includes('--dry-run') && r.changed) {
+  if (!opt['dry-run'] && r.changed) {
     writeFileSync(join(root, INBOX), r.text);
     // Only persist state alongside a real table change or a state-only change (e.g. rows deleted).
     writeFileSync(join(root, STATE), r.stateText);

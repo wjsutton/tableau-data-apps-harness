@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-app-state="loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Old Meets Young</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="band">
+        <div class="wrap head">
+          <div class="head-text">
+            <h1>Old Meets Young</h1>
+            <p class="deck">Estimated people by age group for 237 countries, plus regions and groups, 1950 to 2023.</p>
+            <h2 class="finding">Since 2019, the world has had more people aged 65 and over than under-5s</h2>
+            <p class="note" id="vintage">Other published estimates put the crossing in 2018, so the year depends on which estimates you use.</p>
+          </div>
+          <div class="stats" role="group" aria-label="Two more numbers">
+            <div class="stat"><span class="stat-n teal">6.4 times</span><span class="stat-l">as many people aged 65 and over as in 1950</span></div>
+            <div class="stat"><span class="stat-n orange">130 of 237</span><span class="stat-l">countries now have more people aged 65 and over than under-5s</span></div>
+          </div>
+        </div>
+      </header>
+
+      <main id="main" class="wrap">
+        <section id="sec-a" aria-labelledby="ha">
+          <h2 id="ha">Under-5s peaked in 2017. People aged 65 and over kept rising.</h2>
+          <p class="note" id="noteA">In 2023 the world had about 44 million fewer under-5s than at that peak. Over the same years the whole population grew 3.2 times. Hover, tap or use the arrow keys to read a year.</p>
+          <div class="panel">
+            <div class="chart" id="chartA"><div class="loading">Loading estimates</div></div>
+            <p id="descA" class="sr-only">Two lines, people aged 65 and over and under-5s in the world, 1950 to 2023. They cross in 2019.</p>
+            <p id="liveA" class="sr-only" aria-live="polite"></p>
+            <details class="tbl"><summary>Table of every year</summary><div id="tableA" role="region" aria-label="World, every year" tabindex="0"></div></details>
+          </div>
+        </section>
+
+        <section id="sec-b" aria-labelledby="hb">
+          <div class="sec-head">
+            <h2 id="hb">Find your country</h2>
+            <button type="button" id="reset" class="reset" hidden>Reset</button>
+          </div>
+          <div class="toolbar">
+            <div class="picker">
+              <label for="pick">Choose a country</label>
+              <select id="pick"><option>Ecuador</option></select>
+            </div>
+            <div class="quick" role="group" aria-label="Quick picks">
+              <button type="button" class="q" data-pick="World" aria-pressed="false">World</button>
+              <button type="button" class="q" data-pick="United Kingdom" aria-pressed="false">United Kingdom</button>
+              <button type="button" class="q" data-pick="United States" aria-pressed="false">United States</button>
+              <button type="button" class="q" data-pick="Japan" aria-pressed="false">Japan</button>
+              <button type="button" class="q" data-pick="Ecuador" aria-pressed="true">Ecuador</button>
+              <button type="button" class="q" data-pick="Central African Republic" aria-pressed="false">Central African Republic</button>
+            </div>
+          </div>
+          <div class="b-grid">
+            <div class="panel">
+              <h3 id="titleB">Ecuador</h3>
+              <p class="note hint">Hover, tap or use the arrow keys to read a year.</p>
+              <div class="chart" id="chartB"><div class="loading">Loading estimates</div></div>
+              <p id="descB" class="sr-only">Two lines for the chosen place.</p>
+              <p id="liveB" class="sr-only" aria-live="polite"></p>
+              <details class="tbl"><summary>Table of every year</summary><div id="tableB" role="region" aria-label="Chosen country, every year" tabindex="0"></div></details>
+            </div>
+            <div class="side panel">
+              <fieldset class="modes">
+                <legend>Show</legend>
+                <label class="opt"><input type="radio" name="mode" value="people" checked /> People</label>
+                <label class="opt"><input type="radio" name="mode" value="share" /> Share of population</label>
+              </fieldset>
+              <p id="ratio" class="ratio" aria-live="polite">Loading estimates</p>
+              <p id="sentence" class="sentence" aria-live="polite"></p>
+              <p id="small" class="note small" hidden>A small place, so shares move on a few people.</p>
+            </div>
+          </div>
+          <div class="panel strip-panel">
+            <h3 id="hstrip">Age mix in 2023</h3>
+            <p class="note">Share of people in each age group. Under 15 is under-5s plus ages 5 to 14.</p>
+            <div class="chart" id="chartS"><div class="loading">Loading estimates</div></div>
+            <p id="descS" class="sr-only">Three bars of age mix in 2023.</p>
+            <details class="tbl"><summary>Table of the age mix</summary><div id="tableS" role="region" aria-label="Age mix in 2023" tabindex="0"></div></details>
+            <p class="note" id="typical">Middle country: halfway down the 161 countries with at least 1 million people, ranked by how much their share aged 65 and over has grown since 1950.</p>
+          </div>
+        </section>
+
+        <section id="sec-c" aria-labelledby="hc">
+          <h2 id="hc">People aged 65 and over outnumber under-5s in 130 of 237 countries, up from 18 in 1950</h2>
+          <p class="note">Counts countries and territories with an ordinary country code, small places included. Regions and groups are left out. Hover, tap or use the arrow keys to read a year, or open the list of names under the chart.</p>
+          <div class="panel">
+            <div class="chart" id="chartC"><div class="loading">Loading estimates</div></div>
+            <p id="descC" class="sr-only">A line of the number of countries where people aged 65 and over outnumber under-5s, rising from 18 in 1950 to 130 in 2023.</p>
+            <p id="liveC" class="sr-only" aria-live="polite"></p>
+            <details class="tbl"><summary>Which countries are they?</summary><div id="whichC" role="region" aria-label="Countries with more people aged 65 and over than under-5s, 2023 and 1950" tabindex="0"></div></details>
+            <details class="tbl"><summary>Table of every year</summary><div id="tableC" role="region" aria-label="Countries counted, every year" tabindex="0"></div></details>
+          </div>
+        </section>
+
+        <section id="sec-d" aria-labelledby="hd">
+          <h2 id="hd">Africa's share of the world's under-15s rose from 10.9% to 28.8%</h2>
+          <fieldset class="modes inline">
+            <legend>Age group</legend>
+            <label class="opt"><input type="radio" name="dim" value="u15" checked /> Under-15s</label>
+            <label class="opt"><input type="radio" name="dim" value="o65" /> Over-65s</label>
+          </fieldset>
+          <p class="note" id="noteD">Europe's share fell from 16.8% to 5.7%. These are shares, not counts: Africa had 583,925,019 people under 15 in 2023. Regions follow the UN grouping, which adds up to the world.</p>
+          <p id="liveD" class="sr-only" aria-live="polite"></p>
+          <div class="panel">
+            <div class="chart" id="chartD"><div class="loading">Loading estimates</div></div>
+            <p id="descD" class="sr-only">Two bars, 1950 and 2023, showing each UN region's share of the world's people under 15.</p>
+            <details class="tbl"><summary>Table of the regions</summary><div id="tableD" role="region" aria-label="Regional shares, 1950 and 2023" tabindex="0"></div></details>
+          </div>
+        </section>
+      </main>
+
+      <footer class="band alt">
+        <div class="wrap foot">
+          <p>Source: UN, World Population Prospects (2024), processed by Our World in Data. Source not fully confirmed.</p>
+          <p>Every figure is a modelled estimate, not a count, and runs to 2023 only. Tiny places such as the Vatican swing on a few people.</p>
+        </div>
+      </footer>
+    </div>
+    <script src="src/tableau.extensions.1.latest.min.js"></script>
+    <script src="src/queries.js"></script>
+    <script src="src/dataLayer.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>

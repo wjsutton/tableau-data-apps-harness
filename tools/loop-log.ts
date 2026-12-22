@@ -5,10 +5,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { fileURLToPath } from 'node:url';
-import { parse } from 'yaml';
+import { runMain } from './lib/cli.ts';
+import { readConfig } from './lib/config.ts';
 import { percentile } from './lib/perf-metrics.ts';
 
+/** Unlike lib/files.ts's, stops at a broken file: a loop must not look unmeasured. */
 const readJson = (file: string): any => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null);
 const NONE = 'not measured';
 
@@ -37,6 +38,11 @@ export function loopLog(runDir: string, config: { pass_threshold: number; target
 
     const lines = [`## Loop ${loop}`, ''];
     if (critique) {
+      const bySeverity = (items: any[]) => ['high', 'medium', 'low'].map((sev) => `${items.filter((i) => i.severity === sev).length} ${sev}`).join(', ');
+      lines.push(
+        `**Score:** ${critique.score}, ${critique.band}, ${critique.ethics_cap_applied ? 'ethics cap applied' : 'no ethics cap'}. **Open fixes:** ${bySeverity(critique.fixes)}. **Regressions:** ${bySeverity(critique.regressions)}.`,
+        '',
+      );
       lines.push(`**Domains (out of 10):** ${critique.domains.map((d: any) => `${d.domain_name} ${d.score}`).join(', ')}`, '');
       for (const f of critique.fixes) lines.push(`- Fix ${f.id} (${f.severity}, ${f.area}): ${f.issue}`);
       for (const r of critique.regressions) lines.push(`- Regression (${r.severity}): ${r.description}`);
@@ -50,7 +56,7 @@ export function loopLog(runDir: string, config: { pass_threshold: number; target
   return [
     '# Loop log',
     '',
-    `Written by \`tools/loop-log.ts\`; don't edit it. Targets: score ${config.pass_threshold}, query ${config.target_query_s} s, app's share ${config.target_app_s} s. Times are p75 of cold loads. "App's share" is data drawn minus Tableau's own load, the part the app can change. * = a timing warning below says how far to trust the times.`,
+    `Written by \`tools/loop-log.ts\`; don't edit it. Targets: score ${config.pass_threshold}, query ${config.target_query_s} s, app's share ${config.target_app_s} s. Times are p75 of cold loads. "App's share" is data drawn minus Tableau's own load, the part the app can change. A missed speed target is reported, but doesn't cause another loop. * = a timing warning below says how far to trust the times.`,
     '',
     "| Loop | Score | Query | Data drawn | App's share | Failed checks |",
     '|---|---|---|---|---|---|',
@@ -61,10 +67,10 @@ export function loopLog(runDir: string, config: { pass_threshold: number; target
   ].join('\n');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+runMain(import.meta.url, () => {
   const { values: a } = parseArgs({ options: { run: { type: 'string' } } });
   const runDir = path.join('runs', a.run ?? '');
   if (!a.run || !fs.existsSync(runDir)) throw new Error('--run needs the ID of an existing run');
-  fs.writeFileSync(path.join(runDir, 'loop-log.md'), loopLog(runDir, parse(fs.readFileSync('harness/config.yaml', 'utf8'))));
-  console.log(`wrote ${runDir.replaceAll('\\', '/')}/loop-log.md`);
-}
+  fs.writeFileSync(path.join(runDir, 'loop-log.md'), loopLog(runDir, readConfig()));
+  return `wrote ${runDir.replaceAll('\\', '/')}/loop-log.md`;
+});

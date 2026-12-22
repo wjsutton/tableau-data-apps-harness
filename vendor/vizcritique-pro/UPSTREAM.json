@@ -2,9 +2,9 @@
   "repo": "tableau/tableau-ai-utilities",
   "path": "tableau-studio-skills/tableau-agent/build-and-design/viz-critique-pro-studio",
   "ref": "main",
-  "sha": "971be8eafbc7c0a051d5b9c1464465d6f666fa92",
-  "tree_sha": "4dbbc41356c4fe7b19f81ea73abb42f419d59de4",
+  "sha": "66d079f3b2c1ffceaed890327ea4f1fa16237551",
+  "tree_sha": "255ef0e39cf26a20c26c8c008b5861426dc48617",
   "license": "Apache-2.0",
   "license_file": "LICENSE.txt",
-  "fetched_at": "2026-12-12"
+  "fetched_at": "2026-12-20"
 }

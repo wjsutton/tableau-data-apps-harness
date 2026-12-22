@@ -1,0 +1,311 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.1.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from 14 stitched images (1 full canvas plus filter/device states); cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "USA Track & Field 2012 Olympic Marathon Trials — Mile Splits",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "1600:10000",
+    "long_form_detected": true,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {
+    "stated": true,
+    "audience_type": "External",
+    "inference_confidence": null
+  },
+  "ethics_violations": [
+    {
+      "trigger_id": "E-DECEPTIVE-SCALE",
+      "severity": "Warning",
+      "rationale": "The hero/popup pace chart's y-axis starts near the runner's own min/average pace rather than zero (buildBarChartSVG: yMin = max(0, min(dataMin, avgPace) - pad)), visually exaggerating mile-to-mile pace differences (e.g. Meb Keflezighi's bars span roughly 4:31-6:02 on an axis that never approaches 0:00, per filter-phone.png). This is disclosed directly above the chart ('Axis starts near the average pace, not zero...') and every bar carries its exact labelled value, which substantially mitigates the risk versus an undisclosed truncation, so this is scored Warning rather than Critical per the gatekeeper's 'use the lower severity if confidence is low' guidance.",
+      "fix_recommendation": "Keep the disclosed, labelled non-zero axis (defensible for a rate measure like pace) but add a one-glance zero-anchored reference, e.g. a toggle ('Show axis from 0:00') or a compressed zero-based mini-axis strip beneath the chart, so a zero-based view is never more than one click away."
+    }
+  ],
+  "ethics_cap_applied": {
+    "triggered": true,
+    "cap_ceiling": 79,
+    "raw_overall_score": 72
+  },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 8,
+      "anchor_matched": "Example 1.1",
+      "confidence": "High",
+      "rationale": "External/public audience, stated via the run's own framing (a public Tableau Public remake). The design leads with a headline sentence readable in under 10 seconds (full.png), keeps the two primary charts (hero bar chart, grid) within a public-friendly count, and makes the deep 297-row grid optional rather than mandatory reading. One minor mismatch: two separately-labelled 'Find a runner' search boxes (one in the hero stats column, one in the grid controls row) duplicate the same selectRunner() action in two zones, adding a small amount of redundant choice for a casual reader.",
+      "signals_evaluated": [
+        "Chart count (hero chart + grid) sits within the External 3-5 budget",
+        "Headline-first layout lets the core message land within the External 30-90s time budget before any optional exploration",
+        "Two redundant 'Find a runner' inputs (index.html #runner-search and #grid-search) both call app.js selectRunner()"
+      ],
+      "recommendations": [
+        "Consolidate the two 'Find a runner' inputs into one, or visually link them so a public reader doesn't wonder which one to use."
+      ]
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 8,
+      "anchor_matched": "Example 2.1",
+      "confidence": "High",
+      "rationale": "The headline strip states the dataset's real, independently-verified finding ('Almost every finisher faded in the second half... 227 slowed down') in large bold text immediately under the header, before any chart - the clearest possible primary-metric hierarchy, and a direct fix of the original's unstated-finding weakness. One alignment gap: app.js defaultHeroRunner() always opens on the men's winner, Meb Keflezighi, whose own chart (filter-phone.png) shows only a mild late fade (red bars from roughly mile 19 on) - the least dramatic available illustration of a headline claiming 227 of 237 runners slowed down, which risks reading as a mismatch between claim and first evidence shown.",
+      "signals_evaluated": [
+        "Headline strip (index.html .headline-text) is the first content block after the header, in the largest/boldest type on the page besides the nav title",
+        "Hero module directly below the headline defaults to the fastest, most-consistent runner rather than one that visibly matches the stated trend"
+      ],
+      "recommendations": [
+        "Default the hero chart to a runner whose pace profile visibly matches the headline (e.g. a median finisher), or add a one-line note connecting the winner's own late fade to the headline claim."
+      ]
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 6,
+      "anchor_matched": "Example 3.2",
+      "confidence": "High",
+      "rationale": "Chart types are all correctly chosen for their questions: a labelled bar chart for the per-mile temporal pace trend, and a sorted heatmap-style grid (correct sort order applied - 'ALL FINISHERS, SORTED BY FINISHING TIME' per filter-phone-screen-2.png) for the many-runner ranking/composition view; no Auto-Block anti-patterns (no pie, 3D, radar, gauge, word cloud). However, the grid's central redesigned feature - a continuous colour scale meant to show the *size* of each mile's deviation, not just its direction - is defeated by app.js processDetail(), which computes one dataset-wide maxAbsDeviation and applies it to every row via colorForDeviation(md.dev, maxAbsDeviation). The CSV shows a handful of struggling/DNF runners with 700-975s/mile splits (e.g. Christine Ramsey mile 21 = 950s, Craig Curley mile 26 = 975s) against typical elite paces and deviations of 10-40s; that outlier sets a global max several hundred seconds wide, so for the large majority of rows the normalised colour sits within a few percent of the cream midpoint - visually almost uncoloured, as seen in full.png and filter-phone-screen-3.png, where only the small triangle ticks carry any signal. The chosen chart types are right; the colour channel that was supposed to make magnitude visible does not function for most of the grid.",
+      "signals_evaluated": [
+        "Hero and popup charts: correct bar-chart choice for a temporal per-mile measure, values labelled on every bar",
+        "Grid: correct heatmap/table choice for a 297-runner x 27-mile comparison, correctly sorted by finishing time",
+        "Grid colour channel (app.js colorForDeviation + global maxAbsDeviation) produces near-cream colour for the majority of rows, confirmed against CSV split_time_seconds outliers"
+      ],
+      "recommendations": [
+        "Normalise each runner's cell colours against that runner's own max absolute deviation (or a fixed reasonable cap) rather than one dataset-wide maximum, so the intended magnitude encoding is visible across the grid."
+      ]
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 8,
+      "anchor_matched": "Example 4.1",
+      "confidence": "Medium",
+      "rationale": "Clear top-to-bottom hierarchy across the full captured canvas (header to footer, confirmed visible in full.png): navy header, pale headline banner, quieter grey context cards, hero module, then the grid module, matching a sound inverted-pyramid scan path. Filter controls (grid search, gender select) are clustered together in one controls row directly above the grid rather than scattered; the sticky header row, sticky name column and pinned legend chip (addressing the original's flagged 'no frozen header'/'legend doesn't repeat' issues) are all present in the markup and screenshots. One minor issue: the duplicated search input (Domain 1) also reads as a small zone-duplication gap. I could not confirm from the screenshot alone whether the grid's own `max-height:70vh; overflow:auto` container (styles.css .grid-scroll) truly keeps the 297-row grid internally scrollable at runtime, since the capture shows the entire grid unclipped across ~8000px with no visible scroll boundary - this is plausibly the screenshot tool's own full-page capture method rather than a live rendering issue, so I am not scoring it as a defect, only flagging the limit of image-only evidence here.",
+      "signals_evaluated": [
+        "Full top-to-bottom structure visible in full.png: header, headline, context, hero, grid, footer in a sound priority order",
+        "Filter/search controls clustered in one row above the grid (index.html .grid-controls)",
+        "Sticky thead and sticky td.rowhead plus pinned .legend-chip confirmed in styles.css and visible across scroll states"
+      ],
+      "recommendations": [
+        "Resolve the duplicate search-box zone noted in Domain 1 to tighten the layout further."
+      ]
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 8,
+      "anchor_matched": "Example 5.1",
+      "confidence": "High",
+      "rationale": "Palette is brand-anchored to the original workbook's own navy/red hex values (style-guide.md), consistently applied across hero chart, grid and legend chips; this is the correct exception path given the user-supplied brand colours, and a diverging navy-cream-red scale is the semantically right choice for a 'faster/slower than own average' measure (not a misuse of divergent-on-sequential). Typography follows the documented Inter-based hierarchy closely (headline 17px, section headers 15px uppercase, grid row text 14px, context body 13px all match style-guide.md). The one unaddressed weakness is shared with Domain 3: the diverging scale's practical dynamic range is compressed to near-cream for most rows by the global max-deviation normalisation, so the colour choice is sound in principle but under-realised in the rendered output.",
+      "signals_evaluated": [
+        "Brand-anchored navy #0C2338 / red #B5252D palette applied consistently across hero chart, grid cells and legend",
+        "Inter type hierarchy matches the documented sizes for headline, section headers, grid rows and context copy",
+        "Diverging colour scale is the right encoding choice for a deviation-from-own-average measure, though its calibration is the Domain 3 issue"
+      ],
+      "recommendations": [
+        "Once the Domain 3 normalisation fix lands, re-check that the diverging scale's full range (navy to red) is actually reached by a visible share of cells."
+      ]
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 7,
+      "anchor_matched": "Example 6.2",
+      "confidence": "High",
+      "rationale": "Strong fundamentals: every grid cell carries a full descriptive aria-label (name, mile, pace, faster/slower), addressing the original's missing text alternative; status uses true triple encoding (colour + ▲/▼ tick + text label) rather than colour alone; a roving-tabindex keyboard pattern (Arrow/Home/End/Enter) is implemented with a visible, data-colour-distinct gold focus ring. Three gaps keep this below Strong: (1) the custom 2D keyboard grid uses a plain table/td structure with no role=\"grid\"/\"row\"/\"gridcell\", so assistive-tech arrow-key handling is not guaranteed to match the sighted-keyboard behaviour; (2) the same global colour-normalisation issue from Domain 3 means most 'faster' cells render as a near-white mark on a white page background, which borders on a contrast/distinguishability failure for the majority of rows, not just an aesthetic one; (3) the popup's close control (index.html #popup-close) has only an icon ('&times;') as visible content, with its 'Close runner detail' name existing solely in aria-label.",
+      "signals_evaluated": [
+        "Grid cell aria-labels (app.js buildRowHtml) provide full text alternatives for colour+shape status",
+        "No role=\"grid\"/\"row\"/\"gridcell\" on the custom keyboard-navigable table (index.html #runner-grid)",
+        "Near-cream cell colours for most rows against a white page background (shared root cause with Domain 3)",
+        "#popup-close has no visible text, only an aria-label"
+      ],
+      "recommendations": [
+        "Add role=\"grid\"/\"row\"/\"gridcell\" to match the WAI-ARIA grid pattern the roving-tabindex code already implements functionally.",
+        "Add a visually-hidden text node alongside the '×' icon in #popup-close so the accessible name also appears in extracted page text."
+      ]
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 6,
+      "anchor_matched": "Example 7.2",
+      "confidence": "High",
+      "rationale": "Strong signals: labelled search and gender controls, a full keyboard roving-tabindex pattern with Arrow/Home/End/Enter and a visible focus ring, descriptive (non-field-name) tooltip/popup content once triggered. One significant miss, confirmed in both the manifest and app.js: the delegated mouseover/click/focusin/keydown listeners in wireGridInteractions() all gate on `.closest('td.cell:not(.nodata)')`, which matches only the 28px mile-split cells - the name/time/pace cell (td.rowhead) has no listener and no cursor:pointer. Hovering 'Daniel Browne' (filter-tooltip.png), clicking 'Meb Keflezighi' (filter-pin.png) and tapping 'Meb Keflezighi' on phone (filter-phone-row.png) all produced no popup at all - not a text-wording miss, the popup genuinely never opens from the row's most prominent, most-likely-to-be-tried element. (The fourth failed check, filter-keyboard-grid, is different in kind: Tab-to-a-mile-cell plus Enter does call showPopupAt() per the code, so that failure is the icon-only close-button text issue, not a missing interaction.) Separately, switching the Gender control to Women (filter-gender-women.png) leaves the hero chart showing the male winner Meb Keflezighi, even though the style guide states the Gender control is 'used by both hero and grid, kept in sync' - the gender-select change handler never calls renderHero().",
+      "signals_evaluated": [
+        "wireGridInteractions() mouseover/click/focusin/keydown handlers only match td.cell, never td.rowhead (app.js)",
+        "styles.css: table.grid td.cell has cursor:pointer; td.rowhead does not",
+        "filter-tooltip.png, filter-pin.png, filter-phone-row.png: hovering/clicking/tapping a runner's name produced no popup",
+        "Gender select 'change' handler (app.js wireStaticControls) never calls renderHero(), so the hero module does not follow the Gender filter as the style guide specifies"
+      ],
+      "recommendations": [
+        "Extend the grid's hover/click/keyboard handlers (and cursor:pointer) to td.rowhead so the runner's name is also a working trigger for the detail popup.",
+        "Have the Gender control update the hero module's default runner (when no name has been explicitly searched) so hero and grid stay visibly in sync as documented."
+      ]
+    }
+  ],
+  "overall_score": 72,
+  "raw_overall_score": 72,
+  "tier": "On the Right Track",
+  "top_strengths": [
+    "The headline finding ('227 of 237 finishers slowed in the second half') is independently verified against the raw split-time fields via query-datasource (10 faster / 227 slower, 237 finishers - exact match) and is placed as the very first thing a reader sees, fixing the original's never-stated-finding weakness.",
+    "Triple encoding on every grid cell (navy/red colour + up/down tick + full descriptive aria-label) plus a working roving-tabindex keyboard pattern with a visible, data-colour-distinct focus ring is a genuine accessibility upgrade over the original's colour-only, pointer-only design - preserve this pattern.",
+    "Sticky grid header, sticky name column and a pinned legend chip keep orientation through the full 297-row scroll, directly fixing the original's cited 'no frozen header' and 'legend doesn't repeat' gaps."
+  ],
+  "top_recommendations": [
+    "Normalise the grid's cell colours per-runner (not against one dataset-wide outlier) so the intended magnitude encoding is actually visible across the grid, not just direction via the tick marks.",
+    "Make a runner's name (not only the small mile cells) a working hover/click/tap target for the detail popup - this is what most readers will try first, and it currently does nothing.",
+    "Have the Gender control update the hero module's displayed runner so hero and grid stay in sync, as the design intends."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": ["Each runner's marathon by mile split (grid)"],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": true,
+    "rationale": "Domain 3 (6/10) and Domain 7 (6/10) are the two domains below the 7-point handoff threshold; both trace to verifiable code-level bugs (global colour normalisation; grid hover/click handlers scoped to mile cells only) rather than a structural redesign need, so viz-planner routing is not warranted at this score."
+  },
+  "delivery": {
+    "tier_a_rendered": false,
+    "tier_b_saved": false,
+    "tier_b_file_path": null,
+    "tier_b_format": null
+  },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-15T09:50:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "score": 72,
+  "band": "On the Right Track",
+  "ethics_cap_applied": true,
+  "ethics_cap": {
+    "triggered": true,
+    "cap_ceiling": 79,
+    "raw_overall_score": 72
+  },
+  "inputs": {
+    "run_id": "2026-12-15-001-marathon-mile-splits",
+    "loop": "01",
+    "screenshots": [
+      {"file": "full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-axis-disclosure.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-search-flanagan.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Flanagan"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-search-no-match.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Zzzznotarunner"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-gender-men.png", "method": "playwright", "filters": [{"select": "Gender", "value": "Men"}], "role": "state"},
+      {"file": "filter-gender-women.png", "method": "playwright", "filters": [{"select": "Gender", "value": "Women"}], "role": "state"},
+      {"file": "filter-gender-all-disclosure.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-tooltip.png", "method": "playwright", "filters": [{"hover": "Daniel Browne"}], "role": "state"},
+      {"file": "filter-pin.png", "method": "playwright", "filters": [{"click": "Meb Keflezighi"}, {"expect": [{"text": "Close runner detail"}]}, {"key": "Escape"}], "role": "state"},
+      {"file": "filter-keyboard-grid.png", "method": "playwright", "filters": [{"key": "Tab"}, {"key": "Tab"}, {"key": "Tab"}, {"key": "Tab"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-dnf-badge.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Diana Bowser"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-phone.png", "method": "playwright", "filters": null, "role": "state"},
+      {"file": "filter-phone-row.png", "method": "playwright", "filters": [{"tap": "Meb Keflezighi"}], "role": "state"}
+    ],
+    "manifest": "screenshots/loop-01/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": null,
+    "app_dir": "app/"
+  },
+  "fixes": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "area": "Ethics and Privacy",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/app.js:buildBarChartSVG",
+      "issue": "yMin = Math.max(0, Math.min(dataMin, avgPace) - pad) truncates the pace chart's y-axis well above zero, visually exaggerating mile-to-mile differences (E-DECEPTIVE-SCALE, Warning-tier - mitigated but still present). Current mitigation (caption disclosure + exact value label on every bar) is good and keeps the ethics cap (79) above the computed score (72), so it does not currently bite, but the underlying signal is still there.",
+      "suggested_fix": "Add a one-glance zero-anchored reference alongside the existing disclosure, e.g. a 'Show axis from 0:00' toggle that re-renders buildBarChartSVG with yMin fixed at 0, or a compressed zero-based mini-axis strip under the chart."
+    },
+    {
+      "id": "F2",
+      "severity": "high",
+      "area": "Chart Usage",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/app.js:processDetail",
+      "issue": "maxAbsDeviation is computed once globally across every runner's every mile (processDetail), then used unchanged for every row's colorForDeviation() call in buildRowHtml. A handful of struggling/DNF runners have split_time_seconds of 700-975s/mile in the CSV (e.g. Christine Ramsey mile 21 = 950s, Craig Curley mile 26 = 975s) against typical elite deviations of 10-40s, so this single outlier sets a global max that renders the vast majority of grid cells almost uncoloured (near the cream midpoint), confirmed visually in full.png and filter-phone-screen-3.png. This defeats the grid's stated redesign purpose of showing magnitude, not just direction.",
+      "suggested_fix": "In processDetail, accumulate a per-runner maxAbsDeviation (e.g. r.maxAbsDeviation) alongside r.milesMap instead of one dataset-wide variable, and in buildRowHtml call colorForDeviation(md.dev, r.maxAbsDeviation || 1) so each row's colour uses its own runner's dynamic range."
+    },
+    {
+      "id": "F3",
+      "severity": "high",
+      "area": "Interactive-Design Signals",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/app.js:wireGridInteractions",
+      "issue": "The delegated mouseover/click/focusin/keydown listeners all gate on e.target.closest('td.cell:not(.nodata)'), matching only the 28px mile-split cells; td.rowhead (the runner's name/time/pace cell) has no listener and no cursor:pointer in styles.css. Confirmed by the manifest: hovering 'Daniel Browne' (filter-tooltip.png), clicking 'Meb Keflezighi' (filter-pin.png), and tapping 'Meb Keflezighi' on phone (filter-phone-row.png) never opened the popup - the row's most prominent, most-obvious-to-try element gives no feedback at all.",
+      "suggested_fix": "Add 'td.rowhead' to the closest() selector in each of the four delegated handlers in wireGridInteractions (mouseover, mouseout, focusin, click, keydown), and add 'cursor: pointer' to 'table.grid tbody td.rowhead' in styles.css, so hovering/clicking/tapping the runner's name also previews/pins the popup."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "area": "Interactive-Design Signals",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/app.js:wireStaticControls",
+      "issue": "The style guide states the Gender control is 'used by both hero and grid, kept in sync', but the genderSelectEl 'change' handler only sets state.gender, calls updateGenderDisclosure(), clearPinned() and renderGrid() - it never calls renderHero(). Confirmed in filter-gender-women.png: after selecting Women, 'Meb Keflezighi' (the male default) is still shown in the hero module.",
+      "suggested_fix": "In the gender-select change handler, when no runner has been explicitly searched (or when the current hero runner's gender no longer matches state.gender), call renderHero() with that gender's fastest finisher (mirroring defaultHeroRunner(), parameterised by gender)."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/app.js:defaultHeroRunner",
+      "issue": "defaultHeroRunner() always returns the men's winner, Meb Keflezighi, whose pace chart shows only a mild late fade (red bars from roughly mile 19 on, per filter-phone.png) - the least dramatic available example of the headline claim directly above it ('227 of 237 slowed down'), risking a first impression that the claim and the example don't agree.",
+      "suggested_fix": "Default the hero chart to a runner whose pace profile visibly matches the stated trend (e.g. a runner near the median finishing time across both genders), or add a short note under the hero chart clarifying that even the winner slowed in the closing miles."
+    },
+    {
+      "id": "F6",
+      "severity": "medium",
+      "area": "Accessibility",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/index.html:#runner-grid",
+      "issue": "The custom roving-tabindex 2D keyboard grid (app.js moveFocus/wireGridInteractions) is built on a plain <table>/<td> structure with no role=\"grid\", role=\"row\" or role=\"gridcell\". Without these ARIA roles, assistive-technology arrow-key handling is not guaranteed to match the documented 'use arrow keys to move' behaviour that sighted keyboard users get.",
+      "suggested_fix": "Add role=\"grid\" to table#runner-grid, role=\"row\" to each <tr>, and role=\"gridcell\" to each <td class=\"cell\">/<td class=\"rowhead\">, matching the WAI-ARIA grid pattern the roving-tabindex JS already implements functionally."
+    },
+    {
+      "id": "F7",
+      "severity": "medium",
+      "area": "Accessibility",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/styles.css:@media (max-width: 860px) table.grid td.cell",
+      "issue": "The style guide requires a minimum 40x40px tap target for every control and grid cell on phone, but the phone media query sets table.grid td.cell to width/height 34px - 6px short on each axis, on what (per F3) are already the only reliably interactive targets in the grid for touch users.",
+      "suggested_fix": "Change the @media (max-width: 860px) rule for table.grid td.cell to width: 40px; height: 40px; min-width: 40px; and adjust the surrounding column widths (e.g. table.grid thead th.mile-col min-width) to match."
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/index.html:#runner-search",
+      "issue": "Two separately-labelled 'Find a runner' inputs (#runner-search in the hero stats column, #grid-search in the grid controls row) both call the same selectRunner() action, which reads as redundant rather than two distinct features for a public reader.",
+      "suggested_fix": "Keep one visible search input (e.g. only #grid-search, closest to the content it scrolls to and pins), and either remove #runner-search or visually/semantically link the two (shared label text, aria-describedby) so they read as one mirrored control rather than two separate ones."
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/index.html:#popup-close",
+      "issue": "The popup close button's only visible content is the '&times;' icon; its 'Close runner detail' name exists solely as an aria-label, so any check or reader relying on visible/extracted page text (rather than the accessibility tree) will never find it.",
+      "suggested_fix": "Add a visually-hidden span inside #popup-close, e.g. <span class=\"sr-only\">Close runner detail</span>, alongside the existing '&times;' icon, using the .sr-only class already defined in styles.css."
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": [],
+  "notes": "Unchecked claims: the 'Conditions on the day' and 'Course profile' context cards (Houston, Texas; January 14, 2012; 15-17C; ~6.8mph wind; a 2.2-mile inner loop plus three 8-mile loops) assert facts not present in the published data source - data-profile.md itself notes 'No course location or date is given in the source'. I have no tool access to verify historical race-logistics facts, so these are unchecked, not confirmed. All dataset-derived numeric claims the app states (297 runners, 111 men/186 women, 26/34 DNF, Meb Keflezighi 2:09:08, Shalane Flanagan 2:25:38, 237 finishers, 10 faster/227 slower second-half split) were independently recomputed from the rawest fields via query-datasource (including a from-scratch FIXED-LOD calculation for the second-half-fade count, not reused from data-profile.md's own numbers) and all matched exactly. Code-only judgement: I could not confirm at runtime whether styles.css .grid-scroll's max-height:70vh; overflow:auto actually keeps the 297-row grid in a contained, internally-scrolling box, since full.png shows the entire grid unclipped across roughly 8000px with no visible scroll boundary - this is plausibly the screenshot tool's own full-page capture method rather than a live rendering defect, so it is not scored as a fault, only flagged as a limit of image-only evidence. Genre judgement call: two literal Data Art/Infographic signals are present (a claim-framed headline sentence; a byline/credit line in the footer), but the app's substantial interactive budget (two search boxes, a gender filter, a 297x27 keyboard-navigable grid with hover/pin popups) was treated as decisive for Analytical Dashboard scoring instead; noting this for transparency since it affects which Domain 3/7 anchor table applies. Unrounded weighted overall before rounding = 72.2 (8*1.2 + 8*1.2 + 6*1.8 + 8*1.8 + 8*1.2 + 7*1.4 + 6*1.4). No rare bonuses/penalties from rubric_evaluation_framework.md applied. Ethics cap: a Warning-tier violation was detected (cap_ceiling 79), so ethics_cap_applied/ethics_cap.triggered are both true; the cap does not lower the score below the raw 72, but the cap mechanism itself did trigger."
+}

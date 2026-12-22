@@ -1,0 +1,64 @@
+{
+  "run_id": "2026-12-21-002-population-age-groups",
+  "inbox_id": "002",
+  "week": "2026-W52 · adhoc",
+  "detective": "used",
+  "route": "fresh",
+  "route_reason": "The row has a data file only, no Tableau Public URL",
+  "source": "inbox/data/population-by-age-group.csv",
+  "status": "published",
+  "skip_reason": null,
+  "loops": 3,
+  "best_loop": 3,
+  "critic_scores": [
+    {
+      "loop": 1,
+      "score": 81,
+      "band": "Vizzy Good",
+      "ethics_cap": false
+    },
+    {
+      "loop": 2,
+      "score": 86,
+      "band": "Vizzy Good",
+      "ethics_cap": false
+    },
+    {
+      "loop": 3,
+      "score": 88,
+      "band": "Vizzy Good",
+      "ethics_cap": false
+    }
+  ],
+  "stop_reason": "max_loops",
+  "published_url": "https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/OldMeetsYoung",
+  "published_at": "2026-12-22T00:58:55Z",
+  "started_at": "2026-12-21T23:58:20Z",
+  "finished_at": "2026-12-22T01:09:19Z",
+  "harness_version": {
+    "sha": "bd27bb9",
+    "tag": "v1.0.0"
+  },
+  "vizcritique_version": "0.3.0",
+  "mcp_versions": {
+    "tableau": "8.2.4"
+  },
+  "model": "sonnet",
+  "models": {
+    "coordinator": [
+      "claude-sonnet-5-5"
+    ],
+    "critic": [
+      "claude-sonnet-5-5"
+    ],
+    "builder": [
+      "claude-sonnet-5-5"
+    ],
+    "detective": [
+      "claude-sonnet-5-5"
+    ],
+    "researcher": [
+      "claude-sonnet-5-5"
+    ]
+  }
+}

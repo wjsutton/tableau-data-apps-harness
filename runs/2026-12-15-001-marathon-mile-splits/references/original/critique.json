@@ -1,0 +1,246 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.1.0",
+  "score": 72,
+  "band": "On the Right Track",
+  "ethics_cap_applied": true,
+  "ethics_cap": {
+    "triggered": true,
+    "cap_ceiling": 79,
+    "raw_overall_score": 72
+  },
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from 7 stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "USA Track & Field 2012 Olympic Marathon 1 Mile Splits",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "899:6626 (~1:7.37)",
+    "long_form_detected": true,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {
+    "stated": true,
+    "audience_type": "External",
+    "inference_confidence": null
+  },
+  "genre": "Data Art / Infographic (auto-detected: prose context panels interleaved above the charts — \"What's a marathon?\", \"Conditions on the day\", \"Course profile\" — plus an editorial-style byline/source credit in the footer; genre affects only the Domain 3 and Domain 7 calibration anchors per HC#18, not the weights)",
+  "ethics_violations": [
+    {
+      "trigger_id": "E-DECEPTIVE-SCALE",
+      "severity": "Warning",
+      "rationale": "The hero bar chart (tile-02, 'Meb Keflezighi's 2012 Olympic Marathon Pace per Mile') is a vertical bar chart whose y-axis is truncated to roughly 4:45-5:02 rather than starting at zero; the visual height ratio between the fastest bar (~4:43, mile 8) and the slowest (~5:17, mile 26) looks close to 5-6x even though the real difference is under 11% of the ~4:57 average pace. This is a literal match to the Critical E-DECEPTIVE-SCALE pattern (bar chart + non-zero axis exaggerating a modest real difference). Flagged with low confidence and stepped down to Warning because every bar has its exact value labeled directly on the chart (state-tooltip.png confirms per-mile values are also shown on hover/click), and a zero-based axis for a sub-5-minute pace metric would flatten all bars to near-identical height, destroying the chart's only purpose; truncated axes are near-universal convention for pace/rate charts of this kind.",
+      "fix_recommendation": "Add a visible axis-break mark or a one-line caption under the chart stating the axis does not start at zero (e.g., 'Axis starts near the average pace to show mile-to-mile variation'), so the convention is disclosed rather than assumed."
+    },
+    {
+      "trigger_id": "E-HIDDEN-ASSUMPTION",
+      "severity": "Warning",
+      "rationale": "With Gender set to its default '(All)', the big table (tile-01 through tile-07) sorts all 297 runners together by absolute finishing time, interleaving men and women (confirmed directly: Daniel Browne, the slowest male finisher at 2:42:21, sits inside a block of entries in the 2:42-2:45 range that are otherwise all women, per tile-04). The data profile itself notes 'place numbering is separate per gender... only meaningful within a gender, not across the whole field,' but the dashboard never discloses that men's and women's races were separate events with separate rankings when the combined view is shown; a reader could misread a woman's row position in the combined list as her overall competitive placing.",
+      "fix_recommendation": "Add a short label near the Gender control when set to '(All)' (e.g., 'Men's and women's trials were separate races — shown together here sorted by time only') or default the Gender filter to one gender with a clear toggle, rather than silently merging two rankings."
+    }
+  ],
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 7,
+      "anchor_matched": "audience_and_context.md Example 1.2 (6-7 band), adapted upward for a self-paced long-form public piece",
+      "confidence": "Medium",
+      "rationale": "The top of the canvas (tiles 01-02: USATF header, three context paragraphs, the Meb Keflezighi hero chart and stats) fits an External/Public 30-90 second read cleanly. The piece's main body, though, is a single ~290-row, 26-column table with two active controls (Name parameter, Gender filter) — more controls and far more scrollable content than the External/Public budget of '0-1 filters, minimal interaction.' This is a clear, if self-paced, mismatch: nothing requires a public reader to scroll the full table, but the design does not help them avoid it (no search, no 'find your name' affordance, no pagination).",
+      "signals_evaluated": [
+        "Chart/zone count: 3 context panels + 1 hero bar chart + 1 large table = within a reasonable range for a public piece, but the table itself has ~297 rows",
+        "Filter count: 2 interactive controls (Name parameter, Gender filter), one more than the External/Public 0-1 budget",
+        "Reading-time estimate: top-of-page content reads in well under 90 seconds; full table consumption would take several minutes",
+        "No search/jump-to-name affordance visible for locating a specific runner in a 297-row list"
+      ],
+      "recommendations": [
+        "Add a 'find your name' search box or an alphabetical jump control so a public reader isn't expected to scroll 297 rows to find themselves or someone they know."
+      ]
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 7,
+      "anchor_matched": "audience_and_context.md Example 2.2 (6 band), adapted upward — no decorative element dominates and the hierarchy is otherwise clean",
+      "confidence": "Medium",
+      "rationale": "The title names the event (descriptive, not a decision/question, which is acceptable for this Data Art genre). The first substantive content after the context panels is Meb Keflezighi's own pace chart and stats (Name, Gender, Finishing Place, Finishing Time) — a strong, concrete primary-metric anchor that reads in well under 10 seconds. However, the dataset's real headline finding — that almost every finisher fades in the second half, visible only as a wash of red on the right side of the big table once scrolled — is never stated anywhere in text. A reader has to notice the color pattern themselves; nothing in the three context panels or anywhere else names it.",
+      "signals_evaluated": [
+        "Title names the event, not a decision/question (acceptable under Data Art genre default)",
+        "Primary metric (Meb Keflezighi's winning pace) is the largest, first-seen data element and anchors the hierarchy",
+        "No caption, subtitle, or callout states the dataset's main pattern (late-race fade) that the big table visually implies",
+        "Context panels (what's a marathon / conditions / course profile) are scene-setting, not interpretive — supportive but not the message itself"
+      ],
+      "recommendations": [
+        "State the dataset's real headline finding in text, e.g. 'Almost every finisher fades in the second half: of 237 who completed the race, only 10 ran miles 14-26 faster than miles 1-13.'"
+      ]
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 8.5,
+      "anchor_matched": "chart_selection_guide.md Example 3.1 (Score 10), held back by one Info-tier observation",
+      "confidence": "High",
+      "rationale": "Two charts, both well-matched to their questions. The hero bar chart (per-mile pace for a selected runner, colored above/below a reference line) is an appropriate status/deviation encoding. The large table (each runner's mile-by-mile faster/slower pattern, 297 rows x ~26 columns, sorted by finishing time) is a precision-appropriate matrix/heatmap for a 'status across many entities' question, correctly sorted by the measure that matters (finishing time) rather than left alphabetical. No Auto-Block chart types (3D, pie 6+, word cloud, packed bubble, radar, gauge) and no Warning-tier anti-patterns (dual-axis, text table on a temporal/ranking question, choropleth-with-count) are present anywhere in the stitched canvas. One Info-tier note: the table's binary navy/red encoding discards the magnitude of each mile's deviation from average, which a continuous color scale could preserve; this is mitigated by the hover/click detail popup (state-tooltip.png, state-select-runner.png) that surfaces exact values on demand.",
+      "signals_evaluated": [
+        "Hero chart: vertical bar, one runner, pace per mile with an average-pace reference line and two-color above/below encoding — correct chart type for the question",
+        "Large table: binary status-per-mile matrix across 297 runners, sorted by finishing time, not left at a default alphabetical sort",
+        "No Auto-Block chart types visible anywhere in tiles 01-07",
+        "No Warning-tier anti-patterns (dual-axis, text-table-for-temporal, unnormalized choropleth) visible",
+        "Binary (not continuous) color encoding in the table loses within-bucket magnitude, offset by working hover/click detail (confirmed in state-tooltip.png and state-select-runner.png)"
+      ],
+      "recommendations": [
+        "Offer a continuous-magnitude color option (or an inline numeric value) for readers who want more than a binary faster/slower read of each cell."
+      ]
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 6,
+      "anchor_matched": "layout_and_hierarchy.md Example 4.2 (Score 6)",
+      "confidence": "Medium",
+      "rationale": "Scored from the 7 stitched canvas-section tiles per HC#12-MI (full top-to-bottom coverage confirmed: tile-07 ends with the footer credit line and the Tableau Public logo, no gap). The top of the canvas has clear hierarchy: logo/title bar, then a 3-column context strip, then the hero chart with its stats panel clustered to the right. The dominant problem is the large table, which occupies roughly 83% of total canvas height (tiles 02 through 07) with no frozen or repeated header row and no repeated color legend. By tile-04 (roughly a third of the way down the table), a reader has scrolled well past the one-time header row showing mile numbers 1-26 and the one-time 'faster/slower' legend shown only once, at the top, next to the hero chart — there is nothing in tiles 03-07 reminding the reader which column is which mile or what navy vs. red means.",
+      "signals_evaluated": [
+        "Top-of-canvas hierarchy: logo/title, 3-column context strip, hero chart + stats panel — clear, grid-aligned, no orphan zones (tile-01, tile-02)",
+        "Zone density: the single table zone spans tiles 02-07, roughly 83% of total canvas height",
+        "No frozen/repeated header row (mile numbers, 'Time'/'Pace' column labels) visible once the table scrolls past tile-02",
+        "No repeated color legend (navy=faster / red=slower) visible anywhere after tile-02, despite ~290 more rows of scrollable content",
+        "Filter controls (Name, Gender) are clustered to the right, consistent with the scan path, not scattered"
+      ],
+      "recommendations": [
+        "Freeze or periodically repeat the mile-number header row and the navy/red legend down the length of the table so scroll position doesn't cost the reader their place."
+      ]
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 7.5,
+      "anchor_matched": "color_typography_accessibility.md Example 5.1 (Score 9), held back by dense small text in the large table",
+      "confidence": "Medium",
+      "rationale": "A consistent two-color navy/red system is used identically in the hero chart and the large table, which echoes the USATF logo's own navy-and-red palette (tile-01) — a nice brand tie-in. Typography (title, body paragraph, axis, and row-label fonts) reads consistent across the stitched canvas with no obvious font-family drift. The main drift issue is size: the ~297 row labels (name, time, pace) in the large table render at an estimated 10-11px, which is workably legible in the screenshot but likely to be marginal on a public Tableau Public embed at typical zoom levels, particularly for the 60+ year-old or vision-impaired share of a general-public audience.",
+      "signals_evaluated": [
+        "Two-color (navy/red) system reused identically between the hero chart and the large table",
+        "Palette echoes the USATF brand logo's own navy/red, a deliberate and consistent brand tie",
+        "No red/yellow/green combination used (avoids the most common retired-palette failure)",
+        "Row-label text size in the 297-row table estimated at ~10-11px, dense for a public audience"
+      ],
+      "recommendations": [
+        "Increase row-label font size slightly in the large table, or increase row height, for readability at typical embed sizes."
+      ]
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 5,
+      "anchor_matched": "color_typography_accessibility.md blend of Example 6.2 (Score 6) and Example 6.4 (Score 4): color-only status on the dashboard's largest data surface, mitigated only by hover",
+      "confidence": "Medium",
+      "rationale": "The large table — the single biggest data surface in the piece, roughly 297 x 26 cells — encodes 'faster than own average pace' vs. 'slower' using color only: no number, shape, or pattern inside any cell. A reader with a color-vision difference, or a reader who has scrolled past the one legend placement next to the hero chart, has no way to tell navy from red apart from color, and the legend itself does not repeat anywhere in tiles 03-07. The redundant text alternative does exist (hover and click both surface the exact pace per mile, confirmed in state-tooltip.png and state-select-runner.png) but is reachable only with a pointer device; nothing in the visible design signals a keyboard- or touch-accessible equivalent. Navy/red (not red/green) does avoid the single most common colorblindness confusion, which is the main thing keeping this score from the 2-3 band.",
+      "signals_evaluated": [
+        "Color-only status encoding (navy/red, no in-cell number or shape) across ~7,700 table cells",
+        "Color legend for navy/red appears once, adjacent to the hero chart, and does not repeat near or within the large table itself",
+        "Text alternative exists via hover/click popup (confirmed working in state-tooltip.png, state-select-runner.png) but is pointer-dependent, with no visible keyboard/touch equivalent",
+        "Navy/red hue pair (not red/green) sidesteps the most common red-green colorblind confusion"
+      ],
+      "recommendations": [
+        "Add a redundant in-cell marker (a small dot/tick, or the numeric pace) so status isn't color-only, and keep a legend visible near or within the table itself rather than only at the top of the page."
+      ]
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 9,
+      "anchor_matched": "Data Art / Infographic anchor table (interactive_elements.md), 8-9 band: functioning, clearly labeled controls that add narrative value",
+      "confidence": "High",
+      "rationale": "Under the Data Art / Infographic anchor table, functioning interaction that clearly serves the narrative is the thing to reward, not penalize. The Name parameter (hero chart) and Gender filter (large table) are both clearly labeled and confirmed working: state-gender-female.png and state-gender-male.png show the table correctly re-filtering, state-tooltip.png shows a hover-triggered detail popup (Ryan Hall), and state-select-runner.png shows a click-triggered detail popup (Mike Morgan) pinned in place. All four interaction checks in the manifest report changed:true with no blank or half-drawn frames. This lets a public reader look up any of the 297 runners' individual stories, not just Meb Keflezighi's, which is exactly the kind of self-serve exploration this genre rewards. The one gap: the Gender '(All)' default interleaves men's and women's results by raw time without disclosing they were separate races (see the E-HIDDEN-ASSUMPTION ethics note above), which is a labeling/clarity gap rather than a functional one.",
+      "signals_evaluated": [
+        "Name parameter dropdown: clearly labeled 'Name', confirmed changing the hero chart and stats panel",
+        "Gender filter dropdown: clearly labeled 'Gender', confirmed filtering the large table in state-gender-female.png and state-gender-male.png",
+        "Hover tooltip: confirmed via state-tooltip.png, produces a runner-specific detail chart, not just a plain tooltip box",
+        "Click-to-pin detail: confirmed via state-select-runner.png, functionally distinct from hover and working correctly",
+        "Gender '(All)' default interleaves two separate races (men's and women's) by raw time without a visible disclosure"
+      ],
+      "recommendations": [
+        "Add a brief label clarifying that the men's and women's fields were separate races when the combined '(All)' view is shown."
+      ]
+    }
+  ],
+  "overall_score": 72,
+  "raw_overall_score": 72,
+  "tier": "On the Right Track",
+  "top_strengths": [
+    "Leading with a single runner's story (Meb Keflezighi, the men's winner, confirmed in 2:09:08 / 7,748 seconds via query-datasource) before the big data table gives a public reader an immediate, concrete entry point, and the Name parameter lets them swap in any of the 297 runners — a pattern worth keeping in a remake.",
+    "The consistent 'faster/slower than this runner's own average pace' framing (color plus a reference line) is reused identically between the hero chart and the 297-row table, so understanding one chart means understanding both.",
+    "Sorting the big table by finishing time (not alphabetically) turns the color pattern itself into a story: a visible wash of red appears further down/right in the sorted list, communicating a late-race fade even without a caption saying so.",
+    "All four tested interactions (Name parameter, Gender filter in both directions, hover tooltip, click-to-pin detail) are confirmed working with no blank or broken states — the interactivity is a genuine strength, not just decoration.",
+    "The navy/red palette deliberately echoes the USATF logo's own brand colors, and the context panels (what's a marathon / conditions on the day / course profile) give a public audience unfamiliar with marathon trials real, concise scene-setting."
+  ],
+  "top_recommendations": [
+    "Freeze or periodically repeat the mile-number header row and the navy/red legend down the length of the 297-row table — right now both appear once, and a reader scrolled a third of the way down (tile-04 onward) has no on-screen reminder of what column or color means what.",
+    "State the dataset's real headline finding in text (e.g. '227 of 237 finishers ran the second half slower than the first') rather than leaving the reader to infer it from the color pattern alone.",
+    "Add a redundant in-cell marker or persistent legend so the table's faster/slower status isn't color-only, and disclose that the men's and women's fields were separate races when the combined Gender '(All)' view is shown."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": true,
+    "route_to_format_drift_scanner": true,
+    "route_to_interaction_validator": false,
+    "rationale": "Overall score (72, On the Right Track) does not warrant a full redesign. Domain 4 (6) and Domain 6 (5) are the two domains below 7: the large table's missing frozen header/legend is a dashboard-preflight-style zone/alignment issue, and the color-only status encoding plus small row-label text are format/accessibility issues a format-drift-scanner-style pass would catch. No chart-type swaps are warranted (Domain 3 scored 8.5 with no anti-patterns)."
+  },
+  "delivery": {
+    "tier_a_rendered": false,
+    "tier_b_saved": false,
+    "tier_b_file_path": null,
+    "tier_b_format": null
+  },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-15T00:00:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "inputs": {
+    "run_id": "2026-12-15-001-marathon-mile-splits",
+    "loop": null,
+    "screenshots": [
+      {"file": "tile-01.png", "method": "view-image", "filters": null, "role": "section"},
+      {"file": "tile-02.png", "method": "view-image", "filters": null, "role": "section"},
+      {"file": "tile-03.png", "method": "view-image", "filters": null, "role": "section"},
+      {"file": "tile-04.png", "method": "view-image", "filters": null, "role": "section"},
+      {"file": "tile-05.png", "method": "view-image", "filters": null, "role": "section"},
+      {"file": "tile-06.png", "method": "view-image", "filters": null, "role": "section"},
+      {"file": "tile-07.png", "method": "view-image", "filters": null, "role": "section"},
+      {"file": "state-tooltip.png", "method": "playwright", "filters": [{"hover": [610, 654]}], "role": "state"},
+      {"file": "state-gender-female.png", "method": "playwright", "filters": [{"click": [727, 572]}, {"click": "Female"}], "role": "state"},
+      {"file": "state-gender-male.png", "method": "playwright", "filters": [{"click": [727, 572]}, {"click": "Male"}], "role": "state"},
+      {"file": "state-select-runner.png", "method": "playwright", "filters": [{"click": [610, 942]}], "role": "state"}
+    ],
+    "manifest": "runs/2026-12-15-001-marathon-mile-splits/references/original/manifest.json",
+    "brief": "runs/2026-12-15-001-marathon-mile-splits/brief.md",
+    "style_guide": null,
+    "previous_critique": null,
+    "app_dir": null
+  },
+  "fixes": [],
+  "previous_fixes_verified": [],
+  "regressions": [],
+  "notes": "Scoring the original Tableau Public viz, not a build; per task instructions fixes/previous_fixes_verified/regressions are left empty and inputs.loop is null. Unrounded weighted overall (before the half-up round to 72): 7*1.2 + 7*1.2 + 8.5*1.8 + 6*1.8 + 7.5*1.2 + 5*1.4 + 9*1.4 = 8.4+8.4+15.3+10.8+9.0+7.0+12.6 = 71.5, rounded half-up to 72. No bonuses/penalties from the rare-adjustments list applied (no internal-detail leakage observed; no clean-but-misleading pattern beyond what's already captured in the two Warning-tier ethics notes above). Accuracy check performed directly against the published data source (LUID f0010f3b-d39f-4ede-8763-50133087587d) via query-datasource, not taken on trust from data-profile.md: COUNTD(name) by gender = Male 111 / Female 186 (matches data-profile); COUNTD(name) filtered to place=DNF by gender = Male 26 / Female 34 (matches); MIN(elapsed_time_seconds) at mile_number=26.2 confirms Meb Keflezighi 7,748s (2:09:08, men's fastest) and Shalane Flanagan 8,738s (2:25:38, women's fastest), and the same grouped result's extremes confirm Jaymee Marty 11,252s (3:07:32, women's slowest) and Daniel Browne 9,741s (2:42:21, men's slowest) — all match both data-profile.md and the rendered screenshots exactly. Unchecked claims: the data-profile's 'almost every finisher faded in the second half: 10 of 237 ran the second half faster, 227 slower' finding was not independently re-derived via query-datasource in this session (it also is not a claim the viz itself states in text, only an implied pattern a reader could read off the table's color wash) — flagging for the coordinator to verify directly if this exact figure is ever quoted in a remake's copy. Also unchecked: whether the large table's header row has exactly 26 or 27 columns (i.e., whether the final 0.2-mile segment at mile_number=26.2 gets its own column or is folded into the 'mile 26' column) could not be confirmed pixel-precisely from the screenshot resolution available; the summary Time/Pace columns are confirmed correct regardless via the query-datasource checks above."
+}

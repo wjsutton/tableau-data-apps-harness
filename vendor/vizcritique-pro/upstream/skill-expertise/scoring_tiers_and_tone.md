@@ -40,7 +40,7 @@ Example (Critical cap at 59/100):
 >
 > **Critical ethics violation: Deceptive y-axis scale.** The bar chart on line 3 has a y-axis starting at 250, which visually implies ~300% growth on values that represent ~8% actual growth. This is E-DECEPTIVE-SCALE per the ethics gatekeeper.
 >
-> **Fix.** Right-click the y-axis > Edit Axis > set Range: Automatic (with zero as the fixed start), OR add an explicit axis-break annotation via a chart caption.
+> **Fix.** Right-click the y-axis > Edit Axis > Range: check Include zero (or choose Fixed with a start of 0), OR add an explicit axis-break annotation via a chart caption.
 >
 > Raw pre-cap score: 72/100. Cap applies until the axis is corrected.
 

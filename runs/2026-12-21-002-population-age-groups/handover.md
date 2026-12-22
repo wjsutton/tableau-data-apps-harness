@@ -1,0 +1,55 @@
+# Handover: 2026-12-21-002-population-age-groups
+
+- **App title:** Old Meets Young
+- **URL:** https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/OldMeetsYoung (view LUID `684e0df9-edec-4eb7-9913-d56760527f28`)
+- **Harness version:** see `run.json` (`harness_version`)
+- **Route:** fresh, from `inbox/data/population-by-age-group.csv`.
+- **Source credit:** "UN, World Population Prospects (2024) – processed by Our World in Data". The inbox row only said "Our". The Researcher worked out the rest at about 80% confidence and nobody has confirmed it. The app says "Source not fully confirmed".
+- **Audience and question:** ordinary curious adults. When did old people outnumber small children, in the world and in my country?
+- **The one insight:** since 2019 the world has had more people aged 65 and over than under-5s: 808,366,312 against 654,028,322 in 2023 (F4, F5, F6).
+  - 130 of 237 countries and territories have crossed over, up from 18 in 1950 (F16, F15).
+  - The world has 6.4 times as many over-65s as in 1950, against 3.2 times for the whole population (F10, F3).
+  - Africa (UN) held 28.8% of the world's under-15s in 2023, up from 10.9% in 1950 (F27, F26).
+- **Story arc:** hook (two world lines cross in 2019) → tension (the web source says 2018; is my own country past the crossing?) → reveal (pick a country: Ecuador, the middle country by rise in its 65+ share, crossed in 2023; Japan is 29.5% aged 65+ and the Central African Republic is 49.2% under 15).
+- **Design choices worth showing:**
+  - Cream page, teal for 65+, orange for under-5s, serif headings.
+  - Direct labels, with a country picker and quick buttons plus a Reset.
+  - A plain-read line: "For every 100 under-5s in Ecuador there are 104 people aged 65 and over, up from 31 in 1950."
+  - Charts have year readouts by hover, tap or arrow keys.
+  - Tables are folded away behind "Table of every year" blocks.
+- **What's improving the score** (loop 03, 88):
+  - Message 9: the headline is true as written. World 65+ exceeds under-5s in every year 2019 to 2023 and not in 2018 (686.7m against 695.3m).
+  - Layout 9, Colour and type 9, Accessibility 9. Both Gates passed and layout shift was 0.
+  - The critic's numbers checked out: 130 of 237 (Kosovo is the 130th), Ecuador 81st of 161 countries.
+- **What's holding the score back** (all low, 0 high, 0 medium):
+  - F15: every reader opens on Ecuador, not their own country.
+  - Ecuador is "middle" only by one measure: the rise in its 65+ share, 2.9 points, the median of the 161 countries with at least 1 million people (F43 to F50, `check-facts.ts` passes). The handover check could not reproduce this on all 237 countries, where Ecuador ranks 133rd by rise and crossed late (2023). Ecuador is not typical for the crossing year, and the app's note says only "middle country" by that ranking.
+  - F20: chart D's small regions are named by staircase leader lines.
+  - F21: chart C's axis stops at 200, so the 237 ceiling is not on the axis.
+  - F22: the strip and chart D alt text say what the chart is, not what it shows.
+  - F23: the region radios are outside a panel, and chart B leaves a quarter of its panel empty.
+  - F24: the "Which countries are they?" names are plain text, and Reset doesn't clear chart D's choice.
+  - F25: "130 of 237" appears in a header card and as section C's heading.
+- **Targets missed:**
+  - Score 88 against the 95 needed to stop early. The loops ran out.
+  - Query time p75 1.07 s against 1 s, missed by 0.07 s. The 17.5k-row `allyears` query is the likely cost.
+  - The app's share of the load, 3.84 s, met the 4 s target. Tableau's own load was 6.54 s.
+- **What the Gates caught:** nothing failed. Both Gates passed on the first attempt in every loop (`gates/log.md`). Loops 01 and 02 each ran a second pass for a republish after a fix.
+- **Loops that got worse:** none. Scores went 81, 86, 88, and the last loop was published.
+- **Remake:** not applicable.
+- **What we'd do with more time:** open on the reader's own country (F15), tidy chart D's labels (F20), put 237 on chart C's axis (F21), make the country names in "Which countries are they?" clickable (F24), and merge the queries to get under 1 s.
+- **Screenshots:** `screenshots/final/*.png` (copied from loop 03 by `final-from`).
+- **Data source and caveats:**
+  - Published source `population-age-groups data`, LUID `b69d6df8-3cd6-4518-9bb8-346af59bb58c`, 19,388 rows, 262 entities, 1950 to 2023, with no forecast years.
+  - Figures are modelled estimates, not counts.
+  - `Entity` mixes countries with regions and groups, so it can't be summed. Two region schemes overlap, and the app uses the six UN continents because they add up to World.
+  - Tiny places such as the Vatican swing on a few people.
+  - The crossover is 2019 here and 2018 on the web page, probably a different vintage.
+  - Cleaning changed nothing (`card.json` `changes` is empty).
+  - The UN's own re-use terms were not found. Our World in Data's are CC BY 4.0.
+- **Inspiration credits:** "Population Pyramids: Changing Age Structures" (MinGyun Jung), "World Age Structure" (L.L.), "Age Structure by County" (Jorge Camoes), all on Tableau Public. Used for ideas only.
+- **Open questions for Will:**
+  - Is "Our" Our World in Data? Probable, not confirmed.
+  - What are the UN's re-use terms for the figures?
+  - Should the app show the "(UN)" regions or the OWID continents? The UN ones are used because they add up.
+- **Push:** nothing was pushed. The branch `v1.1.0-prd` has no upstream, so the commits are local.

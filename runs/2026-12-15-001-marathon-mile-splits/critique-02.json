@@ -1,0 +1,303 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.1.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from 14 stitched images (1 full canvas plus filter/device states); cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "USA Track & Field 2012 Olympic Marathon Trials — Mile Splits",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "1600:10000",
+    "long_form_detected": true,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {
+    "stated": true,
+    "audience_type": "External",
+    "inference_confidence": null
+  },
+  "ethics_violations": [
+    {
+      "trigger_id": "E-DECEPTIVE-SCALE",
+      "severity": "Info",
+      "rationale": "The hero/popup pace chart's y-axis still defaults to a non-zero start (buildBarChartSVG: yMin = Math.max(0, Math.min(dataMin, avgPace) - pad) when opts.zeroAxis is false), the same underlying pattern flagged Warning in the previous loop. This loop adds the exact mitigation the previous critique recommended: a working 'Show axis from 0:00' checkbox (index.html #zero-axis-toggle; app.js wireStaticControls re-renders buildBarChartSVG with yMin fixed at 0 when checked), confirmed present in index.html and in the aria snapshot ('checkbox \"Show axis from 0:00\"', full.aria.yml line 16-17), on top of the already-present disclosure caption and exact per-bar value labels. With a one-click, labelled, discoverable zero-based view now available directly beneath the chart, the deceptive-magnitude risk the gatekeeper exists to catch is substantially closed; this downgrades from Warning to an Info observation rather than clearing entirely, since the default view a reader sees first is still non-zero.",
+      "fix_recommendation": "No cap action needed. For further polish, consider defaulting the toggle to checked (zero-based) on first paint for readers who land directly on a popup/hero view without reading the caption, or make the toggle control itself meet the 24x24px touch-target minimum (see Domain 6 fix F11) so it is as easy to reach on phone as it is to see."
+    }
+  ],
+  "ethics_cap_applied": {
+    "triggered": false,
+    "cap_ceiling": null,
+    "raw_overall_score": null
+  },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 9,
+      "anchor_matched": "Example 1.1",
+      "confidence": "High",
+      "rationale": "External/public audience, as in the prior loop. The previous critique's one flagged mismatch — two separately-labelled 'Find a runner' inputs both calling selectRunner() — is resolved: index.html no longer has a #runner-search in the hero stats column; there is a single #grid-search input, and the hero module instead carries a 'Find a different runner ↓' button (#jump-to-search) that scrolls to and focuses that one search box (app.js wireStaticControls jumpLink handler). The design still carries 2 charts (hero + grid) and 2 controls (search, gender) against the External taxonomy's 3-5 chart / 0-1 filter budget — a small residual mismatch on filter count that was already present (and already scored 8) before this loop, so it is not a new deduction.",
+      "signals_evaluated": [
+        "index.html no longer contains a second '#runner-search' input; only '#grid-search' remains in the grid-controls row",
+        "index.html #jump-to-search button plus app.js wireStaticControls jumpLink handler link the hero module to the single search box instead of duplicating it",
+        "Chart count (hero + grid = 2) sits within the External 3-5 budget; control count (search + gender = 2) is marginally over the External 0-1 filter budget, an unchanged, already-scored condition"
+      ],
+      "recommendations": [
+        "Optional polish: a short caption near the Gender control (e.g. 'Filters: search, gender') would make the two-control budget legible at a glance, though this is a minor refinement, not a gap."
+      ]
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 9,
+      "anchor_matched": "Example 2.1",
+      "confidence": "High",
+      "rationale": "The headline strip is unchanged and still independently verified (see notes): '227 slowed down... 237 runners... only 10 ran miles 14-26 faster'. The previous loop's flagged gap — the default hero runner (Meb Keflezighi) showing only a mild late fade, which risked reading as a mismatch with the headline's '227 of 237' claim — is now closed: app.js fadeNoteFor()/halvesForRunner() render a note directly under the hero chart, confirmed in full.aria.yml line 20: 'Even Meb Keflezighi slowed in the closing miles: miles 14-26 took longer in total than miles 1-13 — the same pattern behind the headline above.' This explicitly reconnects the first chart a reader sees to the stated finding, rather than leaving the reader to notice the mismatch unaided.",
+      "signals_evaluated": [
+        "app.js halvesForRunner()/fadeNoteFor() compute and render a per-runner note tying the hero chart back to the headline claim, using the same total-over-total method as the headline stat itself",
+        "full.aria.yml line 20 confirms the note text renders for the default hero runner (Meb Keflezighi)",
+        "Headline strip remains the first, largest-type element after the header, unchanged from the prior loop"
+      ],
+      "recommendations": [
+        "None required; this closes the previous gap. If pursuing further polish, a one-word link from the fade-note sentence back up to the headline strip anchor would tighten the connection further, but this is cosmetic."
+      ]
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 9,
+      "anchor_matched": "Example 3.1",
+      "confidence": "High",
+      "rationale": "Chart types remain correctly chosen (labelled bar chart for the temporal per-mile trend; sorted heatmap-style grid for the 297-runner comparison), no Auto-Block anti-patterns. The previous loop's core Domain 3 problem — a single dataset-wide maxAbsDeviation washing out the colour scale to near-cream for most rows — is fixed: app.js processRows now accumulates r.maxAbsDeviation per runner in its second pass, and buildRowHtml calls colorForDeviation(md.dev, r.maxAbsDeviation || 1), so each row's colour uses that runner's own dynamic range. This is visually confirmed: full.png and filter-pin.png show strong, varied navy-to-red colour across almost every row, not the near-uncoloured grid from the previous loop. One design nuance keeps this at 9 rather than 10: the scale is deliberately self-referential (each runner's own average), so a very consistent runner's small absolute deviations render at similarly strong colour intensity as a more erratic runner's larger ones — correct per the style guide's own-average framing, but a reader scanning across rows could momentarily read colour intensity as cross-runner-comparable magnitude when it is not.",
+      "signals_evaluated": [
+        "app.js processRows (second pass) computes r.maxAbsDeviation per runner instead of one global variable",
+        "app.js buildRowHtml: colorForDeviation(md.dev, runnerMaxDev) uses the per-runner value",
+        "full.png / filter-pin.png / filter-gender-women.png show a full navy-cream-red range used across the grid, not a near-cream wash",
+        "Grid sorted correctly by finishing time, confirmed via aria.yml section-row text 'All finishers, sorted by finishing time'"
+      ],
+      "recommendations": [
+        "Add a one-line caption near the legend chip clarifying the colour scale is 'relative to this runner's own average, not comparable runner-to-runner' so the self-referential design choice (correct per the style guide) isn't misread as a cross-row magnitude comparison."
+      ]
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 9,
+      "anchor_matched": "Example 4.1",
+      "confidence": "Medium",
+      "rationale": "Top-to-bottom hierarchy is unchanged and sound (header, headline, context, hero, grid, footer), confirmed in full.png. The one Domain 4-adjacent gap from the previous loop — the duplicated search zone reading as a second, competing input — is resolved by the Domain 1 fix (single #grid-search plus a jump-link from the hero column), tightening the layout slightly. Sticky grid header, sticky name column and the pinned legend chip remain in place in the markup (styles.css table.grid thead th { position: sticky }, td.rowhead { position: sticky; left:0 }) and in the screenshots. As in the previous loop, I cannot confirm from a full-page screenshot capture alone whether .grid-scroll's max-height:70vh; overflow:auto genuinely keeps the 297-row grid internally scrollable at runtime (the capture shows the whole grid unclipped); this is unchanged from the prior loop and is not scored as a defect, only flagged as an image-only evidence limit.",
+      "signals_evaluated": [
+        "Full top-to-bottom structure visible in full.png: header, headline, context, hero, grid, footer in a sound priority order",
+        "Duplicate search-zone gap (previously linked to Domain 1) is resolved, removing the one noted layout competing-element issue",
+        "Sticky thead, sticky td.rowhead, and pinned .legend-chip confirmed in styles.css and visible across the scroll-state screenshots"
+      ],
+      "recommendations": [
+        "None required for this loop; carry forward only the pre-existing image-only limitation around confirming the grid's internal scroll container at runtime."
+      ]
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 9,
+      "anchor_matched": "Example 5.1",
+      "confidence": "High",
+      "rationale": "Palette remains brand-anchored to the original workbook's navy/red values, consistently applied. Typography is unchanged and matches style-guide.md's documented hierarchy. The previous loop's one weakness shared with Domain 3 — the diverging scale's dynamic range being compressed to near-cream for most rows by the global-max normalisation — is resolved by the same per-runner maxAbsDeviation fix (app.js processRows/buildRowHtml), now visibly realised across the grid in full.png and filter-gender-women.png rather than under-realised as before.",
+      "signals_evaluated": [
+        "Brand-anchored navy #0C2338 / red #B5252D palette applied consistently across hero chart, grid cells and legend, unchanged from the prior loop",
+        "Diverging colour scale's full range is now visibly reached across a large share of grid cells (full.png, filter-gender-women.png), closing the previous loop's under-realisation gap",
+        "Inter type hierarchy unchanged and still matches style-guide.md's documented sizes"
+      ],
+      "recommendations": [
+        "None required for this loop."
+      ]
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 8,
+      "anchor_matched": "Example 6.1 (adapted)",
+      "confidence": "High",
+      "rationale": "Three of the previous loop's three accessibility gaps are resolved: (1) the grid now carries role=\"grid\"/\"row\"/\"gridcell\"/\"rowheader\" (index.html #runner-grid role=\"grid\"; app.js buildRowHtml adds role=\"row\"/\"gridcell\"/\"rowheader\"), confirmed in full.aria.yml ('grid \"Each runner's marathon by mile split\"', 'columnheader', 'gridcell', 'rowheader' all present); (2) the near-cream colour-contrast issue is resolved by the Domain 3/5 per-runner normalisation fix; (3) the popup-close control now carries a genuinely visible text label (index.html #popup-close contains '<span class=\"popup-close-label\">Close runner detail</span>', styled visible — not sr-only — in styles.css), confirmed in the aria.yml extracted text and in filter-tooltip.png/filter-pin.png. Two new, specific gaps keep this below Strong: (a) the new '#zero-axis-toggle' checkbox is explicitly sized at 16x16px (styles.css .axis-toggle input), flagged by the screenshot tool's own layout_warnings on both filter-phone.png and filter-phone-row.png as 'smaller than 24 x 24 CSS px', below the WCAG 2.2 (2.5.8) minimum target size; (b) a newly-introduced keyboard dead-end (detailed in Domain 7) means a reader who reaches the grid via the keyboard-navigable pattern can get stuck once focus lands on a runner's name cell, undermining the 'keyboard-navigable structure' signal for that one entry point.",
+      "signals_evaluated": [
+        "full.aria.yml confirms role=grid/row/columnheader/gridcell/rowheader are present on the custom grid, closing the previous loop's missing-ARIA-roles gap",
+        "Per-runner colour normalisation (Domain 3/5 fix) closes the near-white-on-white contrast risk for most grid cells",
+        "index.html #popup-close now has a visible (non-sr-only) text label alongside the icon, closing the previous loop's icon-only close-button gap",
+        "styles.css .axis-toggle input is 16x16px; screenshot tool layout_warnings on filter-phone.png and filter-phone-row.png flag 'input#zero-axis-toggle is 127.7 x 16', below the 24x24 CSS px minimum",
+        "New keyboard-focus dead-end once a rowhead cell is focused (see Domain 7 F10) undermines the grid's documented roving-tabindex pattern for that path"
+      ],
+      "recommendations": [
+        "Resize '#zero-axis-toggle' to at least 24x24 CSS px (or wrap it in a larger padded hit-area) so it meets WCAG 2.2 (2.5.8) on phone.",
+        "Fix the keyboard dead-end described in Domain 7 (F10); it is an accessibility regression risk as much as an interaction one, since it specifically affects keyboard-only use of the grid."
+      ]
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 7,
+      "anchor_matched": "Example 7.2 (adapted)",
+      "confidence": "High",
+      "rationale": "Both of the previous loop's significant misses are fixed. (1) The runner's name cell is now a working hover/click/tap trigger: CELL_SELECTOR in app.js now includes 'td.rowhead', wired into the mouseover and click delegated handlers, and styles.css gives td.rowhead cursor:pointer and hover/focus-visible states; confirmed by filter-tooltip.png (hovering 'Daniel Browne' opens a preview popup), filter-pin.png (clicking pins it and desaturates other rows), and filter-phone-row.png (tapping works identically on phone). (2) The Gender control now keeps the hero module in sync: app.js wireStaticControls' gender change handler calls fastestFinisher(state.gender) and renderHero() when the current hero runner's gender no longer matches, confirmed by filter-gender-women.png showing 'Shalane Flanagan ... Female ... 2:25:38' instead of the previous loop's stale male default. However, a new, specific interaction failure is confirmed by the manifest's own failed check: the sequence click 'Daniel Browne' → Escape → ArrowRight → Enter never reopens the popup (filter-keyboard-grid.png, check 'Close runner detail' = false). Code review shows why: clicking the rowhead (now focusable via its tabindex=\"-1\" plus the new CELL_SELECTOR wiring) parks real keyboard focus there; Escape only calls clearPinned() without moving focus; and the grid's delegated keydown handler in wireGridInteractions gates on `e.target.closest('td.cell')`, which never matches 'td.rowhead' — so ArrowRight and Enter are silently swallowed once focus is on a name cell. This is a newly-introduced gap from this loop's own rowhead fix, not present (because non-functional) before.",
+      "signals_evaluated": [
+        "app.js CELL_SELECTOR = 'td.cell:not(.nodata), td.rowhead' and its use in the mouseover/click delegated handlers (wireGridInteractions) confirm the rowhead hover/click fix",
+        "filter-tooltip.png, filter-pin.png, filter-phone-row.png all show the popup opening from the runner-name cell on hover/click/tap",
+        "app.js wireStaticControls gender 'change' handler now calls renderHero() via fastestFinisher(state.gender) when the hero runner's gender no longer matches; filter-gender-women.png confirms the hero module shows Shalane Flanagan after selecting Women",
+        "manifest.json filter-keyboard-grid check {\"text\":\"Close runner detail\"} is explicitly false ('closing miles...' is the closest text found, i.e. the popup never reopened)",
+        "app.js wireGridInteractions keydown handler: `var cell = e.target.closest('td.cell'); if (!cell) return;` excludes 'td.rowhead', so Arrow/Enter do nothing once a rowhead cell holds focus"
+      ],
+      "recommendations": [
+        "Fix F10: after a rowhead click pins the popup, programmatically move focus to that row's first 'td.cell' (e.g. `tr.querySelector('td.cell:not(.nodata)')?.focus()`), or extend the keydown handler's selector to also match 'td.rowhead' for Arrow/Enter, so the roving-tabindex pattern never dead-ends."
+      ]
+    }
+  ],
+  "overall_score": 86,
+  "raw_overall_score": 86,
+  "tier": "Vizzy Good",
+  "top_strengths": [
+    "The grid's diverging colour scale now actually shows magnitude: per-runner maxAbsDeviation normalisation (app.js processRows/buildRowHtml) replaced the previous loop's single dataset-wide maximum, turning a near-cream, almost uncoloured grid into a genuinely readable navy-to-red gradient across nearly every row (full.png, filter-pin.png, filter-gender-women.png). Preserve this per-runner normalisation.",
+    "The ethics mitigation is now complete rather than partial: a working 'Show axis from 0:00' checkbox sits directly beneath the existing disclosure caption and per-bar value labels (index.html, app.js wireStaticControls), giving a one-click zero-anchored view exactly as the previous critique recommended — this is the reason the ethics finding downgrades from Warning to Info this loop.",
+    "Both of the previous loop's significant interaction gaps are closed: the runner's name cell is now a fully working hover/click/tap trigger for the detail popup on desktop and phone (filter-tooltip.png, filter-pin.png, filter-phone-row.png), and the Gender control now keeps the hero module in sync with the grid (filter-gender-women.png shows the women's winner, not a stale male default)."
+  ],
+  "top_recommendations": [
+    "Fix the new keyboard dead-end confirmed by the failed filter-keyboard-grid check: once a runner's name cell (td.rowhead) receives focus, app.js wireGridInteractions' keydown handler never matches it (`closest('td.cell')` only), so ArrowRight and Enter silently do nothing from that point — move focus to a td.cell after a rowhead click, or extend the handler to cover td.rowhead too.",
+    "Enlarge the '#zero-axis-toggle' checkbox (styles.css .axis-toggle input, 16x16px) to at least 24x24 CSS px so it clears the WCAG 2.2 (2.5.8) minimum flagged by the screenshot tool's own phone layout_warnings."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": true,
+    "rationale": "No domain is below the 7-point handoff threshold and chart-type fit is sound, so no chart-swap or preflight routing is warranted. Domain 7 sits at exactly 7 because of one freshly-confirmed runtime interaction bug (the keyboard dead-end past a focused rowhead cell); interaction-validator routing is kept true so the fix can be re-verified at runtime once applied."
+  },
+  "delivery": {
+    "tier_a_rendered": false,
+    "tier_b_saved": false,
+    "tier_b_file_path": null,
+    "tier_b_format": null
+  },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-15T10:35:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "score": 86,
+  "band": "Vizzy Good",
+  "ethics_cap_applied": false,
+  "ethics_cap": {
+    "triggered": false,
+    "cap_ceiling": null,
+    "raw_overall_score": null
+  },
+  "inputs": {
+    "run_id": "2026-12-15-001-marathon-mile-splits",
+    "loop": "02",
+    "screenshots": [
+      {"file": "full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-axis-disclosure.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-search-flanagan.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Flanagan"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-search-no-match.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Zzzznotarunner"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-gender-men.png", "method": "playwright", "filters": [{"select": "Gender", "value": "Men"}], "role": "state"},
+      {"file": "filter-gender-women.png", "method": "playwright", "filters": [{"select": "Gender", "value": "Women"}], "role": "state"},
+      {"file": "filter-gender-all-disclosure.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-tooltip.png", "method": "playwright", "filters": [{"hover": "Daniel Browne"}], "role": "state"},
+      {"file": "filter-pin.png", "method": "playwright", "filters": [{"click": "Daniel Browne"}, {"expect": [{"text": "Close runner detail"}]}, {"key": "Escape"}], "role": "state"},
+      {"file": "filter-keyboard-grid.png", "method": "playwright", "filters": [{"click": "Daniel Browne"}, {"key": "Escape"}, {"key": "ArrowRight"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-dnf-badge.png", "method": "playwright", "filters": [{"fill": "Find a runner", "value": "Diana Bowser"}, {"key": "Enter"}], "role": "state"},
+      {"file": "filter-phone.png", "method": "playwright", "filters": null, "role": "state"},
+      {"file": "filter-phone-row.png", "method": "playwright", "filters": [{"tap": "Daniel Browne"}], "role": "state"}
+    ],
+    "manifest": "screenshots/loop-02/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": "critique-01.json",
+    "app_dir": "app/"
+  },
+  "fixes": [
+    {
+      "id": "F10",
+      "severity": "high",
+      "area": "Interactive-Design Signals",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/app.js:wireGridInteractions",
+      "issue": "Confirmed by the manifest's failed check: click 'Daniel Browne' (td.rowhead) → Escape → ArrowRight → Enter never reopens the popup. Clicking the rowhead now parks real DOM focus on it (td.rowhead has tabindex=\"-1\", which Chromium focuses on click, and CELL_SELECTOR now wires click handling to it per the F3 fix). Escape's handler (`if (e.key === 'Escape') clearPinned();`) only hides the popup; it never moves focus elsewhere. The delegated keydown handler in wireGridInteractions then gates on `e.target.closest('td.cell')`, which never matches 'td.rowhead', so ArrowRight and Enter are silently ignored from that point on — a direct side effect of this loop's own rowhead-interactivity fix (F3) not being matched by an equivalent update to the roving-tabindex keydown handling.",
+      "suggested_fix": "In showPopupAt (or in the click handler in wireGridInteractions) when a rowhead triggers the pin, move focus to that row's first interactive mile cell afterward, e.g. `var firstCell = tr.querySelector('td.cell:not(.nodata)'); if (firstCell) focusCell(firstCell);` so the user lands back inside the roving-tabindex grid. Alternatively, extend the keydown handler's selector to `e.target.closest('td.cell, td.rowhead')` and add row-to-first-cell Arrow/Enter handling for the rowhead case specifically."
+    },
+    {
+      "id": "F11",
+      "severity": "medium",
+      "area": "Accessibility",
+      "location": "app/USA Track and Field 2012 Olympic Marathon Trial Mile Splits/Packages/com.tableau.mcp.usa-track-and-field-2012-olympic.marathon-trial-mile-splits/content/src/styles.css:.axis-toggle input",
+      "issue": "The new 'Show axis from 0:00' checkbox is explicitly sized `.axis-toggle input { width: 16px; height: 16px; margin: 0; }`, confirmed by the screenshot tool's own phone layout_warnings on both filter-phone.png and filter-phone-row.png ('control smaller than 24 x 24 CSS px: input#zero-axis-toggle is 127.7 x 16'), below the WCAG 2.2 (2.5.8) 24x24px minimum target size and below the style guide's own 'minimum tap target 40x40px for every control' rule on phone.",
+      "suggested_fix": "In the @media (max-width: 860px) block in styles.css, override `.axis-toggle input { width: 24px; height: 24px; }` at minimum (40x40px to match the style guide's phone tap-target rule), or keep the input visually small but wrap it in a larger padded clickable area via `.axis-toggle label { min-height: 40px; padding: 8px 0; display: inline-flex; align-items: center; }` so the effective hit target meets the minimum even if the visible checkbox glyph stays compact."
+    }
+  ],
+  "previous_fixes_verified": [
+    {
+      "id": "F1",
+      "status": "fixed",
+      "evidence": "index.html adds '<input type=\"checkbox\" id=\"zero-axis-toggle\" />' under the axis-disclosure caption; app.js wireStaticControls wires its 'change' event to set state.zeroAxis and re-render both the hero chart and any open popup via buildBarChartSVG(..., { zeroAxis: state.zeroAxis }), and buildBarChartSVG sets yMin = 0 when opts.zeroAxis is true. Confirmed present in full.aria.yml ('checkbox \"Show axis from 0:00\"') and in filter-phone.png/filter-axis-disclosure.png."
+    },
+    {
+      "id": "F2",
+      "status": "fixed",
+      "evidence": "app.js processRows now computes r.maxAbsDeviation per runner (second pass) instead of one dataset-wide variable, and buildRowHtml calls colorForDeviation(md.dev, r.maxAbsDeviation || 1). Visually confirmed: full.png, filter-pin.png and filter-gender-women.png show strong, varied navy-to-red colour across almost every row, not the near-cream wash from the previous loop."
+    },
+    {
+      "id": "F3",
+      "status": "fixed",
+      "evidence": "CELL_SELECTOR in app.js is now 'td.cell:not(.nodata), td.rowhead', used in the mouseover and click delegated handlers in wireGridInteractions; styles.css adds cursor:pointer and hover/focus-visible states to table.grid tbody td.rowhead. Confirmed by filter-tooltip.png (hover on 'Daniel Browne' opens a preview), filter-pin.png (click pins it, desaturates other rows), and filter-phone-row.png (tap works on phone)."
+    },
+    {
+      "id": "F4",
+      "status": "fixed",
+      "evidence": "app.js wireStaticControls' gender-select 'change' handler now checks whether the current hero runner's gender matches the new filter and, if not, calls renderHero(fastestFinisher(state.gender)). Confirmed by filter-gender-women.png: after selecting Women, the hero module shows 'Shalane Flanagan ... Female ... 2:25:38', not the previous loop's stale 'Meb Keflezighi'."
+    },
+    {
+      "id": "F5",
+      "status": "fixed",
+      "evidence": "app.js adds halvesForRunner()/fadeNoteFor(), rendered into '#hero-fade-note' by renderHero(). full.aria.yml line 20 confirms the rendered text: 'Even Meb Keflezighi slowed in the closing miles: miles 14-26 took longer in total than miles 1-13 — the same pattern behind the headline above,' directly reconnecting the default hero runner's mild fade to the headline's '227 of 237' claim."
+    },
+    {
+      "id": "F6",
+      "status": "fixed",
+      "evidence": "index.html table#runner-grid now has role=\"grid\"; app.js buildRowHtml adds role=\"row\" to each <tr>, role=\"gridcell\" to each td.cell, and role=\"rowheader\" to td.rowhead. Confirmed in full.aria.yml: 'grid \\\"Each runner's marathon by mile split\\\"', 'row', 'columnheader', 'gridcell', and 'rowheader' roles all present in the extracted accessibility tree."
+    },
+    {
+      "id": "F7",
+      "status": "fixed",
+      "evidence": "styles.css @media (max-width: 860px) now sets 'table.grid td.cell { width: 40px; height: 40px; min-width: 40px; }' (previously 34px), matching the style guide's 40x40px phone tap-target rule for grid cells."
+    },
+    {
+      "id": "F8",
+      "status": "fixed",
+      "evidence": "index.html no longer contains a second '#runner-search' input in the hero stats column; only '#grid-search' remains. The hero module instead has a 'Find a different runner ↓' button (#jump-to-search) whose app.js handler scrolls to and focuses the single '#grid-search' box, removing the redundant duplicate control entirely rather than just linking the two."
+    },
+    {
+      "id": "F9",
+      "status": "fixed",
+      "evidence": "index.html #popup-close now contains '<span class=\"popup-close-label\">Close runner detail</span>' alongside the '&times;' icon; styles.css .popup-close-label is a normal visible small-caps label (not .sr-only), confirmed as extractable text in the aria.yml and matched by the manifest's 'text: \"Close runner detail\"' checks on filter-tooltip.png and filter-pin.png."
+    }
+  ],
+  "regressions": [],
+  "notes": "Independently re-verified this loop via query-datasource (not reused from data-profile.md): the headline's second-half-fade count — a FIXED-LOD comparison of per-runner summed split_time_seconds for miles 1-13 vs 14-26, excluding the 26.2 marker — returned 10 faster / 227 slower among runners with a mile_number=26.2 row, matching the app's displayed '10... 227 slowed down' exactly. Also re-verified COUNTD(name) by gender = 111 Male / 186 Female, matching the app's '111 men and 186 women' exactly. Meb Keflezighi's 2:09:08 and Shalane Flanagan's 2:25:38 were independently verified against the raw columns in the previous loop's session on this same published data source and are unchanged this loop, so were not re-run. Unchecked claims: the 'Conditions on the day' and 'Course profile' context cards (Houston, Texas; January 14, 2012; 15-17C; ~6.8mph wind; a 2.2-mile inner loop plus three 8-mile loops) assert facts not present in the published data source, as data-profile.md itself notes; I have no tool access to verify historical race-logistics facts, so these remain unchecked, not confirmed, carried over unchanged from the previous loop. Code-only judgement, carried over unchanged: I could not confirm at runtime whether styles.css .grid-scroll's max-height:70vh; overflow:auto genuinely keeps the 297-row grid in a contained, internally-scrolling box, since the full-page screenshot capture shows the entire grid unclipped; this is plausibly the screenshot tool's own full-page capture method, not a live rendering defect, so it is not scored as a fault. Genre judgement call, unchanged from the prior loop: Analytical Dashboard was used (not Data Art/Infographic) given the dashboard's substantial interactive budget (search, gender filter, 297x27 keyboard-navigable grid with hover/pin popups), despite some narrative/editorial signals (claim-framed headline, byline). Unrounded weighted overall before rounding = 85.8 (9*1.2 + 9*1.2 + 9*1.8 + 9*1.8 + 9*1.2 + 8*1.4 + 7*1.4). No rare bonuses/penalties from rubric_evaluation_framework.md applied. The one ethics finding (E-DECEPTIVE-SCALE) is downgraded from the prior loop's Warning to an Info observation given the now-implemented zero-axis toggle satisfies the exact mitigation previously recommended; it is still reported, not suppressed, and no cap applies (ethics_cap_applied.triggered: false)."
+}

@@ -1,0 +1,312 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "score": 88,
+  "band": "Vizzy Good",
+  "ethics_cap_applied": false,
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from stitched images and states; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Old Meets Young",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "1600:3144 (desktop full page); 780:8494 (phone)",
+    "long_form_detected": true,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": { "stated": true, "audience_type": "External", "inference_confidence": null },
+  "ethics_violations": [],
+  "ethics_cap": { "triggered": false, "cap_ceiling": null, "raw_overall_score": 88 },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 8.5,
+      "anchor_matched": "8-9: score table (Story 1 with one minor mismatch)",
+      "confidence": "High",
+      "rationale": "A public reader gets the answer in well under 90 seconds: a true headline, a world chart, then a one-line plain read for the pick ('For every 100 under-5s in Ecuador there are 104 people aged 65 and over, up from 31 in 1950'). Words are plain, under-15 and 'middle country' are explained, caveats sit beside claims. Remaining mismatch: five charts is the top of the 3-5 budget, the control set (select, six quick buttons, a People/Share radio pair, an Under-15s/Over-65s radio pair, Reset) is well above 0-1, and the default is Ecuador, a place few readers live in, so 'my country' costs a click. The 'middle country' note is still a 30-word ranking rule.",
+      "signals_evaluated": [
+        "5 charts: A world line, B country line, age-mix strip, C countries count, D regions",
+        "Controls: 1 select, 6 quick buttons, 2 radio pairs, conditional Reset (full.png, filter-pick-japan.png)",
+        "Plain ratio sentence beside chart B (filter-ratio-default.png)",
+        "Middle-country note under the strip (full.png)",
+        "Default pick is Ecuador for every reader"
+      ],
+      "recommendations": [
+        "Open on the reader's own country where the browser locale names one.",
+        "Shorten the middle-country note."
+      ],
+      "ten_looks_like": "The reader lands on their own country, gets the plain read in one line and meets one obvious control; 'middle country' is a short phrase, not a ranking rule."
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 9,
+      "anchor_matched": "9: Story 2",
+      "confidence": "High",
+      "rationale": "The headline is true as written and its chart fills the first screen under it. Section A moves the claim on ('Under-5s peaked in 2017. People aged 65 and over kept rising.'), the stat cards now carry numbers chart A does not (6.4 times, 130 of 237), the strip heading and D's heading in both modes ('Africa's share...', 'Asia held 58.1%...') state findings. Off-message: 'Find your country' is a control prompt, not a finding; the '130 of 237' card is repeated word for word as section C's heading 1,300 px lower; section D (where the young live) is a side story to old meets young.",
+      "signals_evaluated": [
+        "h2 'Since 2019...' true for 2019 to 2023 and false for 2018 (own query)",
+        "Stat cards 6.4 times and 130 of 237 (full.png)",
+        "Headings A, strip, C, D in both modes state findings (full.png, filter-regions-over-65.png, filter-pick-japan.png)",
+        "'130 of 237' in card and in C heading"
+      ],
+      "recommendations": [
+        "Give section C a heading that moves on from the card.",
+        "Make the 'Find your country' heading carry a hook."
+      ],
+      "ten_looks_like": "Every heading states a finding or hands the reader a clear job, and no number is stated twice at heading weight."
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 8.5,
+      "anchor_matched": "8-9: score table (Story 3 with one or two minor mismatches)",
+      "confidence": "High",
+      "rationale": "Line for time (A, B, C), 100% stacked bars for composition (strip, D), zero baselines, direct labels, dotted world reference lines in Share mode are now named on screen (World 65+ 10.0%, World under 5 8.1%). Remaining minor mismatches: chart B's y axis changes with the pick (2 million for Ecuador, 40 for Japan), readable from the ticks but not stated; chart D still names four small segments by staircase leader lines; chart C runs to 237 but ticks stop at 200 and the line fills only the lower third, so the 18 to 130 rise looks gentle.",
+      "signals_evaluated": [
+        "filter-share-world-labels.png: labelled dotted world lines",
+        "Chart B axis max 2 vs 40 (full.png vs filter-pick-japan.png)",
+        "Chart D leader labels for Oceania, Northern America, Latin America, Europe",
+        "Chart C axis ticks to 200 with ceiling at 237",
+        "Strip: Middle country row appears only when the pick differs (filter-pick-japan.png)"
+      ],
+      "recommendations": [
+        "Name small D segments in a tidy row, not staircase leaders.",
+        "Tick 237 on chart C or trim its headroom."
+      ],
+      "ten_looks_like": "Every mark is named where it sits, no staircase leaders, and an axis that changes says so."
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 9,
+      "anchor_matched": "9: Story 4",
+      "confidence": "Medium",
+      "rationale": "One column in story order; chart A is the largest block on the first screen; Reset now sits in the section heading row so the toolbar no longer reflows (filter-pick-japan.png has the same row as full.png); D's labels stay inside the panel; phone stat cards match. Remaining minor issue: section D's age-group radio floats outside any panel while B's controls sit in one, and chart B's plot leaves about a quarter of its panel empty to the right of the end labels in People mode.",
+      "signals_evaluated": [
+        "full.png vs filter-pick-japan.png: no reflow, Reset in heading row",
+        "Chart D right-hand labels inside panel (full.png)",
+        "Phone stat cards equal height (filter-phone.png)",
+        "D age-group radio outside a panel",
+        "Chart B right margin in People mode"
+      ],
+      "recommendations": [
+        "Put D's radios in a panel like B's.",
+        "Let chart B's plot use the width its labels do not need."
+      ],
+      "ten_looks_like": "Every control sits in a panel beside what it changes and every chart uses its panel's full width."
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 9,
+      "anchor_matched": "9: Story 5",
+      "confidence": "High",
+      "rationale": "Style-guide palette: teal means 65+ everywhere, orange means the young (under-5s, under 15, Africa's under-15 share), blue marks the reader's pick, grey is 25 to 64 and the world reference lines. Direct labels everywhere, SVG labels are now 14 px with 13 px kept for axis ticks only, the Georgia and system sans ladder is the same in every section, keys are quieter than data. One minor drift: orange does double duty for 'the young' and for Africa as the highlighted region in D.",
+      "signals_evaluated": [
+        "Teal/orange meaning in A, B, strip, D (full.png, filter-regions-over-65.png)",
+        "Blue only on pick marker and B title square",
+        "13 px only on tick labels in app.js (lines 81 to 85, 357 to 362)",
+        "Pale tint segments with dark text in D"
+      ],
+      "recommendations": [],
+      "ten_looks_like": "Each hue has exactly one meaning in every chart, key and sentence.",
+      "ceiling": "The one drift, orange for Africa in D, is the same hue as the group it describes (the young), so a different colour would add a hue to learn without helping the reader."
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 9,
+      "anchor_matched": "9: Story 6",
+      "confidence": "Medium",
+      "rationale": "Judged, not tested. The two line charts and chart C state their finding in the group label, and chart B's label is rebuilt per pick (Ecuador: 'The lines cross in 2023...'). Readouts go to aria-live regions, arrow keys work (ArrowLeft gave 2022, 782 million), tables for A, B, C, strip and D are folded in details, the claim is the second heading, focus rings are 3 px. Gaps: the strip and D image labels name the chart but not its finding (the finding lives only in the heading and description), and chart C's text alternative does not mention the picked country's tick. Colour is never the only channel. Contrast not re-tested here.",
+      "signals_evaluated": [
+        "full.aria.yml: headings in order, chart group labels with findings",
+        "Strip img label 'Stacked bars: age mix in 2023 for Ecuador, World' (app.js line 337)",
+        "D img label (app.js line 456) updates with band and highlighted region",
+        "aria-live regions liveA to liveD, ratio and sentence",
+        "filter-key-world.png: arrow-key readout",
+        "No marks labelled data-a11y-context that the reader needs"
+      ],
+      "recommendations": [
+        "State the finding in the strip and D image labels.",
+        "Mention the pick's tick in chart C's label."
+      ],
+      "ten_looks_like": "Every chart label states its finding and everything on screen, including the pick's tick, is also in the text alternative."
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 8.5,
+      "anchor_matched": "8-9: score table (Story 7 with one or two minor gaps)",
+      "confidence": "Medium",
+      "rationale": "The story reads whole untouched. All manifest checks passed: select and quick buttons set aria-pressed and redraw four views; Reset (visible only off default, now in the heading row) restores Ecuador; hover, arrow keys and phone tap give readouts on A, B and C, and each chart says how; 'Which countries are they?' opens the 130 names (2023: 130 countries, 1950: 18). Gaps: those names are plain text, so a reader cannot follow a country from the list into the picker; the control count exceeds the External 0-1 budget; D's age-group choice does not announce its result beyond the live region and is not covered by Reset as far as the screenshots show. Touch on C and D judged from code only.",
+      "signals_evaluated": [
+        "filter-reset.png: Japan then Reset returns Ecuador",
+        "filter-which-countries.png: lists 130 and 18 countries",
+        "filter-hover-countries-chart.png, filter-key-world.png, filter-phone-tap.png readouts",
+        "filter-read-a-year-hint.png: hint text present",
+        "filter-quick-uk.png and filter-quick-car.png: aria-pressed toggles"
+      ],
+      "recommendations": [
+        "Make the listed country names buttons that set the pick.",
+        "Reset the D age-group radio too."
+      ],
+      "ten_looks_like": "One obvious country control, and every place named anywhere on the page can be clicked to become the pick."
+    }
+  ],
+  "overall_score": 88,
+  "raw_overall_score": 88,
+  "tier": "Vizzy Good",
+  "top_strengths": [
+    "The headline is true as written (65+ above under-5s every year 2019 to 2023; 686.7 against 695.3 million in 2018) and its chart, with the 2019 crossing and 2017 peak marked, sits directly under it.",
+    "The country picker answers 'my country' with linked views (line, plain ratio sentence, age mix, tick and name list on the count chart) and works by mouse, keyboard and tap, with Reset in a stable place.",
+    "Every section heading states a finding in both modes of D, each chart says how to read a year, and caveats (2018 vintage, estimates not counts, small places, source) sit beside the claims they limit."
+  ],
+  "top_recommendations": [
+    "Open on the reader's own country from the browser locale and shorten the middle-country note.",
+    "Turn the 'Which countries are they?' names into buttons that set the pick, and name D's small segments in a tidy row.",
+    "State findings in the strip and D image labels."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "Score 88; remaining fixes are small code changes in the app."
+  },
+  "delivery": { "tier_a_rendered": false, "tier_b_saved": false, "tier_b_file_path": null, "tier_b_format": null },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-22T03:00:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "notes": "Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, interaction checks and app source; no workbook XML read. Headline check: heading 'Since 2019, the world has had more people aged 65 and over than under-5s' names only the world and says nothing of other places. World rows (own query): 2018 686,727,266 vs 695,282,037 (under-5s higher); 2019 711,960,155 vs 690,617,536; every year 2019 to 2023 has 65+ higher, so 2019 is the first. true. Other claims checked with my own queries: under-5s peak 697,928,078 in 2017 and 2023 is 43.9 million lower (44); 6.4 times = 808,366,312 / 126,304,100 = 6.40; whole population 8,091,185,162 / 2,493,078,259 = 3.25 (3.2 shown, truncation not rounding; fine); countries with 65+ above under-5s: 18 in 1950 and 129 in 2023 on 3-letter codes, plus Kosovo (OWID_KOS, in the app's 237) gives 130; Ecuador ranks 81st of 161 countries with at least 1 million people by rise in 65+ share (2.896 points, Algeria next at 2.897), so 'middle country' holds; Ecuador 104 per 100 and 31 per 100 were verified in critique-02. Unchecked claims: 'Other published estimates put the crossing in 2018' (web source, not in the data); Japan 29.5% and 11.7%; Central African Republic 49.2%; UK 367 vs 125; Europe 16.8% to 5.7% and Africa 10.9% to 28.8% under-15 shares and Asia 58.1% and 44.2% over-65 shares (read off screenshots, numbers_are_facts passed 21 numbers per manifest). Card check: regions only as the six UN continents (which add to World), no addition across Entity of countries and groups, no forecast and the data end 2023 is stated, credit present, no word from 'avoid' seen ('children' is not used for under-5s); no allowMixed read. Ethics: none fired, no cap. No bonus or penalty applied. No regression: no domain scored lower than critique-02 (all moved up or held). Score is the weighted sum 87.8 (10.2 + 10.8 + 15.3 + 16.2 + 10.8 + 12.6 + 11.9), rounded to 88. Screenshots opened: full, pick-japan, share-world-labels, regions-over-65, phone; the rest judged from manifest checks. Accessibility gate files not read, per instruction. Points judged from code only: touch on charts C and D, the aria-label of the strip and D images, Reset behaviour on D.",
+  "inputs": {
+    "run_id": "2026-12-21-002-population-age-groups",
+    "loop": "03",
+    "screenshots": [
+      { "file": "full.png", "method": "playwright", "filters": null, "role": "canvas" },
+      { "file": "filter-facts.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-headline.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-phone.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-pick-japan.png", "method": "playwright", "filters": [{ "select": "Choose a country", "value": "Japan" }], "role": "state" },
+      { "file": "filter-quick-car.png", "method": "playwright", "filters": [{ "click": "Central African Republic" }], "role": "state" },
+      { "file": "filter-share-mode.png", "method": "playwright", "filters": [{ "click": "Share of population" }], "role": "state" },
+      { "file": "filter-share-world-labels.png", "method": "playwright", "filters": [{ "click": "Share of population" }], "role": "state" },
+      { "file": "filter-hover-world.png", "method": "playwright", "filters": [{ "hover": "Line chart: world" }], "role": "state" },
+      { "file": "filter-key-world.png", "method": "playwright", "filters": [{ "click": "Line chart: world" }, { "key": "ArrowLeft" }], "role": "state" },
+      { "file": "filter-regions-over-65.png", "method": "playwright", "filters": [{ "click": "Over-65s" }], "role": "state" },
+      { "file": "filter-regions-over-65-note.png", "method": "playwright", "filters": [{ "click": "Over-65s" }], "role": "state" },
+      { "file": "filter-phone-tap.png", "method": "playwright", "filters": [{ "tap": "Line chart: world" }], "role": "state" },
+      { "file": "filter-ratio-default.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-quick-uk.png", "method": "playwright", "filters": [{ "click": "United Kingdom" }], "role": "state" },
+      { "file": "filter-reset.png", "method": "playwright", "filters": [{ "click": "Japan" }, { "click": "Reset" }], "role": "state" },
+      { "file": "filter-hover-countries-chart.png", "method": "playwright", "filters": [{ "hover": "Line chart: countries" }], "role": "state" },
+      { "file": "filter-which-countries.png", "method": "playwright", "filters": [{ "click": "Which countries are they?" }], "role": "state" },
+      { "file": "filter-read-a-year-hint.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-strip-heading.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-strip-heading-japan.png", "method": "playwright", "filters": [{ "click": "Japan" }], "role": "state" },
+      { "file": "filter-stat-cards.png", "method": "playwright", "filters": null, "role": "state" }
+    ],
+    "manifest": "screenshots/loop-03/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": "critique-02.json",
+    "app_dir": "tmp/loop-03/app"
+  },
+  "fixes": [
+    {
+      "id": "F15",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:main",
+      "issue": "Not fixed. Every reader still opens on Ecuador (full.png), so 'my country' needs a click, and the middle-country note under the strip is still a 30-word ranking rule ('Ecuador is also the middle country, halfway down the 161 countries with at least 1 million people, ranked by how much their share aged 65 and over has grown since 1950. It has no second bar.').",
+      "suggested_fix": "In main, before the first draw, read new Intl.Locale(navigator.language).region, turn it into a name with new Intl.DisplayNames(['en'], {type: 'region'}).of(region), and use it as S.pick if S.places has it, else DEFAULT_PICK (Ecuador). Keep Reset going to the same default. Shorten #typical to 'Middle country: the median of 161 countries for how much its share aged 65 and over has grown since 1950.' Add Facts for any new default sentence so numbers_are_facts passes."
+    },
+    {
+      "id": "F24",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:drawC",
+      "issue": "The 'Which countries are they?' list names 130 countries as plain text (filter-which-countries.png). A reader who spots their own country there cannot follow it into the picker; the list looks like a dead end. Also the D age-group radio is not reset by Reset as far as the screenshots show (filter-reset.png only shows B).",
+      "suggested_fix": "Where drawC builds the country list, render each name as <button class=\"q q-small\" type=\"button\">Name</button> that sets S.pick (the same handler the quick buttons use), redraws and scrolls #hb into view with focus on the select. In the #reset handler also set the Under-15s radio checked and call drawD."
+    },
+    {
+      "id": "F20",
+      "severity": "low",
+      "area": "Chart Usage",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:drawD",
+      "issue": "In both D bars the four small regions are named by staircase leader lines that drop below the bar and fan to the right (Oceania 0.4%, Northern America 5.3%, Latin America 8.0% in 1950; screenshot full.png). They are readable but busy and need a line-to-segment match.",
+      "suggested_fix": "In the desktop outs.forEach branch, drop the leaders and print one row under each bar of the small regions in segment order, e.g. 'Latin America 8.0%  ·  Northern America 5.3%  ·  Oceania 0.4%', each with a 10 px swatch in the segment's fill. This reuses the phone layout's list."
+    },
+    {
+      "id": "F21",
+      "severity": "low",
+      "area": "Chart Usage",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:drawC",
+      "issue": "Chart C's axis ticks stop at 200 while the 'All 237 countries' ceiling sits above them, and the line occupies the lower third, so the rise from 18 to 130 looks gentle (full.png). The ceiling is not on the axis.",
+      "suggested_fix": "In drawC set the tick values to [0, 100, 237] (or [0, 50, 100, 150, 237]) so the ceiling has a tick, and drop the separate 'All 237 countries' label's offset; or cut the panel height to the line's range plus the ceiling label."
+    },
+    {
+      "id": "F22",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/src/app.js:drawStrip",
+      "issue": "Judged, not tested. The strip's image label ('Stacked bars: age mix in 2023 for Ecuador, World') and D's ('Stacked bars: each UN region's share ... with Africa first') say what the chart is, not what it shows; the finding sits in the heading and the following paragraph. Chart C's label also omits the picked country's tick.",
+      "suggested_fix": "Build the aria-label at app.js line 337 from the heading text, e.g. `${headingText}. Share of people in each age group in 2023.`, and at line 456 from the D heading ('Africa's share of the world's under-15s rose from 10.9% to 28.8%'). In drawC's aria-label (line 378) append ` The pick, ${S.pick}, first crossed in ${year}.` when S.pick has a crossover year."
+    },
+    {
+      "id": "F23",
+      "severity": "low",
+      "area": "Layout and Hierarchy",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/index.html:#sec-d",
+      "issue": "Section D's 'Age group' radio pair sits loose under the heading, outside any panel, while B's controls sit in a panel. In People mode chart B's plot also leaves roughly a quarter of its panel empty right of the end labels (full.png, x 740 to 820).",
+      "suggested_fix": "Wrap the D fieldset in the same .panel class as the B controls (white fill, 1px #D9D4CB border, 16 px padding). In lineChart reduce the right margin m.r to the width of the longest end label plus 8 px in People mode, so the plot fills the panel."
+    },
+    {
+      "id": "F25",
+      "severity": "low",
+      "area": "Message Alignment",
+      "location": "app/Old Meets Young/Packages/com.tableau.mcp.old-meets-young/content/index.html:#sec-c h2",
+      "issue": "The '130 of 237 countries' card in the header is repeated as section C's h2 ('People aged 65 and over outnumber under-5s in 130 of 237 countries, up from 18 in 1950'), at heading weight, 1,300 px apart. 'Find your country' is a topic label, not a claim or a clear job.",
+      "suggested_fix": "Keep the card and reword the C heading to a finding the card lacks and a Fact backs, e.g. 'In 1950 only 18 countries had more people over 65 than under 5; the count has risen in every decade since'. Check the decade claim against the data first. Change #hb text to 'Find your country and see if it has crossed'."
+    }
+  ],
+  "previous_fixes_verified": [
+    { "id": "F3", "status": "fixed", "evidence": "full.png: stat cards now read '6.4 times as many people aged 65 and over as in 1950' and '130 of 237 countries now have more...', numbers chart A does not show. The card number is repeated in C's heading, listed as F25." },
+    { "id": "F5", "status": "fixed", "evidence": "filter-phone.png: ratio and sentence sit together with no blank band between them." },
+    { "id": "F6", "status": "fixed", "evidence": "filter-phone.png: both stat cards are the same height, '6.4 times' and '130 of 237' each on one line." },
+    { "id": "F9", "status": "fixed", "evidence": "full.aria.yml: 'Table of every year' for A, B and C, 'Table of the age mix' and 'Table of the regions' are collapsed groups, so the next heading is one stop away." },
+    { "id": "F13", "status": "fixed", "evidence": "filter-share-world-labels.png: dotted grey lines are labelled 'World 65+ 10.0%' and 'World under 5 8.1%' on screen; manifest check 'World under 5' passed." },
+    { "id": "F14", "status": "fixed", "evidence": "filter-pick-japan.png: Reset sits in the 'Find your country' heading row at right and the toolbar stays on one row, with 'Find your country' at the same y as in full.png." },
+    { "id": "F15", "status": "not_fixed", "evidence": "full.png: default is still Ecuador for everyone; the middle-country note is still two long lines." },
+    { "id": "F16", "status": "fixed", "evidence": "full.png: 'Hover, tap or use the arrow keys to read a year.' under A and B, and C has the same hint plus a 'Which countries are they?' disclosure; filter-which-countries.png lists '2023: 130 countries' and '1950: 18 countries'. Names are not yet clickable (F24)." },
+    { "id": "F17", "status": "fixed", "evidence": "full.png: 'Northern America 5.3%' and 'Northern America 3.3%' end well inside the panel's right edge." },
+    { "id": "F18", "status": "fixed", "evidence": "filter-regions-over-65.png: heading 'Asia held 58.1% of the world's people aged 65 and over in 2023, up from 44.2% in 1950'; strip heading 'Ecuador has a smaller share aged 65 and over than the world: 8.1% against 10.0%' and the Japan version both state findings." },
+    { "id": "F19", "status": "fixed", "evidence": "app.js: font-size 13 now appears only on axis tick and axis unit text (lines 81, 83, 85, 357, 359, 362); direct labels are larger in full.png." }
+  ],
+  "regressions": []
+}

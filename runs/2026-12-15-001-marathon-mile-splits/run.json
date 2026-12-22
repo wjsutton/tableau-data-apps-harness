@@ -1,0 +1,57 @@
+{
+  "run_id": "2026-12-15-001-marathon-mile-splits",
+  "inbox_id": "001",
+  "week": "2026-W51 · adhoc",
+  "route": "remake",
+  "route_reason": "Source is a Tableau Public URL with no new dataset supplied.",
+  "source": "https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits",
+  "status": "published",
+  "skip_reason": null,
+  "loops": 3,
+  "best_loop": 2,
+  "critic_scores": [
+    {
+      "loop": 1,
+      "score": 72,
+      "band": "On the Right Track",
+      "ethics_cap": true
+    },
+    {
+      "loop": 2,
+      "score": 86,
+      "band": "Vizzy Good",
+      "ethics_cap": false
+    },
+    {
+      "loop": 3,
+      "score": 32,
+      "band": "Back to the Drawing Board",
+      "ethics_cap": false
+    }
+  ],
+  "stop_reason": "max_loops",
+  "published_url": "https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/USATrackandField2012OlympicMarathonTrialMileSplits",
+  "published_at": "2026-12-15T11:18:31Z",
+  "started_at": "2026-12-15T08:26:44Z",
+  "finished_at": "2026-12-15T11:25:49Z",
+  "harness_version": {
+    "sha": "56c1b1c",
+    "tag": "v1.0.0"
+  },
+  "vizcritique_version": "0.1.0",
+  "mcp_versions": {
+    "tableau": "8.2.4"
+  },
+  "model": "sonnet",
+  "models": {
+    "coordinator": [
+      "claude-sonnet-5"
+    ],
+    "critic": [
+      "claude-sonnet-5"
+    ],
+    "builder": [
+      "claude-sonnet-5"
+    ]
+  }
+}

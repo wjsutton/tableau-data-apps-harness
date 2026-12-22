@@ -2,12 +2,15 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { parse as parseYaml } from 'yaml';
+// @ts-expect-error: a plain script with no types
+import { parseFrontmatter } from '../../scripts/ci/lib/frontmatter.mjs';
+import { readJson } from '../lib/files.ts';
 import type { Stats } from './compute.ts';
 
 export interface AgentDef {
   name: string;
   model: string | null;
+  maxTurns: number | null;
   skills: string[];
   mcps: string[];
 }
@@ -23,15 +26,12 @@ const uniq = (xs: string[]) => [...new Set(xs)].sort();
 
 /** Parse an agent .md file's YAML frontmatter. Never throws; returns null if there is no usable frontmatter. */
 export function parseAgentFile(text: string, fallbackName: string): AgentDef | null {
-  const m = text.match(/^﻿?---\r?\n([\s\S]*?)\r?\n---/);
-  if (!m) return null;
   let fm: any;
   try {
-    fm = parseYaml(m[1]);
+    fm = parseFrontmatter(text).data;
   } catch {
     return null;
   }
-  if (!fm || typeof fm !== 'object') return null;
 
   const mcps: string[] = [];
   for (const s of toList(fm.mcpServers ?? fm.mcp_servers ?? fm.mcps)) {
@@ -47,6 +47,7 @@ export function parseAgentFile(text: string, fallbackName: string): AgentDef | n
   return {
     name: typeof fm.name === 'string' ? fm.name : fallbackName,
     model: typeof fm.model === 'string' ? fm.model : null,
+    maxTurns: Number.isInteger(fm.maxTurns) ? fm.maxTurns : null,
     skills: uniq(skills),
     mcps: uniq(mcps),
   };
@@ -69,15 +70,7 @@ export function readAgentDefs(repoRoot: string, log: (m: string) => void = () =>
   return out;
 }
 
-function readJson(p: string): any {
-  try {
-    return JSON.parse(fs.readFileSync(p, 'utf8'));
-  } catch {
-    return null;
-  }
-}
-
-function coordinatorDef(repoRoot: string, modelAlias: string): Omit<AgentDef, 'name'> {
+function coordinatorDef(repoRoot: string, modelAlias: string): Omit<AgentDef, 'name' | 'maxTurns'> {
   const settings = readJson(path.join(repoRoot, '.claude', 'settings.json')) ?? {};
   const mcpJson = readJson(path.join(repoRoot, '.mcp.json')) ?? {};
   const skillsDir = path.join(repoRoot, '.claude', 'skills');

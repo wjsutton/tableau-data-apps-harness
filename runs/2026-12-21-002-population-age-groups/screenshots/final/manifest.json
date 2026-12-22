@@ -1,0 +1,911 @@
+[
+  {
+    "file": "full.png",
+    "taken_at": "2026-12-22T01:00:35.857Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.3312,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "numbers_are_facts": true
+        },
+        "ok": true,
+        "found": "21 numbers, all known"
+      }
+    ],
+    "suite": "all",
+    "aria": "full.aria.yml",
+    "accessibility": []
+  },
+  {
+    "file": "filter-facts.png",
+    "taken_at": "2026-12-22T01:00:36.779Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.3312,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "number": 808366312,
+          "unit": "people"
+        },
+        "ok": true,
+        "found": "808 million in \"million, 2017 Aged 65+ 808 million Under 5 654 million\""
+      },
+      {
+        "check": {
+          "number": 654028322,
+          "unit": "people"
+        },
+        "ok": true,
+        "found": "654 million in \"65+ 808 million Under 5 654 million Table of every year\""
+      },
+      {
+        "check": {
+          "number": 130,
+          "unit": "countries"
+        },
+        "ok": true,
+        "found": "130 in \"65 and over as in 1950 130 of 237 countries now\""
+      },
+      {
+        "check": {
+          "number": 237,
+          "unit": "countries"
+        },
+        "ok": true,
+        "found": "237 in \"people by age group for 237 countries, plus regions\""
+      },
+      {
+        "check": {
+          "number": 10.9,
+          "unit": "%"
+        },
+        "ok": true,
+        "found": "10.9% in \"under-15s rose from 10.9% to 28.8% Age group\""
+      },
+      {
+        "check": {
+          "number": 28.8,
+          "unit": "%"
+        },
+        "ok": true,
+        "found": "28.8% in \"rose from 10.9% to 28.8% Age group Under-15s\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-headline.png",
+    "taken_at": "2026-12-22T01:00:37.672Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.3312,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Since 2019, the world has had more people aged 65 and over than under-5s"
+        },
+        "ok": true,
+        "found": "\"Since 2019, the world has had more people aged 65 and over than under-5s Other published estimates put the crossing in 2\""
+      },
+      {
+        "check": {
+          "text": "808 million"
+        },
+        "ok": true,
+        "found": "\"808 million Under 5 654 million Table of every year Find your country Choose a country World United Kingdom United State\""
+      },
+      {
+        "check": {
+          "text": "654 million"
+        },
+        "ok": true,
+        "found": "\"654 million Table of every year Find your country Choose a country World United Kingdom United States Japan Ecuador Cent\""
+      },
+      {
+        "check": {
+          "text": "Source not fully confirmed"
+        },
+        "ok": true,
+        "found": "\"Source not fully confirmed. Every figure is a modelled estimate, not a count, and runs to 2023 only. Tiny places such as\""
+      },
+      {
+        "check": {
+          "text": "Ecuador first had more people aged 65 and over than under-5s in 2023"
+        },
+        "ok": true,
+        "found": "\"Ecuador first had more people aged 65 and over than under-5s in 2023. People aged 65 and over were 5.2% of the populatio\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-phone.png",
+    "taken_at": "2026-12-22T01:02:40.422Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 8494,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 45.6402,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Old Meets Young"
+        },
+        "ok": true,
+        "found": "\"Old Meets Young Estimated people by age group for 237 countries, plus regions and groups, 1950 to 2023. Since 2019, the \""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  },
+  {
+    "file": "filter-pick-japan.png",
+    "taken_at": "2026-12-22T01:00:49.785Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "select": "Choose a country",
+        "value": "Japan"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 31.2398,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "value": "Choose a country",
+          "is": "Japan"
+        },
+        "ok": true,
+        "found": "\"Japan\" is selected"
+      },
+      {
+        "check": {
+          "text": "29.5%"
+        },
+        "ok": true,
+        "found": "\"29.5% in 2023. Under 15 fell from 35.2% to 11.7%. Japan has a bigger share aged 65 and over than the world: 29.5% agains\""
+      },
+      {
+        "check": {
+          "text": "11.7%"
+        },
+        "ok": true,
+        "found": "\"11.7%. Japan has a bigger share aged 65 and over than the world: 29.5% against 10.0% Share of people in each age group. \""
+      },
+      {
+        "check": {
+          "text": "Japan: people aged 65 and over and under-5s"
+        },
+        "ok": true,
+        "found": "\"Japan: people aged 65 and over and under-5s Hover, tap or use the arrow keys to read a year. 0 10 20 30 40 Millions of p\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-quick-car.png",
+    "taken_at": "2026-12-22T01:00:58.464Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Central African Republic"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 32.2677,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Central African Republic"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      },
+      {
+        "check": {
+          "not_pressed": "Ecuador"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"false\""
+      },
+      {
+        "check": {
+          "text": "49.2%"
+        },
+        "ok": true,
+        "found": "\"49.2%. The Central African Republic has a smaller share aged 65 and over than the world: 2.1% against 10.0% Share of peo\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-share-mode.png",
+    "taken_at": "2026-12-22T01:01:05.419Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Share of population"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.5453,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Share of population"
+        },
+        "ok": true,
+        "found": "checked is true"
+      },
+      {
+        "check": {
+          "text": "share of population"
+        },
+        "ok": true,
+        "found": "\"share of population Hover, tap or use the arrow keys to read a year. 0 5 10 15 20 % 1950 1970 1990 2010 2023 Lines cross\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-hover-world.png",
+    "taken_at": "2026-12-22T01:01:13.385Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "Line chart: people aged 65 and over and under-5s in the world",
+        "at": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.4753,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Aged 65+:"
+        },
+        "ok": true,
+        "found": "\"Aged 65+: 342 million Under 5: 649 million Table of every year Find your country Choose a country World United Kingdom U\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-key-world.png",
+    "taken_at": "2026-12-22T01:01:21.149Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Line chart: people aged 65 and over and under-5s in the world",
+        "at": [
+          0.99,
+          0.5
+        ]
+      },
+      {
+        "key": "ArrowLeft"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 31.3742,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "2022"
+        },
+        "ok": true,
+        "found": "\"2022 Aged 65+: 782 million Under 5: 663 million Table of every year Find your country Choose a country World United King\""
+      },
+      {
+        "check": {
+          "text": "782"
+        },
+        "ok": true,
+        "found": "\"782 million Under 5: 663 million Table of every year Find your country Choose a country World United Kingdom United Stat\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-regions-over-65.png",
+    "taken_at": "2026-12-22T01:01:29.935Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Over-65s"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 31.9064,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Over-65s"
+        },
+        "ok": true,
+        "found": "checked is true"
+      },
+      {
+        "check": {
+          "text": "Asia held 58.1% of the world's people aged 65 and over in 2023, up from 44.2% in 1950"
+        },
+        "ok": true,
+        "found": "\"Asia held 58.1% of the world's people aged 65 and over in 2023, up from 44.2% in 1950 Age group Under-15s Over-65s Europ\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-phone-tap.png",
+    "taken_at": "2026-12-22T01:02:54.091Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "tap": "Line chart: people aged 65 and over and under-5s in the world",
+        "at": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 8494,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 46.4382,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Aged 65+:"
+        },
+        "ok": true,
+        "found": "\"Aged 65+: 272 million Under 5: 582 million Table of every year Find your country Choose a country World United Kingdom U\""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone-tap.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  },
+  {
+    "file": "filter-ratio-default.png",
+    "taken_at": "2026-12-22T01:00:38.545Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.3312,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "For every 100 under-5s in Ecuador there are 104 people aged 65 and over, up from 31 in 1950."
+        },
+        "ok": true,
+        "found": "\"For every 100 under-5s in Ecuador there are 104 people aged 65 and over, up from 31 in 1950. Ecuador first had more peop\""
+      },
+      {
+        "check": {
+          "text": "Ecuador is also the middle country"
+        },
+        "ok": true,
+        "found": "\"Ecuador is also the middle country, halfway down the 161 countries with at least 1 million people, ranked by how much th\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-quick-uk.png",
+    "taken_at": "2026-12-22T01:01:37.833Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "United Kingdom"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 31.8697,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "United Kingdom"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      },
+      {
+        "check": {
+          "not_pressed": "Ecuador"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"false\""
+      },
+      {
+        "check": {
+          "text": "For every 100 under-5s in the United Kingdom"
+        },
+        "ok": true,
+        "found": "\"For every 100 under-5s in the United Kingdom there are 367 people aged 65 and over, up from 125 in 1950. The United King\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-reset.png",
+    "taken_at": "2026-12-22T01:01:45.772Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Japan"
+      },
+      {
+        "click": "Reset"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.4535,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Ecuador"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      },
+      {
+        "check": {
+          "not_pressed": "Japan"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"false\""
+      },
+      {
+        "check": {
+          "value": "Choose a country",
+          "is": "Ecuador"
+        },
+        "ok": true,
+        "found": "\"Ecuador\" is selected"
+      },
+      {
+        "check": {
+          "text": "Ecuador first had more people aged 65 and over than under-5s in 2023"
+        },
+        "ok": true,
+        "found": "\"Ecuador first had more people aged 65 and over than under-5s in 2023. People aged 65 and over were 5.2% of the populatio\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-hover-countries-chart.png",
+    "taken_at": "2026-12-22T01:01:53.695Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "Line chart: number of countries with more people aged 65 and over than under-5s",
+        "at": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.4595,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "of 237 countries"
+        },
+        "ok": true,
+        "found": "\"of 237 countries now have more people aged 65 and over than under-5s Under-5s peaked in 2017. People aged 65 and over ke\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-regions-over-65-note.png",
+    "taken_at": "2026-12-22T01:02:01.363Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Over-65s"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 31.9064,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Over-65s"
+        },
+        "ok": true,
+        "found": "checked is true"
+      },
+      {
+        "check": {
+          "text": "Europe's share fell from 34.3% to 18.5%"
+        },
+        "ok": true,
+        "found": "\"Europe's share fell from 34.3% to 18.5%. These are shares of the world total, not counts. Regions follow the UN grouping\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-share-world-labels.png",
+    "taken_at": "2026-12-22T01:02:09.198Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Share of population"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.5453,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "pressed": "Share of population"
+        },
+        "ok": true,
+        "found": "checked is true"
+      },
+      {
+        "check": {
+          "text": "World 65+"
+        },
+        "ok": true,
+        "found": "\"World 65+ 10.0% 65 and over 8.1% Under 5 7.8% World under 5 8.1% Table of every year Show People Share of population For\""
+      },
+      {
+        "check": {
+          "text": "World under 5"
+        },
+        "ok": true,
+        "found": "\"World under 5 8.1% Table of every year Show People Share of population For every 100 under-5s in Ecuador there are 104 p\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-which-countries.png",
+    "taken_at": "2026-12-22T01:02:17.057Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Which countries are they?"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 32.5612,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.2188,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "2023: 130 countries"
+        },
+        "ok": true,
+        "found": "\"2023: 130 countries Albania, Andorra, Anguilla, Antigua and Barbuda, Argentina, Armenia, Aruba, Australia, Austria, Azer\""
+      },
+      {
+        "check": {
+          "text": "1950: 18 countries"
+        },
+        "ok": true,
+        "found": "\"1950: 18 countries Andorra, Austria, Belgium, Bonaire Sint Eustatius and Saba, Estonia, France, Germany, Guernsey, Irela\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-read-a-year-hint.png",
+    "taken_at": "2026-12-22T01:00:39.384Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.3312,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Hover, tap or use the arrow keys to read a year."
+        },
+        "ok": true,
+        "found": "\"Hover, tap or use the arrow keys to read a year. 0 500 1000 Millions of people 1950 1970 1990 2010 2023 Lines cross, 201\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-strip-heading.png",
+    "taken_at": "2026-12-22T01:00:40.244Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.3312,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Ecuador has a smaller share aged 65 and over than the world: 8.1% against 10.0%"
+        },
+        "ok": true,
+        "found": "\"Ecuador has a smaller share aged 65 and over than the world: 8.1% against 10.0% Share of people in each age group. Under\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-stat-cards.png",
+    "taken_at": "2026-12-22T01:00:41.151Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.3312,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "6.4 times"
+        },
+        "ok": true,
+        "found": "\"6.4 times as many people aged 65 and over as in 1950 130 of 237 countries now have more people aged 65 and over than und\""
+      },
+      {
+        "check": {
+          "text": "130 of 237"
+        },
+        "ok": true,
+        "found": "\"130 of 237 countries now have more people aged 65 and over than under-5s Under-5s peaked in 2017. People aged 65 and ove\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-strip-heading-japan.png",
+    "taken_at": "2026-12-22T01:02:25.031Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Japan"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 3144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 31.2398,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Japan has a bigger share aged 65 and over than the world: 29.5% against 10.0%"
+        },
+        "ok": true,
+        "found": "\"Japan has a bigger share aged 65 and over than the world: 29.5% against 10.0% Share of people in each age group. Under 1\""
+      }
+    ],
+    "suite": "all"
+  }
+]

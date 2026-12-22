@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { clsOf, firstViewQueries, METRICS, percentile, rate, spread, summarise, tbtOf, worst, type Sample } from '../tools/lib/perf-metrics.ts';
-import { isQuery, main, table } from '../tools/perf.ts';
+import { isQuery, main, measure, parseSelect, table } from '../tools/perf.ts';
+import { useBrowser } from './helpers.ts';
+
+const browser = useBrowser();
 
 const sample = (metrics: Sample['metrics'], phases: Sample['phases'] = {}): Sample => ({ metrics, phases, queries: 1, query_kb: null });
 
@@ -15,12 +18,11 @@ test('percentiles interpolate, ignore order and leave the input alone', () => {
   assert.throws(() => percentile([], 0.5));
 });
 
-test('a value on the boundary gets the better rating', () => {
-  const lcp = METRICS.page_lcp;
-  assert.equal(rate(2.5, lcp), 'good');
-  assert.equal(rate(2.501, lcp), 'needs improvement');
-  assert.equal(rate(4, lcp), 'needs improvement');
-  assert.equal(rate(4.001, lcp), 'poor');
+test('a value on the boundary gets the better rating, and overall is the worst one', () => {
+  for (const [lcp, rating] of [[2.5, 'good'], [2.501, 'needs improvement'], [4, 'needs improvement'], [4.001, 'poor']] as const) assert.equal(rate(lcp, METRICS.page_lcp), rating, `${lcp}`);
+  assert.equal(worst(['good', 'poor', 'needs improvement']), 'poor');
+  assert.equal(worst(['good', 'good']), 'good');
+  assert.equal(worst([]), null);
 });
 
 test('every threshold is ordered, sourced and, if it is ours, explained', () => {
@@ -29,12 +31,6 @@ test('every threshold is ordered, sourced and, if it is ours, explained', () => 
     assert.match(m.source, /^https:\/\//, id);
     if (m.basis === 'own') assert.ok(m.why, id);
   }
-});
-
-test('overall is the worst rating', () => {
-  assert.equal(worst(['good', 'poor', 'needs improvement']), 'poor');
-  assert.equal(worst(['good', 'good']), 'good');
-  assert.equal(worst([]), null);
 });
 
 test('CLS is the largest burst, not the total', () => {
@@ -64,10 +60,7 @@ test('summary rates p75, names the cause and the owner, and skips what was not m
   assert.deepEqual(r.overall, { rating: 'poor', because: ['query_time'], by_owner: { tableau: 'good', app: null, both: 'poor' } });
   assert.deepEqual(r.metrics.map((m) => m.id), ['app_ttfb', 'query_time']);
   assert.match(table(r), /Query time +1\.00 +5\.00 +1\.00 +5\.00 +poor/);
-});
-
-test('rating uses the unrounded p75', () => {
-  assert.equal(summarise([sample({ interaction_inp: 0.204 })]).metrics[0].rating, 'needs improvement'); // shows as 0.20
+  assert.equal(summarise([sample({ interaction_inp: 0.204 })]).metrics[0].rating, 'needs improvement', 'rated before it is rounded to 0.20');
 });
 
 test('query time covers the first view, not queries sent or finished after it', () => {
@@ -83,9 +76,41 @@ test('only calls that return rows count as queries', () => {
 });
 
 test('bad arguments are refused before anything is opened', async () => {
-  await assert.rejects(main([]), /--run/);
-  await assert.rejects(main(['--run', 'x']), /--view-url/);
-  await assert.rejects(main(['--run', 'x', '--view-url', 'https://x.test/views/a/b', '--samples', '0']), /--samples/);
-  await assert.rejects(main(['--run', 'x', '--view-url', 'https://x.test/views/a/b', '--loop', '1']), /--loop/);
-  await assert.rejects(main(['--run', 'no-such-run', '--view-url', 'https://x.test/views/a/b']), /no run folder/);
+  const VIEW = ['--run', 'x', '--view-url', 'https://x.test/views/a/b'];
+  for (const [args, reason] of [
+    [[], /--run/],
+    [['--run', 'x'], /--view-url/],
+    [[...VIEW, '--samples', '0'], /--samples/],
+    [[...VIEW, '--loop', '1'], /--loop/],
+    [[...VIEW, '--click', 'a', '--select', 'b=c'], /not both/],
+    [[...VIEW, '--select', 'Gender'], /--select needs/],
+    [VIEW, /no run folder/],
+  ] as [string[], RegExp][]) await assert.rejects(main(args), reason, args.join(' '));
+  assert.deepEqual(parseSelect(' Pace = 4:43 = fastest'), { select: 'Pace', value: '4:43 = fastest' });
+});
+
+test('a click or a choice that changes nothing is told apart from one that changes the view', async () => {
+  // A stand-in for the embed page and the app in it: one query, then two buttons, of which only Women does anything, a dropdown and a box to type in.
+  const embed = `<iframe src="/hosted_external_content/app"></iframe><script>
+    window.__vizReady = true;
+    addEventListener('message', (e) => e.data.verbId && e.source.postMessage({ msgType: 'command-response', commandGuid: e.data.msgGuid }, '*'));</script>`;
+  const app = `<html data-app-state="loading"><body><button>Men</button><button onclick="document.querySelector('p').textContent = '186 women'">Women</button><label>Runner <select onchange="if (this.value === 'Meb') document.querySelector('p').textContent = 'Meb, 2:09:08'"><option>All<option>None<option>Meb</select></label><input aria-label="Search"><p></p><script>
+    addEventListener('message', () => { document.querySelector('p').textContent = '111 men'; document.documentElement.dataset.appState = 'ready'; });
+    onload = () => parent.postMessage({ msgType: 'command', verbId: 'query-datasource', msgGuid: 'q1' }, '*');</script></body></html>`;
+  const run = (action: Parameters<typeof measure>[1]['action']) => measure({ browser: browser(), close: async () => {} }, {
+    width: 800, height: 600, timeoutMs: 20_000, action,
+    prepare: (page) => page.route('**/*', (r) => r.fulfill({ contentType: 'text/html', body: r.request().url().includes('hosted_external_content') ? app : embed })).then(() => {}),
+  });
+  await Promise.all([
+    ...[{ click: 'Men' }, { select: 'Runner', value: 'None' }].map(async (action) => {
+      const { idleClick, sample } = await run(action);
+      assert.deepEqual([idleClick, sample.metrics.interaction_update], [true, undefined], JSON.stringify(action));
+    }),
+    ...[{ click: 'Women' }, { select: 'Runner', value: 'Meb' }].map(async (action) => {
+      const { idleClick, sample } = await run(action);
+      assert.ok(!idleClick && sample.metrics.interaction_update! > 0, JSON.stringify([action, sample]));
+    }),
+    // Not a dropdown, so it fails at once. An option that isn't there fails the same way, after 10 s.
+    assert.rejects(run({ select: 'Search', value: 'Ryan' }), (err: any) => err.noControl && /choosing "Ryan" in "Search" failed/.test(err.message)),
+  ]);
 });

@@ -2,11 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
 import { main } from '../tools/run.ts';
 import { parsePhasesLog } from '../tools/stats/phases.ts';
-import { tmpDir } from './helpers.ts';
+import { runTool, tmpDir } from './helpers.ts';
 
 const ID = '2026-12-15-001-test-run';
 const NOW = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/;
@@ -31,11 +29,35 @@ test('start creates the run folder and marker, and prints the time', () => {
   assert.equal(r.read('sessions.txt'), 'sess-1\n');
 });
 
+test('start --test marks the run as a test, and only then', () => {
+  const r = started();
+  assert.equal(fs.existsSync(path.join(r.dir, 'test-mode')), false);
+  assert.throws(() => r.run('start', `${ID}-x`, '--tset'), /usage/);
+  assert.equal(fs.existsSync(path.join(r.repo, 'runs', `${ID}-x`)), false);
+  assert.match(r.run('start', `${ID}-test`, '--test'), NOW);
+  assert.match(fs.readFileSync(path.join(r.repo, 'runs', `${ID}-test`, 'test-mode'), 'utf8'), /Data App test/);
+});
+
 test('start refuses an existing run and IDs that leave runs/', () => {
   const r = started();
   assert.throws(() => r.run('start', ID), /already exists/);
   for (const bad of ['../x', '..', 'a/b', 'a\\b', '']) assert.throws(() => r.run('start', bad), /run ID/);
   assert.equal(fs.existsSync(path.join(r.dir, 'sessions.txt')), false); // no session ID in the environment
+});
+
+test('start refuses a Claude Code too old to keep a subagent cache for an hour, and makes nothing', () => {
+  const repo = tmpDir('harness-run-');
+  const config = tmpDir('claude-config-');
+  const dir = path.join(config, 'projects', path.resolve(repo).replace(/[^A-Za-z0-9]/g, '-'));
+  fs.mkdirSync(dir, { recursive: true });
+  const env = { CLAUDE_CONFIG_DIR: config, CLAUDE_CODE_SESSION_ID: 'sess-1' };
+  const running = (...versions: string[]) => fs.writeFileSync(path.join(dir, 'sess-1.jsonl'), [...versions.map((version) => JSON.stringify({ version })), '{"type":"mode"}', '{"cut'].join('\n'));
+  running('2.1.353', '2.1.209'); // the last one counts: a session can be resumed on another version
+  assert.throws(() => main(['start', ID], repo, env), /Claude Code 2\.1\.209, and a build needs 2\.1\.242/);
+  assert.equal(fs.existsSync(path.join(repo, 'runs')), false);
+  running('2.1.209', '2.1.1000');
+  assert.match(main(['start', ID], repo, env), NOW);
+  assert.match(main(['start', `${ID}-2`], repo, { ...env, CLAUDE_CODE_SESSION_ID: 'no-transcript' }), NOW);
 });
 
 test('phase appends lines the stats parser reads, and records each session once', () => {
@@ -54,6 +76,7 @@ test('phase rejects a bad kind, phase or loop and writes nothing', () => {
   const r = started();
   assert.throws(() => r.run('phase', 'BEGIN', 'brief'), /START or END/);
   assert.throws(() => r.run('phase', 'START', 'lunch'), /phase must be/);
+  assert.throws(() => r.run('phase', 'START', 'screenshots', '01'), /write their own phases/);
   assert.throws(() => r.run('phase', 'START', 'build', '1'), /two digits/);
   assert.equal(fs.existsSync(path.join(r.dir, 'phases.log')), false);
 });
@@ -87,6 +110,47 @@ test('finalise checks its sources before it removes anything', () => {
   assert.throws(() => r.run('finalise', '02'), /found 2/);
 });
 
+test("final-from copies the last loop's screenshots and timings, only if its app is live and tested", () => {
+  const r = started();
+  let why: string | null = 'it was published at x and never tested';
+  const run = (...argv: string[]) => main(argv, r.repo, {}, () => why);
+  r.write('interactions.json', JSON.stringify([{ name: 'phone', device: 'phone' }, { name: 'tip', steps: [{ hover: 'Chart' }], expect: [{ text: 'x' }] }]));
+  r.write('screenshots/loop-03/manifest.json', JSON.stringify([{ file: 'full.png' }, { file: 'filter-phone.png' }]));
+  r.write('screenshots/loop-03/full.png', 'loop 3');
+  r.write('performance-03.json', '{"loop":3}');
+  r.write('screenshots/final/old.png', 'old');
+  r.write('performance-final.json', 'old');
+  assert.throws(() => run('final-from', '03'), /may not be the one loop 03 tested: it was published at x and never tested/);
+  why = null;
+  r.write('tmp/loop-04/app/x.js', 'x');
+  assert.throws(() => run('final-from', '03'), /loop 04 came after loop 03/);
+  assert.throws(() => run('final-from', '04'), /screenshots\/loop-04\/manifest\.json is missing/);
+  assert.equal(r.read('screenshots/final/old.png'), 'old', 'nothing changed');
+  fs.rmSync(path.join(r.dir, 'tmp'), { recursive: true });
+  assert.throws(() => run('final-from', '03'), /loop 03's live run was the critic set \(no filter-tip\.png\), not the full suite: .*--loop final/);
+  assert.equal(r.read('screenshots/final/old.png'), 'old', 'nothing changed');
+  r.write('screenshots/loop-03/manifest.json', JSON.stringify([{ file: 'full.png' }, { file: 'filter-phone.png' }, { file: 'filter-tip.png' }]));
+  assert.match(run('final-from', '03'), /screenshots and timings/);
+  assert.deepEqual(fs.readdirSync(path.join(r.dir, 'screenshots/final')).sort(), ['from-loop.json', 'full.png', 'manifest.json']);
+  assert.equal(JSON.parse(r.read('screenshots/final/from-loop.json')).loop, '03');
+  assert.equal(r.read('performance-final.json'), '{"loop":3}');
+  fs.rmSync(path.join(r.dir, 'performance-03.json'));
+  run('final-from', '03');
+  assert.equal(fs.existsSync(path.join(r.dir, 'performance-final.json')), false, 'no timings: no old final ones either');
+  assert.throws(() => r.run('final-from', '03'), /publishes\.jsonl has no publish/, 'the real check, by default');
+});
+
+test('stamp writes finished_at into run.json, and needs one', () => {
+  const r = started();
+  assert.throws(() => r.run('stamp'), /run\.json is missing or not valid JSON/);
+  r.write('run.json', '[]');
+  assert.throws(() => r.run('stamp'), /not a JSON object/);
+  r.write('run.json', '{"run_id":"x","finished_at":null,"model":"sonnet"}');
+  const at = r.run('stamp');
+  assert.match(at, NOW);
+  assert.deepEqual(JSON.parse(r.read('run.json')), { run_id: 'x', finished_at: at, model: 'sonnet' });
+});
+
 test('finish removes the marker, and the other commands then need a run', () => {
   const r = started();
   r.run('finish');
@@ -95,10 +159,32 @@ test('finish removes the marker, and the other commands then need a run', () => 
 });
 
 test('the CLI gives a one-line error and a non-zero exit', () => {
-  const tsx = pathToFileURL(path.resolve('node_modules/tsx/dist/loader.mjs')).href;
-  const r = spawnSync(process.execPath, ['--import', tsx, path.resolve('tools/run.ts'), 'finish'], { cwd: tmpDir('harness-run-'), encoding: 'utf8' });
+  const r = runTool('run.ts', ['finish'], { cwd: tmpDir('harness-run-') });
   assert.equal(r.status, 1);
   assert.match(r.stderr, /^\[run\] no run in progress.*\n$/);
+});
+
+test('copy-data brings an earlier run\'s data and none of its findings', () => {
+  const r = started();
+  const old = path.join(r.repo, 'runs', 'old');
+  fs.mkdirSync(path.join(old, 'data', 'source'), { recursive: true });
+  assert.throws(() => r.run('copy-data', 'older'), /no run called/);
+  fs.writeFileSync(path.join(old, 'data', 'source', 'a.csv'), 'x');
+  for (const f of ['data-profile.md', 'facts.json']) fs.writeFileSync(path.join(old, f), 'found');
+  const before = fs.readdirSync(r.dir).sort();
+  r.run('copy-data', 'old');
+  assert.equal(r.read('data/source/a.csv'), 'x');
+  assert.deepEqual(fs.readdirSync(r.dir).sort(), before);
+});
+
+test('copy-data and seed refuse the run in progress, however its name is spelled, and leave it alone', () => {
+  const r = started();
+  for (const f of ['data/a.csv', 'app/a.js', 'x.twbx', 'style-guide.md']) r.write(f, 'x');
+  const before = fs.readdirSync(r.dir, { recursive: true }).sort();
+  for (const command of ['copy-data', 'seed'])
+    for (const id of process.platform === 'win32' ? [ID, ID.toUpperCase()] : [ID])
+      assert.throws(() => r.run(command, id), /^Error: .* is the run in progress[^\n]*$/, `${command} ${id}`);
+  assert.deepEqual(fs.readdirSync(r.dir, { recursive: true }).sort(), before);
 });
 
 test('seed copies an earlier run into app/ and loop 00, and changes nothing if part of it is missing', () => {
@@ -110,7 +196,10 @@ test('seed copies an earlier run into app/ and loop 00, and changes nothing if p
   assert.throws(() => r.run('seed', 'old'), /style-guide/);
   assert.equal(fs.existsSync(path.join(r.dir, 'tmp')), false);
   fs.writeFileSync(path.join(old, 'style-guide.md'), 'guide');
+  fs.mkdirSync(path.join(old, 'data'));
+  for (const f of ['x.tdsx', 'x.csv']) fs.writeFileSync(path.join(old, 'data', f), 'data');
   r.run('seed', 'old');
   assert.deepEqual(['app/a.js', 'tmp/loop-00/app/a.js', 'tmp/loop-00/old.twbx', 'style-guide.md'].map(r.read), ['x', 'x', 'zip', 'guide']);
+  assert.deepEqual(fs.readdirSync(path.join(r.dir, 'data')), ['x.tdsx']); // what the Data Gate checks against
   assert.throws(() => r.run('seed', '../old'), /no run called/);
 });

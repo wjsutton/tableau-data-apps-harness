@@ -78,6 +78,7 @@ Domain 3 is a dashboard-level score, not a per-worksheet score. Aggregate the in
 - Count total charts visible in the image.
 - For each, classify against the 9-type taxonomy and evaluate anti-patterns.
 - Weight the aggregate score by chart prominence: primary KPI tile mismatch weighs more than a secondary supporting chart mismatch.
+- A data app zone is classified from the image only (its XML has no mark type), counts only if the app is visible in the screenshot, and is never routed to `chart-swap-advisor` or `worksheet-builder` (`data_apps.md`).
 
 Cite specific chart references in the rationale (e.g., "Chart 3 (Regional Sales) uses a stacked bar for Composition, correct; Chart 4 (Rep Ranking) uses an unsorted bar, downgrade to 7").
 

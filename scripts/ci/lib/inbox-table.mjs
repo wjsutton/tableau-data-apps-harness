@@ -9,20 +9,15 @@ export const COLUMNS = [
 // Header cells may carry a parenthetical hint, e.g. "Brief (one line, optional)".
 const normaliseHeader = (h) => h.replace(/\(.*?\)/g, '').trim().toLowerCase();
 
-/** Split a markdown table line into raw cell segments (between unescaped pipes). */
+/** Where a line's unescaped pipes are. */
+const pipes = (line) => [...line.matchAll(/\\\||\|/g)].filter(([m]) => m === '|').map((m) => m.index);
+
+/** Split a markdown table line into raw cell segments (between unescaped pipes). null if it isn't one. */
 export function splitRow(line) {
   const t = line.trim();
   if (!t.startsWith('|')) return null;
-  const segs = [];
-  let cur = '';
-  for (let i = 1; i < t.length; i++) {
-    const c = t[i];
-    if (c === '\\' && t[i + 1] === '|') { cur += '\\|'; i++; continue; }
-    if (c === '|') { segs.push(cur); cur = ''; continue; }
-    cur += c;
-  }
-  // A well-formed row ends with '|', leaving cur === ''. Keep any trailing text as a last cell.
-  if (cur.trim() !== '') segs.push(cur);
+  const segs = pipes(t).map((at, i, all) => t.slice(at + 1, all[i + 1]));
+  if (segs.at(-1) === '') segs.pop(); // a well-formed row ends with '|'; any text after it is kept as a last cell
   return segs;
 }
 
@@ -30,43 +25,31 @@ const isSeparator = (segs) => segs.length > 0 && segs.every((s) => /^\s*:?-{3,}:
 
 /**
  * Parse the inbox table.
- * Returns { eol, headerLine, columns: {name -> index}, rows: [{ line, index, cells: {ID, Week, ...} }] }
+ * Returns { eol, headerLine, columns: {name -> index}, rows: [{ line, cells: {ID, Week, ...} }] }
  * where `line` is the 0-based line number in the file.
  */
 export function parseInbox(text) {
-  const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  const lines = text.split(/\r?\n/);
-  let headerLine = -1;
-  let colIndex = null;
-  for (let i = 0; i < lines.length - 1; i++) {
-    const segs = splitRow(lines[i]);
-    if (!segs) continue;
-    const names = segs.map(normaliseHeader);
-    if (names[0] === 'id' && names.includes('topic check')) {
-      const sep = splitRow(lines[i + 1]);
-      if (sep && isSeparator(sep)) {
-        headerLine = i;
-        colIndex = {};
-        for (const col of COLUMNS) {
-          const idx = names.indexOf(col.toLowerCase());
-          if (idx === -1) throw new Error(`inbox table is missing column "${col}"`);
-          colIndex[col] = idx;
-        }
-        break;
-      }
-    }
-  }
+  const split = text.split(/\r?\n/).map(splitRow);
+  const headerLine = split.findIndex((segs, i) => {
+    const names = segs?.map(normaliseHeader) ?? [];
+    return names[0] === 'id' && names.includes('topic check') && isSeparator(split[i + 1] ?? []);
+  });
   if (headerLine === -1) throw new Error('inbox table header (| ID | ... | Topic check | ...) not found');
 
-  const rows = [];
-  for (let i = headerLine + 2; i < lines.length; i++) {
-    const segs = splitRow(lines[i]);
-    if (!segs) break; // table ends at the first non-table line
-    const cells = {};
-    for (const col of COLUMNS) cells[col] = unescapeCell((segs[colIndex[col]] ?? '').trim());
-    rows.push({ line: i, cells });
+  const names = split[headerLine].map(normaliseHeader);
+  const columns = {};
+  for (const col of COLUMNS) {
+    columns[col] = names.indexOf(col.toLowerCase());
+    if (columns[col] === -1) throw new Error(`inbox table is missing column "${col}"`);
   }
-  return { eol, headerLine, columns: colIndex, rows };
+
+  const rows = [];
+  for (let line = headerLine + 2; split[line]; line++) { // the table ends at the first line that isn't a row
+    const cells = {};
+    for (const col of COLUMNS) cells[col] = unescapeCell((split[line][columns[col]] ?? '').trim());
+    rows.push({ line, cells });
+  }
+  return { eol: text.includes('\r\n') ? '\r\n' : '\n', headerLine, columns, rows };
 }
 
 export const unescapeCell = (s) => s.replace(/\\\|/g, '|');
@@ -78,12 +61,7 @@ export function setCell(text, lineNo, colIdx, value) {
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text.split(/\r?\n/);
   const line = lines[lineNo];
-  // Locate the raw segment boundaries on the original line so whitespace elsewhere survives.
-  const bounds = []; // positions of unescaped pipes
-  for (let i = 0; i < line.length; i++) {
-    if (line[i] === '\\' && line[i + 1] === '|') { i++; continue; }
-    if (line[i] === '|') bounds.push(i);
-  }
+  const bounds = pipes(line); // on the original line, so whitespace elsewhere survives
   if (colIdx + 1 >= bounds.length) throw new Error(`line ${lineNo + 1} has no column ${colIdx}`);
   const v = escapeCell(value);
   const seg = v === '' ? ' ' : ` ${v} `;
@@ -104,10 +82,7 @@ export const isPlaceholder = (row) => {
 
 /** Strip markdown code ticks / link syntax from a Source cell to get a usable path or URL. */
 export function sourceValue(src) {
-  let s = src.trim();
-  const link = s.match(/^\[[^\]]*\]\(([^)]+)\)$/);
-  if (link) s = link[1];
-  return s.replace(/^`+|`+$/g, '').trim();
+  return src.trim().replace(/^\[[^\]]*\]\(([^)]+)\)$/, '$1').replace(/^`+|`+$/g, '').trim();
 }
 
 /** Format the Topic check cell per contracts.md. */

@@ -5,7 +5,7 @@ argument-hint: "--week <YYYY-Www|pilot>"
 
 You run the weekly refresh: look at one week's builds together, separate harness quality from audience response, and propose **at most 3** harness changes in **one PR** for Will to review. Fewer, well-evidenced changes beat many; removing a rule that isn't earning its place counts as a change and is welcome. You propose; Will merges.
 
-Read `harness/contracts.md` (file formats), `harness/config.yaml` and `harness/learnings.md` first.
+Read the file formats in `harness/contracts/`, `harness/config.yaml` and `harness/learnings.md` first.
 
 ## 1. Gather
 

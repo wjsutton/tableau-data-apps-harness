@@ -2,6 +2,7 @@
 // Embedding API v3 page on http://localhost:8765/. Shared by tools/screenshot.ts and tools/perf.ts.
 import * as http from 'node:http';
 import type { Browser, Frame, Locator, Page } from 'playwright';
+import { fail } from './cli.ts';
 import { embedToken } from './embed-token.ts';
 import { parseViewUrl, readTableauEnv, TableauRest } from './tableau-rest.ts';
 import { dotEnvSettings } from '../with-env.mjs';
@@ -15,15 +16,10 @@ export type Step =
   | { hover: string; at?: At }
   | { key: string };
 
-export const RUN_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 export const APP_PATH = '/hosted_external_content/'; // where Tableau serves packaged apps
 export const NAME_SHIM = 'globalThis.__name ??= (f) => f'; // tsx wraps named functions in __name(), which browsers don't have
 const EMBED_PORT = 8765; // fixed, so the connected app's allowlist can name it
 const SIGN_IN_URL = /\/(signin|login)|sso\.online\.tableau\.com/i;
-
-export function fail(msg: string): never {
-  throw Object.assign(new Error(msg), { userFacing: true });
-}
 
 export interface EmbedSession {
   browser: Browser;
@@ -152,10 +148,9 @@ export function control(app: Frame, name: string): Locator {
   return app.getByRole('button', { name }).or(app.getByRole('tab', { name })).or(app.getByLabel(name)).or(app.getByText(name, { exact: true }));
 }
 
-/** Works the first visible match. With trial, only scroll to the control and check it can be used. */
-export async function runStep(app: Frame, step: Step, trial = false, timeout = 10_000): Promise<void> {
+/** Works the first visible match. */
+export async function runStep(app: Frame, step: Step, timeout = 10_000): Promise<void> {
   if ('key' in step) {
-    if (trial) return;
     const page = app.page();
     // Until something in the app has focus, keys go to the embed page around it.
     if (await page.evaluate(() => document.activeElement === document.body)) await app.evaluate(() => window.focus());
@@ -167,28 +162,25 @@ export async function runStep(app: Frame, step: Step, trial = false, timeout = 1
   const all = isField ? app.getByLabel(name) : control(app, name);
   const target = all.filter({ visible: true }).first(); // an unopened list can hold the same text earlier in the page
   try {
-    await act(target, step, trial, timeout);
+    await act(target, step, timeout);
   } catch (err) {
     const hidden = (await target.count()) ? 0 : await all.count();
     throw hidden ? new Error(`only hidden elements match "${name}" (${hidden})`) : err;
   }
 }
 
-async function act(target: Locator, step: Exclude<Step, { key: string }>, trial: boolean, timeout: number): Promise<void> {
-  const options = { timeout, trial };
-  if ('select' in step || 'fill' in step) {
-    if (trial) await target.scrollIntoViewIfNeeded({ timeout });
-    else if ('select' in step) await target.selectOption({ label: step.value }, { timeout });
-    else await target.fill(step.value, { timeout });
-  } else {
+async function act(target: Locator, step: Exclude<Step, { key: string }>, timeout: number): Promise<void> {
+  if ('select' in step) await target.selectOption({ label: step.value }, { timeout });
+  else if ('fill' in step) await target.fill(step.value, { timeout });
+  else {
     let position: { x: number; y: number } | undefined;
     if (step.at) {
       await target.waitFor({ timeout });
       const { width, height } = (await target.boundingBox())!;
       position = { x: Math.min(step.at[0] * width, width - 1), y: Math.min(step.at[1] * height, height - 1) };
     }
-    if ('tap' in step) await target.tap({ ...options, position });
-    else if ('hover' in step) await target.hover({ ...options, position });
-    else await target.click({ ...options, position });
+    if ('tap' in step) await target.tap({ timeout, position });
+    else if ('hover' in step) await target.hover({ timeout, position });
+    else await target.click({ timeout, position });
   }
 }

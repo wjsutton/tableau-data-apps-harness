@@ -55,8 +55,8 @@ function stats(img: Rgba, x0: number, y0: number, x1: number, y1: number, step =
   return { mean, sd: Math.sqrt(Math.max(0, s2 / n - mean * mean)) };
 }
 
-/** Most common quantised colour; treated as the background. */
-function background(img: Rgba, step: number): number {
+/** How often each quantised colour comes up in a sample of pixels. */
+function countColours(img: Rgba, step: number): Map<number, number> {
   const counts = new Map<number, number>();
   for (let y = 0; y < img.height; y += step)
     for (let x = 0; x < img.width; x += step) {
@@ -64,9 +64,7 @@ function background(img: Rgba, step: number): number {
       const k = ((img.data[i] >> 3) << 10) | ((img.data[i + 1] >> 3) << 5) | (img.data[i + 2] >> 3);
       counts.set(k, (counts.get(k) ?? 0) + 1);
     }
-  let best = 0, bestN = -1;
-  for (const [k, n] of counts) if (n > bestN) [best, bestN] = [k, n];
-  return best;
+  return counts;
 }
 
 // Centre of the quantisation bucket (bucket << 3 | 4), so pure white maps to ~252 not 248.
@@ -81,25 +79,25 @@ export function checkRgba(img: Rgba, t: BlankThresholds = DEFAULT_THRESHOLDS): B
   const step = Math.max(1, Math.floor(Math.sqrt((w * h) / 250_000))); // sample ~250k pixels max
   const whole = stats(img, 0, 0, w, h, step);
 
-  const colours = new Set<number>();
-  for (let y = 0; y < h && colours.size < 1000; y += step)
-    for (let x = 0; x < w && colours.size < 1000; x += step) {
-      const i = (y * w + x) * 4;
-      colours.add(((img.data[i] >> 3) << 10) | ((img.data[i + 1] >> 3) << 5) | (img.data[i + 2] >> 3));
-    }
-
-  const bg = bgLuma(background(img, step));
+  const counts = countColours(img, step);
+  const colours = Math.min(counts.size, 1000);
+  const bg = bgLuma([...counts].reduce((a, b) => (b[1] > a[1] ? b : a))[0]); // the most common colour
   const isFlatBg = (x0: number, y0: number, x1: number, y1: number) => {
     const s = stats(img, x0, y0, x1, y1, step);
     return s.sd < t.tileFlatStddev && Math.abs(s.mean - bg) < 8;
+  };
+
+  /** Where part i of n starts and ends along a side: at least one pixel. */
+  const part = (i: number, n: number, side: number) => {
+    const start = Math.floor((i * side) / n);
+    return [start, Math.max(start + 1, Math.floor(((i + 1) * side) / n))];
   };
 
   let blankTiles = 0;
   const g = t.grid;
   for (let ty = 0; ty < g; ty++)
     for (let tx = 0; tx < g; tx++) {
-      const x0 = Math.floor((tx * w) / g), x1 = Math.max(x0 + 1, Math.floor(((tx + 1) * w) / g));
-      const y0 = Math.floor((ty * h) / g), y1 = Math.max(y0 + 1, Math.floor(((ty + 1) * h) / g));
+      const [x0, x1] = part(tx, g, w), [y0, y1] = part(ty, g, h);
       if (isFlatBg(x0, y0, x1, y1)) blankTiles++;
     }
   const blankTileFraction = blankTiles / (g * g);
@@ -109,21 +107,18 @@ export function checkRgba(img: Rgba, t: BlankThresholds = DEFAULT_THRESHOLDS): B
   const band = (horizontal: boolean, fromEnd: boolean) => {
     let n = 0;
     for (let k = 0; k < strips; k++) {
-      const idx = fromEnd ? strips - 1 - k : k;
-      const ok = horizontal
-        ? isFlatBg(0, Math.floor((idx * h) / strips), w, Math.max(Math.floor((idx * h) / strips) + 1, Math.floor(((idx + 1) * h) / strips)))
-        : isFlatBg(Math.floor((idx * w) / strips), 0, Math.max(Math.floor((idx * w) / strips) + 1, Math.floor(((idx + 1) * w) / strips)), h);
-      if (!ok) break;
+      const [from, to] = part(fromEnd ? strips - 1 - k : k, strips, horizontal ? h : w);
+      if (!(horizontal ? isFlatBg(0, from, w, to) : isFlatBg(from, 0, to, h))) break;
       n++;
     }
     return n / strips;
   };
   const largestBand = Math.max(band(true, true), band(true, false), band(false, true), band(false, false));
 
-  const blank = whole.sd < t.minStddev || colours.size < t.minDistinctColors;
+  const blank = whole.sd < t.minStddev || colours < t.minDistinctColors;
   const halfDrawn = !blank && (blankTileFraction > t.maxBlankTileFraction || largestBand > t.maxBlankBand);
   let reason = 'ok';
-  if (blank) reason = whole.sd < t.minStddev ? `near-uniform image (luma stddev ${whole.sd.toFixed(2)} < ${t.minStddev})` : `only ${colours.size} distinct colours`;
+  if (blank) reason = whole.sd < t.minStddev ? `near-uniform image (luma stddev ${whole.sd.toFixed(2)} < ${t.minStddev})` : `only ${colours} distinct colours`;
   else if (blankTileFraction > t.maxBlankTileFraction) reason = `${Math.round(blankTileFraction * 100)}% of tiles are empty background`;
   else if (largestBand > t.maxBlankBand) reason = `empty band covering ${Math.round(largestBand * 100)}% of one side`;
 
@@ -135,7 +130,7 @@ export function checkRgba(img: Rgba, t: BlankThresholds = DEFAULT_THRESHOLDS): B
     ok: !blank && !halfDrawn,
     reason,
     luma_stddev: r4(whole.sd),
-    distinct_colors: colours.size,
+    distinct_colors: colours,
     blank_tile_fraction: r4(blankTileFraction),
     largest_blank_band: r4(largestBand),
   };

@@ -1,29 +1,176 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 650" width="960" height="650" font-family="Segoe UI, Helvetica, Arial, sans-serif">
-<rect width="960" height="650" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 1445" width="984" height="1445" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="984" height="1445" fill="#ffffff"/>
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#444"/></marker></defs>
-<rect x="40" y="30" width="220" height="72" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="150.0" y="56" text-anchor="middle" font-weight="700" font-size="16" fill="#222222">You</text><text x="150.0" y="76" text-anchor="middle" font-size="13" fill="#222222">/data-app with a viz URL</text><text x="150.0" y="92" text-anchor="middle" font-size="13" fill="#222222">or a data file</text>
-<rect x="370" y="30" width="220" height="72" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="480.0" y="56" text-anchor="middle" font-weight="700" font-size="16" fill="#222222">Inbox</text><text x="480.0" y="76" text-anchor="middle" font-size="13" fill="#222222">Adds a queued row</text>
-<rect x="700" y="30" width="220" height="72" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="810.0" y="56" text-anchor="middle" font-weight="700" font-size="16" fill="#222222">Topic check</text><text x="810.0" y="76" text-anchor="middle" font-size="13" fill="#222222">Only safe topics go on</text>
-<rect x="370" y="170" width="220" height="72" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/><text x="480.0" y="196" text-anchor="middle" font-weight="700" font-size="16" fill="#1f1a3d">Coordinator</text><text x="480.0" y="216" text-anchor="middle" font-size="13" fill="#1f1a3d">Prepares the data</text><text x="480.0" y="232" text-anchor="middle" font-size="13" fill="#1f1a3d">Controls the loops</text>
-<rect x="40" y="320" width="220" height="72" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/><text x="150.0" y="346" text-anchor="middle" font-weight="700" font-size="16" fill="#1f1a3d">Builder</text><text x="150.0" y="366" text-anchor="middle" font-size="13" fill="#1f1a3d">Makes the Data App</text><text x="150.0" y="382" text-anchor="middle" font-size="13" fill="#1f1a3d">Same agent in each loop</text>
-<rect x="370" y="320" width="220" height="72" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="480.0" y="346" text-anchor="middle" font-weight="700" font-size="16" fill="#222222">Test tools</text><text x="480.0" y="366" text-anchor="middle" font-size="13" fill="#222222">Speed, interactions, screenshots</text><text x="480.0" y="382" text-anchor="middle" font-size="13" fill="#222222">Scripts, no AI</text>
-<rect x="700" y="320" width="220" height="72" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/><text x="810.0" y="346" text-anchor="middle" font-weight="700" font-size="16" fill="#1f1a3d">Critic</text><text x="810.0" y="366" text-anchor="middle" font-size="13" fill="#1f1a3d">Gives a score and corrections</text><text x="810.0" y="382" text-anchor="middle" font-size="13" fill="#1f1a3d">New agent in each loop</text>
-<rect x="700" y="540" width="220" height="72" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="810.0" y="566" text-anchor="middle" font-weight="700" font-size="16" fill="#222222">Handover</text><text x="810.0" y="586" text-anchor="middle" font-size="13" fill="#222222">Best version published</text><text x="810.0" y="602" text-anchor="middle" font-size="13" fill="#222222">Inbox row marked published</text>
-<rect x="370" y="540" width="220" height="72" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/><text x="480.0" y="566" text-anchor="middle" font-weight="700" font-size="16" fill="#1f1a3d">Weekly improvement</text><text x="480.0" y="586" text-anchor="middle" font-size="13" fill="#1f1a3d">Proposes changes to the harness</text>
-<path d="M260 66 H370" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
-<path d="M590 66 H700" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
-<path d="M810 102 V136 H480 V170" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
-<path d="M480 242 V281 H150 V320" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
-<text x="315" y="273" text-anchor="middle" font-size="12" fill="#444">Goal and data profile</text>
-<path d="M260 356 H370" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
-<text x="315" y="346" text-anchor="middle" font-size="12" fill="#444">Published app</text>
-<path d="M590 356 H700" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
-<text x="645" y="346" text-anchor="middle" font-size="12" fill="#444">Results</text>
-<path d="M760 392 V440 H150 V392" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
-<text x="455" y="432" text-anchor="middle" font-size="12" fill="#444">Corrections (maximum of three loops)</text>
-<path d="M860 392 V540" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
-<text x="848" y="490" text-anchor="end" font-size="12" fill="#444">After the last loop</text>
-<path d="M700 576 H590" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
-<rect x="40" y="560" width="18" height="18" rx="4" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/><text x="68" y="574" text-anchor="start" font-size="12" fill="#444">Claude agent</text>
-<rect x="40" y="590" width="18" height="18" rx="4" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/><text x="68" y="604" text-anchor="start" font-size="12" fill="#444">File or script</text>
+<rect x="148" y="26" width="18" height="18" rx="4.5" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
+<text x="174" y="40" font-size="13" fill="#444" text-anchor="start">Claude agent</text>
+<rect x="278" y="26" width="18" height="18" rx="4.5" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="304" y="40" font-size="13" fill="#444" text-anchor="start">Code, no AI</text>
+<rect x="468" y="27" width="40" height="16" rx="8" fill="#fff" stroke="#9a5a00"/>
+<text x="488" y="39" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
+<text x="516" y="40" font-size="13" fill="#444" text-anchor="start">runs by itself when an agent does something</text>
+<rect x="148" y="66" width="284" height="77" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="290.0" y="93.0" font-size="16" fill="#222222" text-anchor="middle" font-weight="700">You</text>
+<text x="290.0" y="113.0" font-size="12" fill="#5a5a55" text-anchor="middle" font-family="Consolas, Menlo, monospace">/data-app</text>
+<text x="290.0" y="132.0" font-size="13" fill="#222222" text-anchor="middle">Give it a viz URL or a data file</text>
+<rect x="468" y="66" width="494" height="77" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="97.5" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">inbox-add.ts</text>
+<text x="644" y="97.5" font-size="13" fill="#222" text-anchor="start">adds a row to the inbox</text>
+<text x="482" y="120.5" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">topic-check.mjs</text>
+<text x="644" y="120.5" font-size="13" fill="#222" text-anchor="start">lets only safe topics go on</text>
+<path d="M432 104.5 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="148" y="177" width="284" height="110" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
+<text x="290.0" y="211.5" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Coordinator</text>
+<text x="290.0" y="231.5" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">commands/data-app.md</text>
+<text x="290.0" y="250.5" font-size="13" fill="#1f1a3d" text-anchor="middle">Prepares the data, starts the</text>
+<text x="290.0" y="268.5" font-size="13" fill="#1f1a3d" text-anchor="middle">subagents, decides when to stop</text>
+<rect x="468" y="177" width="494" height="110" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="202.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">twbx.py</text>
+<text x="644" y="202.0" font-size="13" fill="#222" text-anchor="start">unpacks the original workbook (remake)</text>
+<text x="482" y="225.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">make_tdsx.py</text>
+<text x="644" y="225.0" font-size="13" fill="#222" text-anchor="start">packs the data as an extract to publish</text>
+<text x="482" y="248.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">guard-agents.mjs</text>
+<text x="644" y="248.0" font-size="13" fill="#222" text-anchor="start">allows only these four subagents</text>
+<rect x="910" y="236.0" width="40" height="16" rx="8" fill="#fff" stroke="#9a5a00"/>
+<text x="930" y="248.0" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
+<text x="482" y="271.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">keep-running.sh</text>
+<text x="644" y="271.0" font-size="13" fill="#222" text-anchor="start">stops a build ending early</text>
+<rect x="910" y="259.0" width="40" height="16" rx="8" fill="#fff" stroke="#9a5a00"/>
+<text x="930" y="271.0" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
+<path d="M432 232.0 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="148" y="321" width="284" height="77" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
+<text x="290.0" y="348.0" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Researcher</text>
+<text x="290.0" y="368.0" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">agents/researcher.md</text>
+<text x="290.0" y="387.0" font-size="13" fill="#1f1a3d" text-anchor="middle">Reads up on the subject online</text>
+<rect x="468" y="321" width="494" height="77" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="364.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">guard-researcher.mjs</text>
+<text x="644" y="364.0" font-size="13" fill="#222" text-anchor="start">limits it to its own notes file</text>
+<rect x="910" y="352.0" width="40" height="16" rx="8" fill="#fff" stroke="#9a5a00"/>
+<text x="930" y="364.0" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
+<path d="M432 359.5 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="148" y="432" width="284" height="95" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
+<text x="290.0" y="459.0" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Story Detective</text>
+<text x="290.0" y="479.0" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">agents/detective.md</text>
+<text x="290.0" y="498.0" font-size="13" fill="#1f1a3d" text-anchor="middle">Finds the stories worth telling</text>
+<text x="290.0" y="516.0" font-size="13" fill="#1f1a3d" text-anchor="middle">and how far to trust the data</text>
+<rect x="468" y="432" width="494" height="95" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="461.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">quality-facts.ts</text>
+<text x="644" y="461.0" font-size="13" fill="#222" text-anchor="start">tests the data for gaps and repeats</text>
+<text x="482" y="484.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">svg-png.ts</text>
+<text x="644" y="484.0" font-size="13" fill="#222" text-anchor="start">turns its draft charts into images</text>
+<text x="482" y="507.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">check-facts.ts</text>
+<text x="644" y="507.0" font-size="13" fill="#222" text-anchor="start">works out every number again</text>
+<path d="M432 479.5 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="148" y="561" width="284" height="77" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
+<text x="290.0" y="588.0" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Critic</text>
+<text x="290.0" y="608.0" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">agents/critic.md</text>
+<text x="290.0" y="627.0" font-size="13" fill="#1f1a3d" text-anchor="middle">Remakes only: scores the original</text>
+<rect x="468" y="561" width="494" height="77" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="592.5" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">tableau-public.ts</text>
+<text x="644" y="592.5" font-size="13" fill="#222" text-anchor="start">fetches its details and images</text>
+<text x="482" y="615.5" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">public-image.ts</text>
+<text x="644" y="615.5" font-size="13" fill="#222" text-anchor="start">tries its filters and tooltips</text>
+<path d="M432 599.5 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="148" y="672" width="284" height="95" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
+<text x="290.0" y="699.0" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Builder</text>
+<text x="290.0" y="719.0" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">agents/builder.md</text>
+<text x="290.0" y="738.0" font-size="13" fill="#1f1a3d" text-anchor="middle">Designs, builds and fixes the app</text>
+<text x="290.0" y="756.0" font-size="13" fill="#1f1a3d" text-anchor="middle">New agent in every loop</text>
+<rect x="468" y="672" width="494" height="95" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="701.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">dataLayer.js</text>
+<text x="644" y="701.0" font-size="13" fill="#222" text-anchor="start">ships in the app, checks each result</text>
+<text x="482" y="724.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">data-gate-save.mjs</text>
+<text x="644" y="724.0" font-size="13" fill="#222" text-anchor="start">checks the queries on each save</text>
+<rect x="910" y="712.0" width="40" height="16" rx="8" fill="#fff" stroke="#9a5a00"/>
+<text x="930" y="724.0" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
+<text x="482" y="747.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">local-app.ts</text>
+<text x="644" y="747.0" font-size="13" fill="#222" text-anchor="start">tries the app on real data, unpublished</text>
+<path d="M432 719.5 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="148" y="801" width="284" height="87" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="290.0" y="833.5" font-size="16" fill="#222222" text-anchor="middle" font-weight="700">Two Gates</text>
+<text x="290.0" y="853.5" font-size="13" fill="#222222" text-anchor="middle">The Builder must pass both</text>
+<text x="290.0" y="871.5" font-size="13" fill="#222222" text-anchor="middle">before it can publish</text>
+<rect x="468" y="801" width="494" height="87" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="826.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">a11y-gate.ts</text>
+<text x="644" y="826.0" font-size="13" fill="#222" text-anchor="start">WCAG 2.2 AA, every state and phone</text>
+<text x="482" y="849.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">data-gate.ts</text>
+<text x="644" y="849.0" font-size="13" fill="#222" text-anchor="start">queries and totals against the source</text>
+<text x="482" y="872.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">guard-publish.mjs</text>
+<text x="644" y="872.0" font-size="13" fill="#222" text-anchor="start">refuses a publish without both</text>
+<rect x="910" y="860.0" width="40" height="16" rx="8" fill="#fff" stroke="#9a5a00"/>
+<text x="930" y="872.0" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
+<path d="M432 844.5 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="148" y="922" width="284" height="110" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
+<text x="290.0" y="956.5" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Builder</text>
+<text x="290.0" y="976.5" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">agents/builder.md</text>
+<text x="290.0" y="995.5" font-size="13" fill="#1f1a3d" text-anchor="middle">Tests its published app, with tests</text>
+<text x="290.0" y="1013.5" font-size="13" fill="#1f1a3d" text-anchor="middle">the Coordinator wrote</text>
+<rect x="468" y="922" width="494" height="110" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="947.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">perf.ts</text>
+<text x="644" y="947.0" font-size="13" fill="#222" text-anchor="start">times the load and the queries</text>
+<text x="482" y="970.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">guard-results.mjs</text>
+<text x="644" y="970.0" font-size="13" fill="#222" text-anchor="start">stops it editing tests or results</text>
+<rect x="910" y="958.0" width="40" height="16" rx="8" fill="#fff" stroke="#9a5a00"/>
+<text x="930" y="970.0" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
+<text x="482" y="993.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">screenshot.ts</text>
+<text x="644" y="993.0" font-size="13" fill="#222" text-anchor="start">tests interactions, takes screenshots</text>
+<text x="482" y="1016.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">loop-log.ts</text>
+<text x="644" y="1016.0" font-size="13" fill="#222" text-anchor="start">puts speed, tests and scores together</text>
+<path d="M432 977.0 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="148" y="1066" width="284" height="95" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
+<text x="290.0" y="1093.0" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Critic</text>
+<text x="290.0" y="1113.0" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">agents/critic.md</text>
+<text x="290.0" y="1132.0" font-size="13" fill="#1f1a3d" text-anchor="middle">Scores the Builder’s final version</text>
+<text x="290.0" y="1150.0" font-size="13" fill="#1f1a3d" text-anchor="middle">New agent in every loop</text>
+<rect x="468" y="1066" width="494" height="95" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="1118.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">check-critique.mjs</text>
+<text x="644" y="1118.0" font-size="13" fill="#222" text-anchor="start">checks the critique’s format</text>
+<rect x="910" y="1106.0" width="40" height="16" rx="8" fill="#fff" stroke="#9a5a00"/>
+<text x="930" y="1118.0" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
+<path d="M432 1113.5 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="148" y="1195" width="284" height="95" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
+<text x="290.0" y="1222.0" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Coordinator</text>
+<text x="290.0" y="1242.0" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">commands/data-app.md</text>
+<text x="290.0" y="1261.0" font-size="13" fill="#1f1a3d" text-anchor="middle">Publishes the best version, writes</text>
+<text x="290.0" y="1279.0" font-size="13" fill="#1f1a3d" text-anchor="middle">the handover; a Critic checks it</text>
+<rect x="468" y="1195" width="494" height="95" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="1224.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">run.ts</text>
+<text x="644" y="1224.0" font-size="13" fill="#222" text-anchor="start">puts the best loop’s files in place</text>
+<text x="482" y="1247.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">check-run.ts</text>
+<text x="644" y="1247.0" font-size="13" fill="#222" text-anchor="start">checks the record is complete</text>
+<text x="482" y="1270.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">save-stats.ts</text>
+<text x="644" y="1270.0" font-size="13" fill="#222" text-anchor="start">saves the time, tokens and cost</text>
+<rect x="910" y="1258.0" width="40" height="16" rx="8" fill="#fff" stroke="#9a5a00"/>
+<text x="930" y="1270.0" font-size="11" fill="#7a4700" text-anchor="middle" font-weight="600">hook</text>
+<path d="M432 1242.5 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<rect x="148" y="1324" width="284" height="95" rx="10" fill="#e8e4fb" stroke="#5b4bb5" stroke-width="2"/>
+<text x="290.0" y="1351.0" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Weekly improvement</text>
+<text x="290.0" y="1371.0" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">commands/refresh.md</text>
+<text x="290.0" y="1390.0" font-size="13" fill="#1f1a3d" text-anchor="middle">Proposes changes to the harness</text>
+<text x="290.0" y="1408.0" font-size="13" fill="#1f1a3d" text-anchor="middle">in a pull request</text>
+<rect x="468" y="1324" width="494" height="95" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
+<text x="482" y="1376.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">tag-on-merge.yml</text>
+<text x="644" y="1376.0" font-size="13" fill="#222" text-anchor="start">adds a version when you merge it</text>
+<path d="M432 1371.5 H468" stroke="#77776f" stroke-width="2" stroke-dasharray="3 4"/>
+<path d="M290.0 143 V177" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<path d="M290.0 287 V321" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<path d="M290.0 398 V432" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<path d="M290.0 527 V561" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<path d="M290.0 638 V672" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="302.0" y="659" font-size="12" fill="#444" text-anchor="start">Story brief, checked numbers, critique of the original</text>
+<path d="M290.0 767 V801" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="302.0" y="788" font-size="12" fill="#444" text-anchor="start">Finished app</text>
+<path d="M290.0 888 V922" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="302.0" y="909" font-size="12" fill="#444" text-anchor="start">Published app</text>
+<path d="M290.0 1161 V1195" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="302.0" y="1182" font-size="12" fill="#444" text-anchor="start">After the last loop</text>
+<path d="M290.0 1290 V1324" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="302.0" y="1311" font-size="12" fill="#444" text-anchor="start">Each week</text>
+<path d="M148 844.5 H120 V753.7 H148" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="112" y="799.1" font-size="12" fill="#444" text-anchor="middle" transform="rotate(-90 112 799.1)">Fails</text>
+<path d="M148 977.0 H90 V730.9 H148" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="82" y="853.95" font-size="12" fill="#444" text-anchor="middle" transform="rotate(-90 82 853.95)">Test results</text>
+<path d="M148 708.1 H60 V1094.5 H148" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="52" y="901.3" font-size="12" fill="#444" text-anchor="middle" transform="rotate(-90 52 901.3)">Final version, submitted by the Coordinator</text>
+<path d="M148 1132.5 H30 V685.3 H148" fill="none" stroke="#444" stroke-width="2" marker-end="url(#a)"/>
+<text x="22" y="908.9" font-size="12" fill="#444" text-anchor="middle" transform="rotate(-90 22 908.9)">Fixes, up to three loops</text>
 </svg>

@@ -1,0 +1,23 @@
+[
+  {"name":"facts","expect":[{"number":808366312,"unit":"people"},{"number":654028322,"unit":"people"},{"number":130,"unit":"countries"},{"number":237,"unit":"countries"},{"number":10.9,"unit":"%"},{"number":28.8,"unit":"%"}]},
+  {"name": "headline", "expect": [{"text": "Since 2019, the world has had more people aged 65 and over than under-5s"}, {"text": "808 million"}, {"text": "654 million"}, {"text": "Source not fully confirmed"}, {"text": "Ecuador first had more people aged 65 and over than under-5s in 2023"}]},
+  {"name": "phone", "device": "phone", "expect": [{"text": "Old Meets Young"}]},
+  {"name": "pick japan", "steps": [{"select": "Choose a country", "value": "Japan"}], "expect": [{"value": "Choose a country", "is": "Japan"}, {"text": "29.5%"}, {"text": "11.7%"}, {"text": "Japan: people aged 65 and over and under-5s"}]},
+  {"name": "quick car", "steps": [{"click": "Central African Republic"}], "expect": [{"pressed": "Central African Republic"}, {"not_pressed": "Ecuador"}, {"text": "49.2%"}]},
+  {"name": "share mode", "steps": [{"click": "Share of population"}], "expect": [{"pressed": "Share of population"}, {"text": "share of population"}]},
+  {"name": "hover world", "steps": [{"hover": "Line chart: people aged 65 and over and under-5s in the world", "at": [0.5, 0.5]}], "expect": [{"text": "Aged 65+:"}]},
+  {"name": "key world", "steps": [{"click": "Line chart: people aged 65 and over and under-5s in the world", "at": [0.99, 0.5]}, {"key": "ArrowLeft"}], "expect": [{"text": "2022"}, {"text": "782"}]},
+  {"name": "regions over 65", "steps": [{"click": "Over-65s"}], "expect": [{"pressed": "Over-65s"}, {"text": "Asia held 58.1% of the world's people aged 65 and over in 2023, up from 44.2% in 1950"}]},
+  {"name": "phone tap", "device": "phone", "steps": [{"tap": "Line chart: people aged 65 and over and under-5s in the world", "at": [0.5, 0.5]}], "expect": [{"text": "Aged 65+:"}]},
+  {"name": "ratio default", "expect": [{"text": "For every 100 under-5s in Ecuador there are 104 people aged 65 and over, up from 31 in 1950."}, {"text": "Ecuador is also the middle country"}]},
+  {"name": "quick uk", "steps": [{"click": "United Kingdom"}], "expect": [{"pressed": "United Kingdom"}, {"not_pressed": "Ecuador"}, {"text": "For every 100 under-5s in the United Kingdom"}]},
+  {"name": "reset", "steps": [{"click": "Japan"}, {"click": "Reset"}], "expect": [{"pressed": "Ecuador"}, {"not_pressed": "Japan"}, {"value": "Choose a country", "is": "Ecuador"}, {"text": "Ecuador first had more people aged 65 and over than under-5s in 2023"}]},
+  {"name": "hover countries chart", "steps": [{"hover": "Line chart: number of countries with more people aged 65 and over than under-5s", "at": [0.5, 0.5]}], "expect": [{"text": "of 237 countries"}]},
+  {"name": "regions over 65 note", "steps": [{"click": "Over-65s"}], "expect": [{"pressed": "Over-65s"}, {"text": "Europe's share fell from 34.3% to 18.5%"}]},
+  {"name": "share world labels", "steps": [{"click": "Share of population"}], "expect": [{"pressed": "Share of population"}, {"text": "World 65+"}, {"text": "World under 5"}]},
+  {"name": "which countries", "steps": [{"click": "Which countries are they?"}], "expect": [{"text": "2023: 130 countries"}, {"text": "1950: 18 countries"}]},
+  {"name": "read a year hint", "expect": [{"text": "Hover, tap or use the arrow keys to read a year."}]},
+  {"name": "strip heading", "expect": [{"text": "Ecuador has a smaller share aged 65 and over than the world: 8.1% against 10.0%"}]},
+  {"name": "stat cards", "expect": [{"text": "6.4 times"}, {"text": "130 of 237"}]},
+  {"name": "strip heading japan", "steps": [{"click": "Japan"}], "expect": [{"text": "Japan has a bigger share aged 65 and over than the world: 29.5% against 10.0%"}]}
+]
