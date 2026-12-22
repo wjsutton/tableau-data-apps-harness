@@ -1,0 +1,75 @@
+[
+  {"name": "full", "expect": [
+    {"text": "227"},
+    {"text": "237"},
+    {"text": "Meb Keflezighi"},
+    {"text": "2:09:08"}
+  ]},
+  {"name": "axis-disclosure", "expect": [
+    {"text": "not zero"}
+  ]},
+  {"name": "search-flanagan", "steps": [
+    {"fill": "Find a runner", "value": "Flanagan"},
+    {"key": "Enter"}
+  ], "expect": [
+    {"text": "Shalane Flanagan"},
+    {"text": "2:25:38"}
+  ]},
+  {"name": "search-no-match", "steps": [
+    {"fill": "Find a runner", "value": "Zzzznotarunner"},
+    {"key": "Enter"}
+  ], "expect": [
+    {"text": "No runner matches"}
+  ]},
+  {"name": "gender-men", "steps": [
+    {"select": "Gender", "value": "Men"}
+  ], "expect": [
+    {"no_text": "Shalane Flanagan"},
+    {"no_text": "Jaymee Marty"}
+  ]},
+  {"name": "gender-women", "steps": [
+    {"select": "Gender", "value": "Women"}
+  ], "expect": [
+    {"no_text": "Meb Keflezighi"},
+    {"no_text": "Daniel Browne"}
+  ]},
+  {"name": "gender-all-disclosure", "expect": [
+    {"text": "separate races"}
+  ]},
+  {"name": "tooltip", "steps": [
+    {"hover": "Daniel Browne"}
+  ], "expect": [
+    {"text": "Close runner detail"},
+    {"text": "2:42:21"}
+  ]},
+  {"name": "pin", "steps": [
+    {"click": "Daniel Browne"},
+    {"expect": [{"text": "Close runner detail"}]},
+    {"key": "Escape"}
+  ], "expect": [
+    {"no_text": "Close runner detail"}
+  ]},
+  {"name": "keyboard-grid", "steps": [
+    {"click": "Daniel Browne"},
+    {"key": "Escape"},
+    {"key": "ArrowRight"},
+    {"key": "Enter"}
+  ], "expect": [
+    {"text": "Close runner detail"}
+  ]},
+  {"name": "dnf-badge", "steps": [
+    {"fill": "Find a runner", "value": "Diana Bowser"},
+    {"key": "Enter"}
+  ], "expect": [
+    {"text": "DNF"},
+    {"no_text": "0:00:00"}
+  ]},
+  {"name": "phone", "device": "phone", "expect": [
+    {"text": "227"}
+  ]},
+  {"name": "phone row", "device": "phone", "steps": [
+    {"tap": "Daniel Browne"}
+  ], "expect": [
+    {"text": "Close runner detail"}
+  ]}
+]

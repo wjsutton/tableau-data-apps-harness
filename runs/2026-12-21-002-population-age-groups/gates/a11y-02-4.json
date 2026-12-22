@@ -1,0 +1,36 @@
+{
+ "gate": "a11y",
+ "loop": "02",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-22T00:38:40.654Z",
+ "app_hash": "dce50f7c6586a652fb81a787b12c008213c5a98b0c0936f4569c32f1d4cb90d7",
+ "interactions_hash": "a45fa64fd660c09d",
+ "passed": true,
+ "issues": [],
+ "feedback": [],
+ "states": [
+  "filter-facts",
+  "filter-headline",
+  "filter-phone",
+  "filter-pick-japan",
+  "full",
+  "filter-quick-car",
+  "filter-share-mode",
+  "filter-hover-world",
+  "filter-regions-over-65",
+  "filter-key-world",
+  "filter-phone-tap",
+  "filter-ratio-default",
+  "filter-quick-uk",
+  "filter-hover-countries-chart",
+  "filter-reset",
+  "filter-regions-over-65-note"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "axe could not decide \"Elements must only use permitted ARIA attributes\"",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\""
+ ],
+ "reused": null
+}

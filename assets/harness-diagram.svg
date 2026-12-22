@@ -74,7 +74,7 @@
 <text x="290.0" y="699.0" font-size="16" fill="#1f1a3d" text-anchor="middle" font-weight="700">Builder</text>
 <text x="290.0" y="719.0" font-size="12" fill="#4a3d99" text-anchor="middle" font-family="Consolas, Menlo, monospace">agents/builder.md</text>
 <text x="290.0" y="738.0" font-size="13" fill="#1f1a3d" text-anchor="middle">Designs, builds and fixes the app</text>
-<text x="290.0" y="756.0" font-size="13" fill="#1f1a3d" text-anchor="middle">Same agent in every loop</text>
+<text x="290.0" y="756.0" font-size="13" fill="#1f1a3d" text-anchor="middle">New agent in every loop</text>
 <rect x="468" y="672" width="494" height="95" rx="10" fill="#f1f1ef" stroke="#77776f" stroke-width="2"/>
 <text x="482" y="701.0" font-size="13" fill="#222" text-anchor="start" font-weight="600" font-family="Consolas, Menlo, monospace">dataLayer.js</text>
 <text x="644" y="701.0" font-size="13" fill="#222" text-anchor="start">ships in the app, checks each result</text>

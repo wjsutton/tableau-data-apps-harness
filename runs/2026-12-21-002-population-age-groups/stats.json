@@ -1,0 +1,398 @@
+{
+  "run_id": "2026-12-21-002-population-age-groups",
+  "model": "sonnet",
+  "model_ids": [
+    "claude-sonnet-5-5"
+  ],
+  "models": {
+    "coordinator": [
+      "claude-sonnet-5-5"
+    ],
+    "critic": [
+      "claude-sonnet-5-5"
+    ],
+    "builder": [
+      "claude-sonnet-5-5"
+    ],
+    "detective": [
+      "claude-sonnet-5-5"
+    ],
+    "researcher": [
+      "claude-sonnet-5-5"
+    ]
+  },
+  "estimate_note": "API-equivalent cost at list Sonnet prices; an estimate, not a bill",
+  "totals": {
+    "input_tokens": 723,
+    "output_tokens": 366062,
+    "cache_read_tokens": 47966076,
+    "cache_write_tokens": 1495525,
+    "cache_write_5m_tokens": 0,
+    "cache_write_1h_tokens": 1495525,
+    "est_cost_usd": 14.4408,
+    "cache_hit_rate": 0.9697,
+    "elapsed_s": 4278
+  },
+  "by_agent": [
+    {
+      "agent": "coordinator",
+      "loop": null,
+      "input_tokens": 92,
+      "output_tokens": 19616,
+      "cache_read_tokens": 4899410,
+      "cache_write_tokens": 135845,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 135845,
+      "est_cost_usd": 1.2297,
+      "elapsed_s": 4278
+    },
+    {
+      "agent": "coordinator",
+      "loop": 0,
+      "input_tokens": 8,
+      "output_tokens": 1266,
+      "cache_read_tokens": 437474,
+      "cache_write_tokens": 5960,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 5960,
+      "est_cost_usd": 0.0803,
+      "elapsed_s": 49
+    },
+    {
+      "agent": "coordinator",
+      "loop": 1,
+      "input_tokens": 26,
+      "output_tokens": 6731,
+      "cache_read_tokens": 1686241,
+      "cache_write_tokens": 16718,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 16718,
+      "est_cost_usd": 0.3029,
+      "elapsed_s": 1129
+    },
+    {
+      "agent": "coordinator",
+      "loop": 2,
+      "input_tokens": 20,
+      "output_tokens": 3336,
+      "cache_read_tokens": 1433783,
+      "cache_write_tokens": 8299,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 8299,
+      "est_cost_usd": 0.21,
+      "elapsed_s": 1391
+    },
+    {
+      "agent": "coordinator",
+      "loop": 3,
+      "input_tokens": 20,
+      "output_tokens": 4210,
+      "cache_read_tokens": 1536688,
+      "cache_write_tokens": 10976,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 10976,
+      "est_cost_usd": 0.2397,
+      "elapsed_s": 886
+    },
+    {
+      "agent": "researcher",
+      "loop": null,
+      "input_tokens": 18,
+      "output_tokens": 6128,
+      "cache_read_tokens": 143856,
+      "cache_write_tokens": 28279,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 28279,
+      "est_cost_usd": 0.1888,
+      "elapsed_s": 73,
+      "restarts": 0,
+      "most_turns": 9,
+      "max_turns": 50
+    },
+    {
+      "agent": "detective",
+      "loop": null,
+      "input_tokens": 76,
+      "output_tokens": 42838,
+      "cache_read_tokens": 2102679,
+      "cache_write_tokens": 86844,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 86844,
+      "est_cost_usd": 0.9862,
+      "elapsed_s": 330,
+      "restarts": 0,
+      "most_turns": 38,
+      "max_turns": 130
+    },
+    {
+      "agent": "builder",
+      "loop": null,
+      "input_tokens": 26,
+      "output_tokens": 11778,
+      "cache_read_tokens": 1479966,
+      "cache_write_tokens": 140224,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 140224,
+      "est_cost_usd": 0.8267,
+      "elapsed_s": 115,
+      "restarts": 0,
+      "most_turns": 13,
+      "max_turns": 150
+    },
+    {
+      "agent": "builder",
+      "loop": 1,
+      "input_tokens": 106,
+      "output_tokens": 60364,
+      "cache_read_tokens": 8340971,
+      "cache_write_tokens": 146853,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 146853,
+      "est_cost_usd": 2.0254,
+      "elapsed_s": 843,
+      "restarts": 1,
+      "most_turns": 35,
+      "max_turns": 150
+    },
+    {
+      "agent": "builder",
+      "loop": 2,
+      "input_tokens": 114,
+      "output_tokens": 69854,
+      "cache_read_tokens": 10284993,
+      "cache_write_tokens": 169822,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 169822,
+      "est_cost_usd": 2.4066,
+      "elapsed_s": 1062,
+      "restarts": 1,
+      "most_turns": 33,
+      "max_turns": 150
+    },
+    {
+      "agent": "builder",
+      "loop": 3,
+      "input_tokens": 70,
+      "output_tokens": 32514,
+      "cache_read_tokens": 5417099,
+      "cache_write_tokens": 129246,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 129246,
+      "est_cost_usd": 1.384,
+      "elapsed_s": 666,
+      "restarts": 1,
+      "most_turns": 20,
+      "max_turns": 150
+    },
+    {
+      "agent": "critic",
+      "loop": null,
+      "input_tokens": 22,
+      "output_tokens": 8412,
+      "cache_read_tokens": 878622,
+      "cache_write_tokens": 29500,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 29500,
+      "est_cost_usd": 0.29,
+      "elapsed_s": 68,
+      "restarts": 0,
+      "most_turns": 11,
+      "max_turns": 45
+    },
+    {
+      "agent": "critic",
+      "loop": 1,
+      "input_tokens": 40,
+      "output_tokens": 30536,
+      "cache_read_tokens": 3013077,
+      "cache_write_tokens": 236503,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 236503,
+      "est_cost_usd": 1.5528,
+      "elapsed_s": 254,
+      "restarts": 0,
+      "most_turns": 18,
+      "max_turns": 45
+    },
+    {
+      "agent": "critic",
+      "loop": 2,
+      "input_tokens": 49,
+      "output_tokens": 43033,
+      "cache_read_tokens": 3859800,
+      "cache_write_tokens": 197568,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 197568,
+      "est_cost_usd": 1.6067,
+      "elapsed_s": 311,
+      "restarts": 0,
+      "most_turns": 22,
+      "max_turns": 45
+    },
+    {
+      "agent": "critic",
+      "loop": 3,
+      "input_tokens": 36,
+      "output_tokens": 25446,
+      "cache_read_tokens": 2451417,
+      "cache_write_tokens": 152888,
+      "cache_write_5m_tokens": 0,
+      "cache_write_1h_tokens": 152888,
+      "est_cost_usd": 1.1112,
+      "elapsed_s": 197,
+      "restarts": 0,
+      "most_turns": 16,
+      "max_turns": 45
+    }
+  ],
+  "by_phase": [
+    {
+      "phase": "brief",
+      "loop": null,
+      "elapsed_s": 5
+    },
+    {
+      "phase": "data",
+      "loop": null,
+      "elapsed_s": 45
+    },
+    {
+      "phase": "story",
+      "loop": null,
+      "elapsed_s": 422
+    },
+    {
+      "phase": "critique",
+      "loop": 0,
+      "elapsed_s": 51
+    },
+    {
+      "phase": "design",
+      "loop": null,
+      "elapsed_s": 139
+    },
+    {
+      "phase": "build",
+      "loop": 1,
+      "elapsed_s": 855
+    },
+    {
+      "phase": "perf",
+      "loop": 1,
+      "elapsed_s": 75
+    },
+    {
+      "phase": "screenshots",
+      "loop": 1,
+      "elapsed_s": 74
+    },
+    {
+      "phase": "critique",
+      "loop": 1,
+      "elapsed_s": 273
+    },
+    {
+      "phase": "build",
+      "loop": 2,
+      "elapsed_s": 1073
+    },
+    {
+      "phase": "perf",
+      "loop": 2,
+      "elapsed_s": 133
+    },
+    {
+      "phase": "screenshots",
+      "loop": 2,
+      "elapsed_s": 200
+    },
+    {
+      "phase": "critique",
+      "loop": 2,
+      "elapsed_s": 317
+    },
+    {
+      "phase": "build",
+      "loop": 3,
+      "elapsed_s": 677
+    },
+    {
+      "phase": "perf",
+      "loop": 3,
+      "elapsed_s": 70
+    },
+    {
+      "phase": "screenshots",
+      "loop": 3,
+      "elapsed_s": 157
+    },
+    {
+      "phase": "critique",
+      "loop": 3,
+      "elapsed_s": 209
+    },
+    {
+      "phase": "publish",
+      "loop": null,
+      "elapsed_s": 15
+    },
+    {
+      "phase": "handover",
+      "loop": null,
+      "elapsed_s": 105
+    }
+  ],
+  "vds_queries": {
+    "total": 339,
+    "by_tool": [
+      {
+        "tool": "data-gate",
+        "loop": "01",
+        "queries": 5
+      },
+      {
+        "tool": "local-app",
+        "loop": null,
+        "queries": 66
+      },
+      {
+        "tool": "perf",
+        "loop": "01",
+        "queries": 30
+      },
+      {
+        "tool": "screenshot",
+        "loop": "01",
+        "queries": 36
+      },
+      {
+        "tool": "data-gate",
+        "loop": "02",
+        "queries": 2
+      },
+      {
+        "tool": "perf",
+        "loop": "02",
+        "queries": 40
+      },
+      {
+        "tool": "screenshot",
+        "loop": "02",
+        "queries": 76
+      },
+      {
+        "tool": "perf",
+        "loop": "03",
+        "queries": 20
+      },
+      {
+        "tool": "screenshot",
+        "loop": "03",
+        "queries": 64
+      }
+    ]
+  },
+  "sessions": [
+    "ad91cdfd-131e-48b8-a20a-1cebbcecb0c3"
+  ]
+}

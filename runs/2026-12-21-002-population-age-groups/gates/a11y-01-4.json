@@ -1,0 +1,29 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 1,
+ "trigger": "run",
+ "at": "2026-12-22T00:17:56.138Z",
+ "app_hash": "6b033612ace671ef17ccd64e2bff63231dd5aa0e375bcc5c14cfff77cd97bbe8",
+ "interactions_hash": null,
+ "passed": true,
+ "issues": [],
+ "feedback": [],
+ "states": [
+  "filter-headline",
+  "filter-phone",
+  "filter-pick-japan",
+  "filter-quick-car",
+  "filter-share-mode",
+  "filter-hover-world",
+  "full",
+  "filter-key-world",
+  "filter-regions-over-65",
+  "filter-phone-tap"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "axe could not decide \"Elements must only use permitted ARIA attributes\""
+ ],
+ "reused": "a11y-01-3.json"
+}

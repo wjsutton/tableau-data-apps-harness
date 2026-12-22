@@ -1,0 +1,62 @@
+{
+  "source": {
+    "status": "identified",
+    "publisher": "Our World in Data, from UN DESA Population Division",
+    "licence": "Our World in Data charts and code CC BY 4.0; the UN's own re-use terms were not found",
+    "credit": "UN, World Population Prospects (2024) – processed by Our World in Data"
+  },
+  "changes": [],
+  "notes": [
+    "Credit given in the inbox row was just 'Our'; the Researcher matched it to Our World in Data at about 80% confidence."
+  ],
+  "grain": [
+    "Entity",
+    "Year"
+  ],
+  "time": {
+    "field": "Year"
+  },
+  "levels": {
+    "field": "Entity",
+    "total": "World",
+    "adds_up": [
+      "Africa (UN)",
+      "Asia (UN)",
+      "Europe (UN)",
+      "Northern America (UN)",
+      "Latin America and the Caribbean (UN)",
+      "Oceania (UN)"
+    ]
+  },
+  "measures": {
+    "Ages 65+": {
+      "kind": "stock",
+      "unit": "people aged 65 and over"
+    },
+    "Ages 25-64": {
+      "kind": "stock",
+      "unit": "people aged 25 to 64"
+    },
+    "Ages 15-24": {
+      "kind": "stock",
+      "unit": "people aged 15 to 24"
+    },
+    "Ages 5-14": {
+      "kind": "stock",
+      "unit": "people aged 5 to 14"
+    },
+    "Under-5s": {
+      "kind": "stock",
+      "unit": "children under 5"
+    }
+  },
+  "avoid": {
+    "workers": "people aged 25 to 64",
+    "retired": "people aged 65 and over",
+    "pensioners": "people aged 65 and over",
+    "forecast": "estimate (the file ends in 2023 and holds no projections)",
+    "census": "estimate",
+    "children": "under-5s, or people under 15 (Under-5s plus Ages 5-14)",
+    "dependants": "people under 15 and over 64"
+  }
+}

@@ -239,7 +239,7 @@ Correct every claim it finds wrong. If the app makes the same claim, add it to t
 3. Run `npx tsx tools/stats/save-stats.ts < /dev/null` so `stats.json`, `harness-map.json` and `logs/` exist before the commit. If it fails, note that in `build-log.md` and carry on.
 4. Run `npx tsx tools/run.ts stamp`: it writes `finished_at` into `run.json`. Never work the time out yourself. Then run `npx tsx tools/check-run.ts --run <run-id>` and fix what it names. If something can't be fixed, put its output in `build-log.md` and in your reply, and carry on.
 5. Run `npx tsx tools/run.ts finish`.
-6. Commit `inbox/index.md` (git ignores `runs/`, so the run folder stays on this computer; message: `build <inbox-id>: <run-id> <status>`) and push. If the push is rejected, `git pull --rebase` and push again.
+6. Commit `inbox/index.md` (only that file: the run folder stays on this computer; message: `build <inbox-id>: <run-id> <status>`) and push. If the push is rejected, `git pull --rebase` and push again.
 
 After a **skip** or a **blocked** run, go on to the next item (or, unattended, the next eligible row). After a build that published, go on to the next chosen item, or stop if there is none. Unattended, stop.
 

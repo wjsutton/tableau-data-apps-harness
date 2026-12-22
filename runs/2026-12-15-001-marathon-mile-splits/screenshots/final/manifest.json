@@ -1,0 +1,524 @@
+[
+  {
+    "file": "full.png",
+    "taken_at": "2026-12-15T11:12:54.733Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 47.7542,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.0469,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "aria": "full.aria.yml"
+  },
+  {
+    "file": "filter-full.png",
+    "taken_at": "2026-12-15T11:13:11.115Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 47.7542,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.0469,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "227"
+        },
+        "ok": true,
+        "found": "\"227 slowed down. (111 men and 186 women started; 26 men and 34 women did not finish.) What’s a marathon? A marathon is a\""
+      },
+      {
+        "check": {
+          "text": "237"
+        },
+        "ok": true,
+        "found": "\"237 runners who completed all 26.2 miles, only 10 ran miles 14–26 faster than miles 1–13 — 227 slowed down. (111 men and\""
+      },
+      {
+        "check": {
+          "text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "\"Meb Keflezighi’s pace per mile Axis starts near the average pace by default, not zero, so mile-to-mile differences are v\""
+      },
+      {
+        "check": {
+          "text": "2:09:08"
+        },
+        "ok": true,
+        "found": "\"2:09:08 Average pace 4:56/mile (average) Find a different runner ↓ Each runner’s marathon by mile split Hover or tap a b\""
+      }
+    ]
+  },
+  {
+    "file": "filter-axis-disclosure.png",
+    "taken_at": "2026-12-15T11:13:31.547Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 47.7542,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.0469,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "not zero"
+        },
+        "ok": true,
+        "found": "\"not zero, so mile-to-mile differences are visible — exact pace is labelled on every bar. Show axis from 0:00 4:31 4:56 6\""
+      }
+    ]
+  },
+  {
+    "file": "filter-search-flanagan.png",
+    "taken_at": "2026-12-15T11:13:56.406Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Find a runner",
+        "value": "Flanagan"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 24.7355,
+      "distinct_colors": 574,
+      "blank_tile_fraction": 0.125,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Shalane Flanagan"
+        },
+        "ok": true,
+        "found": "\"Shalane Flanagan 2:25:38 · 5:34/mi avg ▼ ▼ ▼ ▲ ▲ ▼ ▼ ▲ ▼ ▼ ▼ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▼ ▲ ▲ ▲ ▲ ▼ ▲ ▼ Desiree Davila 2:25:55 · 5:\""
+      },
+      {
+        "check": {
+          "text": "2:25:38"
+        },
+        "ok": true,
+        "found": "\"2:25:38 · 5:34/mi avg ▼ ▼ ▼ ▲ ▲ ▼ ▼ ▲ ▼ ▼ ▼ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▼ ▲ ▲ ▲ ▲ ▼ ▲ ▼ Desiree Davila 2:25:55 · 5:34/mi avg ▼ ▼ ▼ ▲\""
+      }
+    ]
+  },
+  {
+    "file": "filter-search-no-match.png",
+    "taken_at": "2026-12-15T11:14:18.487Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Find a runner",
+        "value": "Zzzznotarunner"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 24.5709,
+      "distinct_colors": 552,
+      "blank_tile_fraction": 0.125,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "No runner matches"
+        },
+        "ok": true,
+        "found": "\"No runner matches “Zzzznotarunner”. Try a different name. ▲ faster ▼ slower 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18\""
+      }
+    ]
+  },
+  {
+    "file": "filter-gender-men.png",
+    "taken_at": "2026-12-15T11:14:40.417Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "select": "Gender",
+        "value": "Men"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 40.9478,
+      "distinct_colors": 886,
+      "blank_tile_fraction": 0.2813,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "no_text": "Shalane Flanagan"
+        },
+        "ok": true,
+        "found": "not on screen"
+      },
+      {
+        "check": {
+          "no_text": "Jaymee Marty"
+        },
+        "ok": true,
+        "found": "not on screen"
+      }
+    ]
+  },
+  {
+    "file": "filter-gender-women.png",
+    "taken_at": "2026-12-15T11:15:01.617Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "select": "Gender",
+        "value": "Women"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 49.5068,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.0313,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "no_text": "Meb Keflezighi"
+        },
+        "ok": true,
+        "found": "not on screen"
+      },
+      {
+        "check": {
+          "no_text": "Daniel Browne"
+        },
+        "ok": true,
+        "found": "not on screen"
+      }
+    ]
+  },
+  {
+    "file": "filter-gender-all-disclosure.png",
+    "taken_at": "2026-12-15T11:15:19.326Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 47.7542,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.0469,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "separate races"
+        },
+        "ok": true,
+        "found": "\"separate races with separate rankings — shown together here, sorted by finishing time only. 297 runners shown. ▲ faster \""
+      }
+    ]
+  },
+  {
+    "file": "filter-tooltip.png",
+    "taken_at": "2026-12-15T11:15:39.821Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "Daniel Browne"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 25.4825,
+      "distinct_colors": 602,
+      "blank_tile_fraction": 0.1094,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Close runner detail"
+        },
+        "ok": true,
+        "found": "\"Close runner detail Daniel Browne 1 3 5 7 9 11 13 15 17 19 21 23 25 26.2 Original analysis and design: Will Sutton. Data\""
+      },
+      {
+        "check": {
+          "text": "2:42:21"
+        },
+        "ok": true,
+        "found": "\"2:42:21 · 6:12/mi avg ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▼ ▼ ▲ ▼ ▼ ▼ ▼ ▼ ▼ ▼ ▼ ▼ ▼ ▼ Jodie Robertson 2:42:31 · 6:12/mi avg ▼ ▲ ▲ \""
+      }
+    ]
+  },
+  {
+    "file": "filter-pin.png",
+    "taken_at": "2026-12-15T11:16:01.958Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Daniel Browne"
+      },
+      {
+        "expect": [
+          {
+            "text": "Close runner detail"
+          }
+        ]
+      },
+      {
+        "key": "Escape"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 47.7578,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.0469,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Close runner detail"
+        },
+        "ok": true,
+        "found": "\"Close runner detail Daniel Browne 1 3 5 7 9 11 13 15 17 19 21 23 25 26.2 Original analysis and design: Will Sutton. Data\""
+      },
+      {
+        "check": {
+          "no_text": "Close runner detail"
+        },
+        "ok": true,
+        "found": "not on screen"
+      }
+    ]
+  },
+  {
+    "file": "filter-keyboard-grid.png",
+    "taken_at": "2026-12-15T11:16:36.474Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Daniel Browne"
+      },
+      {
+        "key": "Escape"
+      },
+      {
+        "key": "ArrowRight"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 47.7578,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.0469,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Close runner detail"
+        },
+        "ok": false,
+        "found": "closest text: \"closing miles: miles 14–26 took longer in total than miles 1–13 — the same pattern behind the headline above. Faster tha\""
+      }
+    ]
+  },
+  {
+    "file": "filter-dnf-badge.png",
+    "taken_at": "2026-12-15T11:17:04.674Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Find a runner",
+        "value": "Diana Bowser"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 10000,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 23.6744,
+      "distinct_colors": 604,
+      "blank_tile_fraction": 0.0781,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "DNF"
+        },
+        "ok": true,
+        "found": "\"DNF DNF · to mi 23: 5:35/mi ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▲ ▼ ▼ ▲ ▲ ▼ ▼ ▼ ▼ ▼ ▼ ▼ Giliat GhebrayDNF DNF · to mi 22: 5:08/mi ▼ ▲ \""
+      },
+      {
+        "check": {
+          "no_text": "0:00:00"
+        },
+        "ok": true,
+        "found": "not on screen"
+      }
+    ]
+  },
+  {
+    "file": "filter-phone.png",
+    "taken_at": "2026-12-15T11:17:27.178Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 67.8418,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "227"
+        },
+        "ok": true,
+        "found": "\"227 slowed down. (111 men and 186 women started; 26 men and 34 women did not finish.) What’s a marathon? A marathon is a\""
+      }
+    ],
+    "device": "phone",
+    "screens": [
+      "filter-phone-screen-2.png",
+      "filter-phone-screen-3.png"
+    ],
+    "aria": "filter-phone.aria.yml",
+    "layout_warnings": [
+      "control smaller than 24 x 24 CSS px: input#zero-axis-toggle is 127.7 x 16"
+    ]
+  },
+  {
+    "file": "filter-phone-row.png",
+    "taken_at": "2026-12-15T11:17:53.644Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "tap": "Daniel Browne"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 30.7637,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.0469,
+      "largest_blank_band": 0.06
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Close runner detail"
+        },
+        "ok": true,
+        "found": "\"Close runner detail Daniel Browne 1 3 5 7 9 11 13 15 17 19 21 23 25 26.2 Original analysis and design: Will Sutton. Data\""
+      }
+    ],
+    "device": "phone",
+    "screens": [
+      "filter-phone-row-screen-2.png",
+      "filter-phone-row-screen-3.png",
+      "filter-phone-row-screen-4.png"
+    ],
+    "aria": "filter-phone-row.aria.yml",
+    "layout_warnings": [
+      "control smaller than 24 x 24 CSS px: input#zero-axis-toggle is 127.7 x 16"
+    ]
+  }
+]

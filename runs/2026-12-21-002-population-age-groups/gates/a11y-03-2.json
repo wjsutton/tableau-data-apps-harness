@@ -1,0 +1,43 @@
+{
+ "gate": "a11y",
+ "loop": "03",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-22T00:56:35.598Z",
+ "app_hash": "2d2d7215e97596d5decea59521a0bf4379b1b2437841f0928bf59c45328ce3f7",
+ "interactions_hash": "a45fa64fd660c09d",
+ "passed": true,
+ "issues": [],
+ "feedback": [],
+ "states": [
+  "filter-facts",
+  "filter-headline",
+  "filter-phone",
+  "filter-pick-japan",
+  "full",
+  "filter-quick-car",
+  "filter-share-mode",
+  "filter-hover-world",
+  "filter-key-world",
+  "filter-phone-tap",
+  "filter-ratio-default",
+  "filter-quick-uk",
+  "filter-reset",
+  "filter-hover-countries-chart",
+  "filter-regions-over-65",
+  "filter-regions-over-65-2",
+  "filter-regions-over-65-note-2",
+  "filter-share-world-labels",
+  "filter-which-countries",
+  "filter-read-a-year-hint",
+  "filter-regions-over-65-note",
+  "filter-strip-heading",
+  "filter-stat-cards",
+  "filter-strip-heading-japan"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\""
+ ],
+ "reused": null
+}

@@ -1,0 +1,21 @@
+{
+ "gate": "data",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "save",
+ "at": "2026-12-22T00:15:58.239Z",
+ "app_hash": "d51af63bc77b4a871d3d0032cfe93a5394df78085febe8ca941a879fd68646f7",
+ "passed": true,
+ "tier": 2,
+ "issues": [],
+ "query_hashes": {
+  "world": "abade632b361eb59",
+  "ecuador": "b5bd89bf7fa1849f",
+  "quick": "32485b3158077be7",
+  "places": "8df1ef7c922c3aa9",
+  "crossed": "96eb04733fb913d2",
+  "allyears": "a183f727afefd0f6"
+ },
+ "engine": "hyper",
+ "vds_queries": 0
+}

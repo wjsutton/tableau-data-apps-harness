@@ -61,7 +61,7 @@ Removed upstream:
 ${list(diff.extra)}
 
 ### Historical apps need rescoring
-Scores are tied to the VizCritique version that produced them (PRD §9), so every historical app must be rescored on ${newVersion} after this merges. Rescoring runs in a Claude session after merge (Tableau Public MCP, with saved screenshots as backup). Git ignores \`runs/\`, so this PR can't list them: rescore every local \`runs/*/run.json\` whose \`vizcritique_version\` is older than ${newVersion}.
+Scores are tied to the VizCritique version that produced them (PRD §9), so every historical app must be rescored on ${newVersion} after this merges. Rescoring runs in a Claude session after merge (Tableau Public MCP, with saved screenshots as backup). Some runs may not be committed, so this PR can't list them: rescore every local \`runs/*/run.json\` whose \`vizcritique_version\` is older than ${newVersion}.
 
 ### Review
 - The rubric copy must stay byte-identical to upstream: do not edit these files by hand.

@@ -10,7 +10,7 @@ Once you have done the [setup](#set-up-your-computer), open Claude Code in this 
 /data-app https://public.tableau.com/app/profile/<author>/viz/<workbook>/<view>
 ```
 
-`/data-app` adds the viz to the inbox, checks that the topic is safe to publish, builds the Data App and marks the inbox row `published` when it finishes. The inbox starts empty. A build takes about 70 minutes.
+`/data-app` adds the viz to the inbox, checks that the topic is safe to publish, builds the Data App and marks the inbox row `published` when it finishes. A build takes about 70 minutes, and uses about $15 of tokens at API prices. See [Example builds](#example-builds) for what comes out.
 
 You can also give it your own data, or both:
 
@@ -24,6 +24,17 @@ You can also give it your own data, or both:
 | A Tableau Public URL | Remakes the viz. It downloads the original workbook, scores it, and builds something better from the same data. |
 | A data file (CSV or TSV) | Builds a new app from the data. `--source` is optional, and gives the credit on the app. The file stays on your computer: Git ignores it. |
 | A URL and a data file | Builds an app in the style of that viz, using your data. |
+
+## Example builds
+
+| Build | Version | Made from | Score by loop | Time | Cost (estimate) |
+|---|---|---|---|---|---|
+| [Marathon mile splits](runs/2026-12-15-001-marathon-mile-splits/handover.md) | v1.0.0 | A Tableau Public viz | 72, **86**, 32 | 3 h | $31 |
+| [Old Meets Young](runs/2026-12-21-002-population-age-groups/handover.md) | v1.1.0, just before release | A data file | 81, 86, **88** | 1 h 11 min | $14 |
+
+The score in bold is the loop that was published. The costs are API list prices, not a bill. The two builds had different data and different versions of the scoring rubric, so they don't show how much of the change came from the harness.
+
+<img src="runs/2026-12-21-002-population-age-groups/screenshots/final/full.png" width="480" alt="Old Meets Young, the v1.1.0 example: a Data App about people aged 65 and over outnumbering under-5s">
 
 ## What a build does
 
@@ -90,7 +101,7 @@ Change the targets in `harness/config.yaml`.
 
 Do these steps once.
 
-1. Install Node.js 20.12 or later, Python 3 and Git. On Windows, also install Git Bash.
+1. Install Claude Code 2.1.242 or later, Node.js 20.12 or later, Python 3 and Git. On Windows, also install Git Bash.
 2. Install the packages. This also turns on the checks that run before each commit:
 
    ```powershell
@@ -193,8 +204,10 @@ Open the run folder. Read these files first:
 | `critique-NN.json` | The score and the corrections for each loop. |
 | `loop-log.md` | The speed, the test results and the review for each loop, in one file. |
 | `performance-NN.json` | The full speed measurements for each loop. |
-| `screenshots/final/` | Images of the published Data App, and the test results. |
+| `screenshots/final/` | Images of the published Data App, and the test results. `full.png` in `loop-01/` to `loop-03/` beside it shows the app after each loop. |
 | `<slug>.twbx` | The published workbook. |
+
+Run folders stay on your computer: Git ignores them, apart from the two [example builds](#example-builds). To share another, read it first, then add a line for it under `runs/*` in `.gitignore`. Its transcripts (`logs/`), data, working files (`tmp/`), copies of other people's vizzes and all but the full-page screenshot of each loop are still left out.
 
 ## Versions
 
@@ -221,7 +234,8 @@ The table shows how each version scored, as an average across the builds of a we
 
 | Version | Weeks | Builds | VizCritique Pro score (target 95+) | Interaction tests passed | Query time (target under 1 s) | App load time (target under 4 s) |
 |---|---|---|---|---|---|---|
-| v1.0.0 | not run yet | | | | | |
+| v1.0.0 | 2026-W51 | 1 | 86 | 21 of 22 | 4.51 s | 6.49 s |
+| v1.1.0 | 2026-W52 | 1 | 88 | 50 of 50 | 1.07 s | 3.84 s |
 
 ## Test the harness
 
@@ -251,12 +265,12 @@ To change the harness, start with [the component map](harness/components.md). It
 | `.claude/skills/humanizer/` | Takes the AI habits out of the app's text. The Builder uses it. By Siqi Chen, MIT licence: [blader/humanizer](https://github.com/blader/humanizer). |
 | `.claude/skills/vizcritique-pro/` | The instructions to score a Data App. The scoring rules are in `vendor/vizcritique-pro/`. |
 | `vendor/tableau-data-app/` | Scripts from Tableau. The Builder uses them to prepare a Data App, connect its data and make the `.twbx` file. |
-| `.claude/hooks/` | Scripts that run by themselves: they load the settings, limit what the agents can do, check each save and publish, and save the statistics of a build. |
+| `.claude/hooks/` | Scripts that run by themselves: they limit what the agents can do, check each save and publish, and save the statistics of a build. |
 | `.github/workflows/` | The checks and the automatic tasks in GitHub. |
 | `harness/contracts/` | The exact file formats and commands, one file per section. `harness/contracts.md` lists them. |
 | `harness/config.yaml` | The targets and the limits. |
 | `harness/learnings.md` | The lessons from earlier builds. The weekly improvement uses them. A build does not read them. |
 | `inbox/` | The items to build, and their data files. |
-| `runs/` | One folder for each build. |
+| `runs/` | One folder for each build: its app, scores, checks and handover. Only the two examples are in the repository. |
 | `tools/` | The tools that add inbox items, package the data, run the two Gates, test the Data App and measure its speed. |
 | `scripts/ci/` | The topic check, and the scripts that the GitHub tasks use. |

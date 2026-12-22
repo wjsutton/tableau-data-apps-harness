@@ -1,0 +1,42 @@
+{
+ "gate": "a11y",
+ "loop": "02",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-22T00:35:51.560Z",
+ "app_hash": "7140690a82b688277d8cae4976b3760f8dbf1c5182c2e2caabdf6e722515cd6e",
+ "interactions_hash": "fc4f2a5e057c1071",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "svg in div#chartD",
+   "rule": "1.4.1 use of colour",
+   "measured": "#0b6e69 and #565b63 look alike with deuteranopia (2 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-regions-over-65"
+   ]
+  }
+ ],
+ "states": [
+  "filter-facts",
+  "filter-headline",
+  "filter-phone",
+  "full",
+  "filter-pick-japan",
+  "filter-quick-car",
+  "filter-share-mode",
+  "filter-hover-world",
+  "filter-key-world",
+  "filter-regions-over-65",
+  "filter-phone-tap"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "axe could not decide \"Elements must only use permitted ARIA attributes\"",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\""
+ ],
+ "reused": null
+}
