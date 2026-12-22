@@ -9,4 +9,4 @@ Locally, `tools/with-env.mjs` reads these from a gitignored `.env` (short names 
 | `TABLEAU_PAT_NAME` / `TABLEAU_PAT_VALUE` | PAT (secret; never written to disk or logs) |
 | `TABLEAU_CONNECTED_APP_CLIENT_ID` / `_SECRET_ID` / `_SECRET_VALUE` | Connected app (direct trust) for screenshots; the value is a secret, same rules as the PAT |
 | `SOCIAL_REPO` | `owner/name` of the social repo, cloned read-only into `.social/` (gitignored) |
-| `ANTHROPIC_API_KEY` | GitHub Actions only (topic check) |
+| `ANTHROPIC_API_KEY` | Optional, local only (topic check script) |

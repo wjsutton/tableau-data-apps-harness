@@ -177,7 +177,7 @@ Use these in any new tool, so that it behaves like the others.
 |---|---|---|
 | `secrets-scan.mjs` | pre-commit, `pr-checks` | Looks for secrets in added lines. The Data Gate and `secrets.ts` use its patterns |
 | `validate-config.mjs` | pre-commit, `pr-checks` | Checks agents, commands, skills, settings and `config.yaml` |
-| `topic-check.mjs` | `inbox-topic-check`, Coordinator | Screens inbox rows for sensitive topics |
+| `topic-check.mjs` | Coordinator | Screens inbox rows for sensitive topics |
 | `release.mjs` | `tag-on-merge` | Works out the next version and writes the changelog |
 | `vizcritique-sync.mjs` | `vizcritique-sync` | Brings in a new version of the scoring rubric |
 | `vizcritique-compare.mjs` | `vizcritique-sync.mjs` | Compares our copy of the rubric with upstream, file by file. `pr-checks` checks the copy offline, with its git tree hash |
