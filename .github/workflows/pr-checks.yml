@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - run: pip install tableauhyperapi==0.0.26963 # the Hyper tests are skipped without it
+      - run: pip install tableauhyperapi==0.0.26963 duckdb==2.0.0 # without the first, the Hyper tests are skipped; csv_sql.py needs the second
       - name: Validate agents, commands, skills, settings, .mcp.json and harness/config.yaml
         run: node scripts/ci/validate-config.mjs .
       - run: npm run typecheck

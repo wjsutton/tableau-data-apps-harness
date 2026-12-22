@@ -42,7 +42,10 @@ test('tells a blank or half-drawn image from a finished one', () => {
     ['a chart drawn only in the top half', (x, y) => (y < 120 ? chart(x, y * 2) : WHITE), { blank: false, half_drawn: true, ok: false }],
     ['noise, like a photo', () => [rnd() * 255, rnd() * 255, rnd() * 255], { ok: true }],
   ];
-  for (const [what, px, want] of cases) assert.partialDeepStrictEqual(checkPng(png(400, 300, px)), want, what);
+  for (const [what, px, want] of cases) {
+    const got = checkPng(png(400, 300, px));
+    assert.deepEqual({ ...got, ...want }, got, what);
+  }
   assert.ok(checkPng(png(400, 300, cases[4][1])).largest_blank_band > 0.45);
 });
 
