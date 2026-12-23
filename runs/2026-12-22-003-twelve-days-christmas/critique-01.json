@@ -1,0 +1,229 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "The Twelve Days Bill",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": 1.6,
+    "long_form_detected": false,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {"stated": true, "audience_type": "External", "inference_confidence": null},
+  "ethics_violations": [],
+  "ethics_cap": {"triggered": false, "cap_ceiling": null, "raw_overall_score": 83},
+  "ethics_cap_applied": false,
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 8.5,
+      "anchor_matched": "9: Story 1",
+      "confidence": "High",
+      "rationale": "A public reader gets the total, the dearest gift and the reason on the first desktop screen, in plain festive words. There are two charts and a sensible default (swans). It offers four controls (gift select, ranking toggle, Play, day slider) against a budget of one, and on a phone the first screen ends before the day 7 jump.",
+      "signals_evaluated": ["Headline total and one-set total in the first screen", "Two charts, four controls", "Phone first screen shows days 1 to 6 only"],
+      "recommendations": ["Bring the chart into the first phone screen."],
+      "ten_looks_like": "On desktop and phone alike, the first screen shows the total, the big gifts and the jump at day 7, with one obvious control and the rest secondary."
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 8.5,
+      "anchor_matched": "9: Story 2",
+      "confidence": "High",
+      "rationale": "The headline is true and reads at once, and each panel heading states a finding. The hero heading (day 7 against days 1 to 6) is a side fact, and the chart never shows the $13,801 it compares against. Nothing visible says the twelve day figures add up to the headline total.",
+      "signals_evaluated": ["H1 total $223,602.76", "H2 day 7 claim with no visible comparator", "H2 swans claim matches the sorted bars"],
+      "recommendations": ["Show the days 1 to 6 sum beside those rows and tie the tree to the headline total."],
+      "ten_looks_like": "Both halves of every heading are visible in the chart under it, and the tree visibly adds up to the headline figure."
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 8,
+      "anchor_matched": "8-9: score table",
+      "confidence": "High",
+      "rationale": "The ranking is a sorted bar from zero and answers which gift costs most. The bill tree is a centred stacked bar with a shared scale that shows the growth well, but only 3 of its 12 gifts are named, a followed cheap gift is close to invisible, and the day 7 comparison has to be made by eye across six slivers.",
+      "signals_evaluated": ["Sorted ranking bars", "Centred stacked bars with 9 unnamed segments", "Days 1 to 6 are slivers"],
+      "recommendations": ["Keep a followed gift visible at any size and annotate the day 1 to 6 sum."],
+      "ten_looks_like": "The tree keeps its shape, any followed gift can be seen and named in it, and its headline comparison is annotated on the chart."
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 8.5,
+      "anchor_matched": "9: Story 4",
+      "confidence": "Medium",
+      "rationale": "Desktop is tidy: claim, two aligned panels, notes, all within one screen. The gift select and readout sit in the header, away from the charts they change. On a phone the headline, subtitle, select and readout push the tree so far down that day 7 is cut off at the first fold.",
+      "signals_evaluated": ["Two aligned panels on desktop", "Follow control in header", "Phone fold at day 6"],
+      "recommendations": ["Compact or move the follow block on phones."],
+      "ten_looks_like": "The whole tree is on the first phone screen or very close to it, with the follow control next to what it recolours."
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 9,
+      "anchor_matched": "9: Story 5",
+      "confidence": "High",
+      "rationale": "Style-guide palette, one highlight hue carried across tree, ranking, readout and legend, and one type ladder. Minor drifts: gold also marks the eyebrow, star and slider; in the tree the followed gift is told apart by colour alone unless it is the swans, lords or ladies; the ranking rounds to whole dollars while the readout shows cents.",
+      "signals_evaluated": ["Gold highlight in tree, ranking and readout", "Georgia headings, system body", "$13,199 in ranking against $13,199.20 in readout"],
+      "recommendations": ["Name the followed gift on the tree."],
+      "ten_looks_like": "The followed gift is named where it sits in the tree and the same amount is written the same way everywhere."
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 8.5,
+      "anchor_matched": "9: Story 6",
+      "confidence": "Medium",
+      "rationale": "Judged, not tested: each chart has a text alternative, the tree also has a full hidden table, and the main point comes first. Judged, not tested: a change of ranking mode is not announced, day buttons do not say that pressing them sets the stop day, and the tree's description never says which days the followed gift is on. Judged, not tested: hover content is mostly available in the table, and the outlined unsung days are a fair use of the context label.",
+      "signals_evaluated": ["full.aria.yml figure descriptions and table (judged, not tested)", "No live region on rank title or note (judged from code)", "Day button names (judged, not tested)"],
+      "recommendations": ["Announce ranking changes and describe what day buttons do."],
+      "ten_looks_like": "Every change of gift, mode or day is announced once, and each control's name says what it will do."
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 7.5,
+      "anchor_matched": "6-7: score table",
+      "confidence": "Medium",
+      "rationale": "The page reads without touching anything and the select, toggle, slider and Play are labelled and work in the checks. Ranking rows, day rows and segments look like plain chart marks. One row carries two actions a few pixels apart (follow a gift or set the stop day). On a phone a tap both greys out later days and opens a large tooltip over the chart. There is no reset.",
+      "signals_evaluated": ["filter-follow-rings, filter-rank-keys and tree tooltip checks pass", "filter-phone-row tooltip covers days 8 to 12 and the next panel", "Press a gift to follow it is screen-reader only"],
+      "recommendations": ["Signal what is clickable and give one action per tree row."],
+      "ten_looks_like": "Visible cues say what a tap does, each mark does one thing, and one button puts the page back to the start."
+    }
+  ],
+  "overall_score": 83,
+  "score": 83,
+  "raw_overall_score": 83,
+  "tier": "Vizzy Good",
+  "band": "Vizzy Good",
+  "top_strengths": [
+    "A plain, true headline that gives the total straight away, with the one-set figure beside it.",
+    "The bill tree is festive and also honest: one dollar scale, so the shape itself shows the bill growing.",
+    "One gold highlight links the select, readout, tree and ranking, and the three ranking modes show why the answer changes."
+  ],
+  "top_recommendations": [
+    "Put the days 1 to 6 sum on the tree so the day 7 claim can be seen, not taken on trust.",
+    "Make the followed gift visible and named in the tree, even when it is cheap.",
+    "Show what can be tapped, and stop a phone tap from covering the chart."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "Score 83. The fixes are made in the app."
+  },
+  "delivery": {"tier_a_rendered": false, "tier_b_saved": false, "tier_b_file_path": null, "tier_b_format": null},
+  "drift_sample": {"detection_method": "not_applicable", "image_hash": null, "prior_run_scores": null, "new_run_scores": null, "per_domain_delta": null, "drift_detected": "not_applicable", "drifted_domains": [], "drift_banner_text": null},
+  "run_metadata": {"timestamp": "2026-12-22T07:35:00Z", "diff_mode": false, "prior_report_hash": null, "session_score_cache_key": null, "tool_failures": []},
+  "notes": "Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, interaction checks and app source; no workbook XML read. No bonuses or penalties.\nHeadline check: 'Sing it right through and the gifts come to $223,602.76' is a total of all 12 gifts and sets nobody apart; recomputed from the CSV (sum of price x (13 - day)) it is 223602.76, 364 items, at PNC's in-shop estimates as the subtitle says: true. 'the swans cost most' (whole song): 80,325 and 0 of the other 11 reach it: true. 'the lords cost most' (one set): 17,000 and 0 of the other 11 reach it: true. 'Day 7 alone costs more than the first six days together': 18,107.54 against 13,800.76: true (day 2 also beats all before it; the heading does not say only). 'about 98 times': 1912.50 / 19.52 = 97.98: true. 'Golden rings come fourth' and 'swans second, rings sixth': true. CSV values match the published data source.\nCard check: no forecast; credit present; no word from the avoid list; no allowMixed in queries.json; Day is not added as a measure (it is used as the count of items in each gift).\nUnchecked claims: PNC has published the index since 1984; lords and ladies are priced as hired performers; maids are a wage with no cow; the prices are PNC's in-shop rather than online figures and the file's currency is US dollars (none of these is in the CSV). The Each item mode, Play animation and reduced-motion behaviour were judged from code only.",
+  "inputs": {
+    "run_id": "2026-12-22-003-twelve-days-christmas",
+    "loop": "01",
+    "screenshots": [
+      {"file": "full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "filter-full-check.png", "method": "playwright", "filters": null, "role": "state"},
+      {"file": "filter-follow-rings.png", "method": "playwright", "filters": [{"select": "Follow a gift", "value": "Five golden rings"}], "role": "state"},
+      {"file": "filter-rank-keys.png", "method": "playwright", "filters": [{"click": "Each item"}, {"key": "ArrowLeft"}], "role": "state"},
+      {"file": "filter-tree-tooltip.png", "method": "playwright", "filters": [{"hover": "Day 7,"}], "role": "state"},
+      {"file": "filter-phone.png", "method": "playwright", "filters": null, "role": "state"},
+      {"file": "filter-phone-row.png", "method": "playwright", "filters": [{"tap": "Day 7,"}], "role": "state"},
+      {"file": "filter-phone-row-screen-2.png", "method": "playwright", "filters": [{"tap": "Day 7,"}], "role": "state"},
+      {"file": "filter-phone-row-screen-3.png", "method": "playwright", "filters": [{"tap": "Day 7,"}], "role": "state"},
+      {"file": "filter-phone-row-screen-4.png", "method": "playwright", "filters": [{"tap": "Day 7,"}], "role": "state"}
+    ],
+    "manifest": "screenshots/loop-01/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": null,
+    "app_dir": "tmp/loop-01/app"
+  },
+  "fixes": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/The Twelve Days Bill/Packages/com.tableau.mcp.the-twelve-days-bill/content/src/app.js:tree",
+      "issue": "The hero heading says day 7 costs more than the first six days together, but the $13,801 it is compared with appears only in screen-reader text (#tree-desc). Readers must add six figures to check it. Nothing on screen says the 'That day' column adds up to the headline total.",
+      "suggested_fix": "Draw a small bracket or label in the empty left side of rows 1 to 6 reading 'Days 1 to 6 together: $13,801' (from days[5].running), and one at row 7 reading 'Day 7 alone: $18,108'. Under the cost column add a total line 'All 12 days $223,602.76' from days[11].running, or head the column 'That day (adds to $223,602.76)'. Keep it inside the existing tree height and move it above the rows on narrow screens if it collides."
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "area": "Chart Usage",
+      "location": "app/The Twelve Days Bill/Packages/com.tableau.mcp.the-twelve-days-bill/content/src/app.js:paintTree",
+      "issue": "Following a cheap gift nearly removes the highlight: the maids are $156 of a $52,983 row (under 2 px, less the gap overlay), and hens and doves are only a few pixels. Outside lords, ladies and swans the followed gift is also never named on the tree, so the reader has only colour to find it.",
+      "suggested_fix": "Keep segment widths as they are. Add an aria-hidden gold pointer (a small caret under the followed segment) below the day 12 row with the gift's SHORT name, updated in paintTree, and draw it for any followed gift. In the .names row, give the followed block its name even when g.price / top <= 0.15, placing the text absolutely and hiding a neighbouring label if they would overlap. Also add to #tree-desc 'The <gift> is sung on days N to 12'."
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "area": "Interactive-Design Signals",
+      "location": "app/The Twelve Days Bill/Packages/com.tableau.mcp.the-twelve-days-bill/content/src/app.js:tree",
+      "issue": "Nothing visible says that ranking rows, day rows or segments can be pressed ('Press a gift to follow it' is screen-reader only). A tree row does two different things a few pixels apart: clicking a segment follows that gift, clicking beside it moves the stop day and greys out later days.",
+      "suggested_fix": "Add a visible hint under #rank-note ('Tap a gift to follow it') and extend .how in the tree panel with 'Point at or tap a day to see its gifts'. Give the tree row one action: show the day's gift list on click or tap, and leave the stop day to the slider and Play (remove setStop from the row click). If segment-click following is kept, add cursor: pointer to .seg-gift and a hover outline on it."
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "area": "Interactive-Design Signals",
+      "location": "app/The Twelve Days Bill/Packages/com.tableau.mcp.the-twelve-days-bill/content/src/app.js:dayTip",
+      "issue": "On a phone, tapping day 7 opens a tall floating box that hides days 8 to 12 and the top of the ranking panel (filter-phone-row.png), with no visible way to close it.",
+      "suggested_fix": "Under 900px, show the tapped day's gifts in a fixed-height strip inside the tree panel, above the tree (replacing the legend line or below #running), in place of the floating #tip. Include a close button, or let a second tap on the same row clear it. Reserve its height so nothing jumps."
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "area": "Layout and Hierarchy",
+      "location": "app/The Twelve Days Bill/Packages/com.tableau.mcp.the-twelve-days-bill/content/src/styles.css:@media (max-width: 899px)",
+      "issue": "On a phone the headline, subtitle, select and four-line readout fill about the first half of the screen, so the tree is cut off just as day 7, the point of its heading, appears.",
+      "suggested_fix": "On narrow screens move .follow below the .how line of the tree panel, or order it after the tree heading, and condense the readout to two lines. Trim the .sub min-height of 88px and the .top gap, and shorten .how to one line. Aim for rows 1 to 12 to start within the first 844px."
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/The Twelve Days Bill/Packages/com.tableau.mcp.the-twelve-days-bill/content/src/app.js:header",
+      "issue": "'PNC's 2026 in-shop prices' assumes the reader knows PNC is a bank and why it prices a carol; that explanation is at the very bottom.",
+      "suggested_fix": "Write the subtitle as 'That's 364 gifts at the 2026 in-shop prices worked out each year by PNC, a US bank, ...', keeping the rest. Check the bank description against the source before using it."
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "area": "Color and Typography",
+      "location": "app/The Twelve Days Bill/Packages/com.tableau.mcp.the-twelve-days-bill/content/src/app.js:MODES",
+      "issue": "The same amount reads two ways side by side: swans $13,388 in the One set ranking and $13,387.50 in the readout, rings $13,199 and $13,199.20.",
+      "suggested_fix": "In MODES.song and MODES.set use exact(v), which shows cents only when they exist, or round the readout to whole dollars too. Apply one rule to ranking and readout."
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/The Twelve Days Bill/Packages/com.tableau.mcp.the-twelve-days-bill/content/src/app.js:paintRanking",
+      "issue": "Judged, not tested: switching Whole song, One set or Each item changes the heading, note and order with no announcement, and day buttons are named only 'Day 7, $18,108 that day', not what pressing does.",
+      "suggested_fix": "Add aria-live=\"polite\" to a wrapper holding #rank-title and #rank-note (or write one short sentence to a visually hidden status on mode change only). Extend each day button's aria-label with its action, for example 'Day 7, $18,108 that day, show gifts' to match what F3 leaves it doing."
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/The Twelve Days Bill/Packages/com.tableau.mcp.the-twelve-days-bill/content/src/app.js:play",
+      "issue": "'Play the song' only fills rows and updates a running total; it never says what arrives each day, which is the fun a song fan expects. After stopping early there is no one-press way back to all 12 days.",
+      "suggested_fix": "While playing or stopped early, write into #running 'Day 7 adds seven swans a-swimming: $31,908 so far' from days[stop-1].sung[0], in a fixed two-line space, and show a small 'Show all 12 days' button when stop < 12 that calls setStop(12)."
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": []
+}

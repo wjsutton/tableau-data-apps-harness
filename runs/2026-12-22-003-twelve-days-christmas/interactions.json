@@ -1,0 +1,21 @@
+[
+ {"name": "full-check", "expect": [{"text": "$223,602.76"}, {"text": "$52,983.24"}, {"text": "You get it 6 times: 42 swans"}, {"number": 80325, "unit": "USD"}, {"text": "over the song, the most of any gift"}, {"text": "36% of the bill"}, {"text": "$13,387.50 each time it's sung"}, {"text": "Sing the whole song and the swans cost most"}, {"text": "Day 7 jumps because the swans arrive"}, {"text": "Day 7 alone"}, {"text": "$13,800.76"}, {"text": "$18,107.54"}, {"text": "All 12 days: 364 gifts"}, {"text": "Day 7 adds seven swans a-swimming"}, {"text": "Pick a line of the verse to follow that gift"}]},
+ {"name": "stopped-early", "steps": [{"fill": "Stop at day", "value": "6"}, {"expect": [{"text": "By day 6: 56 gifts"}, {"no_text": "All 12 days: 364 gifts"}]}, {"click": "Day 9, $27,457.14 that day, not sung yet"}], "expect": [{"text": "Day 9 adds nine ladies dancing"}]},
+ {"name": "maids-place", "steps": [{"select": "Follow a gift", "value": "Eight maids a-milking"}], "expect": [{"text": "the least of any gift"}, {"text": "Under 1% of the bill"}]},
+ {"name": "follow-rings", "live": true, "steps": [{"select": "Follow a gift", "value": "Five golden rings"}], "expect": [{"text": "You get it 8 times: 40 golden rings"}, {"number": 13199.2, "unit": "USD"}, {"value": "Follow a gift", "is": "Five golden rings"}]},
+ {"name": "follow-maids", "steps": [{"select": "Follow a gift", "value": "Eight maids a-milking"}], "expect": [{"text": "You get it 5 times: 40 maids a-milking"}]},
+ {"name": "one-set", "steps": [{"click": "One set"}], "expect": [{"text": "Buy one set of each and the lords cost most"}, {"number": 17000, "unit": "USD"}]},
+ {"name": "each-item", "steps": [{"click": "Each item"}], "expect": [{"text": "about 98 times"}, {"number": 1912.5, "unit": "USD"}, {"number": 19.52, "unit": "USD"}]},
+ {"name": "rank-keys", "steps": [{"click": "Each item"}, {"key": "ArrowLeft"}], "expect": [{"text": "Buy one set of each and the lords cost most"}]},
+ {"name": "day-row", "steps": [{"click": "Day 9,", "at": [0.02, 0.5]}], "expect": [{"text": "Day 9 adds nine ladies dancing"}, {"text": "By day 9: 165 gifts"}, {"pressed": "Day 9,"}]},
+ {"name": "day-row-keys", "steps": [{"click": "Day 7,", "at": [0.02, 0.5]}, {"key": "Tab"}, {"key": "Enter"}], "expect": [{"text": "By day 8: 120 gifts"}]},
+ {"name": "slider-keys", "steps": [{"click": "Play the song"}, {"click": "Pause"}, {"expect": [{"text": "Play the song"}]}, {"fill": "Stop at day", "value": "6"}, {"expect": [{"text": "By day 6: 56 gifts"}]}, {"key": "ArrowLeft"}], "expect": [{"text": "By day 5: 35 gifts"}]},
+ {"name": "start-again", "steps": [{"select": "Follow a gift", "value": "Five golden rings"}, {"click": "One set"}, {"fill": "Stop at day", "value": "3"}, {"click": "Start again"}], "expect": [{"value": "Follow a gift", "is": "Seven swans a-swimming"}, {"text": "Sing the whole song and the swans cost most"}, {"text": "By day 7: 84 gifts"}]},
+ {"name": "verse-chip", "steps": [{"click": "6 geese"}], "expect": [{"text": "You get it 7 times: 42 geese"}, {"pressed": "6 geese"}]},
+ {"name": "ranking-row", "steps": [{"click": "Ten lords a-leaping,"}], "expect": [{"text": "You get it 3 times: 30 lords a-leaping"}, {"pressed": "Ten lords a-leaping,"}]},
+ {"name": "ranking-keys", "steps": [{"click": "Seven swans a-swimming,"}, {"key": "Tab"}, {"key": "Enter"}], "expect": [{"text": "You get it 3 times: 30 lords a-leaping"}]},
+ {"name": "segment-tooltip", "steps": [{"hover": "Day 12,", "at": [0.5, 0.5]}], "expect": [{"text": "in the day 12 verse"}]},
+ {"name": "segment-click", "steps": [{"click": "Day 12,", "at": [0.5, 0.5]}], "expect": [{"text": "Day 12 adds twelve drummers drumming"}]},
+ {"name": "phone", "device": "phone"},
+ {"name": "phone-row", "device": "phone", "steps": [{"tap": "Day 9,", "at": [0.03, 0.5]}], "expect": [{"text": "By day 9: 165 gifts"}, {"text": "Day 9 adds nine ladies dancing"}]}
+]

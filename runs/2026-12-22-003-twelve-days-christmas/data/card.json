@@ -1,0 +1,33 @@
+{
+  "source": {
+    "status": "supplied",
+    "url": "https://www.pnc.com/en/about-pnc/topics/pnc-christmas-price-index.html",
+    "publisher": "PNC",
+    "licence": "No reuse licence found; all rights reserved",
+    "credit": "PNC Christmas Price Index 2026"
+  },
+  "changes": [],
+  "notes": [
+    "The dataset is also shared publicly as #MakeoverMonday 2026 week 51: https://makeovermonday.vercel.app/dataset/twelve-days-of-christmas. That page credits PNC and states no licence.",
+    "The file does not state the currency; PNC's page shows US dollars.",
+    "Each value is the price of one set of that day's gift. A simple sum counts each gift once."
+  ],
+  "grain": [
+    "Gift Received"
+  ],
+  "measures": {
+    "Day": {
+      "kind": "rate",
+      "unit": "day of the song (an order, never add or average)"
+    },
+    "2026 Estimated Value": {
+      "kind": "stock",
+      "unit": "USD for one set of the gift"
+    }
+  },
+  "avoid": {
+    "inflation": "a change in PNC's light-hearted price index",
+    "cost of living": "PNC's light-hearted price index",
+    "resale value": "PNC's in-shop price"
+  }
+}

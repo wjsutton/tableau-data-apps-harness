@@ -22,7 +22,7 @@ You can also give it your own data, or both:
 | You give it | The harness does |
 |---|---|
 | A Tableau Public URL | Remakes the viz. It downloads the original workbook, scores it, and builds something better from the same data. |
-| A data file (CSV or TSV) | Builds a new app from the data. `--source` is optional, and gives the credit on the app. The file stays on your computer: Git ignores it. |
+| A data file (CSV or TSV) | Builds a new app from the data. `--source` is optional, and gives the credit on the app. The file stays on your computer, unless you [share the run](#read-the-result). |
 | A URL and a data file | Builds an app in the style of that viz, using your data. |
 
 ## Example builds
@@ -31,10 +31,21 @@ You can also give it your own data, or both:
 |---|---|---|---|---|---|
 | [Marathon mile splits](runs/2026-12-15-001-marathon-mile-splits/handover.md) | v1.0.0 | A Tableau Public viz | 72, **86**, 32 | 3 h | $31 |
 | [Old Meets Young](runs/2026-12-21-002-population-age-groups/handover.md) | v1.1.0, just before release | A data file | 81, 86, **88** | 1 h 11 min | $14 |
+| [The Twelve Days Bill](runs/2026-12-22-003-twelve-days-christmas/handover.md) | v1.1.0 | A data file | 83, 87, **88** | 55 min | $12 |
 
-The score in bold is the loop that was published. The costs are API list prices, not a bill. The two builds had different data and different versions of the scoring rubric, so they don't show how much of the change came from the harness.
+The score in bold is the loop that was published. The costs are API list prices, not a bill. The builds had different data, and the first used an older version of the scoring rubric, so they don't show how much of the change came from the harness.
 
 <img src="runs/2026-12-21-002-population-age-groups/screenshots/final/full.png" width="480" alt="Old Meets Young, the v1.1.0 example: a Data App about people aged 65 and over outnumbering under-5s">
+
+Each example includes its workbook and its data:
+
+| Build | Workbook | Data | Data credit and licence |
+|---|---|---|---|
+| Marathon mile splits | [.twbx](runs/2026-12-15-001-marathon-mile-splits/marathon-mile-splits.twbx) | [CSV](runs/2026-12-15-001-marathon-mile-splits/data/marathon_splits_clean.csv), [.tdsx](runs/2026-12-15-001-marathon-mile-splits/data/marathon_splits_clean.tdsx), [original .twbx](runs/2026-12-15-001-marathon-mile-splits/data/source/Book6_519.twbx) | [Will Sutton's Tableau Public viz](https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits) of the USA Track & Field 2012 Olympic marathon trials. No licence recorded. |
+| Old Meets Young | [.twbx](runs/2026-12-21-002-population-age-groups/old-meets-young.twbx) | [CSV](runs/2026-12-21-002-population-age-groups/data/population-by-age-group.csv), [.tdsx](runs/2026-12-21-002-population-age-groups/data/population-by-age-group.tdsx) | UN, World Population Prospects (2024), processed by Our World in Data (CC BY 4.0). The source was worked out from the file and is not fully confirmed. |
+| The Twelve Days Bill | [.twbx](runs/2026-12-22-003-twelve-days-christmas/the-twelve-days-bill.twbx) | [CSV](runs/2026-12-22-003-twelve-days-christmas/data/twelve-days-christmas.csv), [.tdsx](runs/2026-12-22-003-twelve-days-christmas/data/twelve-days-christmas.tdsx) | [PNC Christmas Price Index 2026](https://www.pnc.com/en/about-pnc/topics/pnc-christmas-price-index.html). Also shared as [#MakeoverMonday 2026 week 51](https://makeovermonday.vercel.app/dataset/twelve-days-of-christmas). Neither page states a reuse licence, and PNC's says all rights reserved. Not made or endorsed by PNC. |
+
+Each workbook reads its data from a data source on Tableau Cloud, so it does not hold the data itself. To use one on your own site, publish the `.tdsx` there first, then point the workbook at it.
 
 ## What a build does
 
@@ -207,7 +218,7 @@ Open the run folder. Read these files first:
 | `screenshots/final/` | Images of the published Data App, and the test results. `full.png` in `loop-01/` to `loop-03/` beside it shows the app after each loop. |
 | `<slug>.twbx` | The published workbook. |
 
-Run folders stay on your computer: Git ignores them, apart from the two [example builds](#example-builds). To share another, read it first, then add a line for it under `runs/*` in `.gitignore`. Its transcripts (`logs/`), data, working files (`tmp/`), copies of other people's vizzes and all but the full-page screenshot of each loop are still left out.
+Run folders stay on your computer: Git ignores them, apart from the [example builds](#example-builds). To share another, read it first, then add a line for it under `runs/*` in `.gitignore`. Its data is shared too, so check that you may publish it. Its transcripts (`logs/`), working files (`tmp/`), copies of other people's vizzes and all but the full-page screenshot of each loop are still left out.
 
 ## Versions
 
@@ -235,7 +246,7 @@ The table shows how each version scored, as an average across the builds of a we
 | Version | Weeks | Builds | VizCritique Pro score (target 95+) | Interaction tests passed | Query time (target under 1 s) | App load time (target under 4 s) |
 |---|---|---|---|---|---|---|
 | v1.0.0 | 2026-W51 | 1 | 86 | 21 of 22 | 4.51 s | 6.49 s |
-| v1.1.0 | 2026-W52 | 1 | 88 | 50 of 50 | 1.07 s | 3.84 s |
+| v1.1.0 | 2026-W52 | 2 | 88 | 100 of 100 | 0.83 s | 3.32 s |
 
 ## Test the harness
 
@@ -271,6 +282,6 @@ To change the harness, start with [the component map](harness/components.md). It
 | `harness/config.yaml` | The targets and the limits. |
 | `harness/learnings.md` | The lessons from earlier builds. The weekly improvement uses them. A build does not read them. |
 | `inbox/` | The items to build, and their data files. |
-| `runs/` | One folder for each build: its app, scores, checks and handover. Only the two examples are in the repository. |
+| `runs/` | One folder for each build: its app, data, scores, checks and handover. Only the examples are in the repository. |
 | `tools/` | The tools that add inbox items, package the data, run the two Gates, test the Data App and measure its speed. |
 | `scripts/ci/` | The topic check, and the scripts that the GitHub tasks use. |

@@ -1,0 +1,31 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-22T07:19:42.612Z",
+ "app_hash": "cb3ac6ba26af509448538a2f6f5bbf023584bd305c61ae42d4b8a455b811c3c7",
+ "interactions_hash": null,
+ "passed": true,
+ "issues": [],
+ "feedback": [],
+ "states": [
+  "filter-full-check",
+  "filter-follow-rings",
+  "full",
+  "filter-each-item",
+  "filter-one-set",
+  "filter-slider-keys",
+  "filter-day-row",
+  "filter-tree-tooltip",
+  "filter-segment-tooltip",
+  "filter-phone",
+  "filter-phone-row",
+  "filter-ranking-row"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\""
+ ],
+ "reused": null
+}

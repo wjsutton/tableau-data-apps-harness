@@ -1,0 +1,60 @@
+{
+  "harness_version": "v1.1.0",
+  "coordinator": {
+    "model": "sonnet",
+    "skills": [
+      "build-data-app",
+      "humanizer",
+      "vizcritique-pro"
+    ],
+    "mcps": [
+      "tableau"
+    ],
+    "tokens": 10802751,
+    "elapsed_s": 5834
+  },
+  "agents": [
+    {
+      "name": "builder",
+      "model": "sonnet",
+      "skills": [
+        "build-data-app",
+        "humanizer"
+      ],
+      "mcps": [
+        "tableau"
+      ],
+      "tokens": 16754975,
+      "elapsed_s": 2071
+    },
+    {
+      "name": "critic",
+      "model": "sonnet",
+      "skills": [
+        "vizcritique-pro"
+      ],
+      "mcps": [
+        "tableau"
+      ],
+      "tokens": 5314431,
+      "elapsed_s": 542
+    },
+    {
+      "name": "detective",
+      "model": "sonnet",
+      "skills": [],
+      "mcps": [],
+      "tokens": 918865,
+      "elapsed_s": 225
+    },
+    {
+      "name": "researcher",
+      "model": "sonnet",
+      "skills": [],
+      "mcps": [],
+      "tokens": 494300,
+      "elapsed_s": 209
+    }
+  ],
+  "loops": 3
+}
