@@ -2,14 +2,6 @@
 
 CI appends an entry for each merged PR and tags the next version (v1.0.0, v1.1.0, v1.1.1). A merged PR is a round of weekly improvements or user feedback and bumps the minor version. A PR labelled `patch` bumps the patch version. The entry is the `## Changelog` section of the pull request, or its title.
 
-## v1.1.1 — 2026-12-23
-
-PR #5, merged 2026-12-23: Share run 003, and the data for every example run
-
-- Add The Twelve Days Bill as an example build, and share the data files and workbooks for every example run
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
 ## v1.1.0 — 2026-12-22
 - Remove the inbox topic check workflow (#3), merged 2026-12-22
 
@@ -24,9 +16,13 @@ PR #4, merged 2026-12-22: v1.1.0: story-first builds, with a Data Gate and an Ac
 - **New commands and options.** `/detective` runs the story step alone. `/data-app <id> --test` builds without touching the live app.
 - **Your own data files** are cleaned and described before a build uses them.
 - **Scoring rubric** updated to VizCritique Pro 0.3.0, with Tableau's guidance for Data Apps. Scores from 0.1.0 aren't directly comparable.
-- **Two example builds are in the repo**, under `runs/`, without transcripts, data or working files.
+- **Three example builds are in the repo**, under `runs/`, with their data files and workbooks. Transcripts and working files are left out.
 - **Load target** is now 4 s for the app's own share, not 3 s. A missed speed target no longer causes another loop.
 - **Needs** Claude Code 2.1.242 or later, and the Python packages `pandas` and `duckdb`.
+
+PR #5, merged 2026-12-23: Share run 003, and the data for every example run
+
+- Add The Twelve Days Bill as an example build, and share the data files and workbooks for every example run
 
 ## v1.0.0 — 2026-12-15
 - First public release: agents, commands, stats hook, screenshot tool, CI, inbox topic check and intake in `/data-app` (add a viz or data file, then build).
