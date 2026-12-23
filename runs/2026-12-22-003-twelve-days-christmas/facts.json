@@ -1,0 +1,551 @@
+{
+ "facts": [
+  {
+   "id": "Q1",
+   "kind": "quality",
+   "claim": "The data has 12 rows",
+   "value": 12,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Day",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q2",
+   "kind": "quality",
+   "claim": "Gift Received has 12 different values",
+   "value": 12,
+   "unit": "values",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Gift Received",
+      "function": "COUNTD"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q3",
+   "kind": "quality",
+   "claim": "0 combinations of Gift Received are on more than one row",
+   "value": 0,
+   "unit": "combinations",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Gift Received"
+     }
+    ],
+    "filters": [
+     {
+      "field": {
+       "fieldCaption": "Day",
+       "function": "COUNT"
+      },
+      "filterType": "QUANTITATIVE_NUMERICAL",
+      "quantitativeFilterType": "MIN",
+      "min": 2
+     }
+    ],
+    "count": "rows"
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q4",
+   "kind": "quality",
+   "claim": "Day is filled in on 12 rows, so never empty",
+   "value": 12,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Day",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q5",
+   "kind": "quality",
+   "claim": "Gift Received is filled in on 12 rows, so never empty",
+   "value": 12,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Gift Received",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q6",
+   "kind": "quality",
+   "claim": "2026 Estimated Value is filled in on 12 rows, so never empty",
+   "value": 12,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "2026 Estimated Value",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q7",
+   "kind": "quality",
+   "claim": "Day is at least 1",
+   "value": 1,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Day",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q8",
+   "kind": "quality",
+   "claim": "Day is at most 12",
+   "value": 12,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "Day",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q9",
+   "kind": "quality",
+   "claim": "2026 Estimated Value adds up to 52,983.24",
+   "value": 52983.24,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "2026 Estimated Value",
+      "function": "SUM"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q10",
+   "kind": "quality",
+   "claim": "2026 Estimated Value is at least 156.16",
+   "value": 156.16,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "2026 Estimated Value",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q11",
+   "kind": "quality",
+   "claim": "2026 Estimated Value is at most 17,000",
+   "value": 17000,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "2026 Estimated Value",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "F1",
+   "kind": "insight",
+   "claim": "Receiving every gift every time the song gives it costs 223,602.76 US dollars",
+   "value": 223602.76,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The repeat rule: the gift of day N is received 13 minus N times."
+  },
+  {
+   "id": "F2",
+   "kind": "insight",
+   "claim": "Over the twelve days you receive 364 items, counting every repeat",
+   "value": 364,
+   "unit": "items",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Counts a pear tree and its partridge as one item."
+  },
+  {
+   "id": "F3",
+   "kind": "insight",
+   "claim": "The cost with every repeat is 4.22 times the cost of one of each gift",
+   "value": 4.22,
+   "unit": "times",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The repeat rule: the gift of day N is received 13 minus N times."
+  },
+  {
+   "id": "F4",
+   "kind": "insight",
+   "claim": "Counting every repeat, the swans cost 80,325.00 US dollars",
+   "value": 80325.0,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Six sets of seven swans."
+  },
+  {
+   "id": "F5",
+   "kind": "insight",
+   "claim": "Counting every repeat, the swans are 35.92% of the whole bill",
+   "value": 35.92,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The repeat rule: the gift of day N is received 13 minus N times."
+  },
+  {
+   "id": "F6",
+   "kind": "insight",
+   "claim": "Counting every repeat, the lords cost 51,000.00 US dollars",
+   "value": 51000.0,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Three sets; the price of hiring performers."
+  },
+  {
+   "id": "F7",
+   "kind": "insight",
+   "claim": "One set of ten lords a-leaping is 17,000.00 US dollars",
+   "value": 17000.0,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The price of hiring performers."
+  },
+  {
+   "id": "F8",
+   "kind": "insight",
+   "claim": "The lords are 32.09% of the price of one of each gift",
+   "value": 32.09,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F9",
+   "kind": "insight",
+   "claim": "One set of five golden rings is 1,649.90 US dollars",
+   "value": 1649.9,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F10",
+   "kind": "insight",
+   "claim": "With one of each gift, the golden rings rank number 6 of 12 by price",
+   "value": 6,
+   "unit": "rank",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "1 is the dearest."
+  },
+  {
+   "id": "F11",
+   "kind": "insight",
+   "claim": "Counting every repeat, the golden rings rank number 4 of 12 by cost",
+   "value": 4,
+   "unit": "rank",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "1 is the dearest."
+  },
+  {
+   "id": "F12",
+   "kind": "insight",
+   "claim": "One swan works out at 1,912.50 US dollars",
+   "value": 1912.5,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "A set price divided by the number in it, not a quoted price for one."
+  },
+  {
+   "id": "F13",
+   "kind": "insight",
+   "claim": "One maid a-milking works out at 19.52 US dollars",
+   "value": 19.52,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "An unskilled wage only, no cow or milk. A set price divided by the number in it, not a quoted price for one."
+  },
+  {
+   "id": "F14",
+   "kind": "insight",
+   "claim": "The gifts received on day 7 alone cost 18,107.54 US dollars",
+   "value": 18107.54,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "All gifts from days 1 to 7, once each."
+  },
+  {
+   "id": "F15",
+   "kind": "insight",
+   "claim": "The gifts received on days 1 to 6 together cost 13,800.76 US dollars",
+   "value": 13800.76,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The repeat rule: the gift of day N is received 13 minus N times."
+  },
+  {
+   "id": "F16",
+   "kind": "insight",
+   "claim": "You receive the partridge in a pear tree 12 times",
+   "value": 12,
+   "unit": "times",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The repeat rule: the gift of day N is received 13 minus N times."
+  },
+  {
+   "id": "F20",
+   "kind": "insight",
+   "claim": "The last three days make up 65.28% of the whole bill",
+   "value": 65.28,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Days 10, 11 and 12, each day's gifts including repeats."
+  },
+  {
+   "id": "F21",
+   "kind": "insight",
+   "claim": "With one of each gift, the drummers rank number 4 of 12 by price",
+   "value": 4,
+   "unit": "rank",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "1 is the dearest."
+  },
+  {
+   "id": "F22",
+   "kind": "insight",
+   "claim": "Counting every repeat, only 2 of the other 11 gifts cost less than the drummers",
+   "value": 2,
+   "unit": "gifts",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The drummers arrive once."
+  },
+  {
+   "id": "F23",
+   "kind": "insight",
+   "claim": "Counting every repeat, the bird gifts cost 109,246.80 US dollars",
+   "value": 109246.8,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Days 1 to 4, 6 and 7, including the pear trees. The grouping is ours."
+  },
+  {
+   "id": "F24",
+   "kind": "insight",
+   "claim": "Counting every repeat, the gifts that are people cost 101,156.76 US dollars",
+   "value": 101156.76,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Days 8 to 12: maids, ladies, lords, pipers, drummers. The grouping is ours."
+  },
+  {
+   "id": "F27",
+   "kind": "insight",
+   "claim": "Swans, lords and ladies make up 75.18% of the whole bill",
+   "value": 75.18,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The three dearest gifts counting every repeat."
+  },
+  {
+   "id": "F31",
+   "kind": "insight",
+   "claim": "One set of seven swans is 13,387.50 US dollars",
+   "value": 13387.5,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F32",
+   "kind": "insight",
+   "claim": "Counting every repeat, the golden rings cost 13,199.20 US dollars",
+   "value": 13199.2,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Eight sets of five."
+  },
+  {
+   "id": "F33",
+   "kind": "insight",
+   "claim": "Counting every repeat, you receive 40 golden rings",
+   "value": 40,
+   "unit": "rings",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F36",
+   "kind": "insight",
+   "claim": "The gifts received on day 12 cost 52,983.24 US dollars, the same as one of each",
+   "value": 52983.24,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "This equals PNC's headline index."
+  },
+  {
+   "id": "F37",
+   "kind": "insight",
+   "claim": "Counting every repeat, the swans rank number 1 of 12 by cost",
+   "value": 1,
+   "unit": "rank",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "1 is the dearest."
+  },
+  {
+   "id": "F38",
+   "kind": "insight",
+   "claim": "With one of each gift, the lords rank number 1 of 12 by price",
+   "value": 1,
+   "unit": "rank",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "1 is the dearest."
+  },
+  {
+   "id": "F39",
+   "kind": "insight",
+   "claim": "With one of each gift, the swans rank number 2 of 12 by price",
+   "value": 2,
+   "unit": "rank",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "1 is the dearest."
+  },
+  {
+   "id": "F44",
+   "kind": "insight",
+   "claim": "With one of each gift, the maids rank number 12 of 12 by price, so they are the cheapest",
+   "value": 12,
+   "unit": "rank",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "1 is the dearest."
+  },
+  {
+   "id": "F45",
+   "kind": "insight",
+   "claim": "One swan works out at 97.98 times the price of one maid",
+   "value": 97.98,
+   "unit": "times",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "A set price divided by the number in it, not a quoted price for one."
+  },
+  {
+   "id": "F47",
+   "kind": "insight",
+   "claim": "One piper works out at 370.55 US dollars, the middle of the price-per-item list",
+   "value": 370.55,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "A set price divided by the number in it, not a quoted price for one. The middle falls between a piper and a drummer, 28 cents apart."
+  },
+  {
+   "id": "F48",
+   "kind": "insight",
+   "claim": "Counting every repeat, the bird gifts without the partridge and pear tree row cost 104,084.64 US dollars",
+   "value": 104084.64,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Days 2, 3, 4, 6 and 7."
+  },
+  {
+   "id": "F60",
+   "kind": "insight",
+   "claim": "Counting every repeat you receive 42 swans, seven on each of 6 days",
+   "value": 42,
+   "unit": "swans",
+   "check": null,
+   "script": "story/analysis/swans.py",
+   "caveat": "The repeat rule: the gift of day N is received 13 minus N times."
+  },
+  {
+   "id": "F61",
+   "kind": "insight",
+   "claim": "By the end of day 7 you have received 84 items",
+   "value": 84,
+   "unit": "items",
+   "check": null,
+   "script": "story/analysis/day7.py",
+   "caveat": "Counts every repeat up to and including day 7."
+  },
+  {
+   "id": "F62",
+   "kind": "insight",
+   "claim": "The gifts received by the end of day 7 cost 31,908.30 US dollars",
+   "value": 31908.3,
+   "unit": "USD",
+   "check": null,
+   "script": "story/analysis/day7.py",
+   "caveat": "Counts every repeat up to and including day 7."
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en" data-app-state="loading">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Twelve Days Bill</title>
+    <link rel="stylesheet" href="src/styles.css" />
+  </head>
+  <body>
+    <main>
+      <p id="status" role="status">Adding up the gifts</p>
+      <header class="top">
+        <p class="eyebrow">The Twelve Days Bill</p>
+        <h1 id="headline">Sing it right through and add up the gifts</h1>
+        <p id="sub" class="sub"></p>
+      </header>
+
+      <div class="follow">
+        <label for="gift-select">Follow a gift</label>
+        <select id="gift-select" disabled></select>
+        <div id="readout" class="readout"></div>
+        <button type="button" id="reset" class="reset">Start again</button>
+      </div>
+
+      <div class="cols">
+        <section class="panel tree-panel" aria-labelledby="tree-title">
+          <h2 id="tree-title">Day 7 alone costs more than the first six days together</h2>
+          <p id="how" class="how"></p>
+          <div class="tree-head" aria-hidden="true"><span>Day</span><span class="star">&#9733;</span><span>That day</span></div>
+          <figure role="figure" id="tree" class="tree" aria-label="Bill tree: the gifts and cost of each day of the song" aria-describedby="tree-desc"></figure>
+          <p id="tree-desc" class="sr-only"></p>
+          <div class="sr-only" id="tree-table"></div>
+
+          <div class="player">
+            <div class="controls">
+              <button type="button" id="play" disabled>Play the song</button>
+              <span class="stopper">
+                <label for="stop">Stop at day</label>
+                <input type="range" id="stop" min="1" max="12" step="1" value="12" disabled />
+                <output id="stop-out" for="stop" aria-live="off">12</output>
+              </span>
+            </div>
+            <div class="card">
+              <p class="kicker">The verse you're reading</p>
+              <h3 id="verse-title" class="verse-title"></h3>
+              <p id="running" class="running"></p>
+              <p class="hint">Pick a line of the verse to follow that gift.</p>
+              <figure role="figure" id="verse" class="verse" aria-label="The gifts in this verse, newest first, with the price of each line"></figure>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel rank-panel" aria-labelledby="rank-title">
+          <h2 id="rank-title"></h2>
+          <fieldset class="seg">
+            <legend>Rank gifts by</legend>
+            <label><input type="radio" name="mode" value="song" checked disabled /><span>Whole song</span></label>
+            <label><input type="radio" name="mode" value="set" disabled /><span>One set</span></label>
+            <label><input type="radio" name="mode" value="item" disabled /><span>Each item</span></label>
+          </fieldset>
+          <p id="rank-note" class="how"></p>
+          <p class="hint">Pick a gift to follow it.</p>
+          <figure role="figure" id="rank" class="rank" aria-label="Gifts ranked by cost" aria-describedby="rank-desc"></figure>
+          <p id="rank-desc" class="sr-only"></p>
+        </section>
+      </div>
+
+      <footer>
+        <p>By the end of the song the partridge has arrived 12 times and the drummers once.</p>
+        <p>Prices are PNC's 2026 in-shop figures in US dollars. The light-hearted index began in 1984. Lords and ladies are priced as hired performers, and the maids as a wage with no cow. A pear tree and its partridge count as one gift.</p>
+        <p>Source: PNC Christmas Price Index 2026, pnc.com. This page is not made or endorsed by PNC.</p>
+      </footer>
+    </main>
+    <p id="say" class="sr-only" role="status"></p>
+    <div id="tip" role="tooltip" hidden></div>
+    <!-- Tableau Extensions API library. Injected into the package by the builder at this exact path;
+         it is not part of the workspace source. Must load before app.js. -->
+    <script src="src/tableau.extensions.1.latest.min.js"></script>
+    <script src="src/queries.js"></script>
+    <script src="src/dataLayer.js"></script>
+    <script src="src/app.js"></script>
+  </body>
+</html>

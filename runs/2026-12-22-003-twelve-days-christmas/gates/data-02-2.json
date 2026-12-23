@@ -1,0 +1,16 @@
+{
+ "gate": "data",
+ "loop": "02",
+ "attempt": 1,
+ "trigger": "run",
+ "at": "2026-12-22T07:40:20.850Z",
+ "app_hash": "bcdbce54ebf267c353045107ea0d56435c6df88fe9f8ee84ccb9d4e02ccb8933",
+ "passed": true,
+ "tier": 4,
+ "issues": [],
+ "query_hashes": {
+  "gifts": "213476bc44e87fd3"
+ },
+ "engine": "hyper",
+ "vds_queries": 0
+}

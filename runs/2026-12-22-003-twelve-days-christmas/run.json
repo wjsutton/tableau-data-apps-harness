@@ -1,0 +1,64 @@
+{
+  "run_id": "2026-12-22-003-twelve-days-christmas",
+  "inbox_id": "003",
+  "week": "2026-W52 · adhoc",
+  "detective": "used",
+  "route": "fresh",
+  "route_reason": "The source is a data file with no Tableau Public viz",
+  "source": "inbox/data/twelve-days-of-christmas.csv",
+  "status": "published",
+  "skip_reason": null,
+  "loops": 3,
+  "best_loop": 3,
+  "critic_scores": [
+    {
+      "loop": 1,
+      "score": 83,
+      "band": "Vizzy Good",
+      "ethics_cap": false
+    },
+    {
+      "loop": 2,
+      "score": 87,
+      "band": "Vizzy Good",
+      "ethics_cap": false
+    },
+    {
+      "loop": 3,
+      "score": 88,
+      "band": "Vizzy Good",
+      "ethics_cap": false
+    }
+  ],
+  "stop_reason": "max_loops",
+  "published_url": "https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/TheTwelveDaysBill",
+  "published_at": "2026-12-22T07:52:16Z",
+  "started_at": "2026-12-22T07:06:29Z",
+  "finished_at": "2026-12-22T08:01:03Z",
+  "harness_version": {
+    "sha": "b498364",
+    "tag": "v1.1.0"
+  },
+  "vizcritique_version": "0.3.0",
+  "mcp_versions": {
+    "tableau": "8.2.4"
+  },
+  "model": "sonnet",
+  "models": {
+    "coordinator": [
+      "claude-sonnet-5-6"
+    ],
+    "critic": [
+      "claude-sonnet-5-6"
+    ],
+    "detective": [
+      "claude-sonnet-5-6"
+    ],
+    "builder": [
+      "claude-sonnet-5-6"
+    ],
+    "researcher": [
+      "claude-sonnet-5-6"
+    ]
+  }
+}

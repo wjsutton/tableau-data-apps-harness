@@ -1,0 +1,943 @@
+[
+  {
+    "file": "full.png",
+    "taken_at": "2026-12-22T07:53:38.449Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 44.1545,
+      "distinct_colors": 808,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "numbers_are_facts": true
+        },
+        "ok": true,
+        "found": "17 numbers, all known"
+      }
+    ],
+    "suite": "all",
+    "aria": "full.aria.yml",
+    "accessibility": []
+  },
+  {
+    "file": "filter-full-check.png",
+    "taken_at": "2026-12-22T07:53:39.222Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 44.1545,
+      "distinct_colors": 808,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "$223,602.76"
+        },
+        "ok": true,
+        "found": "\"$223,602.76 That's 364 gifts, because every verse repeats the ones before. The 2026 shop prices come from PNC, a US fina\""
+      },
+      {
+        "check": {
+          "text": "$52,983.24"
+        },
+        "ok": true,
+        "found": "\"$52,983.24. Follow a gift You get it 6 times: 42 swans $80,325 over the song, the most of any gift 36% of the bill $13,3\""
+      },
+      {
+        "check": {
+          "text": "You get it 6 times: 42 swans"
+        },
+        "ok": true,
+        "found": "\"You get it 6 times: 42 swans $80,325 over the song, the most of any gift 36% of the bill $13,387.50 each time it's sung \""
+      },
+      {
+        "check": {
+          "number": 80325,
+          "unit": "USD"
+        },
+        "ok": true,
+        "found": "$80,325 in \"it 6 times: 42 swans $80,325 over the song, the most\""
+      },
+      {
+        "check": {
+          "text": "over the song, the most of any gift"
+        },
+        "ok": true,
+        "found": "\"over the song, the most of any gift 36% of the bill $13,387.50 each time it's sung Day 7 alone costs more than the first\""
+      },
+      {
+        "check": {
+          "text": "36% of the bill"
+        },
+        "ok": true,
+        "found": "\"36% of the bill $13,387.50 each time it's sung Day 7 alone costs more than the first six days together Day 7 jumps becau\""
+      },
+      {
+        "check": {
+          "text": "$13,387.50 each time it's sung"
+        },
+        "ok": true,
+        "found": "\"$13,387.50 each time it's sung Day 7 alone costs more than the first six days together Day 7 jumps because the swans arr\""
+      },
+      {
+        "check": {
+          "text": "Sing the whole song and the swans cost most"
+        },
+        "ok": true,
+        "found": "\"Sing the whole song and the swans cost most Whole song One set Each item The swans arrive six times and the lords three,\""
+      },
+      {
+        "check": {
+          "text": "Day 7 jumps because the swans arrive"
+        },
+        "ok": true,
+        "found": "\"Day 7 jumps because the swans arrive. Each block is one line of that day's verse, as wide as its price. Pick a day to re\""
+      },
+      {
+        "check": {
+          "text": "Day 7 alone"
+        },
+        "ok": true,
+        "found": "\"Day 7 alone costs more than the first six days together Day 7 jumps because the swans arrive. Each block is one line of \""
+      },
+      {
+        "check": {
+          "text": "$13,800.76"
+        },
+        "ok": true,
+        "found": "\"$13,800.76 Day 7 alone lords ladies swans All 12 days: 364 gifts, $223,602.76 Play the song Stop at day 12 The verse you\""
+      },
+      {
+        "check": {
+          "text": "$18,107.54"
+        },
+        "ok": true,
+        "found": "\"$18,107.54 8 $18,263.70 9 $27,457.14 10 $44,457.14 11 $48,533.24 12 $52,983.24 Days 1 to 6 together $13,800.76 Day 7 alo\""
+      },
+      {
+        "check": {
+          "text": "All 12 days: 364 gifts"
+        },
+        "ok": true,
+        "found": "\"All 12 days: 364 gifts, $223,602.76 Play the song Stop at day 12 The verse you're reading Day 7 adds seven swans a-swimm\""
+      },
+      {
+        "check": {
+          "text": "Day 7 adds seven swans a-swimming"
+        },
+        "ok": true,
+        "found": "\"Day 7 adds seven swans a-swimming $18,107.54 that day. By day 7: 84 gifts, $31,908.30 Pick a line of the verse to follow\""
+      },
+      {
+        "check": {
+          "text": "Pick a line of the verse to follow that gift"
+        },
+        "ok": true,
+        "found": "\"Pick a line of the verse to follow that gift. 7 swans $13,387.50 6 geese $930 5 golden rings $1,649.90 4 calling birds $\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-stopped-early.png",
+    "taken_at": "2026-12-22T07:53:46.484Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "fill": "Stop at day",
+        "value": "6"
+      },
+      {
+        "expect": [
+          {
+            "text": "By day 6: 56 gifts"
+          },
+          {
+            "no_text": "All 12 days: 364 gifts"
+          }
+        ]
+      },
+      {
+        "click": "Day 9, $27,457.14 that day, not sung yet"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 42.0669,
+      "distinct_colors": 852,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "By day 6: 56 gifts"
+        },
+        "ok": true,
+        "found": "\"By day 6: 56 gifts, $13,800.76 Play the song Stop at day 6 The verse you're reading Day 6 adds six geese a-laying $4,720\""
+      },
+      {
+        "check": {
+          "no_text": "All 12 days: 364 gifts"
+        },
+        "ok": true,
+        "found": "not on screen"
+      },
+      {
+        "check": {
+          "text": "Day 9 adds nine ladies dancing"
+        },
+        "ok": true,
+        "found": "\"Day 9 adds nine ladies dancing: $27,457.14 that day. The whole verse is under the tree. Day ★ That day 1 $430.18 2 $1,18\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-maids-place.png",
+    "taken_at": "2026-12-22T07:53:53.620Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "select": "Follow a gift",
+        "value": "Eight maids a-milking"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 42.1831,
+      "distinct_colors": 816,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "the least of any gift"
+        },
+        "ok": true,
+        "found": "\"the least of any gift Under 1% of the bill $156.16 each time it's sung Start again Day 7 alone costs more than the first\""
+      },
+      {
+        "check": {
+          "text": "Under 1% of the bill"
+        },
+        "ok": true,
+        "found": "\"Under 1% of the bill $156.16 each time it's sung Start again Day 7 alone costs more than the first six days together Day\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-follow-rings.png",
+    "taken_at": "2026-12-22T07:54:00.438Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "select": "Follow a gift",
+        "value": "Five golden rings"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 42.52,
+      "distinct_colors": 820,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "You get it 8 times: 40 golden rings"
+        },
+        "ok": true,
+        "found": "\"You get it 8 times: 40 golden rings $13,199.20 over the song, 4th dearest of 12 6% of the bill $1,649.90 each time it's \""
+      },
+      {
+        "check": {
+          "number": 13199.2,
+          "unit": "USD"
+        },
+        "ok": true,
+        "found": "$13,199.20 in \"times: 40 golden rings $13,199.20 over the song, 4th\""
+      },
+      {
+        "check": {
+          "value": "Follow a gift",
+          "is": "Five golden rings"
+        },
+        "ok": true,
+        "found": "\"Five golden rings\" is selected"
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-follow-maids.png",
+    "taken_at": "2026-12-22T07:54:07.158Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "select": "Follow a gift",
+        "value": "Eight maids a-milking"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 42.1831,
+      "distinct_colors": 816,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "You get it 5 times: 40 maids a-milking"
+        },
+        "ok": true,
+        "found": "\"You get it 5 times: 40 maids a-milking $780.80 over the song, the least of any gift Under 1% of the bill $156.16 each ti\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-one-set.png",
+    "taken_at": "2026-12-22T07:54:14.175Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "One set"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 43.9085,
+      "distinct_colors": 799,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Buy one set of each and the lords cost most"
+        },
+        "ok": true,
+        "found": "\"Buy one set of each and the lords cost most Whole song One set Each item The swans come second and the golden rings sixt\""
+      },
+      {
+        "check": {
+          "number": 17000,
+          "unit": "USD"
+        },
+        "ok": true,
+        "found": "$17,000 in \"Ten lords a-leaping $17,000 Seven swans a-swimming\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-each-item.png",
+    "taken_at": "2026-12-22T07:54:21.006Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Each item"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 44.0849,
+      "distinct_colors": 830,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "about 98 times"
+        },
+        "ok": true,
+        "found": "\"about 98 times one maid's wage Whole song One set Each item Each figure is the set price divided by the number in the se\""
+      },
+      {
+        "check": {
+          "number": 1912.5,
+          "unit": "USD"
+        },
+        "ok": true,
+        "found": "$1,912.50 in \"to follow it. One swan $1,912.50 One lord a-leaping\""
+      },
+      {
+        "check": {
+          "number": 19.52,
+          "unit": "USD"
+        },
+        "ok": true,
+        "found": "$19.52 in \"$120 One maid a-milking $19.52 By the end of the\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-rank-keys.png",
+    "taken_at": "2026-12-22T07:54:27.947Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Each item"
+      },
+      {
+        "key": "ArrowLeft"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 44.0165,
+      "distinct_colors": 811,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Buy one set of each and the lords cost most"
+        },
+        "ok": true,
+        "found": "\"Buy one set of each and the lords cost most Whole song One set Each item The swans come second and the golden rings sixt\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-day-row.png",
+    "taken_at": "2026-12-22T07:54:35.289Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Day 9,",
+        "at": [
+          0.02,
+          0.5
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 44.2932,
+      "distinct_colors": 826,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Day 9 adds nine ladies dancing"
+        },
+        "ok": true,
+        "found": "\"Day 9 adds nine ladies dancing: $27,457.14 that day. The whole verse is under the tree. Day ★ That day 1 $430.18 2 $1,18\""
+      },
+      {
+        "check": {
+          "text": "By day 9: 165 gifts"
+        },
+        "ok": true,
+        "found": "\"By day 9: 165 gifts, $77,629.14 Pick a line of the verse to follow that gift. 9 ladies dancing $9,193.44 8 maids a-milki\""
+      },
+      {
+        "check": {
+          "pressed": "Day 9,"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-day-row-keys.png",
+    "taken_at": "2026-12-22T07:54:42.693Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Day 7,",
+        "at": [
+          0.02,
+          0.5
+        ]
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 44.8215,
+      "distinct_colors": 830,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "By day 8: 120 gifts"
+        },
+        "ok": true,
+        "found": "\"By day 8: 120 gifts, $50,172 Pick a line of the verse to follow that gift. 8 maids a-milking $156.16 7 swans $13,387.50 \""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-slider-keys.png",
+    "taken_at": "2026-12-22T07:54:50.595Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Play the song"
+      },
+      {
+        "click": "Pause"
+      },
+      {
+        "expect": [
+          {
+            "text": "Play the song"
+          }
+        ]
+      },
+      {
+        "fill": "Stop at day",
+        "value": "6"
+      },
+      {
+        "expect": [
+          {
+            "text": "By day 6: 56 gifts"
+          }
+        ]
+      },
+      {
+        "key": "ArrowLeft"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 39.9209,
+      "distinct_colors": 818,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Play the song"
+        },
+        "ok": true,
+        "found": "\"Play the song Stop at day 1 The verse you're reading Day 1 starts with a partridge in a pear tree $430.18 that day. By d\""
+      },
+      {
+        "check": {
+          "text": "By day 6: 56 gifts"
+        },
+        "ok": true,
+        "found": "\"By day 6: 56 gifts, $13,800.76 Play the song Stop at day 6 The verse you're reading Day 6 adds six geese a-laying $4,720\""
+      },
+      {
+        "check": {
+          "text": "By day 5: 35 gifts"
+        },
+        "ok": true,
+        "found": "\"By day 5: 35 gifts, $9,080.72 Play the song Stop at day 5 The verse you're reading Day 5 adds five golden rings $3,790.0\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-start-again.png",
+    "taken_at": "2026-12-22T07:54:57.571Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "select": "Follow a gift",
+        "value": "Five golden rings"
+      },
+      {
+        "click": "One set"
+      },
+      {
+        "fill": "Stop at day",
+        "value": "3"
+      },
+      {
+        "click": "Start again"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 44.4485,
+      "distinct_colors": 822,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "value": "Follow a gift",
+          "is": "Seven swans a-swimming"
+        },
+        "ok": true,
+        "found": "\"Seven swans a-swimming\" is selected"
+      },
+      {
+        "check": {
+          "text": "Sing the whole song and the swans cost most"
+        },
+        "ok": true,
+        "found": "\"Sing the whole song and the swans cost most Whole song One set Each item The swans arrive six times and the lords three,\""
+      },
+      {
+        "check": {
+          "text": "By day 7: 84 gifts"
+        },
+        "ok": true,
+        "found": "\"By day 7: 84 gifts, $31,908.30 Pick a line of the verse to follow that gift. 7 swans $13,387.50 6 geese $930 5 golden ri\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-verse-chip.png",
+    "taken_at": "2026-12-22T07:55:04.439Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "6 geese"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 42.3117,
+      "distinct_colors": 829,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "You get it 7 times: 42 geese"
+        },
+        "ok": true,
+        "found": "\"You get it 7 times: 42 geese $6,510 over the song, 7th dearest of 12 3% of the bill $930 each time it's sung Start again\""
+      },
+      {
+        "check": {
+          "pressed": "6 geese"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-ranking-row.png",
+    "taken_at": "2026-12-22T07:55:11.202Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Ten lords a-leaping,"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 43.4698,
+      "distinct_colors": 823,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "You get it 3 times: 30 lords a-leaping"
+        },
+        "ok": true,
+        "found": "\"You get it 3 times: 30 lords a-leaping $51,000 over the song, 2nd dearest of 12 23% of the bill $17,000 each time it's s\""
+      },
+      {
+        "check": {
+          "pressed": "Ten lords a-leaping,"
+        },
+        "ok": true,
+        "found": "aria-pressed=\"true\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-ranking-keys.png",
+    "taken_at": "2026-12-22T07:55:17.954Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Seven swans a-swimming,"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 43.9824,
+      "distinct_colors": 824,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "You get it 3 times: 30 lords a-leaping"
+        },
+        "ok": true,
+        "found": "\"You get it 3 times: 30 lords a-leaping $51,000 over the song, 2nd dearest of 12 23% of the bill $17,000 each time it's s\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-segment-tooltip.png",
+    "taken_at": "2026-12-22T07:55:24.518Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "Day 12,",
+        "at": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 45.9517,
+      "distinct_colors": 821,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "in the day 12 verse"
+        },
+        "ok": true,
+        "found": "\"in the day 12 verse\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-segment-click.png",
+    "taken_at": "2026-12-22T07:55:31.335Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "Day 12,",
+        "at": [
+          0.5,
+          0.5
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1600,
+      "height": 1144,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 46.3201,
+      "distinct_colors": 843,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Day 12 adds twelve drummers drumming"
+        },
+        "ok": true,
+        "found": "\"Day 12 adds twelve drummers drumming: $52,983.24 that day. The whole verse is under the tree. Day ★ That day 1 $430.18 2\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-phone.png",
+    "taken_at": "2026-12-22T07:55:42.954Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 4168,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 54.122,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.0313,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  },
+  {
+    "file": "filter-phone-row.png",
+    "taken_at": "2026-12-22T07:55:55.788Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "tap": "Day 9,",
+        "at": [
+          0.03,
+          0.5
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 4168,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 54.2614,
+      "distinct_colors": 1000,
+      "blank_tile_fraction": 0.0313,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "By day 9: 165 gifts"
+        },
+        "ok": true,
+        "found": "\"By day 9: 165 gifts, $77,629.14 Pick a line of the verse to follow that gift. 9 ladies dancing $9,193.44 8 maids a-milki\""
+      },
+      {
+        "check": {
+          "text": "Day 9 adds nine ladies dancing"
+        },
+        "ok": true,
+        "found": "\"Day 9 adds nine ladies dancing: $27,457.14 that day. The whole verse is under the tree. Day ★ That day 1 $430.18 2 $1,18\""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone-row.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  }
+]

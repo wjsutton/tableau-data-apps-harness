@@ -1,0 +1,8 @@
+{
+  "id": "com.tableau.mcp.the-twelve-days-bill",
+  "version": "1.0.0",
+  "manifestVersion": "0.1",
+  "name": "The Twelve Days Bill",
+  "author": "Tableau MCP",
+  "requestedOrigins": ""
+}
