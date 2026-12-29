@@ -1,0 +1,109 @@
+{
+ "gate": "a11y",
+ "loop": "03",
+ "attempt": 1,
+ "trigger": "check",
+ "at": "2026-12-29T06:58:39.033Z",
+ "app_hash": "2007978cdad1dc6aa5ca3a4f66b8f4a91e80694d24de17d71d20437f35561c61",
+ "interactions_hash": "a149725e6cc5543f",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#231c1f and #211a1d look alike with deuteranopia (1 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-column-keys",
+    "filter-wall-pick-wyoming"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#261f22 and #211a1d look alike with deuteranopia (2 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-wall-pick-a-row",
+    "filter-back-col"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #205fa8 means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-back-to-california",
+    "filter-hawaii-then-back"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #99213f means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-phone-your-state",
+    "filter-phone-wyoming",
+    "filter-phone-alaska",
+    "filter-phone-sd"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#221b1e and #211a1d look alike with deuteranopia (0 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-wall-hover"
+   ]
+  }
+ ],
+ "states": [
+  "filter-column-hover",
+  "filter-column-keys",
+  "filter-wall-pick-a-row",
+  "full",
+  "filter-your-state",
+  "filter-back-to-california",
+  "filter-headline-numbers",
+  "filter-phone",
+  "filter-phone-tap-square",
+  "filter-phone-your-state",
+  "filter-alabama-first",
+  "filter-missouri-mid",
+  "filter-wyoming-last",
+  "filter-alaska-gaps",
+  "filter-mississippi",
+  "filter-southdakota",
+  "filter-newmexico",
+  "filter-newyork",
+  "filter-hawaii-then-back",
+  "filter-two",
+  "filter-wall-pick-wyoming",
+  "filter-wall-hover",
+  "filter-back-col",
+  "filter-now-col",
+  "filter-phone-wyoming",
+  "filter-phone-alaska",
+  "filter-phone-sd",
+  "filter-phone-tap-col"
+ ],
+ "not_reached": [
+  "filter-nonsense"
+ ],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "svg.kit-svg: contrast of patterned fills"
+ ],
+ "reused": null
+}

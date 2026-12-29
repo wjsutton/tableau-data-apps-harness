@@ -1,0 +1,54 @@
+{
+ "gate": "a11y",
+ "loop": "02",
+ "attempt": 6,
+ "trigger": "run",
+ "at": "2026-12-29T06:27:31.528Z",
+ "app_hash": "fc1fb3a3c2b2b865114c1ed59ef8da82e36c821c8245e7c7a1ce4aa98fa52c20",
+ "interactions_hash": "a149725e6cc5543f",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#221b1e and #211a1d look alike with deuteranopia (0 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-column-hover",
+    "filter-wall-pick-a-row"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #99213f means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-phone-your-state"
+   ]
+  }
+ ],
+ "states": [
+  "full",
+  "filter-column-hover",
+  "filter-column-keys",
+  "filter-wall-pick-a-row",
+  "filter-headline-numbers",
+  "filter-phone",
+  "filter-your-state",
+  "filter-back-to-california",
+  "filter-phone-tap-square",
+  "filter-phone-your-state"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "svg.kit-svg: contrast of patterned fills"
+ ],
+ "reused": "a11y-02-12.json"
+}

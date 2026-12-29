@@ -1,0 +1,35 @@
+:root {
+  --bg: #f7f3ec;
+  --ink: #211a1d;
+  --soft: #5d5358;
+  --rule: #ddd5cb;
+  --accent: #99213f;
+  --quiet: #8f858a;
+  --size: 18px;
+}
+.kit-progress i { background: #8f858a; }
+/* The pale steps of the rate scale need an edge to be seen in the key. */
+.kit-legend i { border: 1px solid #8f858a; }
+.kit-progress i.on { background: var(--accent); }
+.kit-title h1 { font-size: clamp(46px, 8.4vw, 124px); }
+.kit-title .kit-hook { font: 700 clamp(28px, 3.4vw, 50px)/1.18 var(--head); color: var(--accent); max-width: 18em; }
+.kit-step h2 { font-size: 32px; }
+.kit-svg { font-size: 13px; }
+.kit-svg .strong { font-weight: 700; fill: var(--ink); }
+.kit-svg .halo { paint-order: stroke; stroke: var(--bg); stroke-width: 4px; stroke-linejoin: round; }
+.kit-svg .big { font: 700 46px var(--head); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 7px; stroke-linejoin: round; }
+.kit-svg .value { font: 700 30px var(--head); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 6px; stroke-linejoin: round; }
+.kit-svg .cue, .kit-svg .soft { fill: var(--soft); }
+.kit-tip { pointer-events: none; }
+/* The chart draws its own ring round the mark being read. */
+.kit-svg .cursor:focus, .kit-svg .cursor:focus-visible { outline: none; }
+@media (max-width: 859px) {
+  :root { --size: 17px; }
+  .kit-step h2 { font-size: 24px; }
+  .kit-stage-head { font-size: 19px !important; line-height: 1.37 !important; }
+  .kit-svg .big { font-size: 28px; }
+  .kit-svg .value { font-size: 22px; }
+  .kit-legend { height: 48px; margin-bottom: -8px; font-size: 12px; gap: 0 9px; line-height: 1.25; align-content: flex-start; }
+  .kit-legend li { gap: 4px; }
+  .kit-legend i, .kit-legend svg { width: 11px; height: 11px; }
+}

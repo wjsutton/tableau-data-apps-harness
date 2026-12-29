@@ -1,0 +1,23 @@
+# The general rules of layout, type, colour, words and motion, as numbers that tools/style-check.ts measures on every beat, desktop and
+# phone. From Will's study of award winners (.claude/skills/component-selector/references/data-visualisation-toolbox.md, sections 2, 3, 4, 6, 7).
+# Winners set the ranges; those marked (ours) are judgement. A piece may break a rule on purpose: in style-guide.md, on its own line,
+#   Style exception: <rule> @ <beat>: <why this piece is better for it>      (no @ <beat>: it covers the whole piece, and hides faults there)
+read-size: { desktop: [16, 24], phone: [16, 21] }   # px, story paragraphs. Winners: 16 to 21; the standfirst may be larger
+line-height: [1.35, 1.65]                           # times the font size, where a paragraph runs over a line. Winners: 1.4 to 1.6
+measure: 680                                        # px, widest reading column. Winners: 575 to 660
+headline-size: { desktop: 36, phone: 28 }           # px, smallest h1 (ours: one loud voice)
+dash-parts: { headline: 22, panels: 4, tiles: 4, controls: 4 }  # a .kit-dash (ours, from the rubric's budget for a manager): smallest h1 in px, most of each
+families: 3                                         # headline, reading, labels
+type-sizes: 8                                       # different sizes on one beat (ours: one ladder)
+paragraph-words: 45                                 # longest paragraph. Winners' typical: 23 to 37
+beat-words: 70                                      # everything a beat asks you to read, chart labels left out (ours; template 15 to 40)
+story-words: 1800                                   # whole story, sources and folded parts left out. An explainer: 900 to 1,800
+beats: [3, 10]                                      # a scroll story: 4 to 10 states
+hues: 4                                             # strong colours in one beat's marks (ours). Grey is the default
+big-numbers: 2                                      # most beats that set a number large (.kit-big or [data-big]) (ours): where the number is the picture
+phone-stage: 66                                     # % of a phone's screen, tallest pinned chart (ours). The kit gives it 62. Advice only: good builds went to 72
+decimals: 2                                         # most decimal places in any number on screen (ours): more is a raw value
+heading-words: 3                                    # shorter names a topic; a heading states a finding (ours)
+title-words: 40                                     # everything on the title screen (ours): name, hook, the way down
+quote: { words: 14, most: 3 }                        # longest quote, and most in a story (ours): short hits harder, and a long one needs its owner's permission
+transition: 1.2                                     # seconds, longest move. Guidance: half a second to a second

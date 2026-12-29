@@ -1,0 +1,263 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from 9 stitched desktop images plus phone and state images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Measles came back",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": "1440:900 per section, 9 sections",
+    "long_form_detected": true,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": { "stated": true, "audience_type": "External", "inference_confidence": null },
+  "ethics_violations": [],
+  "ethics_cap_applied": false,
+  "ethics_cap": { "triggered": false, "cap_ceiling": null, "raw_overall_score": 88 },
+  "score": 88,
+  "overall_score": 88,
+  "raw_overall_score": 88,
+  "band": "Vizzy Good",
+  "tier": "Vizzy Good",
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 9,
+      "anchor_matched": "9: Story 1",
+      "confidence": "High",
+      "rationale": "The first chart after the title answers 'how bad was it' with 520,154 set large, there is one control with a default, and method text is held to the end. One minor mismatch: the second paragraph of the first beat packs three periods and two fractions into two sentences, and speaks of a rate the chart beside it doesn't plot.",
+      "signals_evaluated": ["Title hook 'Back from what?'", "Seven short beats, two chart forms", "One picker, California by default", "Cliff paragraph 2: 4 in 10, 9 in 10, three periods"],
+      "recommendations": ["Say the before-and-after fall in one plain sentence each (F6)."],
+      "ten_looks_like": "Every sentence is understood on one reading by someone who has never met a rate, the first beat included."
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 8.5,
+      "anchor_matched": "9: Story 2",
+      "confidence": "High",
+      "rationale": "Each heading states its beat's finding, and each one checked against the CSV is true. The answer beat pays off the title's question. Held below 9 because the last beat gives the reader's own state a 1990 figure with no word that the data is short for that year; for California, the default, it is about half the CDC's count.",
+      "signals_evaluated": ["Beat headings", "520,154, 17,619, 71% and 1.8% recomputed", "Yours beat: 'In 1990 it was about 1 in 4,500'", "Back beat's undercount note, four beats earlier"],
+      "recommendations": ["Carry the 1989 to 1991 undercount note to the state beat (F1)."],
+      "ten_looks_like": "Every figure that is known to be short says so where it is read, including the reader's own state in 1990."
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 9,
+      "anchor_matched": "9: Story 3",
+      "confidence": "High",
+      "rationale": "Heat map for 'did every state fall', columns from zero for yearly counts, and dashed outlines for figures from outside the file. No anti-pattern. One minor gap: the wall's year axis has no label between 1940 and 1990, and the return from the 1,400 scale to 30,000 is not announced though both earlier changes are.",
+      "signals_evaluated": ["Cliff, back, clumps, now, answer columns from zero", "50-row heat map with bracketed periods", "Wall axis ticks 1930, 1940, 1990", "Scale notes on back and clumps, none on now", "A11y-TREEMAP-01: no labels sit inside heat map cells, pass"],
+      "recommendations": ["Label 1950 and announce the scale change on the now beat (F4, F5)."],
+      "ten_looks_like": "Every axis can be read alone, and each change of scale is said on the chart where it happens."
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 9,
+      "anchor_matched": "9: Story 4",
+      "confidence": "Medium",
+      "rationale": "Words in one left column, a pinned chart filling the rest, and the same frame through all seven beats. On the phone the second line of the key touches the caption under it on the wall and answer beats, with no gap between them.",
+      "signals_evaluated": ["Fixed text column and pinned chart", "520,154 and 9,210 set largest", "phone-03-wall key against 'Colour:' line", "phone-07-answer key against 'Tap a column'"],
+      "recommendations": ["Open a gap between the phone key and the caption (F3)."],
+      "ten_looks_like": "The same clean spacing on the phone as on desktop, whether the key takes one line or two."
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 9,
+      "anchor_matched": "9: Story 5",
+      "confidence": "High",
+      "rationale": "One rate ramp holds from the wall into the columns, blue is kept for the reader's state, and slab headings with a sans for reading are used consistently. One drift: on the back beat the big 17,619 sits on its own caption, so the tails of the figures touch 'in 1990, this data'.",
+      "signals_evaluated": ["Rate ramp in wall and columns", "Blue only for the picked state", "Dashed outline as second channel", "17,619 label on desktop-04-back"],
+      "recommendations": ["Give the 17,619 caption room (F7)."],
+      "ten_looks_like": "Every big number clears its caption, as 520,154 and 9,210 already do."
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 8.5,
+      "anchor_matched": "9: Story 6",
+      "confidence": "Medium",
+      "rationale": "Judged, not tested: each chart's text says its finding and changes with the picked state; read in order, the page gives the claim before the chart; the main figures are printed, so hovering isn't needed; no needed mark is faded. Two gaps: Escape doesn't close a tip opened by pointer, and the answer chart's text calls 2026 'a tiny sliver' without giving 9,210 or 1.8%.",
+      "signals_evaluated": ["desktop.aria.yml reading order", "Text alternative after picking New York and Minnesota", "Escape after hover on back and yours", "Answer beat text alternative"],
+      "recommendations": ["Close pointer tips on Escape and put the number in the answer chart's text (F8, F9)."],
+      "ten_looks_like": "The answer chart's text carries the number a sighted reader sees, and Escape clears any tip however it was opened."
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 8.5,
+      "anchor_matched": "9: Story 7",
+      "confidence": "High",
+      "rationale": "The story reads without touching anything. One labelled picker has a default and a visible reset, wall rows set the same state, and heading, words, chart and text all follow. The gap is in the state beat: pointing at the magnified strip puts the ring and the tip on the upper chart, away from the column being pointed at.",
+      "signals_evaluated": ["Picker and Back to California on desktop and phone", "Click on a wall row picks Minnesota everywhere", "Tap tips docked at the foot of the phone", "Hover on the strip for California and Texas"],
+      "recommendations": ["Ring the column the reader points at in the magnified strip (F2)."],
+      "ten_looks_like": "Every mark answers where it is touched, in the magnified strip as in the main charts."
+    }
+  ],
+  "top_strengths": [
+    "Preserve: the wall's squares becoming the yearly columns, because the reader watches the same marks travel and trusts the small columns are small.",
+    "Preserve: dashed outlines for every figure from outside the file, used the same way on three beats and explained in the key.",
+    "Preserve: the answer beat's return to the first scale, which settles 'Back from what?' in one picture."
+  ],
+  "top_recommendations": [
+    "Say on the state beat that the data is short for 1989 to 1991; California's 1990 figure is about half the CDC's.",
+    "Make the magnified strip answer where the reader points.",
+    "Separate the phone key from the caption beneath it."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "Score is above 50; all fixes are made in the app's code."
+  },
+  "delivery": { "tier_a_rendered": false, "tier_b_saved": false, "tier_b_file_path": null, "tier_b_format": null },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-29T07:00:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "inputs": {
+    "run_id": "2026-12-29-004-measles-came-back",
+    "loop": "02",
+    "screenshots": [
+      { "file": "desktop-01-opening.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-02-cliff.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-03-wall.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-04-back.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-05-clumps.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-06-now.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-07-answer.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-08-yours.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-09-screen.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "sheet-phone.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "phone-03-wall.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "phone-04-back.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "phone-07-answer.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "phone-08-yours.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-column-hover.png", "method": "playwright", "filters": "hover on the chart", "role": "state" },
+      { "file": "filter-wall-pick-a-row.png", "method": "playwright", "filters": "Colorado picked by keyboard", "role": "state" },
+      { "file": "filter-your-state.png", "method": "playwright", "filters": "Your state = Texas", "role": "state" },
+      { "file": "filter-phone-tap-square.png", "method": "playwright", "filters": "tap on a wall square", "role": "state" }
+    ],
+    "manifest": "screenshots/loop-02/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": null,
+    "app_dir": "tmp/loop-02/app"
+  },
+  "fixes": [
+    {
+      "id": "F1",
+      "severity": "high",
+      "area": "Message Alignment",
+      "location": "app/Measles came back/story/data.js:stateSentences",
+      "issue": "The state beat states the 1990 rate with no word that this data is short for that year. California, the default, reads 'about 1 in 4,500', from 6,664 cases in the file; data-profile.md gives the CDC's 12,479 for California in 1990, about 1 in 2,400 on the file's own population. The undercount is only said four beats earlier, about the national total. A reader checking their own state takes away a figure that can be about half the real one. Same gap in the blue strip label ('1 in 4,500 in 1990'), in the 1991 'Highest' label for states such as New York, in the chart's text alternative and the spoken sentence, on desktop and phone.",
+      "suggested_fix": "In stateSentences, when in1990 is above 0, make the middle sentence `In 1990 it was at least ${oneIn(in1990)}: this data undercounts 1989 to 1991.` It then reaches the words, the announcement and the text alternative together. In pictures/Yours.svelte, change the strip title to 'Since 1981, on its own scale (1989 to 1991 undercounted)' and check it clears the cue at 390px; drop the cue to a second line on phone if it doesn't.",
+      "found_by": "data"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "area": "Interactive-Design Signals",
+      "location": "app/Measles came back/story/reading.js:yours",
+      "issue": "Pointing at a column in the magnified 'Since 1981' strip rings the matching year in the upper chart and puts the tip there, about 300px from the pointer on desktop, where the column is too short to see. The strip, whose cue says 'Point at a column for its year', shows no response at the pointer. Seen for California and Texas. From the code the same ring placement applies on phone; not seen there.",
+      "suggested_fix": "Let hit() return which chart was pointed at (for example an index offset by data.years.length for the strip), and have at() build the box from s.tailX, s.tailY, s.tailWidth and s.tailBottom for those marks. Let move() stay within the chart the reader is in.",
+      "found_by": "use",
+      "steps": [{ "beat": "yours" }, { "select": "Your state", "value": "Texas" }, { "hover": "1 in 4,200 in 1990" }]
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "area": "Layout and Hierarchy",
+      "location": "app/Measles came back/Packages/com.tableau.mcp.measles-came-back/content/src/styles.css:.kit-legend",
+      "issue": "On the phone, when the key wraps to two lines, its second line touches the caption under it: 'Colour: reported cases per 100,000 people' on the wall beat, 'Tap a column for its year' on the answer beat, and the same cue on the cliff beat. The key and the note read as one crowded block, just where a phone reader is learning the colours.",
+      "suggested_fix": "In the phone rule at line 32, change margin-bottom: -18px to about -8px, so a two-line key clears the first line of the chart, then check that the pinned chart still fits its height on all seven beats.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "area": "Chart Usage",
+      "location": "app/Measles came back/story/pictures/Wall.svelte:DECADES",
+      "issue": "On desktop the wall's year axis reads 1930, 1940, then nothing until 1990 except the vaccine label. A reader looking for the 1950s or 1970s, the two periods the heading compares, has to count squares or look up to the brackets.",
+      "suggested_fix": "Add 1950 to DECADES; it clears the 'first vaccine, 1963' label. To fit 1970 and 1980 as well, move that label up beside the line's top, between the two bracket labels, if it fits there.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "area": "Chart Usage",
+      "location": "app/Measles came back/story/notes/Now.svelte",
+      "issue": "The axis goes from 1,400 on the clumps beat back to 30,000 here with no note, though the two earlier changes are announced ('Scale stretched over 30 times', 'Scale stretched again'). The 2019 column drops from the tallest on screen to a stub, and the reader isn't told why.",
+      "suggested_fix": "Add the same bold note at x=0, y=14: <text class=\"strong\" x=\"0\" y=\"14\">Back to the 30,000 scale</text>.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/Measles came back/story/App.svelte:Step cliff",
+      "issue": "'For its population, reported measles fell about 4 in 10 from 1933–42 to 1953–62. After the vaccines, by 1968–77, it fell over 9 in 10.' The figures are right (496 to 304 to 17 per 100,000), but a general reader meets three periods and two fractions at once, and 'fell 4 in 10' is easy to misread as 'fell to'.",
+      "suggested_fix": "Replace the paragraph with: 'Allowing for population, reported measles had already dropped by about 40% between 1933–42 and 1953–62. After the vaccines it dropped by more than 90%, by 1968–77.'",
+      "found_by": "picture"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "area": "Color and Typography",
+      "location": "app/Measles came back/story/notes/Back.svelte",
+      "issue": "On desktop the tails of the large 17,619 touch the caption 'in 1990, this data' directly under it, on the number the heading is about. The 520,154 and 9,210 labels have clear space.",
+      "suggested_fix": "Move the caption from y={s.y(in1990) + 24} to y={s.y(in1990) + (c.phone ? 24 : 30)}.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/Measles came back/story/Reader.svelte:key",
+      "issue": "Escape closes a tip only when the mark has keyboard focus. A tip opened by pointing stays open after Escape (seen on the back and yours beats), so someone using a magnifier can't clear the tip off the columns or labels it covers without moving the pointer away.",
+      "suggested_fix": "In the effect that adds the scroll listener, also add a window keydown listener that calls close() when event.key is 'Escape' and open is true, and remove it in the same clean-up.",
+      "found_by": "use",
+      "steps": [{ "beat": "back" }, { "hover": "Reported measles cases by US state and year" }, { "key": "Escape" }]
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/Measles came back/story/beats.js:says",
+      "issue": "The answer chart's text alternative says 2026 is 'a tiny sliver beside the average of 520,154' and never gives 2026's figure. A screen-reader user who goes to the chart gets the comparison without its number, while the picture prints 9,210.",
+      "suggested_fix": "Change the answer line to: `Columns from 1928 to 2026 on the first scale. 2026, ringed, has ${whole(OUTSIDE.at(-1).cases)} cases to 17 December, under 2% of the average of ${whole(average(data, 1953, 1962))} a year from 1953 to 1962.`",
+      "found_by": "code"
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": [],
+  "notes": "Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, the app in use, interaction checks and app source; no workbook XML read. Headline check: 'Before the vaccine, America reported half a million measles cases a year' (beat 1; the title screen's hook makes no claim). 50 states and DC, 1953 to 1962: 5,201,542 cases over 10 years, 520,154 a year. It names no person or place against the rest. true. Other headings: 'All 50 states fell to under a fifth of their old rate': 50 of 50, highest Nebraska at 0.19 on the mean of yearly rates, true; Kansas has no figure for some of 1953 to 1962. 'At least 17,619 cases in 1990': 17,619, true. '71% of US cases were in New York' in 2019: 911 of 1,275, 71.5%, true. 'Under 2%': 9,210 / 520,154 = 1.8%, true as counts. 'Highest count since 1991' is settled in claims.json (Q5). California 1953 to 1962: 302.6 per 100,000, 1 in 330, true. Undercount in F1: disclosed on an earlier beat, so scored in Message Alignment and not raised as an ethics violation. Unchecked claims: about 50,000 hospital stays and hundreds of deaths a year match the source article but were not checked further; the method note that the data is well below the national count for 1983; California's 12,479 for 1990 is taken from data-profile.md. Accessibility points are judged, not tested. Bonus or penalty: none."
+}

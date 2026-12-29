@@ -1,0 +1,258 @@
+[
+ {
+  "name": "column-hover",
+  "live": true,
+  "steps": [
+   {
+    "hover": "Reported measles cases by US state and year",
+    "at": [
+     0.5,
+     0.6
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "text": "cases in this data"
+   }
+  ]
+ },
+ {
+  "name": "column-keys",
+  "steps": [
+   {
+    "focus": "1958. 702,030 cases in this data"
+   },
+   {
+    "key": "ArrowRight"
+   }
+  ],
+  "expect": [
+   {
+    "focused": "1959."
+   }
+  ]
+ },
+ {
+  "name": "wall-pick-a-row",
+  "live": true,
+  "steps": [
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Enter"
+   },
+   {
+    "expect": [
+     {
+      "focused": "California, 1990"
+     }
+    ]
+   },
+   {
+    "key": "ArrowDown"
+   },
+   {
+    "key": "Enter"
+   }
+  ],
+  "expect": [
+   {
+    "announced": "In Colorado, about 1 in"
+   },
+   {
+    "text": "Colorado is outlined"
+   }
+  ]
+ },
+ {
+  "name": "your-state",
+  "live": true,
+  "steps": [
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "select": "Your state",
+    "value": "Texas"
+   }
+  ],
+  "expect": [
+   {
+    "value": "Your state",
+    "is": "Texas"
+   },
+   {
+    "text": "In Texas, about 1 in"
+   },
+   {
+    "text": "Texas: measles fell from"
+   },
+   {
+    "announced": "In Texas, about 1 in"
+   }
+  ]
+ },
+ {
+  "name": "back-to-california",
+  "steps": [
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "select": "Your state",
+    "value": "Utah"
+   },
+   {
+    "click": "Back to California"
+   }
+  ],
+  "expect": [
+   {
+    "value": "Your state",
+    "is": "California"
+   },
+   {
+    "text": "In California, about 1 in 330"
+   }
+  ]
+ },
+ {
+  "name": "headline-numbers",
+  "live": true,
+  "steps": [
+   {
+    "expect": [
+     {
+      "text": "520,154"
+     },
+     {
+      "text": "17,619"
+     },
+     {
+      "text": "9,210"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "phone",
+  "device": "phone"
+ },
+ {
+  "name": "phone-tap-square",
+  "device": "phone",
+  "steps": [
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "tap": "Reported measles cases by US state and year",
+    "at": [
+     0.45,
+     0.3
+    ]
+   }
+  ],
+  "expect": [
+   {
+    "text": "cases reported"
+   }
+  ]
+ },
+ {
+  "name": "phone-your-state",
+  "device": "phone",
+  "steps": [
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "key": "Tab"
+   },
+   {
+    "select": "Your state",
+    "value": "New York"
+   }
+  ],
+  "expect": [
+   {
+    "text": "In New York, about 1 in"
+   }
+  ]
+ }
+]

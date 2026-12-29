@@ -32,7 +32,8 @@ export function refusal(runDir: string, twbx: string): string | null {
     if (own.some((r) => r.failed)) return `the ${name} failed this app. Fix what it names, run ${run}, then package again`;
     return `the ${name} hasn't passed the app in this .twbx. Run ${run}, and package after it passes: any change since then makes it a new app`;
   }
-  const loop = path.resolve(twbx).replaceAll('\\', '/').match(/\/tmp\/loop-(\d\d)\//)?.[1];
+  // tmp/loop-NN/final/ holds the last repair before the publish: `--loop final` tests it, so the loop's own tests don't bind it.
+  const loop = path.resolve(twbx).replaceAll('\\', '/').match(/\/tmp\/loop-(\d\d)\/(?!final\/)/)?.[1];
   return loop ? tooLate(runDir, loop, () => hash) : null;
 }
 

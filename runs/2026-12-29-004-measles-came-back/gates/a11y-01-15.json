@@ -1,0 +1,75 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 1,
+ "trigger": "run",
+ "at": "2026-12-29T05:31:10.677Z",
+ "app_hash": "32a88648fa611d4832c284d365a74f1b5171f67d6487a664fa37dfa7cdd3fa18",
+ "interactions_hash": "8211db0ddffa666c",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#231c1f and #211a1d look alike with deuteranopia (1 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-column-keys"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#2b2426 and #211a1d look alike with deuteranopia (4 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-wall-pick-a-row"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #8f858a means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-column-keys at 382px",
+    "filter-column-hover at 382px"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #99213f means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-your-state at 382px",
+    "filter-back-to-california at 382px",
+    "filter-phone-your-state"
+   ]
+  }
+ ],
+ "states": [
+  "filter-column-keys",
+  "filter-column-hover",
+  "filter-wall-pick-a-row",
+  "full",
+  "filter-your-state",
+  "filter-back-to-california",
+  "filter-headline-numbers",
+  "filter-phone",
+  "filter-phone-tap-square",
+  "filter-phone-your-state"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\""
+ ],
+ "reused": "a11y-01-14.json"
+}

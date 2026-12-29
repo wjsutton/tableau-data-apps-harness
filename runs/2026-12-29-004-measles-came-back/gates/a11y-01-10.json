@@ -1,0 +1,100 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-29T05:25:08.566Z",
+ "app_hash": "f0c0a7677c2229a55c7111fea2c2ae32228d99897546ceb5ced28f03122aa323",
+ "interactions_hash": null,
+ "passed": false,
+ "issues": [
+  {
+   "element": "i in div.kit-stage",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "mark: #e2ded6 on #f7f3ec is 1.21:1, needs 3:1",
+   "fix": "Use a stronger colour or outline, or data-a11y-context=\"why\" if it is only background",
+   "blocks": true,
+   "states": [
+    "filter-wall-pick-a-row",
+    "filter-wall-pick-a-row at 382px",
+    "filter-phone-tap-square"
+   ]
+  },
+  {
+   "element": "i in div.kit-stage",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "mark: #efb49a on #f7f3ec is 1.62:1, needs 3:1",
+   "fix": "Use a stronger colour or outline, or data-a11y-context=\"why\" if it is only background",
+   "blocks": true,
+   "states": [
+    "filter-wall-pick-a-row",
+    "filter-wall-pick-a-row at 382px",
+    "filter-phone-tap-square"
+   ]
+  },
+  {
+   "element": "i in div.kit-stage",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "mark: #e07a64 on #f7f3ec is 2.66:1, needs 3:1",
+   "fix": "Use a stronger colour or outline, or data-a11y-context=\"why\" if it is only background",
+   "blocks": true,
+   "states": [
+    "filter-wall-pick-a-row",
+    "filter-wall-pick-a-row at 382px",
+    "filter-phone-tap-square"
+   ]
+  }
+ ],
+ "feedback": [
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#261f22 and #211a1d look alike with deuteranopia (2 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-wall-pick-a-row"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #8f858a means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-column-hover at 382px"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #99213f means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-your-state at 382px",
+    "filter-back-to-california at 382px",
+    "filter-phone-your-state"
+   ]
+  }
+ ],
+ "states": [
+  "filter-column-hover",
+  "filter-column-keys",
+  "filter-wall-pick-a-row",
+  "full",
+  "filter-phone",
+  "filter-your-state",
+  "filter-back-to-california",
+  "filter-phone-tap-square",
+  "filter-phone-your-state"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\""
+ ],
+ "reused": null
+}

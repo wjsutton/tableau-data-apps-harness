@@ -1,0 +1,33 @@
+{"fixes": [
+{"id": "F6", "verdict": "now", "owner": "builder", "why": "Wall to 1981 columns: blocks shoot off the top and the chart is a jumble for most of the move", "evidence": "use-01/triage/desktop-02-02-beat-back-film.png"},
+{"id": "F10", "verdict": "now", "owner": "builder", "why": "Vaccine lines and 520,154 are printed over the rate wall before the columns stand", "evidence": "use-01/triage/desktop-03-01-beat-cliff-film.png"},
+{"id": "F2", "verdict": "now", "owner": "art-director", "why": "Phone wall names 4 of 50 states in very narrow columns; picker and reset only on the last beat. The fix meets direction.md 'no controls before the story is told', so somebody must decide. Also 'Tap' on desktop, see F22", "evidence": "screenshots/loop-01/phone-03-wall.png"},
+{"id": "F1", "verdict": "now", "owner": "builder", "needs": ["Q1", "Q7"], "why": "'Declared eliminated' in 2000 is the last word on elimination; the loss of status is never said", "evidence": "screenshots/loop-01/desktop-05-clumps.png"},
+{"id": "F5", "verdict": "now", "owner": "builder", "why": "Mississippi ends 'it averaged 0.' and Arkansas 'it averaged 0.00.', both read as faults", "evidence": "use-01/triage/desktop-01-02-select-your-state.png"},
+{"id": "F9", "verdict": "now", "owner": "builder", "why": "Phone wall key has no unit, so colours read as case counts; it also says '0' for 'none reported'", "evidence": "screenshots/loop-01/phone-03-wall.png"},
+{"id": "F3", "verdict": "now", "owner": "art-director", "same": ["F15"], "why": "Three decimal rates and three date ranges before the reader has the picture; direction.md ordered that sentence. Phone key '0' is covered with F9", "evidence": "screenshots/loop-01/desktop-02-cliff.png"},
+{"id": "F4", "verdict": "now", "owner": "art-director", "why": "'Now your state' states no finding on the beat that answers the reader's own question; direction.md named the heading", "evidence": "screenshots/loop-01/desktop-08-yours.png"},
+{"id": "F19", "verdict": "now", "owner": "builder", "why": "Arkansas tail labels 2.2 in 1990 while an unlabelled mid-1980s bar is over 12; no vaccine line, and axis years are unexplained", "evidence": "use-01/triage/desktop-04-02-select-your-state.png"},
+{"id": "F8", "verdict": "now", "owner": "art-director", "why": "State view gives nothing to compare with, and 1990 is quoted without saying it was the return. Vaccine line is shared with F19", "evidence": "use-01/triage/desktop-01-02-select-your-state.png"},
+{"id": "F11", "verdict": "now", "owner": "builder", "why": "The 9,210 column, the news, is a thin hollow outline and the faintest mark on its own beat", "evidence": "screenshots/loop-01/phone-06-now.png"},
+{"id": "F21", "verdict": "now", "owner": "builder", "why": "Phone answer gridline strikes through 'in 2026, to 17 December'", "evidence": "screenshots/loop-01/phone-07-answer.png"},
+{"id": "F22", "verdict": "now", "owner": "builder", "same": ["F16"], "why": "State view has no cue that it can be pointed at; wall words say 'Tap' on desktop while the cue says 'Point at'", "evidence": "screenshots/loop-01/desktop-08-yours.png"},
+{"id": "F12", "verdict": "now", "owner": "builder", "why": "White seams cut phone columns and look like segment borders", "evidence": "screenshots/loop-01/phone-05-clumps.png"},
+{"id": "F7", "verdict": "now", "owner": "art-director", "needs": ["Q2"], "why": "No hint of why it came back; direction.md left the sourced coverage line out, so somebody must decide", "evidence": "screenshots/loop-01/phone-06-now.png"},
+{"id": "F14", "verdict": "park", "why": "Phone 9,643 and 9,210 share a line but each carries its own year", "evidence": "screenshots/loop-01/phone-06-now.png"},
+{"id": "F20", "verdict": "park", "why": "Ohio figures are true (382 of 667 in 2014), but the beat works and the line adds to it", "evidence": "query: 2014 Ohio 382 of 667; 2022 Ohio 87 of 121"},
+{"id": "F13", "verdict": "park", "why": "Text alternative could carry more figures; the visible words have them"},
+{"id": "F17", "verdict": "park", "why": "Polish on a text alternative that already states the finding"},
+{"id": "F18", "verdict": "park", "why": "Method note polish; the national rates come from the file's own rates"},
+{"id": "F23", "verdict": "park", "why": "Repeated description for screen readers, judged not tested"}
+],
+"questions": [
+{"id": "Q1", "for": "researcher", "claim": "The US lost measles elimination status, announced 17 November 2026", "screen": "", "where": "story/App.svelte"},
+{"id": "Q2", "for": "researcher", "claim": "Kindergarten MMR coverage fell from 95.2% (2019-20) to 92.4% (2025-26), against 95% generally considered needed", "screen": "", "where": "story/App.svelte"},
+{"id": "Q3", "for": "researcher", "claim": "National measles counts were 17,914 in 1989, 27,808 in 1990 and 9,643 in 1991", "screen": "Dashed tops reach Our World in Data's national counts: 27,808 for 1990.", "where": "story/App.svelte"},
+{"id": "Q4", "for": "researcher", "claim": "National counts were 59 in 2023, 285 in 2024, 2,289 in 2025 and 9,210 in 2026 to 17 December", "screen": "59 cases in 2023, 285 in 2024, 2,289 in 2025", "where": "story/App.svelte"},
+{"id": "Q5", "for": "researcher", "claim": "2026 is the highest national count since 1991 (no year from 1992 to 2025 had more)", "screen": "In 2026 measles hit its highest count since 1991", "where": "story/App.svelte"},
+{"id": "Q6", "for": "researcher", "claim": "First measles vaccine in 1963, improved vaccine in 1968", "screen": "first vaccine, 1963; better vaccine, 1968", "where": "story/notes/Cliff.svelte"},
+{"id": "Q7", "for": "researcher", "claim": "Measles was declared eliminated in the US in 2000", "screen": "Measles was declared eliminated in 2000", "where": "story/App.svelte"},
+{"id": "Q8", "for": "researcher", "claim": "This data is furthest below the national count in 1983, 1989 and 1990", "screen": "In some years this data is well below the national count, most of all in 1983, 1989 and 1990.", "where": "story/Method.svelte"}
+]}

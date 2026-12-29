@@ -18,15 +18,15 @@ The Builder times and tests its own published app, in the same job as the fixes.
 | `READY FOR CRITIC` | The last publish is tested and is the loop's work |
 | `NOT PUBLISHED` | A Gate said `STOP`. An earlier publish of the loop, if it was tested, is the loop's work |
 
-A live test is one `screenshot.ts` run that finished: exit 0 or 3, the app not blank, and the computer awake throughout. A loop gets `test_attempts` of them; `screenshot.ts` then refuses to start, except for `--loop final`. Each `screenshot` line in `vds-queries.jsonl` has `finished`, and `app_hash`, the app that was live when the run began (from the last line of `publishes.jsonl`; null if that has none).
+A live test is one `screenshot.ts` run that finished: exit 0 or 3, the app not blank, and the computer awake throughout. With `live_smoke: on`, local loop `01` has one too, on `Data App test`; its work is still the app in its local pictures, so the smoke never stops that app being saved or published later. A loop gets `test_attempts` of them; `screenshot.ts` then refuses to start, except for `--loop final`. The Builder keeps the last one for the repairs that the readers ask for. Each `screenshot` line in `vds-queries.jsonl` has `finished`, and `app_hash`, the app that was live when the run began (from the last line of `publishes.jsonl`; null if that has none).
 
-Once a loop has used its tests, `save-loop` and the publish check refuse any app but the one the last test looked at, so nothing untested can become that loop's work. If nothing recorded which app that was, they don't refuse.
+Once a loop has used its tests, `save-loop` and the publish check refuse any app but the one the last test looked at, so nothing untested can become that loop's work. If nothing recorded which app that was, they don't refuse. `tmp/loop-NN/final/` is exempt: it holds the Final repair, which both Gates still check and `--loop final` tests live.
 
 ```
 npx tsx tools/tested-check.ts --run <run-id> --loop <NN>
 ```
 
-The coordinator runs it before it sends a loop to the Critic. Exit 0 if the run's last publish is from that loop, the loop's last test finished on that same app, and `tmp/loop-NN/` still holds it (`app/` and the `.twbx`). Otherwise it prints `Not ready: <reason>` and exits 1. If the app is the tested one but the Builder didn't finish the loop, it lists what is left and exits 2: `scratchpad/notes.md` not changed since the loop's `START build NN` in `phases.log`, or no `tmp/loop-NN/humanized.json`, or the tested app's words differ from it. This proves a record was made after the last change of words, not that the humanizer pass was good, nor that one ran: the Builder could run `humanized.ts` alone. A one-word label ("Men") isn't counted as words, and a two-word selector is.
+The coordinator runs it before it sends a loop to the Critic. Exit 0 if the run's last publish is from that loop, the loop's last test finished on that same app, and `tmp/loop-NN/` still holds it (`app/` and the `.twbx`). Otherwise it prints `Not ready: <reason>` and exits 1. If the app is the tested one but the Builder didn't finish the loop, it lists what is left and exits 2: `scratchpad/notes.md` not changed since the loop's `START build NN` in `phases.log`, or no `tmp/loop-NN/humanized.json`, or the tested app's words differ from it, or a fix in the last critique with no row or no pictures in `fixes-NN.md` (`critique.md`). This proves a record was made after the last change of words, not that the humanizer pass was good, nor that one ran: the Builder could run `humanized.ts` alone. A one-word label ("Men") isn't counted as words, and a two-word selector is.
 
 ## Gate hooks
 
@@ -34,7 +34,7 @@ Registered in `.claude/settings.json`, except `guard-results.mjs`, which is in `
 
 | Hook | Fires on | Does |
 |---|---|---|
-| `data-gate-save.mjs` | after Write or Edit of `queries.json` or a `.js` file in the run's `app/.../content/` | Runs the Data Gate with `--trigger save` (tiers 1 and 2). Issues go to the agent that saved (exit 2). If the Gate can't run, the agent carries on |
+| `data-gate-save.mjs` | after Write or Edit of `queries.json` or a `.js` file in the run's `app/.../content/`, or a `.svelte` or `.js` file in its `story/` | Runs the Data Gate with `--trigger save` (tiers 1 and 2). Issues go to the agent that saved (exit 2). If the Gate can't run, the agent carries on |
 | `guard-names.mjs` | before `publish-workbook` and `publish-datasource` | With `HARNESS_PROTECT` set, denies the names in it (separated by `;`, ignoring case and spacing), and a publish with no name, in every session. In a test run (`test-mode` in the run folder), denies every workbook name but `Data App test`, and every data source name that doesn't end in ` test data` |
 | `guard-publish.mjs` | before `publish-workbook` | Runs the publish check on `workbookFilePath` and denies the call with its reason. If the check can't run, or the hook can't tell whether this is a build, it denies too |
 | `log-publish.mjs` | after a `publish-workbook` that worked | Adds `{"at": "<ISO time>", "loop": "03", "workbook": "Data App", "app_hash": "<hash>"}` to `publishes.jsonl`. `loop` comes from `tmp/loop-NN/` in the path, and is null without it; `app_hash` is null if the file can't be read |

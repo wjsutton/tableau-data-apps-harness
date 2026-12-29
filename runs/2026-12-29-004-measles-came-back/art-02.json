@@ -1,0 +1,34 @@
+{
+  "axes": {"concept": 8, "opening": 8, "story": 7, "picture_and_type": 6, "ending": 6},
+  "evidence": {
+    "concept": "desktop-02-cliff.png, -04-back.png, -06-now.png and -07-answer.png are now built in the wall's colours, so sheet-desktop.png reads as one material: deep oxblood cliff, salmon return. Against loop-01/desktop-02-cliff.png and loop-01/desktop-07-answer.png the flat crimson default-chart look is gone. These are stills, so the motion was not judged.",
+    "opening": "desktop-01-opening.png and phone-01-opening.png: large slab name, crimson hook and a wall running from oxblood to pale. It would stop a reader on both screens.",
+    "story": "The headings in sheet-phone.png climb well. But desktop-06-now.png is still the frame of desktop-04-back.png with a few hairline outlines added at the right, so the news does not arrive as a new moment.",
+    "picture_and_type": "desktop-02-cliff.png is strong: the columns fill the frame and 520,154 is large. In desktop-06-now.png and phone-06-now.png the 2026 column, the subject of the heading, is a thin dashed outline, the faintest large thing on screen, while the 1989 and 1990 towers and their dashed tops are what the eye takes first. 'Highest since 1991' has to be judged by eye across the whole width. 9,210 floats well above its column and breaks the 'data ends' rule.",
+    "ending": "desktop-07-answer.png and phone-07-answer.png: the full cliff returns in its colours and the ringed sliver is honest and lands. desktop-08-yours.png and desktop-09-screen.png then end on plain blue bar charts and notes, with nothing of the wall."
+  },
+  "verdict": "lift",
+  "last_move": "keep",
+  "biggest_move": {
+    "what": "In the 'now' beat, make 2026 the loudest column and draw a level line from its top back to 1991, so the reader sees that no year in between reaches it.",
+    "why": "This is the beat the title promises, and its finding is the one the picture does not show: a hairline outline at the far right, to be compared by eye with a column 35 years away.",
+    "beats": ["now"],
+    "picture": "Same years, same 0 to 30,000 scale, same rate-coloured columns, desktop and phone. (1) The 2026 column is widened to about 28px on desktop and 22px at 390px, keeping its left edge and growing to the right. It stays hollow (outside figure), with a 3px dashed crimson outline and nothing else inside it. (2) A solid 2px crimson horizontal line at exactly 9,210 runs from the top left corner of that column leftwards to the right edge of 1991's column, ending in a small dot. It passes through 1991's dashed cap, below its 9,643 top and above its solid data column, and every column from 1992 to 2025 is visibly far below it. It does not continue left of 1991. (3) On the line, about midway, one label set just above it in ink: 'No year from 1992 to 2025 reached this'. Phone: the same words on two lines. (4) '9,210' sits directly above the 2026 column, right-aligned to it, with '2026, to 17 December' under the number and above the line's height, at the current large size or bigger. Nothing crosses it: the 'data ends 2022' rule stops under its top label and resumes below the number's block, or is shortened to run only from the baseline to the level line. (5) 1991's cap has a 2px dashed ink outline, and its label '1991: 9,643' sits above and to the right of it on a short leader, clear of the line. The 1989 and 1990 caps drop to a 1px grey dashed outline, unlabelled as now. The 2023 to 2025 hollow columns and the '2,289 in 2025' label stay. Arriving from 'back', the 2026 column rises first, then the line draws from right to left and stops at 1991. With motion off both are simply there."
+  },
+  "keep": [
+    "The columns built from the wall's colours, on cliff, back, now and answer",
+    "The opening wall, its size and the hook, on both screens",
+    "The labelled 50-state wall and its turned phone version",
+    "The stretched scale with its axis printed",
+    "The full-scale pull-out with 2026 ringed",
+    "The state heading written as that state's finding"
+  ],
+  "cut": [
+    "The kindergarten MMR coverage paragraph could be two sentences shorter on the 'now' beat (desktop-06-now.png, phone-06-now.png): it is a third block of text under the news",
+    "The hospital stays and deaths sentence or the 4 in 10 paragraph on the first beat (phone-02-cliff.png): two asides before the reader has the picture"
+  ],
+  "for_the_user": [
+    "2023 to 2026 and the 1989 to 1991 national counts come from CDC and Our World in Data, not your dataset. The 2026 count is part of a year, to 17 December; check it before publishing.",
+    "The 'now' beat now quotes kindergarten MMR coverage from CDC and a 95% level as reported by CNBC. Your data cannot link these to the 2026 count; confirm you want them, and check the figures."
+  ]
+}

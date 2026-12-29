@@ -14,6 +14,7 @@ runs/*
 !runs/2026-12-15-001-marathon-mile-splits/
 !runs/2026-12-21-002-population-age-groups/
 !runs/2026-12-22-003-twelve-days-christmas/
+!runs/2026-12-29-004-measles-came-back/
 # Never published, even from an example. Transcripts hold local paths and email addresses.
 runs/*/logs/
 runs/*/tmp/
@@ -25,6 +26,8 @@ runs/*/scratchpad/tableau-public/
 # Each loop shares only its full-page image. screenshots/final/ has every state of the published app.
 runs/*/screenshots/loop-*/*
 !runs/*/screenshots/loop-*/full.png
+# A picture of every step the Critics took, about 700 per build.
+runs/*/use-*/
 # What a screen reader hears, up to 13 MB each.
 runs/*/screenshots/**/*.aria.yml
 !runs/*/phases.log

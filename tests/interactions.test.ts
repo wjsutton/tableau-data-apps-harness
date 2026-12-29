@@ -4,10 +4,12 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { Browser, Frame, Page } from 'playwright';
+import { PNG } from 'pngjs';
+import { beatsNotShown } from '../tools/lib/story-shots.ts';
 import { numbersAreFacts, recordErrors, runCheck, type Check } from '../tools/lib/checks.ts';
 import { APP_PATH, runStep, type EmbedSession } from '../tools/lib/embed-session.ts';
 import type { Fact } from '../tools/lib/facts.ts';
-import { ariaTree, capturePhone, fitHeight, layoutWarnings, PHONE, trimTree } from '../tools/lib/phone.ts';
+import { ariaTree, capturePhone, DESKTOP, fitHeight, layoutWarnings, PHONE, trimTree } from '../tools/lib/phone.ts';
 import { criticSet, main, readFiltersFile, reloadsApp, runSteps, settle, sharesLoad, shotHeight } from '../tools/screenshot.ts';
 import { tmpDir, useBrowser } from './helpers.ts';
 
@@ -207,8 +209,8 @@ test('in_view does not pass while the page is still scrolling past', async () =>
 test('an entry with in_view keeps a normal screen height when --height fits the whole app', () => {
   const inView = [{ in_view: 'DNF' }];
   for (const [shot, height, want] of [
-    [{ steps: [], expect: inView }, 4200, 1000],
-    [{ steps: [{ expect: inView }] }, 4200, 1000],
+    [{ steps: [], expect: inView }, 4200, 900],
+    [{ steps: [{ expect: inView }] }, 4200, 900],
     [{ steps: [], expect: inView }, 800, 800],
     [{ steps: [{ click: 'x' }], expect }, 4200, 4200],
   ] as const) assert.equal(shotHeight({ name: 'a', ...shot } as any, height), want, JSON.stringify(shot));
@@ -218,6 +220,12 @@ const PAD = `<canvas aria-label="Heatmap" width="200" height="1000"></canvas><p 
   const c = document.querySelector('canvas');
   for (const t of ['pointerdown', 'pointermove']) c.addEventListener(t, (e) => { out.textContent = t + ' ' + e.pointerType + ' ' + Math.round(e.offsetX) + ',' + Math.round(e.offsetY); });
 </script>`;
+
+test('focus puts the keys on a mark, however many Tab stops come first', async () => {
+  const { app } = await open('<button>Skip</button><svg><g tabindex="0" role="img" aria-label="Ferry 5"><circle r="9"/></g></svg>');
+  const r = await runSteps(app, { name: 'keys', steps: [{ focus: 'Ferry 5' }] }, 500, 0);
+  assert.deepEqual([r, await app.evaluate(() => document.activeElement!.getAttribute('aria-label'))], [[], 'Ferry 5']);
+});
 
 test('tap sends touch and hover moves the mouse, at a point in the canvas', async () => {
   const [phone, desktop] = [await open(PAD, PHONE), await open(PAD)];
@@ -245,6 +253,7 @@ test('a step that fails is a failed check, and the checks after it are not run',
 test('errors in the app frame are recorded, other frames are ignored', async () => {
   const { page, errors } = await open(`<iframe srcdoc="<script>console.error('from tableau')</script>"></iframe>
     <script>console.error('bad', new Error('query')); Promise.reject(new Error('later')); setTimeout(() => { throw new Error('boom'); });</script>
+    <style>@font-face{font-family:Lora;src:url(/hosted_external_content/lora.js)} b{font-family:Lora}</style><b>Ferry</b>
     <script src="/hosted_external_content/model.js"></script>`);
   await page.waitForTimeout(200);
   const all = (await errors()).join('\n');
@@ -252,6 +261,7 @@ test('errors in the app frame are recorded, other frames are ignored', async () 
   assert.match(all, /unhandled rejection: later/);
   assert.match(all, /uncaught: .*boom/);
   assert.match(all, /Failed to load resource.* model\.js/);
+  assert.match(all, /font did not load: Lora/);
   assert.doesNotMatch(all, /tableau/);
 });
 
@@ -412,6 +422,33 @@ describe('tests that mostly wait run side by side', { concurrency: true }, () =>
     assert.deepEqual(await shoot('01'), { files: ['full', 'filter-facts', 'filter-tip', 'filter-other'], suites: ['critic'] });
     assert.deepEqual(await shoot('02', '--all'), { files: every, suites: ['all'] });
     assert.deepEqual(await shoot('final'), { files: every, suites: ['all'] });
+  });
+
+  test('a story is pictured beat by beat, on desktop and phone, and a beat with no picture is named', async () => {
+    const root = tmpDir();
+    fs.mkdirSync(path.join(root, 'runs', 'r1'), { recursive: true });
+    const step = (name: string) => `<div class="kit-step" data-step="${name}" style="height:1200px"><p class="kit-step-words">${name}</p></div>`;
+    const open = async () => ({
+      close: async () => {},
+      browser: { newContext: async (options: { viewport: { width: number; height: number } }) => {
+        const context = await browser().newContext(options);
+        await context.route('http://localhost:8765/**', (r) => r.fulfill({ contentType: 'text/html', body: r.request().url().includes(APP_PATH)
+          ? `<!doctype html><html data-app-state="ready"><body style="margin:0"><h1>Splits</h1><div class="kit-story"><div class="kit-stage" style="position:sticky;top:0;width:50%;height:80px">chart</div>${step('early')}${step('late')}</div>`
+          : `<!doctype html><tableau-viz style="display:block"><iframe style="width:100%;height:${options.viewport.height - 20}px" src="${APP_PATH}index.html"></iframe></tableau-viz><script>window.__vizReady = true</script>` }));
+        return context;
+      } } as unknown as Browser,
+    });
+    await main(['--run', 'r1', '--loop', '01', '--view-url', 'https://x.test/views/a/b', '--settle-ms', '0', '--timeout-ms', '5000'], { root, open });
+    const manifest = JSON.parse(fs.readFileSync(path.join(root, 'runs', 'r1', 'screenshots', 'loop-01', 'manifest.json'), 'utf8'));
+    const files = manifest.map((m: any) => m.file);
+    assert.equal(files[0], 'full.png');
+    for (const f of ['sheet-desktop.png', 'sheet-phone.png']) assert.deepEqual([files.includes(f), fs.existsSync(path.join(root, 'runs', 'r1', 'screenshots', 'loop-01', f))], [false, true], 'the sheet is there, and the Critics are not sent it');
+    const width = (f: string) => PNG.sync.read(fs.readFileSync(path.join(root, 'runs', 'r1', 'screenshots', 'loop-01', f))).width;
+    assert.deepEqual([width('desktop-02-early.png'), width('phone-02-early.png')], [DESKTOP.width, PHONE.viewport.width * 2], 'live pictures are the size of the local ones and of the checks');
+    for (const f of ['desktop-01-opening.png', 'desktop-02-early.png', 'desktop-03-late.png', 'phone-02-early.png', 'phone-03-late.png']) assert.ok(files.includes(f), f);
+    assert.deepEqual(beatsNotShown(manifest), []);
+    assert.deepEqual(beatsNotShown(manifest.filter((m: any) => m.file !== 'phone-03-late.png')), ['phone step 2']);
+    assert.deepEqual(beatsNotShown([{ file: 'full.png' }]), [], 'an app with no story needs none');
   });
 
   test('settle stops once the embed stops changing, and waits its longest for one that never does', async () => {

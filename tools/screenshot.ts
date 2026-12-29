@@ -2,7 +2,7 @@
 // Contract: harness/contracts.md "Screenshots"; design: PRD §7.4.
 //
 //   npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [--filters filters.json] [--all]
-//       [--width 1600] [--height <px>] [--settle-ms 5000] [--timeout-ms 90000] [--verbose]
+//       [--width 1440] [--height <px>] [--settle-ms 5000] [--timeout-ms 90000] [--verbose]
 //
 // Signs in with the PAT to look up the user, then for each shot signs an embed token with the connected app
 // (lib/embed-session.ts) and renders the view in Playwright chromium with the Embedding API v3 <tableau-viz> on
@@ -26,17 +26,20 @@
 // entries whose first step is a key get a fresh load: a new page size, a screen-high page, and the focus a new page gives.
 // If a revert doesn't work, the rest load full's page again in the same browser context (about 6 s).
 // The images are as tall as the app, unless --height says otherwise.
+// A kit story also gets one picture per beat, desktop and phone, at rest (lib/story-shots.ts), as local-shots.ts takes them: full.png
+// stops at the first screen of an app that scrolls. A beat that can't be reached is a failed check.
 // An entry with steps must have a check of what they did.
 //   [{"name": "men", "steps": [{"select": "Gender", "value": "Male"}], "expect": [{"text": "111 men"}]},
 //    {"name": "late miles", "steps": [{"click": "Miles 20-26"}], "expect": [{"pressed": "Miles 20-26"}]},
 //    {"name": "meb", "steps": [{"fill": "Find a runner", "value": "Keflezighi"}], "expect": [{"text": "2:09:08"}]},
 //    {"name": "tooltip", "steps": [{"hover": "Heatmap", "at": [0.5, 0.2]}], "expect": [{"text": "Mile 5"}]},  at (also on click): fractions of its size
+//    {"name": "arrows", "steps": [{"focus": "Mile 5"}, {"key": "ArrowRight"}], "expect": [{"text": "Mile 6"}]},   a control or a mark by its name, however many Tab stops come first
 //    {"name": "phone", "device": "phone"},                                         390 x 844, touch; steps optional
 //    {"name": "phone row", "device": "phone", "steps": [{"tap": "Heatmap", "at": [0.5, 0.2]}], "expect": [{"text": "Mile 5"}]},
 //    {"name": "pin", "steps": [{"click": "Heatmap"}, {"expect": [{"text": "Clear"}]}, {"key": "Escape"}],
 //     "expect": [{"no_text": "Clear"}]}]
 // Checks: text, no_text, announced (aria-live), pressed, not_pressed, focused, in_view (on the screen without
-// scrolling; the entry is shot at most 1000 high, so a capture of the whole app can't pass it), and
+// scrolling; the entry is shot at most 900 high, so a capture of the whole app can't pass it), and
 // {"number": 7748, "unit": "seconds"} in any usual form, and {"value": "Gender", "is": "Male"}, what a dropdown has selected. An error in the app's own frame is a failed check too, and
 // so, in a run with a facts.json, is a number stated on the first screen of full that is in neither it nor
 // data-profile.md. A phone shot is the whole app if it can be captured without changing the layout, otherwise one
@@ -57,14 +60,14 @@ import { readFacts } from './lib/facts.ts';
 import { readText, writeJson } from './lib/files.ts';
 import { Audit, a11yLine } from './lib/gate/a11y.ts';
 import { lastPublish, testAttempts, testsUsed } from './lib/live-tests.ts';
-import { ariaTree, capturePhone, fitHeight, layoutWarnings, PHONE } from './lib/phone.ts';
+import { ariaTree, capturePhone, DESKTOP, fitHeight, layoutWarnings, PHONE } from './lib/phone.ts';
 import { runFolder } from './lib/run-folder.ts';
 import { scrub } from './lib/secrets.ts';
+import { beatsNotShown, beatsOf, storyShots } from './lib/story-shots.ts';
 import { watchSleep } from './lib/sleep-watch.ts';
 import { countVds, recordVds } from './lib/vds-log.ts';
 import { recordPhase } from './stats/phases.ts';
 
-const SCREEN_HEIGHT = 1000;
 const RELOAD_MS = 15_000; // longest wait for the app's new frame after a revert (seen: 4.7-5.4 s), before the entries reload the page
 const DETACH_MS = 5_000; // longest wait for Tableau to replace the app's frame after a revert (seen: under 2 s)
 const QUIET_MS = 250; // the gap between two captures that settle compares
@@ -88,6 +91,7 @@ interface ManifestEntry {
   checks: CheckResult[];
   suite: Suite; // which entries the run took: the critic set or all of them
   device?: 'phone';
+  what?: string; // which beat of the story a desktop-NN or phone-NN picture shows
   screens?: string[]; // the rest of a phone shot that needs more than one image
   aria?: string;
   layout_warnings?: string[];
@@ -113,7 +117,7 @@ export function slug(s: string): string {
 const isExpect = (e: any): e is Check[] => Array.isArray(e) && e.length > 0 && e.every(isCheck);
 
 function isStep(s: any): s is Shot['steps'][number] {
-  const actions = ['select', 'fill', 'click', 'tap', 'hover', 'key', 'expect'].filter((k) => s?.[k] !== undefined);
+  const actions = ['select', 'fill', 'click', 'tap', 'hover', 'focus', 'key', 'expect'].filter((k) => s?.[k] !== undefined);
   if (actions.length !== 1) return false;
   if (actions[0] === 'expect') return isExpect(s.expect);
   if (typeof s[actions[0]] !== 'string' || !s[actions[0]]) return false;
@@ -136,7 +140,7 @@ export function readFiltersFile(p: string): Shot[] {
   return j.map((e: any, i: number) => {
     const steps = e?.steps ?? [];
     if (!e?.name || !Array.isArray(steps) || !steps.every(isStep) || (!steps.length && !e.device && !e.expect))
-      fail(`--filters entry ${i} needs a "name" and "steps" (or a "device" or "expect"); each step is {"select"|"fill": <control>, "value": "..."}, {"click"|"tap"|"hover": <control>, "at": [x, y]} with x and y from 0 to 1, {"key": "Enter"} or {"expect": [<check>]}`);
+      fail(`--filters entry ${i} needs a "name" and "steps" (or a "device" or "expect"); each step is {"select"|"fill": <control>, "value": "..."}, {"click"|"tap"|"hover": <control>, "at": [x, y]} with x and y from 0 to 1, {"focus": <control or mark>}, {"key": "Enter"} or {"expect": [<check>]}`);
     if (e.live !== undefined && typeof e.live !== 'boolean') fail(`--filters entry ${i} (${e.name}): "live" must be true or false`);
     if (e.device !== undefined && e.device !== 'phone') fail(`--filters entry ${i} (${e.name}): "device" can only be "phone"`);
     if (e.expect !== undefined && !isExpect(e.expect))
@@ -169,7 +173,7 @@ export function criticSet(shots: Shot[]): Shot[] {
 const usesInView = (shot: Shot) => [...shot.steps.flatMap((s) => ('expect' in s ? s.expect : [])), ...(shot.expect ?? [])].some((c) => 'in_view' in c);
 
 /** In a capture of the whole app everything is in view, so in_view gets a normal screen. */
-export const shotHeight = (shot: Shot, height: number): number => (usesInView(shot) ? Math.min(height, SCREEN_HEIGHT) : height);
+export const shotHeight = (shot: Shot, height: number): number => (usesInView(shot) ? Math.min(height, DESKTOP.height) : height);
 
 /** Entries that only look at the app as it loads can share the load of full, the first shot. */
 export const sharesLoad = (shot: Shot): boolean => shot.name !== 'full' && !shot.device && !usesInView(shot) && shot.steps.every((s) => 'expect' in s);
@@ -270,7 +274,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
       loop: { type: 'string' },
       'view-url': { type: 'string' },
       filters: { type: 'string' },
-      width: { type: 'string', default: '1600' },
+      width: { type: 'string', default: String(DESKTOP.width) },
       height: { type: 'string' },
       'settle-ms': { type: 'string', default: '5000' },
       'timeout-ms': { type: 'string', default: '90000' },
@@ -313,9 +317,10 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const manifest: ManifestEntry[] = [];
   let queries = 0;
   let finished = false;
-  let height = Number(a.height ?? SCREEN_HEIGHT);
-  const load = async (shot: Shot) => {
-    const context = await session.browser.newContext(shot.device ? PHONE : { viewport: { width, height: shotHeight(shot, height) }, deviceScaleFactor: 1 });
+  let height = Number(a.height ?? DESKTOP.height);
+  let isStory = false;
+  const load = async (shot: Shot, tall = height) => {
+    const context = await session.browser.newContext(shot.device ? PHONE : { viewport: { width, height: shotHeight(shot, tall) }, deviceScaleFactor: 1 });
     countVds(context, () => queries++);
     const page = await context.newPage();
     page.setDefaultTimeout(timeoutMs);
@@ -364,6 +369,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
       if (share) shared = loaded;
       const { context, page, app, errorsIn } = loaded;
       const last = shot.steps.filter((s): s is Step => !('expect' in s)).at(-1);
+      if (shot.name === 'full') isStory = (await beatsOf(app)).length > 0;
       const checks = await runSteps(app, shot, timeoutMs, settleMs);
       // Some apps close a tooltip after a few seconds, so don't wait long after the step that opened it.
       if (last) await ('tap' in last || 'hover' in last ? settle(page, 0, Math.min(settleMs, 1_000)) : settle(page, Math.min(settleMs, 1_000), settleMs));
@@ -381,7 +387,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
       if (errors.length) checks.push({ check: { no_errors: true }, ok: false, found: [...new Set(errors)].join(' | ') });
       const now = await page.locator('tableau-viz').screenshot();
       if (audited) await audit.checkFrame(page, app, shot.name).catch((err: Error) => say(`warning: ${shot.name}: no accessibility check: ${err.message.split('\n')[0]}`));
-      const [png, ...screens] = shot.device ? await capturePhone(page, app, now) : [now];
+      const [png, ...screens] = shot.device && !isStory ? await capturePhone(page, app, now) : [now]; // a story's phone screens are its beats, below
       const takenAt = new Date().toISOString();
       const check = checkPng(png);
       if (!manifest.length) { // now there is something to replace an earlier run's images with
@@ -411,9 +417,31 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
       for (const c of checks.filter((c) => !c.ok)) say(`check failed: ${shot.name}: ${JSON.stringify(c.check)}: ${c.found}`);
       if (!onShared) await context.close();
     }
+    if (shared) await shared.context.close();
+    if (isStory) for (const device of ['desktop', 'phone'] as const) {
+      const checks: CheckResult[] = [];
+      const taken: ManifestEntry[] = [];
+      try {
+        // A name that isn't full, so load() leaves the screen a reader's height.
+        const { context, page, app, errorsIn } = await load({ name: device, steps: [], ...(device === 'phone' && { device }) }, DESKTOP.height);
+        const beats = await storyShots(page, app, outDir, device, 40);
+        taken.push(...beats.map(({ file, what }) => ({ file, what, taken_at: new Date().toISOString(), method: 'playwright' as const, filters: null, blank_check: checkPng(fs.readFileSync(path.join(outDir, file))), checks: [], suite, ...(device === 'phone' && { device }) })));
+        const errors = (await errorsIn(app)).filter((e) => !seenErrors.has(e)); // thrown by a beat
+        if (errors.length) checks.push({ check: { no_errors: true }, ok: false, found: [...new Set(errors)].join(' | ') });
+        await context.close();
+      } catch (err) {
+        checks.push({ check: { every_beat_has_a_picture: true }, ok: false, found: scrub((err as Error).message.split('\n')[0], secrets) });
+      }
+      const missing = checks.some((c) => !(c.check as any).no_errors) ? [] : beatsNotShown(taken).filter((b) => b.startsWith(device));
+      if (missing.length) checks.push({ check: { every_beat_has_a_picture: true }, ok: false, found: `no picture of ${missing.join(', ')}` });
+      for (const c of checks) say(`check failed: ${device} beats: ${c.found}`);
+      (taken[0] ?? manifest[0]).checks.push(...checks);
+      manifest.push(...taken);
+      say(`${taken.length} ${device} pictures, one per beat`);
+    }
     finished = !slept && manifest[0].blank_check.ok; // full comes first
   } finally {
-    const order = (m: ManifestEntry) => shots.findIndex((s) => `${s.name}.png` === m.file);
+    const order = (m: ManifestEntry) => (m.what ? 0.5 : shots.findIndex((s) => `${s.name}.png` === m.file)); // the beats come straight after full
     manifest.sort((x, y) => order(x) - order(y));
     if (manifest.length) writeJson(path.join(outDir, 'manifest.json'), manifest);
     await session.close();
@@ -431,7 +459,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   if (loop !== 'final')
     say(!finished ? "this run doesn't count as one of the loop's live tests: put right what stopped it, then run it again"
       : testsUsed(runDir, loop) ? `that was loop ${loop}'s last live test: publish nothing more in it`
-      : `loop ${loop} has another live test left`);
+      : `loop ${loop} has another live test left. Keep the last one for the readers' repairs`);
   return !manifest[0].blank_check.ok ? 2 : failed ? 3 : 0;
 }
 

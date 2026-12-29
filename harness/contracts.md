@@ -1,6 +1,6 @@
 # Harness contracts
 
-The shared interfaces every part of the harness relies on. The PRD (`docs/PRD.md`) says *why*; these files say *exactly what*. If a component needs to change one of these, change its file in the same PR.
+The shared interfaces every part of the harness relies on. These files say *exactly what*; "PRD §n" in a comment points to a private planning document that is not in the repo. If a component needs to change one of these, change its file in the same PR.
 
 Each section is its own file, so an agent reads only the ones its job needs. Code comments name a section, such as `harness/contracts.md` "Screenshots": find its file here.
 

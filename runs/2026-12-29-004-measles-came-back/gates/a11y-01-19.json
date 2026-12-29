@@ -1,0 +1,99 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 3,
+ "trigger": "check",
+ "at": "2026-12-29T05:40:00.362Z",
+ "app_hash": "fdd297d01bfcc9496ef609fb669811439b72f5c6c4db594ef3c73c47ab50d9ec",
+ "interactions_hash": "8211db0ddffa666c",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#2b2426 and #211a1d look alike with deuteranopia (4 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-column-keys",
+    "filter-wall-pick-a-row"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #8f858a means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-column-keys at 382px",
+    "filter-column-hover at 382px",
+    "filter-r-hover-1990 at 382px"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #99213f means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-back-to-california at 382px",
+    "filter-your-state at 382px",
+    "filter-phone-your-state",
+    "filter-r-alabama at 382px",
+    "filter-r-mississippi at 382px",
+    "filter-r-wyoming at 382px",
+    "filter-r-two-alaska at 382px",
+    "filter-r-reset at 382px",
+    "filter-r-wall-mississippi at 382px",
+    "filter-r-wall-mississippi-focus-first at 382px",
+    "filter-r-phone-alaska",
+    "filter-r-phone-ny"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#231c1f and #211a1d look alike with deuteranopia (1 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-r-pick-wall-then"
+   ]
+  }
+ ],
+ "states": [
+  "filter-column-keys",
+  "filter-column-hover",
+  "filter-wall-pick-a-row",
+  "full",
+  "filter-back-to-california",
+  "filter-your-state",
+  "filter-headline-numbers",
+  "filter-phone",
+  "filter-phone-tap-square",
+  "filter-phone-your-state",
+  "filter-r-alabama",
+  "filter-r-mississippi",
+  "filter-r-wyoming",
+  "filter-r-two-alaska",
+  "filter-r-reset",
+  "filter-r-wall-mississippi",
+  "filter-r-wall-mississippi-focus-first",
+  "filter-r-pick-wall-then",
+  "filter-r-phone-alaska",
+  "filter-r-phone-ny",
+  "filter-r-phone-wall-pick",
+  "filter-r-phone-tap-wall",
+  "filter-r-hover-1990"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\""
+ ],
+ "reused": null
+}

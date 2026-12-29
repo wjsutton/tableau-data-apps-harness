@@ -1,0 +1,24 @@
+  <main data-kit="starter">
+    <!-- 1 HOOK, 2 QUESTION: the title screen, a full screen of its own. Name, a hook that sells the story, one picture, the way down. -->
+    <header class="kit-title">
+      <div><h1>Title</h1><p class="kit-hook" id="promise">The line that sells the story</p></div>
+      <div class="kit-title-picture"></div>
+      <a class="kit-cue" href="#story">Scroll to begin</a>
+    </header>
+
+    <!-- data-form: "scroll" (a paragraph per beat) or "step" (a line per beat, phones first). 4 to 10 steps. data-thing: what one mark is. -->
+    <section class="kit-story" id="story" data-form="scroll" data-thing="a dot" aria-label="The story">
+      <div class="kit-steps">
+        <div class="kit-step" data-step="key"><div class="kit-step-words"><h2>3 KEY: what one mark means</h2><p>20 to 35 words.</p><p class="kit-sr">Chart: what this beat shows, in a sentence. One in every step.</p></div></div>
+        <div class="kit-step" data-step="whole"><div class="kit-step-words"><h2>4 WHOLE: everything, in grey</h2><p>15 to 30 words.</p></div></div>
+        <div class="kit-step" data-step="first"><div class="kit-step-words"><h2>5 FIRST FINDING: one group takes the colour</h2><p>25 to 35 words, the <span class="kit-key">key word</span> in the mark's colour.</p></div></div>
+        <div class="kit-step" data-step="turn"><div class="kit-step-words"><h2>6 TURN: why that isn't the full story</h2><p>20 to 40 words.</p></div></div>
+        <div class="kit-step" data-step="answer"><div class="kit-step-words"><h2>8 ANSWER: reply to the question</h2><p>20 to 40 words.</p></div></div>
+      </div>
+      <div class="kit-stage"><p class="kit-stage-head" aria-hidden="true"></p><div class="kit-stage-body"></div></div>
+    </section>
+
+    <!-- 9 RETURN to the opening. 10 EXPLORE: one control, "what about me?". -->
+    <section class="kit-wide" aria-labelledby="yours"><h2 id="yours">Yours</h2><div class="kit-controls"></div></section>
+    <footer class="kit-col kit-end kit-note"><p>Method, caveats, source.</p></footer>
+  </main>

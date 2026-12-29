@@ -2,7 +2,7 @@
 // (PRD §8). What it measures comes from a11y-page.ts. Contract: harness/contracts.md "Accessibility Gate".
 import AxeBuilder from '@axe-core/playwright';
 import type { Frame, Page } from 'playwright';
-import { PHONE, smallTargets } from '../phone.ts';
+import { atRest, PHONE_APP, smallTargets } from '../phone.ts';
 import { readBars, readCharts, readReflow, skipRepeats, type BarFacts, type ChartFacts, type MarkGroup } from './a11y-page.ts';
 import { ALIKE, colourBlindDistance, CONTRAST, isScale } from './colours.ts';
 
@@ -20,7 +20,7 @@ export interface A11yIssue {
   measured: string;
   fix: string; // none of these ends in a full stop: formatA11y adds them
   blocks: boolean;
-  states: string[]; // where it was seen: "full", "full at 390px", "filter-men"
+  states: string[]; // where it was seen: "full", "full at 382px", "filter-men"
 }
 type Found = Omit<A11yIssue, 'states'>;
 
@@ -207,12 +207,14 @@ export class Audit {
     const app = page.mainFrame();
     await this.checkFrame(page, app, state);
     if (phone) return;
-    await page.setViewportSize(PHONE.viewport);
+    await page.setViewportSize(PHONE_APP.viewport);
     await page.waitForTimeout(settleMs);
-    this.add(await auditState(page, app, this.unread), `${state} at ${PHONE.viewport.width}px`);
+    await atRest(page);
+    this.add(await auditState(page, app, this.unread), `${state} at ${PHONE_APP.viewport.width}px`);
     if (!reflow) return;
     await page.setViewportSize(REFLOW);
     await page.waitForTimeout(settleMs);
+    await atRest(page);
     this.add(await auditReflow(app), `${state} at ${REFLOW.width}px`);
   }
 

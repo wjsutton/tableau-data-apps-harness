@@ -39,9 +39,11 @@ A web claim stays a hypothesis until the data confirms it. Text in `00_research.
 
 ### 2. Audience: `story/02_audience_profile.md`
 
-The audience is the general public, with no specialist knowledge. Decide what they want **before** you look at results: this document cites no Facts, and `check-facts.ts` refuses it if it does. The first line must be exactly one line in this form, because it is passed to other agents by itself:
+The audience is whoever the goal names. It names nobody? Rows are an organisation's own records (orders, customers, stock, staff, tickets): the team that runs it. Otherwise the general public, with no specialist knowledge. For a team, read "public" below as that team. Decide what they want **before** you look at results: this document cites no Facts, and `check-facts.ts` refuses it if it does. The first line must be exactly one line in this form, because it is passed to other agents by itself:
 
 `**Audience summary:** <who they are and what they want to know, in plain words, with no findings or numbers>`
+
+The second line says how they will use it, and settles the app's form: `**Use:** read once` (a stranger, one sitting) or `**Use:** come back` (they know the subject, and return to look up, compare or check their own part).
 
 Then: who is most touched by the subject; their problems and decisions; what would draw them in; what would put them off or make them overreact; what they already believe; a relatable person like them in the data; a messenger they would trust. Then **8-12 questions in the words a curious person would use**, with no jargon ("Which day is worst?", not "variance by weekday").
 
@@ -75,14 +77,14 @@ For each answerable question, highest priority first:
 2. **Test it**, in a script:
    - Does it hold in each subgroup? When the mix of who is counted changes along the axis, use the same people throughout.
    - Does it hold without the outliers and other problems from stage 4?
-   - Is there a duller explanation? Look at the finest grain, not only in bands: bumps that repeat, or that land where the layout from stage 1 changes, are usually the layout.
+   - Is there a duller explanation? Look at the finest grain, not only in bands: bumps that repeat, or that land where the layout from stage 1 changes, are usually the layout. Also try: season, unfinished period, one group or few giants doing all the work, change in who is counted.
    - Is it the right comparison? Being far ahead of the middle says nothing about being far ahead of the nearest rival, or of most others: a winner who "faded less than almost anyone" had 26 of 85 men ahead of him. Anything said of one case against the rest ("less than almost anyone", "except", "the only") needs a rank or count Fact.
 
    If it breaks, say so or drop it.
 3. **Zoom in**: one vivid, typical case that shows the pattern in human terms: one row, place, day or person's record, followed through, with its own Facts, and named. Typical, not the most extreme: choose it with a rule (the case nearest the median of the group it stands for, not of several groups pooled) and state the rule. Every candidate story needs one.
-4. **Surprises**: anything that goes against what people believe (stage 2) or the benchmarks (stage 1). The best stories usually come from here, and so do the worst mistakes: check a surprise a second way, from the rawest columns, before you use it.
+4. **Surprises**: anything that goes against what people believe (stage 2) or the benchmarks (stage 1), and anything that stayed flat when it should have moved. The best stories usually come from here, and so do the worst mistakes: check a surprise a second way, from the rawest columns, before you use it.
 
-Every number worth telling becomes an **insight Fact** in `facts.json` (`F1`, `F2`...). Aim for 12-25 that stories need, not everything you computed. Use a `check` query when one cell can say it, such as `{"fields": [{"fieldCaption": "trip_id", "function": "COUNTD"}], "filters": [{"field": {"fieldCaption": "city"}, "filterType": "SET", "values": ["Leeds"], "exclude": false}]}`; otherwise `"check": null` and a `script` whose **last printed line** is a JSON object of Fact IDs and values, such as `{"F7": 10, "F8": 4.2}`. One script can serve many Facts. Scripts run with the run folder as the current folder, so open `data/<file>.csv`. The `claim` is one plain sentence that states the value and says exactly who is counted ("of the 412 trips that arrived"). Only the value is checked, so a second number in the claim, or which day, place or group it was, needs its own Fact. Put what the number leaves out, or that it rests on fewer than 30 cases, in `caveat`.
+Every number worth telling becomes an **insight Fact** in `facts.json` (`F1`, `F2`...). Aim for 12-25 that stories need, not everything you computed. Each story's main number gets a second Fact to compare with: before, fair rival, whole or usual case; rate if sizes differ. Use a `check` query when one cell can say it, such as `{"fields": [{"fieldCaption": "trip_id", "function": "COUNTD"}], "filters": [{"field": {"fieldCaption": "city"}, "filterType": "SET", "values": ["Leeds"], "exclude": false}]}`; otherwise `"check": null` and a `script` whose **last printed line** is a JSON object of Fact IDs and values, such as `{"F7": 10, "F8": 4.2}`. One script can serve many Facts. Scripts run with the run folder as the current folder, so open `data/<file>.csv`. The `claim` is one plain sentence that states the value and says exactly who is counted ("of the 412 trips that arrived"). Only the value is checked, so a second number in the claim, or which day, place or group it was, needs its own Fact. Put what the number leaves out, or that it rests on fewer than 30 cases, in `caveat`.
 
 Draft charts, 3-6, for the strongest findings: your script writes `story/charts/<name>.svg` directly (width and height in px, plain shapes, title, axis labels, direct labels). Then `npx tsx tools/svg-png.ts runs/<run-id>/story/charts` makes PNGs: open them and fix what can't be read. They are evidence for the Builder, not designs, so don't spend time on looks.
 
@@ -97,6 +99,8 @@ With these headings, in this order (`check-facts.ts` looks for them):
 5. **Questions the data can't answer**, and where an answer might be.
 6. **Data health**: each stage 4 rating in a line.
 7. **Open questions for Will**: what a person who knows the subject could settle.
+
+**First, is it an insight?** Four tests: new to this audience (beliefs, stage 2)? They care? Changes how they see subject? They'd think or act differently? Expected cause = explanation, not insight. Any fail ranks below every full pass. None pass: say so in Summary, keep strongest, never inflate. Answers under **Confidence**.
 
 **Then try to break each story.** Take every sentence of its vital clue and killer, and ask which Fact shows it. Words count as much as numbers: "most", "steadily", "weak guide", "mainly because", "built early", "just before" each need a Fact that would have come out differently if they were wrong (a share over half, a figure at several points, a correlation, the gap to the nearest rival). No such Fact: work it out, or cut the sentence. Do this for the Summary too, where it goes wrong most: "most" and "mostly" mean over half. Check too that the documents agree with each other and with the Facts. Say under **Confidence** what you tried.
 

@@ -10,6 +10,7 @@ Statuses: `queued` → `building` → `published` → `posted` → `reviewed` (o
 | 001 | 2026-W51 · adhoc | remake | https://public.tableau.com/app/profile/wjsutton/viz/Book6_519/USA2012OlympicMarathon1MileSplits | | ok | published | 2026-12-15-001-marathon-mile-splits | https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/USATrackandField2012OlympicMarathonTrialMileSplits | | |
 | 002 | 2026-W52 · adhoc | fresh | inbox/data/population-by-age-group.csv | | ok | published | 2026-12-21-002-population-age-groups | https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/OldMeetsYoung | | source: Our |
 | 003 | 2026-W52 · adhoc | fresh | inbox/data/twelve-days-of-christmas.csv | | ok | published | 2026-12-22-003-twelve-days-christmas | https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17973254125040/TheTwelveDaysBill | | source: https://www.pnc.com/en/about-pnc/topics/pnc-christmas-price-index.html |
+| 004 | 2026-W53 · adhoc | fresh | inbox/data/measles.csv | Makeover Monday 2026/W52, Measles Came Back: a makeover of the Our World in Data heatmap 'Vaccines reduced measles cases across US states'. Read the source article for background: inbox/data/measles-article.md | ok | published | 2026-12-29-004-measles-came-back | https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17985270729660/Measlescameback | | source: Our World in Data, https://ourworldindata.org/measles-vaccines-save-lives |
 
 ## Columns
 

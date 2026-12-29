@@ -1,7 +1,7 @@
 # Local app
 
 ```
-npx tsx tools/local-app.ts --run <run-id> [--filters <file>] [--datasource <LUID>] [--engine hyper|vds] [--width 1600] [--height 1000]
+npx tsx tools/local-app.ts --run <run-id> [--filters <file>] [--datasource <LUID>] [--engine hyper|vds] [--width 1440] [--height 900]
 ```
 
 For the Builder, before it publishes. Runs the code in `app/` in a headless browser with a stand-in for the Extensions API (`initializeAsync`, `workbook.getAllDataSourcesAsync`, `worksheetContent.worksheet.getDataSourcesAsync`, `queryAsync`, `readMetadataAsync`) and answers each query, with its options, from the published extract: the one `.tdsx` in the run's `data/`, opened in a local Hyper. That costs no VDS quota and takes milliseconds. A refused query is a failed check. The data source has the name in `queries.json` (`datasource.name`), or "local" without one, and an `id` that is not the LUID, as in Tableau. Field roles come from the extract's columns (a number is a MEASURE, anything else a DIMENSION), or with `--engine vds` from Tableau.

@@ -155,3 +155,14 @@ test('the CLI exits 0 or 1 and prints one line per problem', () => {
   assert.deepEqual([bad.status, bad.stdout.trim().split('\n').length], [1, 1]);
   assert.equal(cli('../x').status, 1);
 });
+
+test('an app whose kit.js is not the kit is a note, never a problem', () => {
+  const r = complete();
+  const kit = fs.readFileSync('tools/app/kit/kit.js', 'utf8');
+  const notes = () => { const { problems, notes } = checkRun(r.dir, () => null); assert.ok(!problems.join().includes('kit.js')); return notes.filter((n) => n.includes('kit.js')).length; };
+  assert.equal(notes(), 0, 'no kit');
+  r.write('app/A/Packages/x/content/src/kit.js', kit.replaceAll('\r\n', '\n').replaceAll('\n', '\r\n'));
+  assert.equal(notes(), 0, 'line endings are no change');
+  r.write('app/A/Packages/x/content/src/kit.js', `${kit}\n// mended`);
+  assert.equal(notes(), 1);
+});

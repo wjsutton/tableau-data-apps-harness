@@ -3,6 +3,7 @@
 // Prints one line per problem and exits 1, or "run record is complete" and exits 0. Contract: harness/contracts.md "Run tools".
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { runMain } from './lib/cli.ts';
 import { readJson, readLines, readText } from './lib/files.ts';
@@ -105,6 +106,11 @@ export function checkRun(runDir: string, tested = untestedWork): { problems: str
     const failed = checks.filter((c) => !c.ok).length;
     if (failed) notes.push(`${failed} of ${checks.length} final interaction checks failed`);
   }
+
+  // Often on purpose, to mend something for one story: but a fix to the kit since then never reached this app.
+  const lf = (f: string) => readText(f)?.replaceAll('\r\n', '\n');
+  const kits = fs.existsSync(at('app')) ? fs.readdirSync(at('app'), { recursive: true, encoding: 'utf8' }).filter((f) => /[\\/]src[\\/]kit\.js$/.test(f) && !f.includes('node_modules')) : [];
+  if (kits.some((f) => lf(at('app', f)) !== lf(fileURLToPath(new URL('./app/kit/kit.js', import.meta.url))))) notes.push("the app's kit.js differs from tools/app/kit/kit.js: say in build-log.md what was changed and why, or copy the kit's again");
 
   if (!fs.readdirSync(runDir).some((f) => f.endsWith('.twbx'))) problems.push('no .twbx in the run folder');
   if (!fs.existsSync(at('app')) || !fs.readdirSync(at('app')).length) problems.push('app/ is missing or empty');

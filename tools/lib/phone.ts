@@ -2,7 +2,12 @@
 // a capture of the whole app, and the accessibility tree as text.
 import type { Frame, Page } from 'playwright';
 
+// The screens every check and every picture uses, so that a loop is judged on the layout its checks measured.
+export const DESKTOP = { width: 1440, height: 900 };
+/** The device. For tools that open the published app: Tableau puts its own margin round it. */
 export const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true };
+/** What Tableau leaves the app on that phone (harness/tableau-notes.md). For tools that open the app without Tableau. */
+export const PHONE_APP = { ...PHONE, viewport: { width: 382, height: 836 } };
 const MAX_HEIGHT = 8_000; // chromium can't capture more than 16,384 device pixels
 const MAX_LISTED = 10;
 const MAX_TREE = 75_000; // characters: an agent can read this much in one go
@@ -188,4 +193,12 @@ export async function ariaTree(app: Frame): Promise<string> {
     extra.push(`# canvas "${label}" has no role`);
   const rest = extra.length ? ['', '# Not in the tree above:', ...extra].join('\n') : '';
   return `${trimTree(tree, Math.max(MAX_TREE - rest.length, MAX_TREE / 2))}${rest && `\n${rest}`}\n`;
+}
+
+/** Waits until nothing is moving, 3 s at most (motion without end is not waited for). A mark still on its way after a resize looks like a fault: a bar under a label. */
+export async function atRest(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const moving = document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().endTime !== Infinity);
+    return Promise.race([Promise.allSettled(moving.map((a) => a.finished)), new Promise((done) => setTimeout(done, 3000))]).then(() => {});
+  });
 }

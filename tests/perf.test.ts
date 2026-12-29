@@ -114,3 +114,24 @@ test('a click or a choice that changes nothing is told apart from one that chang
     assert.rejects(run({ select: 'Search', value: 'Ryan' }), (err: any) => err.noControl && /choosing "Ryan" in "Search" failed/.test(err.message)),
   ]);
 });
+
+test('time to title: seen before the data when the page draws it first, and not mistaken for ready', async () => {
+  // The stand-in for Tableau answers a query after 1.5 s.
+  const embed = `<iframe src="/hosted_external_content/app"></iframe><script>
+    window.__vizReady = true;
+    addEventListener('message', (e) => e.data.verbId && setTimeout(() => e.source.postMessage({ msgType: 'command-response', commandGuid: e.data.msgGuid }, '*'), 1500));</script>`;
+  const app = (first: string) => `<html data-app-state="loading"><body><main></main><script>
+    const main = document.querySelector('main');
+    addEventListener('message', () => { main.innerHTML = '<h1>Late boats</h1><p>40 ferries</p>'; document.documentElement.dataset.appState = 'ready'; });
+    onload = () => { main.innerHTML = '${first}'; parent.postMessage({ msgType: 'command', verbId: 'query-datasource', msgGuid: 'q1' }, '*'); };</script></body></html>`;
+  const load = async (first: string) => {
+    const { sample: { metrics: m } } = await measure({ browser: browser(), close: async () => {} }, {
+      width: 800, height: 600, timeoutMs: 20_000,
+      prepare: (page) => page.route('**/*', (r) => r.fulfill({ contentType: 'text/html', body: r.request().url().includes('hosted_external_content') ? app(first) : embed })).then(() => {}),
+    });
+    return { title: m.app_title!, drawn: m.data_ready! - m.tableau_load! };
+  };
+  const [blank, titled, hidden] = await Promise.all([load(''), load('<h1>Late boats</h1><p>Fetching the ferries</p>'), load('<h1 hidden>Late boats</h1>')]);
+  assert.ok(titled.drawn - titled.title > 1, JSON.stringify(titled));
+  for (const late of [blank, hidden]) assert.ok(late.title > 1.4 && Math.abs(late.drawn - late.title) < 0.5, JSON.stringify(late));
+});

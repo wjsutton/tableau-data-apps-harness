@@ -1,0 +1,79 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 5,
+ "trigger": "run",
+ "at": "2026-12-29T05:44:32.085Z",
+ "app_hash": "04e1fa3da26f6d92b8b799022f24ee8026e5c95bf4227c261d143631c52319be",
+ "interactions_hash": "8211db0ddffa666c",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#221b1e and #211a1d look alike with deuteranopia (0 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-column-keys",
+    "filter-phone-tap-square"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#261f22 and #211a1d look alike with deuteranopia (2 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-wall-pick-a-row"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #8f858a means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-column-keys at 382px",
+    "filter-column-hover at 382px"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #99213f means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-your-state at 382px",
+    "filter-back-to-california at 382px",
+    "filter-phone-your-state",
+    "filter-alaska at 382px"
+   ]
+  }
+ ],
+ "states": [
+  "filter-column-keys",
+  "filter-column-hover",
+  "filter-wall-pick-a-row",
+  "full",
+  "filter-your-state",
+  "filter-back-to-california",
+  "filter-headline-numbers",
+  "filter-phone",
+  "filter-phone-tap-square",
+  "filter-phone-your-state",
+  "filter-alaska"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "svg.kit-svg: contrast of patterned fills"
+ ],
+ "reused": "a11y-01-22.json"
+}

@@ -36,6 +36,10 @@ export const METRICS = {
   app_ttfb: { label: 'App TTFB', unit: 's', owner: 'tableau', good: 0.8, poor: 1.8, basis: 'standard', source: 'https://web.dev/articles/ttfb', why: `${FROM_APP}; Tableau hosts the app's files` },
   app_fcp: { label: 'App FCP', unit: 's', owner: 'app', good: 1.8, poor: 3, basis: 'standard', source: 'https://web.dev/articles/fcp', why: FROM_APP },
   app_lcp: { label: 'App LCP', unit: 's', owner: 'app', good: 2.5, poor: 4, basis: 'standard', source: LCP, why: FROM_APP },
+  app_title: {
+    label: 'App start to title seen', unit: 's', owner: 'app', good: 1.8, poor: 3, basis: 'own', source: 'https://web.dev/articles/fcp',
+    why: "FCP's limits, for the first visible h1: FCP itself also counts a line that says it is loading",
+  },
   app_cls: { label: 'App CLS during load', unit: '', owner: 'app', good: 0.1, poor: 0.25, basis: 'standard', source: 'https://web.dev/articles/cls', why: 'layout shifts inside the app frame only' },
   app_tbt: {
     label: 'App TBT', unit: 's', owner: 'app', good: 0.15, poor: 0.35, basis: 'standard',

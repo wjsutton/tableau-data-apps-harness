@@ -36,7 +36,9 @@ test('words the Data card says to avoid, and a forecast with no label', () => {
   assert.deepEqual(cardWords(['Workers'], {}), []);
 });
 
-test('the Builder has the skill, and its licence ships with it', () => {
-  assert.match(fs.readFileSync('.claude/agents/builder.md', 'utf8'), /^skills: .*\bhumanizer\b/m);
+test('the Builder reads the skill when it writes words, not at the start, and its licence ships with it', () => {
+  const builder = fs.readFileSync('.claude/agents/builder.md', 'utf8');
+  assert.doesNotMatch(builder, /^skills: .*\bhumanizer\b/m);
+  assert.match(builder, /adds or changes words: Read `\.claude\/skills\/humanizer\/SKILL\.md`/);
   assert.match(fs.readFileSync('.claude/skills/humanizer/LICENSE', 'utf8'), /MIT License[^]*Siqi Chen/);
 });

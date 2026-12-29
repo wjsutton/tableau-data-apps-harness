@@ -6,9 +6,10 @@ import type { AddressInfo } from 'node:net';
 import * as path from 'node:path';
 import { install } from '../tools/data-layer.ts';
 import { TableauRest } from '../tools/lib/tableau-rest.ts';
-import { contentDir, localShots, main, tryApp, type Vds } from '../tools/local-app.ts';
+import { contentDir, localShots, main, tryApp, withApp, type Vds } from '../tools/local-app.ts';
 import { main as a11yGate } from '../tools/a11y-gate.ts';
 import { readA11yReports } from '../tools/lib/gate/report.ts';
+import { readVds } from '../tools/lib/vds-log.ts';
 import { makeTdsx, noHyper, tmpDir, useBrowser } from './helpers.ts';
 
 const browser = useBrowser();
@@ -41,6 +42,32 @@ test('runs the real app code on answers from the query function', async () => {
   assert.deepEqual(results.map((r) => [r.file, r.checks.every((c) => c.ok)]), [['full.png', true], ['filter-men.png', true]]);
   assert.deepEqual(asked, ['All', 'All', 'Male']);
   assert.deepEqual(fs.readdirSync(outDir).sort(), ['filter-men.png', 'full.png']);
+});
+
+test('an app that is ready before its data, or shows no title until then, fails; one that waits politely does not', async () => {
+  const load = async (html: string, script: string) => {
+    const { runDir, outDir } = run(script);
+    fs.writeFileSync(path.join(contentDir(runDir), 'index.html'), `<!doctype html><html lang="en" ${html}<script src="src/tableau.extensions.1.latest.min.js"></script><script src="src/app.js"></script>`);
+    const [full] = await tryApp({ browser: browser(), content: contentDir(runDir), shots: [FULL], query: async () => ({ data: [{ name: 'a' }] }), outDir, settleMs: 0, clsDelayMs: 100 });
+    return full.checks.filter((c) => !c.ok).map((c) => Object.keys(c.check as object)[0]).filter((k) => /data/.test(k));
+  };
+  const page = (h1: string) => `data-app-state="loading"><title>Splits</title><body><h1 style="height:40px">${h1}</h1><button>Men</button><p id="out" style="height:40px"></p>`;
+  assert.deepEqual(await load(page('Ferries'), APP), []);
+  assert.deepEqual(await load(page(''), APP.replace('const out =', "const h1 = document.querySelector('h1'); const out =").replace('out.textContent =', "h1.textContent = 'Ferries'; out.textContent =")), [], 'the title is written as the query is sent');
+  assert.deepEqual(await load(page(''), APP.replace("dataset.appState = 'ready'", "dataset.appState = 'ready'; document.querySelector('h1').textContent = 'Ferries'")), ['title_waits_for_data']);
+  assert.deepEqual(await load(page('Ferries').replace('loading', 'ready'), APP), ['ready_before_data']);
+});
+
+test('a mark drawn from a missing number is a failed check, and one of no size is not', async () => {
+  const { runDir, outDir } = run(`${APP} document.body.insertAdjacentHTML('beforeend', '<svg><line/><rect/></svg>'); document.querySelector('line').setAttribute('x2', NaN); document.querySelector('rect').setAttribute('height', -4);`);
+  const [full] = await tryApp({ browser: browser(), content: contentDir(runDir), shots: [FULL], query: async () => ({ data: [{ name: 'a' }] }), outDir, settleMs: 0 });
+  assert.deepEqual(full.checks.filter((c) => !c.ok).map((c) => c.found), ['broken mark: <line> has x2="NaN", so it isn\'t where its data says']);
+});
+
+test('a beat that throws, as onShot scrolls to it, is a failed check', async () => {
+  const { runDir, outDir } = run(`${APP} addEventListener('scroll', () => { throw new Error('no such boat'); });`);
+  const [full] = await tryApp({ browser: browser(), content: contentDir(runDir), shots: [FULL], query: async () => ({ data: [{ name: 'a' }] }), outDir, settleMs: 0, onShot: (page) => page.evaluate(() => { document.body.style.height = '3000px'; scrollTo(0, 900); return new Promise<void>((r) => setTimeout(r, 200)); }) });
+  assert.deepEqual(full.checks.filter((c) => !c.ok).map((c) => c.found), ['uncaught: Uncaught Error: no such boat']);
 });
 
 test('a query Tableau refuses is a failed check with the reason, not an empty result', async () => {
@@ -172,6 +199,17 @@ function guardedRun(query: object, { datasource = { name: 'splits data' }, ...se
 const NAME = { fieldCaption: 'name' };
 const PACE = { fields: [{ fieldCaption: 'pace', calculation: 'SUM([split_time_seconds])/26.2' }] }; // Hyper can't translate it
 const PER_RECORD = { name: 'runners', fields: [NAME], options: { disaggregate: true }, expect: { uniqueKey: ['name'], maxRows: 10 } };
+
+test('withApp records the queries that went to Tableau, under the tool that opened the app, even if its work fails', { skip: noHyper() }, async () => {
+  const r = cliRun({ queries: [], datasource: { name: 'splits data', luid: '00000000-0000-0000-0000-000000000000' } });
+  const connect = async (): Promise<Vds> => ({ ask: async () => ({ data: [] }), metadata: async () => ({ data: [] }), secret: 'tok', close: async () => {} });
+  const visit = withApp(r.runDir, contentDir(r.runDir), { tool: 'use-app', loop: '02', say: () => {}, connect }, async (app) => {
+    await app.query(PACE);
+    throw new Error('the visit failed');
+  });
+  await assert.rejects(visit, /the visit failed/);
+  assert.deepEqual(readVds(r.runDir), { total: 1, by_tool: [{ tool: 'use-app', loop: '02', queries: 1 }] });
+});
 
 describe('local-app.ts and a11y-gate.ts on a real extract', { skip: noHyper(), concurrency: 6 }, () => {
   // The longest first: its four runs can't overlap.

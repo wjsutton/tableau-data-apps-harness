@@ -36,13 +36,16 @@ test('data-gate-save: a wrong query goes back to the agent; other files and othe
   assert.equal(bad.status, 2, bad.stderr);
   assert.match(bad.stderr, /^FAIL tier=1 \(static\): 1 issue\n- queries\.json: it is not valid JSON/);
   assert.equal(r.save('runs/r1/app/Splits/Packages/com.x/content/src/app.js').status, 2, "the app's JavaScript is checked too, and the path can be relative");
+  const story = 'runs/r1/app/Splits/story';
+  fs.mkdirSync(path.join(r.root, story), { recursive: true });
+  for (const f of ['Chart.svelte', 'data.js']) assert.equal(r.save(`${story}/${f}`).status, 2, `${f} is the app's code too`);
   const reports = () => fs.readdirSync(path.join(r.runDir, 'gates')).length;
   const before = reports();
   const quiet = (file: string, session?: string) => {
     const { status, stderr } = r.save(file, session);
     assert.deepEqual([status, stderr], [0, ''], `${file} ${session}`);
   };
-  for (const file of ['runs/r1/style-guide.md', path.join(r.content, 'src', 'styles.css'), 'tools/x.js', 'runs/r1/tmp/loop-01/app/queries.json']) quiet(file);
+  for (const file of ['runs/r1/style-guide.md', path.join(r.content, 'src', 'styles.css'), `${story}/README.md`, 'runs/r1/story/notes.js', 'tools/x.js', 'runs/r1/tmp/loop-01/app/queries.json']) quiet(file);
   quiet(r.queries, 'someone-else');
   fs.rmSync(path.join(r.root, 'runs', '.current'));
   quiet(r.queries); // no run in progress
@@ -94,7 +97,8 @@ test('check-critique: the Critic is told of a wrong format as it saves; other fi
   save('critique-02.json', { ...EXAMPLE, notes: HEADLINE }, 'a good one');
   save('critique-02.json', { ...EXAMPLE, notes: HEADLINE, inputs: { ...EXAMPLE.inputs, loop: 2 } }, 'the error that cost a round trip', /its format is wrong[^]*inputs\.loop/);
   save('critique-02.json', '{', 'not JSON', /its format is wrong/);
-  save('critique-02.json', { ...EXAMPLE, notes: 'Headline check: looks fine' }, 'it must say whether the headline is true', /no "Headline check:"/);
+  save('critique-02.json', { ...EXAMPLE, notes: 'Headline check: looks fine' }, 'it must say whether the headline is true', /no "Headline check:"[^]*beat 1's heading if the title screen makes none/);
+  save('critique-02.json', { ...EXAMPLE, notes: 'Headline check: the title screen makes no claim. Beat 1, "Late boats are full boats": 40 of 40, true.' }, "a hook that claims nothing is judged on beat 1's heading");
   save('handover-check.md', 'text', 'another file');
 });
 
@@ -182,6 +186,28 @@ test('keep-running: an unattended build is held until run.json exists, but five 
   assert.deepEqual(stop(tmpDir('no run-')), [], 'no run in progress');
 });
 
+test('token-line: each agent is told its own context use in one line; other sessions and a missing transcript get nothing', () => {
+  const { root } = repo();
+  const transcript_path = path.join(root, 'build.jsonl');
+  const said = (id: string, input: number, cached: number, output: number) => JSON.stringify({ type: 'assistant', message: { id, usage: { input_tokens: input, cache_creation_input_tokens: 0, cache_read_input_tokens: cached, output_tokens: output } } });
+  fs.writeFileSync(transcript_path, [said('a', 1000, 0, 2000), said('b', 1000, 60_000, 3000), said('b', 1000, 60_000, 3000), '{"type":"assistant","usage"'].join('\n'));
+  fs.mkdirSync(path.join(root, 'build', 'subagents'), { recursive: true });
+  fs.writeFileSync(path.join(root, 'build', 'subagents', 'agent-sub1.jsonl'), said('c', 0, 20_000, 1000));
+  const line = (input: object) => {
+    const { status, stdout, stderr } = runHook('token-line', root, { session_id: 'build', transcript_path, context_window: { context_window_size: 1_000_000 }, ...input });
+    assert.deepEqual([status, stderr], [0, '']);
+    if (!stdout) return '';
+    const { systemMessage, hookSpecificOutput } = JSON.parse(stdout);
+    assert.deepEqual(hookSpecificOutput, { hookEventName: 'PostToolBatch', additionalContext: systemMessage });
+    return systemMessage;
+  };
+  assert.equal(line({}), 'Tokens: 64k of 367k context used, 303k left; 5k written so far.');
+  assert.equal(line({ agent_id: 'sub1' }), 'Tokens: 21k of 367k context used, 346k left; 1k written so far.');
+  assert.equal(line({ context_window: { context_window_size: 200_000 } }), 'Tokens: 64k of 200k context used, 136k left; 5k written so far.');
+  assert.equal(line({ session_id: 'other' }), '');
+  assert.equal(line({ agent_id: 'gone' }), '');
+});
+
 test('every hook is there, and is switched on for the right calls and agents only', () => {
   const settings = (file: string, config: any) => Object.entries<any[]>(config.hooks ?? {}).flatMap(([event, groups]) => groups.flatMap(({ matcher = 'any', hooks }) =>
     hooks.map(({ command }: any) => `${file}: ${event} ${matcher}: ${command.match(/^(?:node|bash|npx --no-install tsx) "\$CLAUDE_PROJECT_DIR\/([\w./-]+)"$/)?.[1]}`)));
@@ -192,6 +218,7 @@ test('every hook is there, and is switched on for the right calls and agents onl
     'critic.md: PostToolUse Write: .claude/hooks/check-critique.mjs',
     'critic.md: PreToolUse Bash: .claude/hooks/guard-critic-bash.mjs',
     'researcher.md: PreToolUse Read|Write: .claude/hooks/guard-researcher.mjs',
+    'settings.json: PostToolBatch any: .claude/hooks/token-line.mjs',
     'settings.json: PostToolUse Write|Edit: .claude/hooks/data-gate-save.mjs',
     'settings.json: PostToolUse mcp__tableau__publish-workbook: .claude/hooks/log-publish.mjs',
     'settings.json: PreToolUse Agent: .claude/hooks/guard-agents.mjs',

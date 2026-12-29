@@ -94,6 +94,16 @@ Context filters, then TOP N, then every other filter (number filters included), 
 - `scaffold-data-app`: takes only `datappName` (letters, digits, spaces, `.`, `_`, `-`). It returns a zip's path and a `postUnzip` plan, and creates nothing in your folder. It also gives the site's `allowedOrigins`.
 - `list-projects`, `list-datasources`, `list-views`: filters such as `name:eq:Data App`; spaces need no quotes. 1.7-6.9 s.
 
+### Data App in the live view (seen 2026-12-24, MCP 8.2.4, Tableau Cloud, the harness's test browser)
+
+- `window.open` is blocked, so an outside link in an app does nothing. Show the address as plain text.
+- A bundled muted MP4 and a WebM both failed to play (`NotSupportedError`). Cause not found: the test browser may lack the codec, so a real browser is untested.
+- The app's own frame scrolls, not the outer page (frame 836, page 12074 on a phone), so `ScrollTrigger` and `IntersectionObserver` see the scrolling. A full-length screenshot stretches the frame and reads as "outer page".
+- Classic scripts for GSAP 3.15.1 (with ScrollTrigger and SplitText) loaded from the package.
+- Font files in the package failed to load inside Tableau; fonts embedded in the stylesheet raised no load error on the next live test (2026-12-27, MCP 8.2.4).
+- An outside address, such as Google Fonts, needs two permissions: `requestedOrigins` in the app's `manifest.json`, and the site's own allow-list, which `scaffold-data-app` returns as `allowedOrigins`. A Google font needs both `https://fonts.googleapis.com` and `https://fonts.gstatic.com`. Neither has been on the list in any run so far, so a font by link is untested.
+- A published Data App's phone width was 382 px where the local stand-in draws 390 px, so a chart label that fitted locally collided live (run 2026-12-27-004, MCP 8.2.4).
+
 ## Not tried yet
 
 Date fields, nulls, parameters, browser storage, outside origins, file size limits, a spent quota's error, several data sources in one app, and a TOP filter through the MCP tool.

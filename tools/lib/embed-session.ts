@@ -14,6 +14,7 @@ export type Step =
   | { click: string; at?: At }
   | { tap: string; at?: At }
   | { hover: string; at?: At }
+  | { focus: string }
   | { key: string };
 
 export const APP_PATH = '/hosted_external_content/'; // where Tableau serves packaged apps
@@ -145,7 +146,8 @@ export async function waitForData(app: Frame, timeoutMs: number): Promise<void> 
 
 /** Controls by button, tab or label (part of the name is enough), or by exact text. Can include hidden ones; callers want the first visible match. */
 export function control(app: Frame, name: string): Locator {
-  return app.getByRole('button', { name }).or(app.getByRole('tab', { name })).or(app.getByLabel(name)).or(app.getByText(name, { exact: true }));
+  // The kit's own button on each beat holds the beat's heading, and is out of sight until it has the focus.
+  return app.getByRole('button', { name }).or(app.getByRole('tab', { name })).or(app.getByLabel(name)).or(app.getByText(name, { exact: true })).and(app.locator(':not(.kit-go:not(:focus))'));
 }
 
 /** Works the first visible match. */
@@ -158,7 +160,7 @@ export async function runStep(app: Frame, step: Step, timeout = 10_000): Promise
     return;
   }
   const isField = 'select' in step || 'fill' in step;
-  const name = 'select' in step ? step.select : 'fill' in step ? step.fill : 'tap' in step ? step.tap : 'hover' in step ? step.hover : step.click;
+  const name = 'select' in step ? step.select : 'fill' in step ? step.fill : 'tap' in step ? step.tap : 'hover' in step ? step.hover : 'focus' in step ? step.focus : step.click;
   const all = isField ? app.getByLabel(name) : control(app, name);
   const target = all.filter({ visible: true }).first(); // an unopened list can hold the same text earlier in the page
   try {
@@ -172,6 +174,7 @@ export async function runStep(app: Frame, step: Step, timeout = 10_000): Promise
 async function act(target: Locator, step: Exclude<Step, { key: string }>, timeout: number): Promise<void> {
   if ('select' in step) await target.selectOption({ label: step.value }, { timeout });
   else if ('fill' in step) await target.fill(step.value, { timeout });
+  else if ('focus' in step) await target.focus({ timeout });
   else {
     let position: { x: number; y: number } | undefined;
     if (step.at) {

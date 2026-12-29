@@ -1,0 +1,258 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Measles came back",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": 1.6,
+    "long_form_detected": false,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {"stated": true, "audience_type": "External", "inference_confidence": null},
+  "ethics_violations": [],
+  "ethics_cap": {"triggered": false, "cap_ceiling": null, "raw_overall_score": 87},
+  "ethics_cap_applied": false,
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 8.5,
+      "anchor_matched": "9: Story 1",
+      "confidence": "Medium",
+      "rationale": "Plain words, one picture carried through the story, one control with a default, method kept to the end. Seven beats is more than the public budget. One paragraph on beat 1 compares rates the chart does not plot, and a phone reader cannot find most states on the wall.",
+      "signals_evaluated": ["seven beats, one picker", "beat 1 second paragraph about 1930s and 1950s rates", "phone wall names CA, NY, TX and WY only", "'MMR' not spelled out on the 2026 beat"],
+      "recommendations": ["Simplify the beat 1 rate caveat and spell out MMR."],
+      "ten_looks_like": "Every sentence is readable off the chart beside it, with no unexplained term, and any reader can find their state where the wall first appears."
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 9,
+      "anchor_matched": "9: Story 2",
+      "confidence": "High",
+      "rationale": "Every beat heading states a finding and the sequence answers how bad, what changed, whether it came back and how big it is now. Beat 1 is true as written and reads in seconds. The wall's 'under a fifth' cannot be read from the colour bands, and the beat 1 caveat about the 1930s is off the line of the story.",
+      "signals_evaluated": ["headings on seven beats", "520,154 set large on beat 1", "wall colour bands in five-fold and ten-fold steps"],
+      "recommendations": ["Let the wall beat show the two numbers behind its heading for the picked state."],
+      "ten_looks_like": "Each heading's claim is visible in its own chart, the wall's included."
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 8.5,
+      "anchor_matched": "9: Story 3",
+      "confidence": "High",
+      "rationale": "Columns for yearly counts, a heat map for state by year, rate columns with a disclosed magnified strip for the reader's state. Scale changes are announced on the chart. The heat map cannot show the fifth it is headed with, and the state chart's axes change with each pick (disclosed by the axis labels and the stretch factor). No anti-patterns.",
+      "signals_evaluated": ["'Scale stretched over 30 times' and 'back up to 30,000' notes", "California axis to 1,500 against Vermont axis to 3,000", "dashed outside-data columns"],
+      "recommendations": ["Give the wall's claim a readable figure."],
+      "ten_looks_like": "The wall beat gives the before and after rate for the outlined state, so the fall is measured as well as seen."
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 9,
+      "anchor_matched": "9: Story 4",
+      "confidence": "High",
+      "rationale": "Words column left, pinned chart filling the height, the same on every beat; phone stacks heading, chart, words. The last beat on a phone is crowded: a three-line heading, a redundant key, the picker, two charts and three paragraphs.",
+      "signals_evaluated": ["desktop beats 1 to 7", "phone yours beat with key touching the heading"],
+      "recommendations": ["Drop the one-item key on the last beat."],
+      "ten_looks_like": "The last beat on a phone has air between heading, picker and chart."
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 8.5,
+      "anchor_matched": "9: Story 5",
+      "confidence": "High",
+      "rationale": "One crimson ramp for rate, blue for the reader's state, one type ladder. Crimson also marks the progress bar, the hook, outside-data hatching and the 2026 line and label, which on the same chart as the rate ramp blurs what it means. Grey means 'DC, no rate' on two beats and 'all other states and DC' on another.",
+      "signals_evaluated": ["2026 line and label in the 100 to 500 crimson", "grey in cliff key and clumps key", "Zilla Slab and Inter used consistently"],
+      "recommendations": ["Draw the 2026 marker and outside-data outline in ink."],
+      "ten_looks_like": "Crimson on a chart means a rate and nothing else."
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 9,
+      "anchor_matched": "9: Story 6",
+      "confidence": "Medium",
+      "rationale": "Judged, not tested: text alternatives state each chart's finding and follow the picked state (checked for Vermont and back to California); headings put the claim first; key numbers are labelled without hover; marks are reachable by arrow keys and a pick is announced. Judged, not tested: the pinned chart's description is read again after the story, and the wall alternative gives no figure for the outlined state.",
+      "signals_evaluated": ["full.aria.yml", "checks: announced 'In Texas, about 1 in'", "beats.js says()"],
+      "recommendations": ["Stop the chart description being read several times."],
+      "ten_looks_like": "Each description is heard once, and the wall's alternative gives the picked state's before and after rates."
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 8.5,
+      "anchor_matched": "9: Story 7",
+      "confidence": "Medium",
+      "rationale": "The story reads without touching; one labelled picker with a reset redraws the chart, heading, sentences and wall together; taps and hovers read marks. The picker only arrives on the last beat, so a phone reader at the wall can name four states only, and the desktop row click has no pointer cue.",
+      "signals_evaluated": ["select Vermont then Back to California", "phone wall 'You can choose your state at the end'", "no cursor rule on the wall's click area", "phone tap tip docked at the foot"],
+      "recommendations": ["Offer the state picker on the phone wall beat."],
+      "ten_looks_like": "The reader can set their state where 50 states first appear, on phone as on desktop, and clickable rows look clickable."
+    }
+  ],
+  "overall_score": 87,
+  "raw_overall_score": 87,
+  "score": 87,
+  "tier": "Vizzy Good",
+  "band": "Vizzy Good",
+  "top_strengths": [
+    "One square per state-year carried from wall to columns and back makes the size of the fall and of the return comparable.",
+    "Data from outside the file is dashed, hatched, keyed and named, and the undercount in 1989 to 1991 is stated where it shows.",
+    "The last beat answers 'what about my state' with heading, chart and sentences that change together."
+  ],
+  "top_recommendations": [
+    "Bring the on-screen wording about elimination into line with the confirmed CDC definition.",
+    "Let phone readers choose their state at the wall, where all 50 first appear.",
+    "Put a figure behind the wall's 'under a fifth' and simplify the rate caveat on beat 1."
+  ],
+  "fixes": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/Measles came back/story/App.svelte:Step id=\"clumps\"",
+      "issue": "Beat 'Rare isn't gone' says eliminated meant measles 'was no longer spreading non-stop within the country'. claims.json Q10 settles the wording as 'Eliminated meant no continuous spread for 12 months or more, not that there were no cases.' The app drops the 12 months, so a reader cannot tell how long 'eliminated' requires, or how the status could be lost in 2026. One place on screen (desktop and phone); it is not repeated in the chart descriptions.",
+      "suggested_fix": "Replace the second sentence with: 'Eliminated meant no continuous spread for 12 months or more, not that there were no cases.' Rebuild story.js.",
+      "found_by": "data"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "area": "Interactive-Design Signals",
+      "location": "app/Measles came back/story/Chart.svelte:Picker block",
+      "issue": "On a phone the wall beat names only CA, NY, TX and WY across 50 columns about 6px wide, and the words say 'You can choose your state at the end'. A reader from any of the other 46 states cannot find their own line here except by tapping columns one at a time. Desktop names all 50 and allows a row click.",
+      "suggested_fix": "Show <Picker> on the wall beat too when c.phone (condition: c.step === 'yours' || (c.step === 'wall' && c.phone)), reserve its height above the grid in wallScales, and change the phone sentence in App.svelte to 'Choose your state above the chart.'",
+      "found_by": "picture"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "area": "Chart Usage",
+      "location": "app/Measles came back/story/App.svelte:Step id=\"wall\"",
+      "issue": "Heading and text say every state's rate fell under a fifth, but the wall's colour bands step by five and ten times, so no row lets the reader see a fifth; no number for either period is shown on the beat, for any state, on desktop, phone or in the chart description. The reader must take it on trust.",
+      "suggested_fix": "Add a sentence for the picked state from stateRate(data, pick, 1953, 1962) and stateRate(data, pick, 1968, 1977), e.g. 'California went from 300 cases per 100,000 a year to N.' (use the computed values), and add the same sentence to says('wall') in story/beats.js.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "area": "Audience Adaptation",
+      "location": "app/Measles came back/story/App.svelte:Step id=\"cliff\" and id=\"now\"",
+      "issue": "Beat 1's second paragraph, 'Rates were lower in 1953-62 than in the 1930s, but the steep fall followed the 1963 vaccine: down more than 9 in 10 by 1968-77', compares rates the columns do not plot (height is cases) and never says what fell. It reads as a footnote at the moment the reader should be taking in the cliff. On the 2026 beat 'MMR' is never spelled out, here or in 'About these figures'.",
+      "suggested_fix": "Cliff: 'Measles was already easing a little before 1963. After the vaccine it collapsed: by 1968-77 the rate was down more than 9 in 10.' Now: 'Kindergarten coverage of the measles, mumps and rubella (MMR) vaccine fell from ...'.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "area": "Color and Typography",
+      "location": "app/Measles came back/story/pictures/Columns.svelte and app/Measles came back/story/App.svelte:dashed snippet",
+      "issue": "Crimson #99213f is the 100 to 500 rate band and also the 2026 level line, label and column outline, the hatch for outside-data figures (back, now beats and their keys) and the progress bar. On the 2026 beat a reader can take the crimson column to be a rate band.",
+      "suggested_fix": "Use INK for the 2026 line, label, outline and the outside-data hatch (in Columns.svelte, the canvas hatch and the dashed key snippet), keeping crimson for the rate ramp and hook.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "area": "Layout and Hierarchy",
+      "location": "app/Measles came back/story/beats.js:key",
+      "issue": "The last beat's key has one entry, 'California, reported rate', which repeats the heading and the picker. On a phone it sits tight under the three-line heading and pushes picker and two charts into a crowded block.",
+      "suggested_fix": "For step 'yours' return only the 'no figure' entry when there are gaps, and an empty list otherwise.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/Measles came back/story/pictures/Yours.svelte:axis caption",
+      "issue": "The last beat's heading, sentences and labels speak of '1 in 330' while both axes (main chart and magnified strip) are cases per 100,000, with only '(100 is 1 in 1,000)' to convert. A reader cannot check '1 in 330' against the 1,500 axis without arithmetic.",
+      "suggested_fix": "Change the caption to 'Cases per 100,000 people a year (300 per 100,000 is about 1 in 330)' using the picked state's own before-vaccine rate and oneIn().",
+      "found_by": "picture"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/Measles came back/story/Reader.svelte:hit rect",
+      "issue": "On the desktop wall a row can be clicked to make it yours, but the listening rect has no pointer cursor and hover rings only a single square, so only the sentence in the words column says rows are clickable.",
+      "suggested_fix": "Set style:cursor={onPick ? 'pointer' : null} on the transparent hit rect, and draw a faint outline on the hovered row when onPick is set.",
+      "found_by": "code"
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/Measles came back/story/Chart.svelte:kit-sr paragraphs",
+      "issue": "Judged, not tested: the current chart description appears as a paragraph in each beat, again as the pinned group's paragraph and description, and as the drawing's description, so a screen reader hears the same long text several times (full.aria.yml ends with a repeat of the beat 1 description after all the story).",
+      "suggested_fix": "Remove the first <p class=\"kit-sr\">{says(...)}</p> in Chart.svelte and keep only the aria-hidden one that the canvas points to.",
+      "found_by": "code"
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "area": "Message Alignment",
+      "location": "app/Measles came back/story/Method.svelte:first paragraph",
+      "issue": "'About these figures' says the data is 'well below the national count for 1983' without saying by how much; claims.json Q11 settles the wording with both numbers.",
+      "suggested_fix": "Use: 'This data has 1,013 cases for 1983; Our World in Data's national count is 1,497.'",
+      "found_by": "data"
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": [],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "Targeted fixes only."
+  },
+  "delivery": {"tier_a_rendered": false, "tier_b_saved": false, "tier_b_file_path": null, "tier_b_format": null},
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-29T07:30:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "inputs": {
+    "run_id": "2026-12-29-004-measles-came-back",
+    "loop": "03",
+    "screenshots": [
+      {"file": "desktop-01-opening.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "sheet-desktop.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "sheet-phone.png", "method": "playwright", "filters": null, "role": "state"},
+      {"file": "filter-wall-pick-a-row.png", "method": "playwright", "filters": "keyboard row pick", "role": "state"},
+      {"file": "filter-phone-tap-square.png", "method": "playwright", "filters": "tap square", "role": "state"},
+      {"file": "filter-phone-your-state.png", "method": "playwright", "filters": "Your state = New York", "role": "state"}
+    ],
+    "manifest": "screenshots/loop-03/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": null,
+    "app_dir": "tmp/loop-03/app"
+  },
+  "notes": "Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, the app in use, interaction checks and app source; no workbook XML read. No bonus or penalty. Headline check: beat 1 'Before the vaccine, America reported half a million measles cases a year'; it names America (50 states and DC) and says nothing of others; 1953 to 1962 average computed from case_count is 520,154: true. Other checks: 50 of 50 states' pooled 1968-77 rate under a fifth of 1953-62 (worst 0.19): true; 911 of 1,275 in New York in 2019 (71%): true; pooled rates give California about 1 in 330 and the middle state about 1 in 335: true; 1933-42 to 1953-62 rate down about 39% and to 1968-77 down about 94%: true. card.json: no rate is averaged on screen that I found, outside-data years are dashed and named, credit present, no avoided word. Accessibility points are judged, not tested. Tool limits: desktop hover on the back, clumps, now and answer columns could not be driven (only the cliff column and a wall square), so those tips are judged from reading.js; some phone taps timed out in the tool. Unchecked claims: none beyond those settled in claims.json; 1990 and 2013-22 '1 in N' figures for states other than California were not recomputed."
+}

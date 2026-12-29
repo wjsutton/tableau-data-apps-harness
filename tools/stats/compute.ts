@@ -1,6 +1,6 @@
 // Pure stats computation: usage records + phase spans -> stats.json shape (harness/contracts.md).
 
-import type { AgentRole, Collected, UsageRecord } from './transcripts.ts';
+import { AGENTS, type AgentRole, type Collected, type UsageRecord } from './transcripts.ts';
 import { loopAt, loopWindows, type PhaseSpan } from './phases.ts';
 
 export interface Price {
@@ -11,21 +11,23 @@ export interface Price {
   cacheRead: number;
 }
 
-// Anthropic list prices, USD per MTok, as of 2026-11-03 (claude-api skill model table / prompt-caching
+// Anthropic list prices, USD per MTok, as of 2026-12-22 (platform.claude.com/docs/en/about-claude/pricing; prompt-caching
 // economics: 5m writes 1.25x input, 1h writes 2x input). API-equivalent ESTIMATE only, not a bill.
 // Matched by model-id prefix, longest first; anything unmatched is priced as the current Sonnet.
-export const SONNET_PRICES: Record<string, Price> = {
+export const PRICES: Record<string, Price> = {
+  'claude-opus-5-6': { input: 4, output: 20, cacheWrite5m: 5, cacheWrite1h: 8, cacheRead: 0.2 }, // the Opus Critic; matches the cost Claude Code gave on 2026-12-28
+  'claude-sonnet-5-6': { input: 2, output: 10, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.1 },
   'claude-sonnet-5-5': { input: 2, output: 10, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.1 },
   'claude-sonnet-5': { input: 2, output: 10, cacheWrite5m: 2.5, cacheWrite1h: 4, cacheRead: 0.2 },
   'claude-sonnet-4-6': { input: 3, output: 15, cacheWrite5m: 3.75, cacheWrite1h: 6, cacheRead: 0.3 },
 };
 export const DEFAULT_PRICE_MODEL = 'claude-sonnet-5-5';
-export const ESTIMATE_NOTE = 'API-equivalent cost at list Sonnet prices; an estimate, not a bill';
+export const ESTIMATE_NOTE = 'API-equivalent cost at list prices; an estimate, not a bill';
 
 export function priceFor(model: string | null): Price {
-  const keys = Object.keys(SONNET_PRICES).sort((a, b) => b.length - a.length);
+  const keys = Object.keys(PRICES).sort((a, b) => b.length - a.length);
   const k = model ? keys.find((key) => model.startsWith(key)) : undefined;
-  return SONNET_PRICES[k ?? DEFAULT_PRICE_MODEL];
+  return PRICES[k ?? DEFAULT_PRICE_MODEL];
 }
 
 export function costOf(r: UsageRecord): number {
@@ -87,7 +89,6 @@ export function cacheHitRate(t: TokenTotals): number {
 
 const round = (n: number, dp: number) => Math.round(n * 10 ** dp) / 10 ** dp;
 const secs = (ms: number) => Math.round(ms / 1000);
-const AGENT_ORDER: AgentRole[] = ['coordinator', 'scout', 'researcher', 'detective', 'builder', 'critic'];
 
 export function computeStats(runId: string, modelAlias: string, data: Collected, spans: PhaseSpan[], maxTurns: Record<string, number | null> = {}): Stats {
   const windows = loopWindows(spans);
@@ -149,7 +150,7 @@ export function computeStats(runId: string, modelAlias: string, data: Collected,
   const mt = data.mainTimes;
   const by_agent = [...rows.values()]
     .map((r) => ({ ...r, est_cost_usd: round(r.est_cost_usd, 4) }))
-    .sort((a, b) => AGENT_ORDER.indexOf(a.agent) - AGENT_ORDER.indexOf(b.agent) || (a.loop ?? -1) - (b.loop ?? -1));
+    .sort((a, b) => AGENTS.indexOf(a.agent) - AGENTS.indexOf(b.agent) || (a.loop ?? -1) - (b.loop ?? -1));
 
   return {
     run_id: runId,

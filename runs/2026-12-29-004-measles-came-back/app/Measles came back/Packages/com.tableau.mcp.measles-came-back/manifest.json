@@ -1,0 +1,8 @@
+{
+  "id": "com.tableau.mcp.measles-came-back",
+  "version": "1.0.0",
+  "manifestVersion": "0.1",
+  "name": "Measles came back",
+  "author": "Tableau MCP",
+  "requestedOrigins": ""
+}

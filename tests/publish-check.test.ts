@@ -83,14 +83,24 @@ test('a loop that has used its live tests may publish only the app the last one 
   const r = run();
   r.report();
   r.a11y();
-  const twbx = path.join(r.runDir, 'tmp', 'loop-01', 'my-app.twbx');
+  const twbx = path.join(r.runDir, 'tmp', 'loop-02', 'my-app.twbx');
   fs.mkdirSync(path.dirname(twbx), { recursive: true });
   fs.copyFileSync(r.twbx, twbx);
-  const tested = (app_hash: string) => recordVds(r.runDir, { tool: 'screenshot', loop: '01', queries: 1, finished: true, app_hash });
+  const tested = (app_hash: string, loop = '02') => recordVds(r.runDir, { tool: 'screenshot', loop, queries: 1, finished: true, app_hash });
   for (let i = 0; i < testAttempts(); i++) tested('another app');
   assert.match(refusal(r.runDir, twbx)!, /has used its \d+ live tests/);
+  const repair = path.join(path.dirname(twbx), 'final', 'my-app.twbx');
+  fs.mkdirSync(path.dirname(repair));
+  fs.copyFileSync(r.twbx, repair);
+  assert.equal(refusal(r.runDir, repair), null, 'the Final repair is tested by --loop final');
   tested(appHash(r.content));
   assert.equal(refusal(r.runDir, twbx), null);
+  // Loop 01's live test is a smoke. Its work was fixed after that, and may be the app published at the end.
+  const local = path.join(r.runDir, 'tmp', 'loop-01', 'my-app.twbx');
+  fs.mkdirSync(path.dirname(local), { recursive: true });
+  fs.copyFileSync(r.twbx, local);
+  for (let i = 0; i < testAttempts(); i++) tested('the smoke', '01');
+  assert.equal(refusal(r.runDir, local), null);
 });
 
 test('a report cut short is skipped with a note, and is never a pass', (t) => {

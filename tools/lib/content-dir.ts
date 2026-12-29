@@ -5,7 +5,7 @@ import { fail } from './cli.ts';
 
 /** The folder holding the app's index.html: app/<App Name>/Packages/<id>/content. */
 export function contentDir(runDir: string): string {
-  // fs.globSync needs Node 22; the harness supports 20.12, so walk the folders.
+  // fs.globSync needs Node 22; the harness supports 20.19, so walk the folders.
   const dirs = (d: string) => (fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name) : []);
   const found: string[] = [];
   for (const app of dirs(path.join(runDir, 'app')))

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { main } from '../tools/data-gate.ts';
+import { readConfig } from '../tools/lib/config.ts';
 import { install } from '../tools/data-layer.ts';
 import type { Card } from '../tools/lib/card.ts';
 import type { Issue } from '../tools/lib/dry-run.ts';
@@ -68,6 +69,18 @@ test('tier 1: a missing or broken queries.json is an issue, not a crash', () => 
     r.write('queries.json', body);
     assert.ok(r.static().length, body);
   }
+});
+
+test('tier 1: a font file is refused, in the package or not, and one inside the stylesheet is not', () => {
+  const r = goodRun();
+  const face = (src: string) => r.write('fonts-test.css', `@font-face { font-family: Lora; src: ${src} format("woff2"); }\n.a { background: url(paper.png); }`);
+  const fonts = () => r.static().filter((l) => /loads a font/.test(l));
+  face('url(data:font/woff2;base64,d09GMg==)');
+  assert.deepEqual(fonts(), []);
+  face('url("fonts/lora.woff2")');
+  assert.match(fonts().join(), /^fonts-test\.css: it loads a font from fonts\/lora\.woff2, which Tableau blocks\. Run npx tsx tools\/fonts\.ts/);
+  r.write('fonts-test.css', '@import url("https://fonts.googleapis.com/css2?family=Lora");');
+  assert.equal(fonts().length, 1);
 });
 
 test('tier 1: every part of queries.json has its own rule', () => {
@@ -403,9 +416,10 @@ test('in the last loop, a failure says where the last queries that passed are', 
   r.write('queries.json', '{');
   await r.go('--loop', '02');
   assert.doesNotMatch(r.said.join('\n'), /last loop/);
-  await r.go('--loop', '03');
+  const last = String(readConfig().max_loops).padStart(2, '0');
+  await r.go('--loop', last);
   assert.match(r.said.at(-1)!, /^This is the last loop\..* loop 01, .*: runs\/r1\/tmp\/loop-01\/app\/Splits\/Packages\/com\.x\/content\/queries\.json$/);
-  await r.go('--loop', '03', '--trigger', 'save');
+  await r.go('--loop', last, '--trigger', 'save');
   assert.doesNotMatch(r.said.join('\n'), /last loop/);
 });
 

@@ -45,7 +45,7 @@ test('the clean app passes, with only its declared context marks and its heat ma
 
 test('each planted bug is caught, and nothing else is', async () => { // PRD A14
   const bugs: [name: string, passes: boolean, says: RegExp, unread?: string][] = [
-    ['low-contrast-marks', false, /^- rect\.bar in svg: 1\.4\.11 contrast of marks: 4 x mark: #cfe3f5 on #ffffff is 1\.3\d:1, needs 3:1\. .*\[full, full at 390px\]$/m],
+    ['low-contrast-marks', false, /^- rect\.bar in svg: 1\.4\.11 contrast of marks: 4 x mark: #cfe3f5 on #ffffff is 1\.3\d:1, needs 3:1\. .*\[full, full at 382px\]$/m],
     ['unlabelled-svg', false, /^- svg: 1\.1\.1 chart name: the chart has no name\. .*\n- svg: 1\.1\.1 text alternative: /m],
     ['small-checkbox', false, /^- input#zero: 2\.5\.8 target size: [\d.]+ x 16 px, needs 24 x 24\. /m],
     ['canvas', false, /^- canvas: 1\.1\.1 chart name: the chart has no name \(a canvas shows a screen reader nothing\)/m, 'canvas: contrast and colours inside a canvas'],
@@ -154,8 +154,8 @@ test('an issue is listed once, with the states it was seen in', async () => {
   await page.evaluate(() => { document.querySelector('p')!.textContent = '2 runners'; });
   await a.check(page, 'filter-men', { phone: true });
   await page.context().close();
-  assert.deepEqual(a.issues.map((i) => i.states), [['full', 'full at 390px', 'filter-men']]);
-  assert.match(lines(a), /\[full, full at 390px and 1 more\]/);
+  assert.deepEqual(a.issues.map((i) => i.states), [['full', 'full at 382px', 'filter-men']]);
+  assert.match(lines(a), /\[full, full at 382px and 1 more\]/);
 });
 
 test('a long table is sampled for axe, and left as it was', async () => {

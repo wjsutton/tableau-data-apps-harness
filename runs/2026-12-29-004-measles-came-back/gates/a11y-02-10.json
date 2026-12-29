@@ -1,0 +1,105 @@
+{
+ "gate": "a11y",
+ "loop": "02",
+ "attempt": 3,
+ "trigger": "check",
+ "at": "2026-12-29T06:21:29.387Z",
+ "app_hash": "c111e9d1fa8fd432cfed931d9bd457ea93272188e31fc4cadf25d0a9da7bdd8f",
+ "interactions_hash": "a149725e6cc5543f",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#231c1f and #211a1d look alike with deuteranopia (1 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-column-keys"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#2b2426 and #211a1d look alike with deuteranopia (4 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-wall-pick-a-row"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #99213f means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-phone-your-state",
+    "filter-p-alaska",
+    "filter-p-ndakota",
+    "filter-p-ny"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #2161a9 means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-y-reset"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#221b1e and #211a1d look alike with deuteranopia (0 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-yours-hover",
+    "filter-col-now"
+   ]
+  }
+ ],
+ "states": [
+  "filter-column-hover",
+  "filter-column-keys",
+  "filter-wall-pick-a-row",
+  "full",
+  "filter-your-state",
+  "filter-headline-numbers",
+  "filter-back-to-california",
+  "filter-phone",
+  "filter-phone-tap-square",
+  "filter-phone-your-state",
+  "filter-y-alabama",
+  "filter-y-alaska",
+  "filter-y-missouri",
+  "filter-y-wyoming",
+  "filter-y-ndakota",
+  "filter-y-mississippi",
+  "filter-y-reset",
+  "filter-p-alaska",
+  "filter-wall-last",
+  "filter-p-ndakota",
+  "filter-p-ny",
+  "filter-wall-hatched",
+  "filter-p-wall-hatched",
+  "filter-wall-then-end",
+  "filter-p-wall-edge",
+  "filter-yours-hover",
+  "filter-col-clumps",
+  "filter-col-now"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "svg.kit-svg: contrast of patterned fills"
+ ],
+ "reused": null
+}

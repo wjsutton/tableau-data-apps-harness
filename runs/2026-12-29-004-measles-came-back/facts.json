@@ -1,0 +1,647 @@
+{
+ "facts": [
+  {
+   "id": "Q1",
+   "kind": "quality",
+   "claim": "The data has 6,103 rows",
+   "value": 6103,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "country",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q2",
+   "kind": "quality",
+   "claim": "country has 56 different values",
+   "value": 56,
+   "unit": "values",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "country",
+      "function": "COUNTD"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q3",
+   "kind": "quality",
+   "claim": "year has 135 different values",
+   "value": 135,
+   "unit": "values",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "year",
+      "function": "COUNTD"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q4",
+   "kind": "quality",
+   "claim": "0 combinations of country and year are on more than one row",
+   "value": 0,
+   "unit": "combinations",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "country"
+     },
+     {
+      "fieldCaption": "year"
+     }
+    ],
+    "filters": [
+     {
+      "field": {
+       "fieldCaption": "country",
+       "function": "COUNT"
+      },
+      "filterType": "QUANTITATIVE_NUMERICAL",
+      "quantitativeFilterType": "MIN",
+      "min": 2
+     }
+    ],
+    "count": "rows"
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q5",
+   "kind": "quality",
+   "claim": "country is filled in on 6,103 rows, so never empty",
+   "value": 6103,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "country",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q6",
+   "kind": "quality",
+   "claim": "year is filled in on 6,103 rows, so never empty",
+   "value": 6103,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "year",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q7",
+   "kind": "quality",
+   "claim": "case_count is filled in on 6,103 rows, so never empty",
+   "value": 6103,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "case_count",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q8",
+   "kind": "quality",
+   "claim": "source is filled in on 6,103 rows, so never empty",
+   "value": 6103,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "source",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q9",
+   "kind": "quality",
+   "claim": "case_rate is filled in on 5,678 rows and empty on 425",
+   "value": 5678,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "case_rate",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q10",
+   "kind": "quality",
+   "claim": "year is at least 1,888",
+   "value": 1888,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "year",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q11",
+   "kind": "quality",
+   "claim": "year is at most 2,022",
+   "value": 2022,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "year",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q12",
+   "kind": "quality",
+   "claim": "case_count adds up to 23,842,411",
+   "value": 23842411,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "case_count",
+      "function": "SUM"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q13",
+   "kind": "quality",
+   "claim": "case_count is at least 0",
+   "value": 0,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "case_count",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q14",
+   "kind": "quality",
+   "claim": "case_count is at most 146,467",
+   "value": 146467,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "case_count",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q15",
+   "kind": "quality",
+   "claim": "case_rate is at least 0",
+   "value": 0,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "case_rate",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q16",
+   "kind": "quality",
+   "claim": "case_rate is at most 3,399.556965",
+   "value": 3399.5569647743564,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "case_rate",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "F1",
+   "kind": "insight",
+   "claim": "In 1953 to 1962, the 50 states and DC reported an average of 520,154 measles cases a year",
+   "value": 520154,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Reported cases, not infections. Some states missing in some years."
+  },
+  {
+   "id": "F2",
+   "kind": "insight",
+   "claim": "In 2013 to 2022, the 50 states and DC reported an average of 308 measles cases a year",
+   "value": 308,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The data stops at 2022."
+  },
+  {
+   "id": "F3",
+   "kind": "insight",
+   "claim": "In 1953 to 1962 the yearly reported rate across the states with a rate (50 states, no DC) was 303.5 cases per 100,000 people",
+   "value": 303.5,
+   "unit": "per 100,000",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Population worked back from count and rate."
+  },
+  {
+   "id": "F4",
+   "kind": "insight",
+   "claim": "In 1968 to 1977 the yearly reported rate across the states with a rate (50 states, no DC) was 16.9 cases per 100,000 people",
+   "value": 16.9,
+   "unit": "per 100,000",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F5",
+   "kind": "insight",
+   "claim": "In 1933 to 1942 the yearly reported rate across the states with a rate (50 states, no DC) was 492.5 cases per 100,000 people",
+   "value": 492.5,
+   "unit": "per 100,000",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Reporting may have differed."
+  },
+  {
+   "id": "F6",
+   "kind": "insight",
+   "claim": "37 of the 50 states had their first year after 1962 below 10 reported cases per 100,000 by 1968",
+   "value": 37,
+   "unit": "states",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "First year below the line; some went back above it later."
+  },
+  {
+   "id": "F7",
+   "kind": "insight",
+   "claim": "50 of the 50 states had a 1968 to 1977 reported rate under a fifth of their 1953 to 1962 rate",
+   "value": 50,
+   "unit": "states",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F8",
+   "kind": "insight",
+   "claim": "The median state had a 1953 to 1962 yearly reported rate of 298.3 cases per 100,000",
+   "value": 298.3,
+   "unit": "per 100,000",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F9",
+   "kind": "insight",
+   "claim": "The median state had a 2013 to 2022 yearly reported rate of 0.022 cases per 100,000",
+   "value": 0.022,
+   "unit": "per 100,000",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Very small counts."
+  },
+  {
+   "id": "F10",
+   "kind": "insight",
+   "claim": "50 of the 50 states had a 2013 to 2022 reported rate below 1% of their own 1953 to 1962 rate",
+   "value": 50,
+   "unit": "states",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F11",
+   "kind": "insight",
+   "claim": "In 1983, the 50 states and DC reported 1,013 measles cases",
+   "value": 1013,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "This file is 32% below OWID national figure for 1983."
+  },
+  {
+   "id": "F12",
+   "kind": "insight",
+   "claim": "In 1990, the 50 states and DC reported 17,619 measles cases in this file",
+   "value": 17619,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "OWID's national figure is 27,808: the file is well short."
+  },
+  {
+   "id": "F13",
+   "kind": "insight",
+   "claim": "In 1989 to 1991, the 50 states and DC reported 37,602 measles cases in this file",
+   "value": 37602,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "CDC says over 55,000: the file is short."
+  },
+  {
+   "id": "F14",
+   "kind": "insight",
+   "claim": "California reported 22.2 cases per 100,000 people in 1990",
+   "value": 22.2,
+   "unit": "per 100,000",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "A CDC report has 12,479 cases, about twice this file."
+  },
+  {
+   "id": "F15",
+   "kind": "insight",
+   "claim": "California averaged 302.6 reported cases per 100,000 a year in 1953 to 1962",
+   "value": 302.6,
+   "unit": "per 100,000",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F16",
+   "kind": "insight",
+   "claim": "California reported 34,913 measles cases in 1958",
+   "value": 34913,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F17",
+   "kind": "insight",
+   "claim": "California reported 1,636 measles cases in 1968",
+   "value": 1636,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F18",
+   "kind": "insight",
+   "claim": "California reported 6,664 measles cases in 1990",
+   "value": 6664,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "A CDC report has 12,479."
+  },
+  {
+   "id": "F19",
+   "kind": "insight",
+   "claim": "California reported 0 measles cases in 2021 and 2022 together",
+   "value": 0,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F20",
+   "kind": "insight",
+   "claim": "In 2019, the 50 states and DC reported 1,275 measles cases",
+   "value": 1275,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F21",
+   "kind": "insight",
+   "claim": "New York reported 911 measles cases in 2019",
+   "value": 911,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F22",
+   "kind": "insight",
+   "claim": "20 of the 50 states and DC reported no measles cases in 2019",
+   "value": 20,
+   "unit": "places",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F23",
+   "kind": "insight",
+   "claim": "45 of the 50 states and DC reported no measles cases in 2021",
+   "value": 45,
+   "unit": "places",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "A pandemic year. A zero may mean none reported."
+  },
+  {
+   "id": "F24",
+   "kind": "insight",
+   "claim": "1 of the 50 states and DC reported no measles cases in 1990",
+   "value": 1,
+   "unit": "places",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F25",
+   "kind": "insight",
+   "claim": "In 1945, the 50 states and DC reported 158,813 measles cases",
+   "value": 158813,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F26",
+   "kind": "insight",
+   "claim": "In 1938, the 50 states and DC reported 994,343 measles cases",
+   "value": 994343,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F27",
+   "kind": "insight",
+   "claim": "Across the 44 states with a figure for every year from 1928, the 1933 to 1942 rate was 502.2 per 100,000",
+   "value": 502.2,
+   "unit": "per 100,000",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F28",
+   "kind": "insight",
+   "claim": "Across the same 44 states, the 1953 to 1962 rate was 310.3 per 100,000",
+   "value": 310.3,
+   "unit": "per 100,000",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F29",
+   "kind": "insight",
+   "claim": "In 2000, the year measles was declared eliminated, the 50 states and DC still reported 65 cases",
+   "value": 65,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "OWID national figure is 85."
+  },
+  {
+   "id": "F30",
+   "kind": "insight",
+   "claim": "The most cases the 50 states and DC reported in any year from 1993 to 2022 was 1,275",
+   "value": 1275,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F31",
+   "kind": "insight",
+   "claim": "The highest 2013 to 2022 reported rate in any state was 0.62 per 100,000 a year",
+   "value": 0.62,
+   "unit": "per 100,000",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F32",
+   "kind": "insight",
+   "claim": "New York reported 71% of the measles cases in the 50 states and DC in 2019",
+   "value": 71,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F33",
+   "kind": "insight",
+   "claim": "The year with the most cases from 1993 to 2022 was 2019",
+   "value": 2019,
+   "unit": null,
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F34",
+   "kind": "insight",
+   "claim": "The yearly reported rate fell 94% from 1953-62 to 1968-77",
+   "value": 94,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F35",
+   "kind": "insight",
+   "claim": "In 2022, the last year of the data, the 50 states and DC reported 121 cases",
+   "value": 121,
+   "unit": "cases",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F36",
+   "kind": "insight",
+   "claim": "In 1958, the state with most cases held 12% of the cases in the 50 states and DC",
+   "value": 12,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {"id": "F37", "kind": "insight", "claim": "Our World in Data's national count of reported measles cases in 1989 is 17,914", "value": 17914, "unit": "cases", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file. https://ourworldindata.org/grapher/number-of-measles-cases.csv?csvType=filtered&country=~USA, read 2026-12-29."},
+  {"id": "F38", "kind": "insight", "claim": "Our World in Data's national count of reported measles cases in 1990 is 27,808", "value": 27808, "unit": "cases", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file. https://ourworldindata.org/grapher/number-of-measles-cases.csv?csvType=filtered&country=~USA, read 2026-12-29."},
+  {"id": "F39", "kind": "insight", "claim": "Our World in Data's national count of reported measles cases in 1991 is 9,643", "value": 9643, "unit": "cases", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file. https://ourworldindata.org/grapher/number-of-measles-cases.csv?csvType=filtered&country=~USA, read 2026-12-29."},
+  {"id": "F40", "kind": "insight", "claim": "The national count of reported measles cases in 2023 is 59", "value": 59, "unit": "cases", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file. Our World in Data national series (same URL as F37), read 2026-12-29."},
+  {"id": "F41", "kind": "insight", "claim": "CDC counted 285 confirmed measles cases in 2024", "value": 285, "unit": "cases", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file. https://www.cdc.gov/measles/data-research/index.html, read 2026-12-29."},
+  {"id": "F42", "kind": "insight", "claim": "CDC counted 2,289 confirmed measles cases in 2025", "value": 2289, "unit": "cases", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file. https://www.cdc.gov/measles/data-research/index.html, read 2026-12-29."},
+  {"id": "F43", "kind": "insight", "claim": "CDC counted 9,210 confirmed measles cases in 2026 to 17 December", "value": 9210, "unit": "cases", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file, part of a year. https://www.cdc.gov/measles/data-research/index.html, read 2026-12-29."},
+  {"id": "F44", "kind": "insight", "claim": "CDC's 9,210 cases in 2026 are 1.8% of the 1953 to 1962 yearly average of 520,154", "value": 1.8, "unit": "%", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Two sources: a national CDC count set against this file's 50 states and DC."},
+  {"id": "F45", "kind": "insight", "claim": "In 1992, this file has 1,772 reported measles cases in the 50 states and DC", "value": 1772, "unit": "cases", "check": {"fields": [{"fieldCaption": "case_count", "function": "SUM"}], "filters": [{"field": {"fieldCaption": "year"}, "filterType": "QUANTITATIVE_NUMERICAL", "quantitativeFilterType": "RANGE", "min": 1992, "max": 1992}, {"field": {"fieldCaption": "country"}, "filterType": "SET", "values": ["American Samoa", "Guam", "Northern Mariana Islands", "Puerto Rico", "Virgin Islands, U.S."], "exclude": true}]}, "caveat": "The file can be short of national counts."},
+  {"id": "F46", "kind": "insight", "claim": "CDC kindergarten MMR coverage was 95.2% in 2019-20 and 92.4% in 2025-26", "value": 92.4, "unit": "%", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file. https://www.cdc.gov/measles/data-research/index.html (claims.json Q2)."},
+  {"id": "F47", "kind": "insight", "claim": "About 95% MMR coverage is generally considered needed to stop measles spreading", "value": 95, "unit": "%", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file. https://www.cnbc.com/2026/11/17/us-measles-elimination-status.html (claims.json Q2)."},
+  {"id": "F48", "kind": "insight", "claim": "The US lost its measles elimination status, announced on 17 November 2026", "value": 17, "unit": null, "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file. https://www.cnbc.com/2026/11/17/us-measles-elimination-status.html (claims.json Q1)."},
+  {"id": "F49", "kind": "insight", "claim": "Before vaccines, measles in the US led to around 50,000 hospitalisations and hundreds of deaths a year (Our World in Data article)", "value": 50000, "unit": "hospitalisations", "check": null, "script": "story/analysis/web_figures.py", "caveat": "Outside the data file. inbox/data/measles-article.md, https://ourworldindata.org/measles-vaccines-save-lives"}
+ ]
+}

@@ -1,0 +1,181 @@
+{
+  "claims": [
+    {
+      "id": "Q1",
+      "for": "researcher",
+      "claim": "The US lost measles elimination status, announced 17 November 2026",
+      "screen": "",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "The US lost its measles elimination status, announced on 17 November 2026.",
+      "sources": [
+        {
+          "url": "https://www.cnbc.com/2026/11/17/us-measles-elimination-status.html",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "for": "researcher",
+      "claim": "Kindergarten MMR coverage fell from 95.2% (2019-20) to 92.4% (2025-26), against 95% generally considered needed",
+      "screen": "",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "Kindergarten MMR coverage fell from 95.2% in 2019-20 to 92.4% in 2025-26; 95% is generally considered needed.",
+      "sources": [
+        {
+          "url": "https://www.cdc.gov/measles/data-research/index.html",
+          "opened": true
+        },
+        {
+          "url": "https://www.cnbc.com/2026/11/17/us-measles-elimination-status.html",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "for": "researcher",
+      "claim": "National measles counts were 17,914 in 1989, 27,808 in 1990 and 9,643 in 1991",
+      "screen": "Dashed tops reach Our World in Data's national counts: 27,808 for 1990.",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {
+          "url": "https://ourworldindata.org/grapher/number-of-measles-cases.csv?csvType=filtered&country=~USA",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "for": "researcher",
+      "claim": "National counts were 59 in 2023, 285 in 2024, 2,289 in 2025 and 9,210 in 2026 to 17 December",
+      "screen": "59 cases in 2023, 285 in 2024, 2,289 in 2025",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {
+          "url": "https://ourworldindata.org/grapher/number-of-measles-cases.csv?csvType=filtered&country=~USA",
+          "opened": true
+        },
+        {
+          "url": "https://www.cdc.gov/measles/data-research/index.html",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "for": "researcher",
+      "claim": "2026 is the highest national count since 1991 (no year from 1992 to 2025 had more)",
+      "screen": "In 2026 measles hit its highest count since 1991",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {
+          "url": "https://ourworldindata.org/grapher/number-of-measles-cases.csv?csvType=filtered&country=~USA",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "for": "researcher",
+      "claim": "First measles vaccine in 1963, improved vaccine in 1968",
+      "screen": "first vaccine, 1963; better vaccine, 1968",
+      "where": "story/notes/Cliff.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {
+          "url": "https://www.cdc.gov/measles/about/history.html",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "for": "researcher",
+      "claim": "Measles was declared eliminated in the US in 2000",
+      "screen": "Measles was declared eliminated in 2000",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {
+          "url": "https://www.cdc.gov/measles/about/history.html",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "for": "researcher",
+      "claim": "This data is furthest below the national count in 1983, 1989 and 1990",
+      "screen": "In some years this data is well below the national count, most of all in 1983, 1989 and 1990.",
+      "where": "story/Method.svelte",
+      "verdict": "not_found",
+      "say": "cut it",
+      "sources": [
+        {
+          "url": "https://ourworldindata.org/grapher/number-of-measles-cases.csv?csvType=filtered&country=~USA",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "for": "researcher",
+      "claim": "Before the vaccine, measles in the US meant about 50,000 hospital stays and hundreds of deaths a year",
+      "screen": "Before the vaccine, measles also meant about 50,000 hospital stays and hundreds of deaths a year (Our World in Data).",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {
+          "url": "https://ourworldindata.org/measles-vaccines-save-lives",
+          "opened": true
+        },
+        {
+          "url": "https://www.cdc.gov/measles/about/history.html",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "for": "researcher",
+      "claim": "Measles 'eliminated' means it is no longer spreading continuously within the country, not that there are no cases",
+      "screen": "Eliminated meant it was no longer spreading non-stop within the country, not that there were no cases.",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "Eliminated meant no continuous spread for 12 months or more, not that there were no cases.",
+      "sources": [
+        {
+          "url": "https://www.cdc.gov/measles/about/history.html",
+          "opened": true
+        }
+      ]
+    },
+    {
+      "id": "Q11",
+      "for": "researcher",
+      "claim": "The national measles count for 1983, and whether this data's 1,013 is well below it",
+      "screen": "This data is also well below the national count for 1983.",
+      "where": "story/Method.svelte",
+      "verdict": "confirmed",
+      "say": "This data has 1,013 cases for 1983; Our World in Data's national count is 1,497.",
+      "sources": [
+        {
+          "url": "https://ourworldindata.org/grapher/number-of-measles-cases.csv?csvType=filtered&country=~USA",
+          "opened": true
+        }
+      ]
+    }
+  ]
+}

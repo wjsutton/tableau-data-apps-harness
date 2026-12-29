@@ -1,0 +1,1 @@
+{"extract":"b4de563ac92a04ac834969a9ca2421d6f215b5c9144e8f46f86269986a4cc4cf","columns":[{"name":"country","type":"TEXT"},{"name":"year","type":"BIG_INT"},{"name":"case_count","type":"BIG_INT"},{"name":"source","type":"TEXT"},{"name":"case_rate","type":"DOUBLE"}]}

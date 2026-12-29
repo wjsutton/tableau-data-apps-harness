@@ -1,0 +1,42 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-29T05:24:12.217Z",
+ "app_hash": "f0c0a7677c2229a55c7111fea2c2ae32228d99897546ceb5ced28f03122aa323",
+ "interactions_hash": null,
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #8f858a means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-column-hover at 382px"
+   ]
+  }
+ ],
+ "states": [
+  "filter-column-hover",
+  "filter-column-keys",
+  "full",
+  "filter-phone"
+ ],
+ "not_reached": [
+  "filter-wall-pick-a-row",
+  "filter-your-state",
+  "filter-back-to-california",
+  "filter-phone-tap-square",
+  "filter-phone-your-state"
+ ],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\""
+ ],
+ "reused": null
+}

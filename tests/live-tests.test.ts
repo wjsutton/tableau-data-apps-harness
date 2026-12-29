@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { isSmokeLoop } from '../tools/lib/config.ts';
 import { liveTests, testAttempts, testsUsed, tooLate } from '../tools/lib/live-tests.ts';
+import { writeReport } from '../tools/lib/gate/report.ts';
+import { appHash } from '../tools/lib/queries.ts';
 import { recordVds } from '../tools/lib/vds-log.ts';
 import { main as run } from '../tools/run.ts';
 import { untestedWork } from '../tools/tested-check.ts';
@@ -56,6 +59,14 @@ test('a loop gets test_attempts finished tests; the rest count for nothing', () 
   assert.equal(tooLate(dir, '02', () => 'b'), null, 'nothing says which app was tested, so nothing is refused');
 });
 
+test("a live smoke doesn't lock loop 01: its work is the app in its local pictures", () => {
+  const dir = tmpDir();
+  assert.ok(isSmokeLoop('01') && !isSmokeLoop('02'), 'harness/config.yaml has the smoke on');
+  for (let i = 0; i < testAttempts(); i++) recordVds(dir, { tool: 'screenshot', loop: '01', queries: 5, finished: true, app_hash: 'a' });
+  assert.equal(testsUsed(dir, '01'), true, 'screenshot.ts still refuses another');
+  assert.equal(tooLate(dir, '01', () => 'b'), null);
+});
+
 test('screenshot.ts refuses one test too many before it opens anything', () => {
   const r = build();
   for (let i = 0; i < testAttempts(); i++) r.tested('a');
@@ -69,7 +80,7 @@ test('screenshot.ts refuses one test too many before it opens anything', () => {
 
 test('READY FOR CRITIC stands only if the app that was published is the one the last test looked at', () => {
   const r = build();
-  assert.match(r.why()!, /no publish/);
+  assert.match(r.why()!, /local loop with no pictures/);
   r.write('<p>first</p>');
   const first = r.publish(r.save());
   assert.match(first, /^[0-9a-f]{64}$/);
@@ -82,8 +93,10 @@ test('READY FOR CRITIC stands only if the app that was published is the one the 
   fs.mkdirSync(path.join(r.runDir, 'scratchpad'));
   fs.writeFileSync(path.join(r.runDir, 'scratchpad', 'notes.md'), '# Notes\n');
   assert.equal(runTool('humanized.ts', ['--run', 'r1'], { cwd: r.repo }).status, 0);
+  assert.match(r.check('02').stdout, /style-check\.ts has not looked at this app/);
+  fs.writeFileSync(path.join(r.runDir, 'tmp', 'style.json'), JSON.stringify({ app_hash: first, broken: [] }));
   const ok = r.check('02');
-  assert.deepEqual([ok.status, ok.stdout.trim()], [0, 'loop 02: the app that was published is the app that was tested']);
+  assert.deepEqual([ok.status, ok.stdout.trim()], [0, 'loop 02: the app that was published (or, in a local loop, saved) is the app that was tested']);
 
   r.write('<p>second</p>');
   const second = r.publish(r.save());
@@ -104,7 +117,7 @@ test('READY FOR CRITIC stands only if the app that was published is the one the 
   fs.writeFileSync(path.join(r.runDir, 'tmp', 'loop-02', 'app', 'My App', 'Packages', 'com.x', 'content', 'index.html'), 'changed');
   assert.match(r.why()!, /app\/ in tmp\/loop-02\/ isn't the app/);
   r.publish(path.join(r.runDir, 'tmp', 'loop-03', 'my-app.twbx'));
-  assert.match(r.why()!, /the last publish was loop 03/);
+  assert.match(r.why()!, /loop 02 is a local loop/, 'never a hint to publish an unfinished local loop');
   assert.equal(r.check('2').status, 1);
 });
 
@@ -117,4 +130,41 @@ test('the Builder and the coordinator use the same replies, and only the Builder
   assert.doesNotMatch(builder, /Don't run them|coordinator times/);
   const turns = Number(builder.match(/^maxTurns: (\d+)/m)![1]);
   assert.ok(builder.includes(`${turns} turns max per job`), 'the limit the Builder is told is the real one');
+});
+
+test('a local loop is ready when what was saved and packaged is the app in its pictures', () => {
+  const r = build();
+  r.write('<p>first</p>');
+  r.save();
+  const shots = path.join(r.runDir, 'screenshots', 'loop-02');
+  fs.mkdirSync(shots, { recursive: true });
+  const content = path.join(r.runDir, 'app', 'My App', 'Packages', 'com.x', 'content');
+  const shot = () => fs.writeFileSync(path.join(shots, 'local.json'), JSON.stringify({ app_hash: appHash(content) }));
+  assert.match(r.why()!, /local loop with no pictures[^]*publish nothing/);
+  shot();
+  const pass = () => {
+    const same = { loop: '02', attempt: 1, at: '2026-12-25T10:00:00Z', passed: true, issues: [], trigger: 'run' as const, app_hash: appHash(content) };
+    writeReport(r.runDir, { ...same, gate: 'data', tier: 4, query_hashes: {}, engine: 'hyper', vds_queries: 0 } as any);
+    writeReport(r.runDir, { ...same, gate: 'a11y' } as any);
+  };
+  assert.match(r.why()!, /Data Gate hasn't passed/, 'no publish hook checks the Gates in a local loop');
+  pass();
+  assert.equal(r.why(), null);
+  r.write('<p>second</p>');
+  shot();
+  assert.match(r.why()!, /isn't the app in its pictures: run "tools\/run\.ts save-loop 02"/);
+  run(['save-loop', '02'], r.repo, {});
+  assert.match(r.why()!, /the \.twbx in tmp\/loop-02\/ isn't the app in its pictures/);
+  const last = r.save();
+  pass();
+  assert.equal(r.why(), null);
+  fs.writeFileSync(path.join(shots, 'manifest.json'), JSON.stringify([{ file: 'desktop-02-a.png', what: 'story step 1 of 1: a' }]));
+  assert.match(r.why()!, /no picture of part of the story \(phone step 1\): run local-shots\.ts/);
+  fs.writeFileSync(path.join(shots, 'manifest.json'), '[]');
+  r.publish(last); // a live smoke, then a fix: the pictures' app is still the loop's work
+  r.write('<p>third</p>');
+  shot();
+  r.save();
+  pass();
+  assert.equal(r.why(), null);
 });

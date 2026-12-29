@@ -7,6 +7,7 @@
 // Exit codes: 0 passed; 1 error, which is not an attempt; 3 failed.
 import { parseArgs } from 'node:util';
 import { syncQueries } from './data-layer.ts';
+import { freshStory } from './story.ts';
 import { readCard } from './lib/card.ts';
 import { runMain } from './lib/cli.ts';
 import { contentDir } from './lib/content-dir.ts';
@@ -36,6 +37,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   const last = Math.min(Number(a.tier), save ? 2 : 4) as Tier;
 
   const { file } = readQueries(content);
+  if (!save) freshStory(content); // a save can come while the app is half written
   if (file !== undefined) syncQueries(content); // before hashing: it is part of what ships
   let source: GateSource | undefined; // opened after tier 1, which is what checks that there is a datasource.luid
   const open = () => (source ??= new GateSource(runDir, file.datasource.luid, connect));

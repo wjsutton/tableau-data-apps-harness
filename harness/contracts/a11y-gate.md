@@ -4,7 +4,7 @@
 npx tsx tools/a11y-gate.ts --run <run-id> [--loop NN]
 ```
 
-Checks the app against WCAG 2.2 AA, as far as a machine can tell. It runs the app as `local-app.ts` does, in the default load and every state in `interactions.json`, each at its own size (1600 x 1000, or the phone for a phone entry) and again at 390 px wide. The default load is also checked at 320 px. `local-app.ts` makes the same checks and writes a report too, as a `check`, which uses up no tries. If any pass in `gates/` is for the same app and the same `interactions.json`, the Gate accepts it and runs nothing.
+Checks the app against WCAG 2.2 AA, as far as a machine can tell. It runs the app as `local-app.ts` does, in the default load and every state in `interactions.json`, each at its own size (1440 x 900, or the phone for a phone entry) and again at 382 px wide. The default load is also checked at 320 px. `local-app.ts` makes the same checks and writes a report too, as a `check`, which uses up no tries. If any pass in `gates/` is for the same app and the same `interactions.json`, the Gate accepts it and runs nothing.
 
 | Check | WCAG | Blocks? |
 |---|---|---|

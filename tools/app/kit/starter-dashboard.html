@@ -1,0 +1,25 @@
+  <!-- A dashboard on one screen (skill viz-dashboard). Everything is worked out from one state: Kit.dash. Up to 4 tiles, 4 panels, 4 controls. -->
+  <main class="kit-dash" data-kit="starter">
+    <header class="kit-dash-head">
+      <div><h1>Name</h1><p class="stand">The main finding for what is picked, in one sentence.</p></div>
+      <div class="kit-controls">
+        <label>Region <select id="region"><option value="">All regions</option></select></label>
+        <button type="button" class="kit-reset">Show all</button>
+      </div>
+    </header>
+
+    <!-- The main number first. Each: its name, the number, what it is compared with, in words. -->
+    <dl class="kit-tiles">
+      <div class="kit-tile"><dt>Main number</dt><dd><strong>0</strong> compared with what</dd></div>
+      <div class="kit-tile"><dt>Second number</dt><dd><strong>0</strong> compared with what</dd></div>
+    </dl>
+
+    <!-- A placeholder arrangement: yours follows the questions (skill viz-dashboard, section 2). --cols is out of 12, --rows of 2; --phone is its chart's height on a phone. -->
+    <div class="kit-panels">
+      <section class="kit-panel" data-panel="lead" style="--cols:7;--rows:2;--phone:420px"><h2>What the lead chart shows for this choice</h2><div class="kit-panel-body"></div></section>
+      <section class="kit-panel" data-panel="second" style="--cols:5"><h2>The next question it raises</h2><div class="kit-panel-body"></div></section>
+      <section class="kit-panel" data-panel="third" style="--cols:5"><h2>And the one after that</h2><div class="kit-panel-body"></div></section>
+    </div>
+
+    <footer class="kit-dash-foot">Source, date of the data, any caveat that changes a reading.</footer>
+  </main>

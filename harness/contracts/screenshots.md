@@ -23,6 +23,7 @@ npx tsx tools/screenshot.ts --run <run-id> --loop <NN|final> --view-url <url> [-
 
 - `{"select": <label>, "value": <option>}`, `{"fill": <label>, "value": <text>}`.
 - `{"click"|"tap"|"hover": <control>, "at": [x, y]}`. `at` is optional: fractions 0 to 1 of the element's width and height, such as a row of a canvas chart. The element's headers count, and a sticky bar can cover it. `tap` sends real touch and needs `"device": "phone"`; use it instead of `click` there.
+- `{"focus": <control or mark>}`: puts keyboard focus on it, as Tab would. Use it for a chart mark; `key` steps then act on it.
 - `{"key": "Enter"}`: a Playwright key name, sent to whatever has focus. On a fresh load, `Tab` goes to the app's first control.
 - `{"expect": [<check>, ...]}`: checks at that point. The entry's own `expect` runs after the last step.
 
@@ -44,7 +45,9 @@ An uncaught error, unhandled rejection or console error in the app's own frame, 
 
 Each load waits for the app's `<html data-app-state="ready">` (or, if the app doesn't set it, until the word "Loading" is gone); an app that stays loading or reports `error` is an error. Data Apps only load with an embed token, which the tool signs itself from the connected app settings. The capture is made as tall as the app (at most 12,000 px); `--height` fixes it instead. An app that grows with the screen can't be fitted, and stderr says how much is missing. If the computer sleeps during a run, stderr says for about how long: timeouts and failures around then are not Tableau's fault, so rerun.
 
-**Phone** (`"device": "phone"`) is 390 x 844, 2x, touch. The image is the whole app if a taller screen moves nothing. Otherwise it is the screen as the steps left it, and `screens` lists images of the app from the top, one per screen. It also warns about horizontal overflow, content that can't be scrolled to, and controls under 24 x 24 CSS px (WCAG 2.2, 2.5.8; links inside a sentence are exempt, the spacing exception isn't applied). These are warnings, not failures. `full` and phone images also go through the Accessibility Gate's checks, on the published app: the results are in `accessibility`, and stderr warns of those that would block.
+`sheet-desktop.png` and `sheet-phone.png` hold every beat on one picture, for the Art Director. They aren't in the manifest, so no Critic is sent them.
+
+**Sizes.** Desktop is 1440 x 900 in every tool but `perf.ts` (1600 x 1000, so that timings stay comparable with older runs). **Phone** (`"device": "phone"`) is 390 x 844 live, of which an app inside Tableau gets 382, so the local tools draw 382 (`tools/lib/phone.ts`); it is 2x, touch. The image is the whole app if a taller screen moves nothing. Otherwise it is the screen as the steps left it, and `screens` lists images of the app from the top, one per screen. It also warns about horizontal overflow, content that can't be scrolled to, and controls under 24 x 24 CSS px (WCAG 2.2, 2.5.8; links inside a sentence are exempt, the spacing exception isn't applied). These are warnings, not failures. `full` and phone images also go through the Accessibility Gate's checks, on the published app: the results are in `accessibility`, and stderr warns of those that would block.
 
 Writes to `runs/<id>/screenshots/<loop-NN|final>/`, which it empties just before its first image, so a run that can't sign in or load the app leaves the last one's evidence: `full.png`, `filter-<name>.png`, `filter-<name>-screen-2.png` and on, `<image>.aria.yml` for `full` and each phone image (the accessibility tree, then descriptions and canvases without a role, which the tree leaves out; long lists are cut to their first items, so that the file can be read in one go), and `manifest.json`:
 
@@ -56,4 +59,10 @@ Writes to `runs/<id>/screenshots/<loop-NN|final>/`, which it empties just before
   device: "phone", layout_warnings: ["..."], screens: ["..."]}]   phone; screens only if there is more than one image
 ```
 
+**A kit story** also gets `desktop-NN-<beat>.png` and `phone-NN-<beat>.png`, as in a local loop: the opening, every beat at rest, then the rest of the page, each with `what` in the manifest. `full.png` stops at the first screen of an app that scrolls, so these are the Critics' view of it. They replace the phone images' `screens`. A beat with no picture is a failed check, and `tested-check.ts` says `Not ready`.
+
 Exit codes: 0 ok; 1 error, reason on stderr; 2 images written but `full.png` still looks blank; 3 images written but a check failed (each one is on stderr). Never use `get-view-image` for a Data App: Tableau can return its sign-in page as a valid-looking image.
+
+## Local loops
+
+`npx tsx tools/local-shots.ts --run <run-id> --loop NN` writes the same folder and `manifest.json` for a loop that isn't published, from the app on the run's own data: `desktop-NN.png` and `phone-NN.png`, one per story beat, and `filter-<name>.png` for the critic set with its checks. `local.json` beside them marks the loop as local and holds the hash of the app shown, which `tested-check.ts` compares with `tmp/loop-NN/`. Exit codes: 0 ok, 1 error, 3 a check failed (images are written). It can't show speed, or what only happens inside Tableau.
