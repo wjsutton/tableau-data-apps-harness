@@ -13,11 +13,16 @@ import { runFolder } from './lib/run-folder.ts';
 /** Only a public web address: the list was written by an agent that reads strangers' pages. */
 export const isPublic = (url: string) => { try { const u = new URL(url); return u.protocol === 'https:' && !u.port && /\.[a-z]{2,}$/i.test(u.hostname) && !/\.(local|localhost|internal|test)$/i.test(u.hostname); } catch { return false; } };
 
+/** What windows-1252 has at 0x80 to 0x9f. Node 20 reads it as Latin-1, which has control characters there; the five spaces are bytes it leaves undefined. */
+const CP1252 = '€ ‚ƒ„…†‡ˆ‰Š‹Œ Ž  ‘’“”•–—˜™š›œ žŸ';
 /** A page's text, in the encoding its header or its own first lines name. Old pages are often windows-1252, whose curly marks UTF-8 can't read. */
 export function decodePage(bytes: Uint8Array, contentType: string | null): string {
   const named = /charset\s*=\s*["']?([\w-]+)/i;
   const label = (named.exec(contentType ?? '') ?? named.exec(/<meta\b[^>]*charset[^>]*>/i.exec(new TextDecoder('latin1').decode(bytes.subarray(0, 4096)))?.[0] ?? ''))?.[1] ?? 'utf-8';
-  try { return new TextDecoder(label).decode(bytes); } catch { return new TextDecoder().decode(bytes); } // a name nobody knows
+  let decoder: TextDecoder;
+  try { decoder = new TextDecoder(label); } catch { decoder = new TextDecoder(); } // a name nobody knows
+  const text = decoder.decode(bytes);
+  return decoder.encoding === 'windows-1252' ? text.replace(/[\x80-\x9f]/g, (c) => CP1252[c.charCodeAt(0) - 0x80]) : text;
 }
 
 async function read(url: string): Promise<string> {
