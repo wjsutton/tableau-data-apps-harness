@@ -6,7 +6,7 @@ Written by the `researcher` agent (`00_research.md`) and then the `detective` ag
 |---|---|---|
 | `00_research.md` | What the web says about the subject: the data's origin, layout, benchmarks, events, people and beliefs, each claim tagged with its page. The researcher is the only agent with web access | Detective |
 | `01_domain_brief.md` | The data and its subject, every claim tagged `[data]`, `[web: <URL>, <date>]` (a page it opened), `[web search: <URL>, <date>]` (search results only), `[web+data]` or `[inferred]` | |
-| `02_audience_profile.md` | First line `**Audience summary:** <one line>`, then the profile and 8-12 public questions | Builder; the Critic gets the first line only |
+| `02_audience_profile.md` | First line `**Audience summary:** <one line>`, then `**Use:** read once` or `come back` (the coordinator settles the form by it), then the profile and 8-12 public questions | Builder; the Critic gets the first line only |
 | `03_question_map.md` | Each question's columns, analysis, feasibility and priority | |
 | `04_sceptic_report.md` | Checks rated OK, Caveat or Blocks the claim | |
 | `analysis/*.py`, `charts/*.svg` and `.png` | The scripts behind the Facts, and draft charts (`npx tsx tools/svg-png.ts <folder>` makes the PNGs) | Builder (charts) |

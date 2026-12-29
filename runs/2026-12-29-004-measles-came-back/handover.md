@@ -1,0 +1,28 @@
+# Handover: 2026-12-29-004-measles-came-back
+- App title: Measles came back / URL: https://10ax.online.tableau.com/#/site/tilpulsebeta/views/DataApp_17985270729660/Measlescameback / harness v1.1.0 (444c051)
+- Route: fresh. Credit: Our World in Data (Saloni Dattani and Fiona Spooner, CC BY 4.0), https://ourworldindata.org/measles-vaccines-save-lives; a makeover of "Vaccines reduced measles cases across US states"
+- Audience and question: American and data-curious readers who have heard measles is back: how bad was it, what changed, how did my state fare, did it really go away?
+- The one insight: measles fell from an average of 520,154 reported cases a year (1953 to 1962, F1) to 308 (2013 to 2022, F2), yet it can come back.
+  - All 50 states' 1968 to 1977 rate was under a fifth of their 1953 to 1962 rate (F7).
+  - It came back: 17,619 cases in the 50 states and DC in 1990 (F12), against 1,013 in 1983 (F11), from this file, which is short of the national count.
+  - New York had 71% of the 1,275 cases in 2019 (F32, F20).
+- Story arc: half a million a year and the vaccine → every state falls → it returns in 1990 and in clumps → 2026 is the highest since 1991 (from outside this data) → but still far below the old days → your state.
+- Design choices worth showing: one set of state-year squares that moves from heatmap to columns; national columns keep the wall's rate colours; the 1981 onwards view says it is stretched; outside figures are drawn differently from the data; "1 in N" in the state headline and notes (axes and the wall key stay per 100,000); upright columns on the phone.
+- What's improving the score (loop 03 panel 87, 87, 89): one mark carries the story; the opening wall; findings as headings; all 18 entries of fixes checked in loop 03 included 13 fixed with no regressions.
+- What's holding the score back (open, loop 03; none high):
+  - Medium: the 1983 shortfall has no figures (F44); the rate sentence compares something the columns don't plot (F45); crimson means both a rate band and 2026/outside data (F46); "eliminated" wording differs from the checked wording, 12 months or more (F47); phone wall names only four states (F48); "under a fifth" can't be seen in the colour bands (F49).
+  - Medium: "about 50,000 hospital stays" beside half a million reported cases invites a wrong ratio (F50); the wide 2026 column overstates it, especially on phones (F51); the "back" beat says little about 1989 to 1991 itself (F52).
+  - Low: F35, F37, F53 to F68 (labels, keys, cues, units; see critique-03.json).
+  - Speed: query 2.45 s against 1 s; app's share 5.42 s against 4 s; data drawn 10.76 s (loop-log.md, loop 03). The query returns 51 places by 95 years in one go.
+- What the Gates caught (gates/log.md): accessibility failures before publishing: app not loading, missing page title, missing text alternatives, mark contrast (loops 01 to 03). Each was fixed and passed before publish.
+- Loops that got worse: loop 02 (panel mean 85.2, two high fixes) was not published; loop 03 replaced it.
+- For a remake: not a remake.
+- What we'd do with more time: fix the medium list above, separate the 2026 colour from the rate scale, find a phone way to pick a state from the wall, load less data.
+- Screenshots: screenshots/final/*.png
+- Data source and caveats: `measles-came-back data` (Cloud project Will), 6,103 rows, 1888 to 2022. Data card: source supplied, Our World in Data; cleaning changed nothing. Reported cases, not infections; no national row; a missing place-year is not zero; DC has no rates; 1989 and 1990 are about 37 to 39% short of OWID's national figures; 2023 to 2026 and the national caps come from CDC and OWID, not this file.
+- Inspiration credits: the OWID heatmap, itself inspired by Tynan DeBold and Dov Friedman (Wall Street Journal).
+- Open questions for Will:
+  - The 2026 count (9,210, to 17 December) is a part year and was not rechecked against CDC's 29 December update.
+  - The app says why measles came back only as sourced context (kindergarten MMR coverage); this data cannot link the two. Keep it?
+  - The app cuts the "numbers did not fall until the vaccines" line that the direction asked for, and says rates were already lower than in the 1930s. Are you happy with that?
+- Claims that stayed not_found: that the file is furthest below the national count in 1983, 1989 and 1990. The ranking was cut.

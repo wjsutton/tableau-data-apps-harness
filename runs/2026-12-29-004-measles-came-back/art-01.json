@@ -1,0 +1,34 @@
+{
+  "axes": {"concept": 6, "opening": 8, "story": 7, "picture_and_type": 6, "ending": 5},
+  "evidence": {
+    "concept": "desktop-01-opening.png and desktop-03-wall.png are a wall of squares in six colours. desktop-02-cliff.png, -04-back, -06-now and -07-answer are solid crimson bars in which no square or wall colour survives. In sheet-desktop.png and sheet-phone.png the piece reads as a heatmap plus a separate set of ordinary column charts, not one set of squares standing up. These are stills, so the motion between them was not judged.",
+    "opening": "desktop-01-opening.png and phone-01-opening.png: large slab name, crimson hook, and a wall that runs from deep oxblood to pale. It would stop a reader on both screens.",
+    "story": "Read alone, the headings in sheet-phone.png climb well from half a million, to every state, to back in 1990, to New York, to highest since 1991, to under 2%. desktop-04-back.png and desktop-06-now.png are nearly the same frame (same years, same scale, same tower), so the news beat does not feel new. desktop-08-yours.png is headed 'Now your state', which is no finding.",
+    "picture_and_type": "The columns fill their space and 520,154 and 9,210 are set large (desktop-02-cliff.png, desktop-06-now.png). Four column beats in one flat crimson look like default charts (sheet-desktop.png, frames 2, 4, 6, 7). In desktop-06-now.png the 2026 column, the news, is a thin dashed outline that is much weaker than the 1990 tower.",
+    "ending": "desktop-07-answer.png and phone-07-answer.png show the sliver honestly and the ring lands. It is beat 2 again with one ring added, and nothing of the opening wall returns. desktop-08-yours.png then ends on two blue bar charts."
+  },
+  "verdict": "lift",
+  "last_move": "none",
+  "biggest_move": {
+    "what": "Build every national column out of the wall's own colours. Each column is that year's state squares stacked, height still cases, each state's cases keeping the rate colour its square has on the wall.",
+    "why": "The piece is one set of squares changing shape. At present the colour, which is all the reader has learned about a square, vanishes when the squares stand up, so the cliff looks like a different, ordinary chart.",
+    "beats": ["cliff", "back", "now", "answer"],
+    "picture": "Columns at the same positions, heights and scales as now. Within each column, slices are sorted by rate band with the darkest at the bottom: over 500, then 100 to 500, 10 to 100, 1 to 10, under 1, using exactly the wall's colours. Slices of the same band merge into one solid block with no lines between states. A 1px page-colour gap separates bands only, and only where both bands are at least 2px tall. DC has no rate, so its cases sit on top in the 10 to 100 crimson and the method note says so. cliff: the pre-vaccine cliff is mostly deep oxblood and crimson, and the columns after 1968 turn salmon and pale. back and now: the 1989 to 1991 tower shows crimson and salmon, the colours the wall shows returning in those years. answer: the full cliff in the same bands, with 2026 still a ringed sliver. Dashed columns and caps stay hollow, since there is no state data for them. A compact copy of the wall's colour key (no 'none reported' or 'no data') replaces 'reported cases in this data' on these four beats, desktop and phone, and keeps the 'from outside it' entry. During the transition each square carries its colour into its slice. clumps (New York ink against crimson) and yours (blue) are unchanged."
+  },
+  "keep": [
+    "The opening wall, its size and the hook, on both screens",
+    "The labelled 50-state wall with California outlined, and the turned version on the phone",
+    "The stretched scale with its axis printed and dashed national caps",
+    "The full-scale pull-out with 2026 ringed",
+    "Upright columns on the phone",
+    "Headings written as findings"
+  ],
+  "cut": [
+    "The disabled 'Back to California' button while California is already picked (desktop-08-yours.png)",
+    "The 'slipped from 492.5 to 303.5 to 16.9' run of rates could be one plainer sentence (desktop-02-cliff.png); it is three numbers and three date ranges before the reader has the picture"
+  ],
+  "for_the_user": [
+    "2023 to 2026 and the 1989 to 1991 national caps come from CDC and Our World in Data, not your dataset. The 2026 count is part of a year, to 17 December; check it before publishing.",
+    "The piece does not say why measles came back. A sourced line on kindergarten MMR coverage would help, if you want one; this data cannot link the two."
+  ]
+}

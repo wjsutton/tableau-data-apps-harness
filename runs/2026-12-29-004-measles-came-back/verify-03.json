@@ -1,0 +1,20 @@
+{
+  "previous_fixes_verified": [
+    {"id": "F25", "status": "fixed", "severity": "high", "evidence": "Desktop wall: hovering at the top and bottom of the grid rings the square under the pointer (bottom reads Wisconsin), and 'California, 1990' stays California when hovered or clicked. Phone tap rings the tapped square (Maine, 1944, filter-phone-tap-square.png). Reader.svelte now measures from the whole drawing."},
+    {"id": "F26", "status": "fixed", "severity": "high", "evidence": "State words read 'In 1990 this data shows about 1 in 4,500; it undercounts 1989 to 1991' (New York and Alaska too), and the strip has a labelled 1989 to 1991 bracket on desktop and phone."},
+    {"id": "F29", "status": "fixed", "severity": "medium", "evidence": "Heading says '27,808 US cases in 1990', the large chart label is '27,808 nationally' with '17,619 in this data' small, and the text alternative gives both."},
+    {"id": "F24", "status": "fixed", "severity": "medium", "evidence": "The 1,013 label, sentence and text-alternative mention are gone on desktop and phone. Only the method note still says the data is well below the national count for 1983."},
+    {"id": "F27", "status": "fixed", "severity": "medium", "evidence": "Cliff now says 'Rates were lower in 1953-62 than in the 1930s, but the steep fall followed the 1963 vaccine: down more than 9 in 10 by 1968-77.'"},
+    {"id": "F30", "status": "fixed", "severity": "medium", "evidence": "Phone wall, cliff and answer: the two-line key now has clear space above the caption or cue."},
+    {"id": "F28", "status": "fixed", "severity": "medium", "evidence": "Phone, Alaska: a tap on the magnified strip rings the 1999 spot on the strip itself, and ArrowRight moves along it to 2000; a tap on the upper chart rings the upper chart."},
+    {"id": "F32", "status": "fixed", "severity": "low", "evidence": "State view caption reads 'Cases per 100,000 people (100 is 1 in 1,000)' on desktop and phone."},
+    {"id": "F11", "status": "fixed", "severity": "low", "evidence": "Outside columns are now hatched with dashed outlines and the answer beat no longer shows red specks. 59 and 285 are still tiny, which is their true height on a 30,000 scale."},
+    {"id": "F31", "status": "fixed", "severity": "low", "evidence": "The now beat carries 'Scale: back up to 30,000' on desktop and phone."},
+    {"id": "F34", "status": "fixed", "severity": "low", "evidence": "Phone wall key no longer runs into its caption; 9,210 now sits just above its own column with 'data ends 2022' above it."},
+    {"id": "F37", "status": "partial", "severity": "low", "evidence": "Key, cue and caption now have space and the 1983 label collision is gone. On phone the key still starts at a different left edge from the captions, and the magnified strip on the last beat is still only about 50px tall (phone-08-yours.png)."},
+    {"id": "F35", "status": "not_fixed", "severity": "low", "evidence": "Judged, not tested: filter-phone.aria.yml and Chart.svelte/Squares.svelte still give the chart description as a paragraph, again as the chart group's description and again as the description of the canvas image (role=img, aria-describedby)."},
+    {"id": "F38", "status": "fixed", "severity": "low", "evidence": "Judged, not tested: the 2026 description opens with '2026, at 9,210 cases to 17 December, is the highest count since 1991', and the title wall's description says 'Measles rates fell far after the vaccine.'"},
+    {"id": "F43", "status": "fixed", "severity": "low", "evidence": "Judged, not tested: the answer description now says '2026, ringed, has 9,210 cases to 17 December, under 2% of the average of 520,154'."}
+  ],
+  "regressions": []
+}

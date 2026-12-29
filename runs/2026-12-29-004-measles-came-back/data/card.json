@@ -1,0 +1,22 @@
+{
+  "source": {
+    "status": "supplied",
+    "url": "https://ourworldindata.org/measles-vaccines-save-lives",
+    "publisher": "Our World in Data",
+    "licence": "CC BY 4.0",
+    "credit": "Our World in Data, https://ourworldindata.org/measles-vaccines-save-lives (Project Tycho, CDC and US Census Bureau)"
+  },
+  "changes": [],
+  "notes": [],
+  "grain": ["country", "year"],
+  "time": {"field": "year"},
+  "measures": {
+    "case_count": {"kind": "flow", "unit": "reported cases"},
+    "case_rate": {"kind": "rate", "unit": "reported cases per 100,000 people"}
+  },
+  "avoid": {
+    "infections": "reported cases",
+    "eradicated": "eliminated",
+    "people who had measles": "reported cases"
+  }
+}

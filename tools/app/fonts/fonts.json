@@ -1,0 +1,6 @@
+[
+  { "name": "Zilla Slab", "file": "zilla-slab", "weight": "700", "fallback": "Rockwell, Georgia, serif", "for": ["head"], "feel": "slab, bold only: print, industry, the outdoors" },
+  { "name": "Oswald", "file": "oswald", "weight": "400 700", "fallback": "\"Arial Narrow\", Arial, sans-serif", "for": ["head", "label"], "feel": "narrow and loud: posters, sport, long titles" },
+  { "name": "Space Grotesk", "file": "space-grotesk", "weight": "400 700", "fallback": "Arial, sans-serif", "for": ["head", "label"], "feel": "technical: science, space, code" },
+  { "name": "Inter", "file": "inter", "weight": "400 700", "fallback": "\"Segoe UI\", system-ui, sans-serif", "for": ["read", "label"], "feel": "clear at small sizes" }
+]

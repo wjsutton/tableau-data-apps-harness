@@ -1,0 +1,331 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Measles came back",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": 1.6,
+    "long_form_detected": false,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "inputs": {
+    "run_id": "2026-12-29-004-measles-came-back",
+    "loop": "03",
+    "screenshots": [
+      {"file": "full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "desktop-01-opening.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-02-cliff.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-03-wall.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-04-back.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-05-clumps.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-06-now.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-07-answer.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-08-yours.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-09-screen.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "sheet-phone.png", "method": "playwright", "filters": null, "role": "state"},
+      {"file": "phone-04-back.png", "method": "playwright", "filters": null, "role": "state"},
+      {"file": "phone-07-answer.png", "method": "playwright", "filters": null, "role": "state"}
+    ],
+    "manifest": "runs/2026-12-29-004-measles-came-back/screenshots/loop-03/manifest.json",
+    "brief": null,
+    "style_guide": "runs/2026-12-29-004-measles-came-back/style-guide.md",
+    "previous_critique": null,
+    "app_dir": "runs/2026-12-29-004-measles-came-back/tmp/loop-03/app"
+  },
+  "audience": {
+    "stated": true,
+    "audience_type": "External",
+    "inference_confidence": null
+  },
+  "ethics_violations": [],
+  "ethics_cap_applied": false,
+  "ethics_cap": {
+    "triggered": false,
+    "cap_ceiling": null,
+    "raw_overall_score": 89
+  },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 9,
+      "anchor_matched": "9: Story 1",
+      "confidence": "High",
+      "rationale": "The first chart answers 'how bad was it' at once and the reader's own state ends the story in '1 in N people' terms. There is one main control with a useful default. The minor mismatch is vocabulary: 'this data' and 'from outside the data' are used on five beats, but what the data is only appears in the footer.",
+      "signals_evaluated": [
+        "Seven beats in two chart forms",
+        "One picker, set to California",
+        "'17,619 in this data' and 'data ends 2022' with no earlier mention of which data",
+        "Method text kept to the end"
+      ],
+      "recommendations": ["Name the state figures once, on the beat where a second source first appears."],
+      "ten_looks_like": "A stranger never has to ask 'which data?': the state records and the national count are named in plain words where they first differ."
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 8.5,
+      "anchor_matched": "9: Story 2",
+      "confidence": "High",
+      "rationale": "Every heading is a finding and each one I tested holds. 'It's back, but at under 2% of an average year' answers the title's question. Two gaps: the first beat sets 50,000 hospital stays beside half a million reported cases without saying most cases went unreported, and the 1990 beat's only paragraph is a data caveat.",
+      "signals_evaluated": [
+        "Heading of each of the seven beats",
+        "520,154 bracket on the first chart",
+        "Paragraph under 'Measles has come back before'",
+        "Source article: three to four million cases a year against about half a million reported"
+      ],
+      "recommendations": [
+        "Say on the first beat that most cases were never reported.",
+        "Give the 1990 beat a sentence about what happened."
+      ],
+      "ten_looks_like": "The first beat gives both the reported and the estimated scale, and every beat's words are about measles before they are about the file."
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 8.5,
+      "anchor_matched": "9: Story 3",
+      "confidence": "High",
+      "rationale": "Heat map for 50 states over time and zero-based columns for yearly counts are the right forms, and each scale change is announced. On the 2026 beat the news column is drawn about 1.9 times as wide as its neighbours on desktop and over 4 times on a phone, so its area overstates it against 1990. The wall's year axis also skips from 1940 to 1990.",
+      "signals_evaluated": [
+        "2026 column width against 1990 on desktop-06-now and the phone 'now' beat",
+        "Wall year labels: 1930, 1940, 1990, 2000, 2010, 2022",
+        "Missouri's top gridline at 400 with columns near 545",
+        "A11y-TREEMAP-01: pass, no labels sit inside heat map squares"
+      ],
+      "recommendations": ["Draw 2026 at the same width as every other year.", "Complete the wall's year axis."],
+      "ten_looks_like": "Every year is the same width, so height alone carries the count, and every axis can be read across its whole length."
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 9,
+      "anchor_matched": "9: Story 4",
+      "confidence": "Medium",
+      "rationale": "Words sit left, one pinned chart fills the screen, and the order is claim, evidence, own state, sources. The picker is directly above what it changes. The minor issue is the header stack: colour swatches read '1 to 10, 10 to 100' with their unit two lines lower, after a scale note.",
+      "signals_evaluated": [
+        "Pinned chart across all beats",
+        "Key row, scale note and unit line above the 'back' and 'now' charts",
+        "Picker position on the last beat",
+        "Phone order: heading, key, chart, words"
+      ],
+      "recommendations": ["Put the unit in front of the swatches it explains."],
+      "ten_looks_like": "The key reads as one phrase, unit then swatches, and the scale note stands alone beside the axis it describes."
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 9,
+      "anchor_matched": "9: Story 5",
+      "confidence": "High",
+      "rationale": "One rate scale runs through the wall and the columns, blue is kept for the reader's state, and the two typefaces hold steady. One drift: the hatch for national counts uses the same crimson as the '100 to 500' rate band, on columns where colour otherwise means rate.",
+      "signals_evaluated": [
+        "Rate colours in the wall and columns",
+        "Blue outline, blue word and blue columns for the picked state",
+        "Crimson hatch on 1989 to 1991 and 2023 to 2026",
+        "Zilla Slab headings with Inter labels"
+      ],
+      "recommendations": ["Hatch the national counts in a neutral colour."],
+      "ten_looks_like": "Crimson on a column always means a rate, and figures with no rate wear no rate colour."
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 9,
+      "anchor_matched": "9: Story 6",
+      "confidence": "Medium",
+      "rationale": "Judged, not tested: each beat has a text alternative that updates with the picked state, the claim comes first in reading order, and nothing needed is only on hover. Judged, not tested: some alternatives describe the drawing before the finding, and the 2019 one leaves the reader to work out New York's share. No faded mark is one the reader needs.",
+      "signals_evaluated": [
+        "full.aria.yml reading order and 'Chart:' paragraphs",
+        "Wall and state descriptions after picking Wyoming, Alaska and Kansas",
+        "Picker change announced in the manifest checks",
+        "Hatch and outline as second channels for missing and national figures"
+      ],
+      "recommendations": ["Open each text alternative with the beat's finding."],
+      "ten_looks_like": "Every text alternative opens with the beat's finding, then describes the picture."
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 9,
+      "anchor_matched": "9: Story 7",
+      "confidence": "High",
+      "rationale": "The story reads without touching anything. The picker, a wall row and the reset all change the heading, sentences, chart and wall outline together. One minor gap on a phone: the reading panel covers the end of the 2026 paragraph and a second tap on the same column does not close it.",
+      "signals_evaluated": [
+        "Picker with Wyoming, Alaska, Kansas and New York, then 'Back to California'",
+        "Row click on the wall picking Missouri",
+        "Tooltips on all seven beats",
+        "Second tap on the phone: NOTHING CHANGED on 'now' and 'answer'"
+      ],
+      "recommendations": ["Let a second tap on the same mark close the phone panel."],
+      "ten_looks_like": "On a phone, the tap that opens a reading also closes it, so no words stay covered."
+    }
+  ],
+  "overall_score": 89,
+  "raw_overall_score": 89,
+  "score": 89,
+  "tier": "Vizzy Good",
+  "band": "Vizzy Good",
+  "top_strengths": [
+    "Preserve the pull back to the first chart's scale on the answer beat: 2026 as a ringed sliver under the 520,154 line answers 'back from what?' in one look.",
+    "Preserve the same squares moving from wall to columns and back, which lets the reader trust that the small recent columns really are small.",
+    "Preserve the state ending: '1 in 330 people a year to 1 in 1.1 million' is a personal answer in plain words, with missing years declared.",
+    "Preserve the dashed national counts, which keep figures from a second source visibly apart from the file."
+  ],
+  "top_recommendations": [
+    "Say on the first beat that most cases were never reported: the source article estimates three to four million a year.",
+    "Draw the 2026 column at the same width as the other years.",
+    "Give the 1990 beat a sentence about the outbreak, not only about the undercount."
+  ],
+  "fixes": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/Measles came back/story/App.svelte:Step#cliff",
+      "issue": "The first beat sets 'about 50,000 hospital stays' beside half a million reported cases, so a reader infers about 1 in 10 cases went to hospital and takes half a million as the true scale. The supplied source article says the US had around three to four million cases a year before the vaccine. The same gap affects the answer beat, whose 'under 2%' compares 2026 with a heavily under-reported past, and the footer, which only says 'A case nobody reported is missing'.",
+      "suggested_fix": "In the first paragraph write: 'Most cases were never reported: Our World in Data puts the true number at three to four million a year, with about 50,000 hospital stays and hundreds of deaths.' On the answer beat add 'reported' to the comparison: 'Its 9,210 cases are 1.8% of the 520,154 reported in an average year from 1953 to 1962, when most cases went unreported.' Add the estimate to claims.json for checking.",
+      "found_by": "data"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "area": "Chart Usage",
+      "location": "app/Measles came back/story/layout.js:columnScales",
+      "issue": "On the 'now' beat the 2026 column is drawn 28px wide on desktop against about 15px for other years, and 22px on a phone against about 5px. On the phone its area looks larger than the 1990 spike, which had three times the cases. The reader is told height is the measure, but the widest shape wins the eye.",
+      "suggested_fix": "Set wide equal to bar in columnScales and drop the special right margin for 'now', so 2026 has one year's width. Keep the emphasis already there: crimson outline, 9,210 in large type and the level line back to 1991. In pictures/Columns.svelte and notes/Now.svelte replace s.wide with s.bar, and in reading.js columns() remove the 2026 width case.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/Measles came back/story/App.svelte:Step#back",
+      "issue": "The heading says measles has come back before, but the only paragraph is about the file's undercount. A reader who wants to know what a comeback looks like learns nothing about 1989 to 1991 beyond one number.",
+      "suggested_fix": "Open with the event, then the caveat: 'From 1989 to 1991 the US had over 55,000 cases and 123 deaths (CDC).' followed by 'The state records behind this chart miss some of them: they hold 17,619 of 1990's 27,808. Dashed tops show the national count.' The CDC figures are in data-profile.md with their link; add the link to Method.svelte and the claim to claims.json.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F4",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/Measles came back/story/beats.js:key",
+      "issue": "'This data' and 'from outside the data' are never explained before the footer. They appear in the keys on 'back' and 'now', the labels '17,619 in this data', 'data ends 2022' and 'dashed: from outside the data', the paragraphs on 'back', 'clumps', 'now' and 'yours', and every column tooltip. A public reader has to guess which data is meant.",
+      "suggested_fix": "Use two plain names throughout: 'state records' and 'national count'. Key: 'national count'. notes/Back.svelte: '17,619 in state records'. notes/Now.svelte: 'state records end 2022' and 'dashed: national count'. reading.js columnLines: '44 cases in state records'. App.svelte and data.js stateSentences: replace 'this data' the same way.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F5",
+      "severity": "low",
+      "area": "Chart Usage",
+      "location": "app/Measles came back/story/pictures/Wall.svelte:DECADES",
+      "issue": "The wall's year axis jumps from 1940 to 1990 on desktop, so a reader can't date the 1970s and 1980s squares where the colour changes most. The phone wall's ticks are uneven (1928, 1945, 1990, 2005, 2022). In the state view some charts have no gridline near the top: Missouri's columns reach about 545 with the last label at 400.",
+      "suggested_fix": "Move the 'first vaccine, 1963' label to the top of its line, between the two brackets' row and the squares, and set DECADES to [1930, 1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2022]. On the phone use 1930, 1945, 1990, 2005, 2020. In Yours.svelte draw s.y.ticks(4) and include the scale's top value when no tick is within 15% of it.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "area": "Layout and Hierarchy",
+      "location": "app/Measles came back/story/pictures/Columns.svelte:part behind",
+      "issue": "The key reads 'under 1, 1 to 10, 10 to 100' with no unit beside it. The unit ('cases per 100,000 people') is two lines lower, after the scale note and joined to the height label, on 'back' and 'now'. It also sits below the swatches on the wall, 'cliff' and 'answer', on desktop and phone.",
+      "suggested_fix": "Give the key a leading text entry, 'Cases per 100,000 people:', as its first item in beats.js key() for the wall and rate-coloured beats, and cut the line above the axis to 'Reported cases a year'.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "area": "Color and Typography",
+      "location": "app/Measles came back/story/pictures/Columns.svelte:#outside-hatch",
+      "issue": "National counts are hatched in #99213f, the same crimson as the '100 to 500 per 100,000' band. On 'back' and 'now' the hatch sits on top of rate-coloured slices, so it can be read as a rate those years never had.",
+      "suggested_fix": "Fill the pattern's stripe with the ink colour #211a1d or the soft text colour #5d5358, and change the dashed key mark in App.svelte to match. Keep crimson for the 2026 outline and level line only.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/Measles came back/story/beats.js:says",
+      "issue": "Judged, not tested: several text alternatives describe the drawing before the finding. 'clumps' opens with 'Columns from 1993 to 2022 on a scale up to 1,400' and never gives the 71%; 'back', 'answer' and 'yours' also open with the columns. A screen reader user hears the axis first.",
+      "suggested_fix": "Put the finding first in each string, as 'now' already does. For example clumps: 'In 2019 New York had 911 of 1,275 cases, 71%. The year 2000, when measles was declared eliminated, had 65. Columns, 1993 to 2022.' Do the same for back, answer and yours.",
+      "found_by": "code"
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/Measles came back/story/Reader.svelte:tap",
+      "issue": "On a phone (run the steps with --phone) the reading panel sits over the foot of the screen and hides the last lines of the 'now' paragraph. Tapping the same column again changes nothing, on 'now' and on 'answer', so the reader has to find somewhere else to tap.",
+      "suggested_fix": "In tap(), keep the previous mark number before calling point(); if open is true and the new number is the same, call close() and return without calling onPick.",
+      "found_by": "use",
+      "steps": [
+        {"beat": "now"},
+        {"tap": "Reported measles cases by US state and year"},
+        {"tap": "Reported measles cases by US state and year"}
+      ]
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "area": "Message Alignment",
+      "location": "app/Measles came back/story/App.svelte:Step#wall",
+      "issue": "'In all 50' is true, but Kansas has figures for only 6 of the 10 years from 1953 to 1962 and Alaska for 9, and the beat doesn't say so. The state view does. A Kansas reader sees the hatched gap across the bracket with no explanation.",
+      "suggested_fix": "Add to the first paragraph: 'Kansas has figures for only 6 of those first 10 years, and Alaska for 9.'",
+      "found_by": "data"
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "area": "Message Alignment",
+      "location": "app/Measles came back/story/Method.svelte:footer",
+      "issue": "Two lines differ from the settled wording in claims.json. The footer says the data is 'well below the national count for 1983' without the figures (Q11), and the 'clumps' paragraph explains eliminated without the 12-month test (Q10).",
+      "suggested_fix": "Footer: 'This data has 1,013 cases for 1983; Our World in Data's national count is 1,497.' App.svelte Step#clumps: 'Eliminated meant no continuous spread for 12 months or more, not that there were no cases.'",
+      "found_by": "code"
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": [],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "Score is above 50 and every fix is made in the app's code."
+  },
+  "delivery": {
+    "tier_a_rendered": false,
+    "tier_b_saved": false,
+    "tier_b_file_path": null,
+    "tier_b_format": null
+  },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-29T08:00:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "notes": "Headline check: 'Before the vaccine, America reported half a million measles cases a year': the 50 states and DC sum to 5,201,542 for 1953 to 1962, or 520,154 a year: true. 'All 50 states fell to under a fifth of their old rate': 50 of 50 states have a 1968-77 rate under 0.2 of 1953-62, by mean of yearly rates and by rates pooled on population; the highest is Nebraska at 0.19: true. 'In 2019, 71% of US cases were in New York': 911 of 1,275 is 71.5%: true. 'Under 2% of an average year': 9,210 of 520,154 is 1.8%: true. Also checked: 308 a year for 2013 to 2022 (3,078 over 10 years), 17,619 for 1990, 65 for 2000, and the rate for 1953-62 (304 per 100,000) below the 1930s (481) and down 94% by 1968-77 (17). Unchecked claims: none left open; national counts, the 2026 count, coverage and elimination status are settled in claims.json. The three to four million estimate in F1 comes from the supplied source article and is not yet in claims.json. Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, the app in use, interaction checks and app source; no workbook XML read. No bonus or penalty applied. Weighted sum 88.5, rounded halves up to 89. No ethics trigger fired: axes start at zero, scale changes are announced, and national counts are named as a separate source. The wider 2026 column is an Info-level chart issue (F2), not a scale deception, because its height is true. Accessibility points are judged, not tested."
+}

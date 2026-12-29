@@ -1,0 +1,81 @@
+{
+ "gate": "a11y",
+ "loop": "02",
+ "attempt": 4,
+ "trigger": "run",
+ "at": "2026-12-29T06:25:29.174Z",
+ "app_hash": "1272a2d58950116e5eaa7dec542b25346f3233b02d1b328ae17ecb3554d6206e",
+ "interactions_hash": "a149725e6cc5543f",
+ "passed": false,
+ "issues": [
+  {
+   "element": "canvas.svelte-luddjv",
+   "rule": "1.1.1 text alternative",
+   "measured": "the chart has no data table or summary (a canvas shows a screen reader nothing)",
+   "fix": "Point aria-describedby at a sentence or two that says what it shows, or add a table of its data in the same section",
+   "blocks": true,
+   "states": [
+    "full",
+    "filter-column-hover",
+    "filter-column-keys",
+    "full at 382px",
+    "filter-wall-pick-a-row",
+    "filter-column-hover at 382px",
+    "filter-column-keys at 382px",
+    "filter-wall-pick-a-row at 382px",
+    "filter-headline-numbers",
+    "filter-your-state",
+    "filter-phone",
+    "filter-back-to-california",
+    "filter-headline-numbers at 382px",
+    "filter-your-state at 382px",
+    "filter-back-to-california at 382px",
+    "filter-phone-tap-square",
+    "filter-phone-your-state"
+   ]
+  }
+ ],
+ "feedback": [
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#231c1f and #211a1d look alike with deuteranopia (1 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-column-keys",
+    "filter-wall-pick-a-row"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #99213f means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-phone-your-state"
+   ]
+  }
+ ],
+ "states": [
+  "full",
+  "filter-column-hover",
+  "filter-column-keys",
+  "filter-wall-pick-a-row",
+  "filter-headline-numbers",
+  "filter-your-state",
+  "filter-phone",
+  "filter-back-to-california",
+  "filter-phone-tap-square",
+  "filter-phone-your-state"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "svg.kit-svg: contrast of patterned fills"
+ ],
+ "reused": null
+}

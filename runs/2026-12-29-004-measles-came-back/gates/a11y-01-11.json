@@ -1,0 +1,84 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-29T05:25:31.864Z",
+ "app_hash": "2efbd89aa5ff160d3cd417b9686a89b9e4cdf672bf39d9a541c0724b00f81c59",
+ "interactions_hash": null,
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#231c1f and #211a1d look alike with deuteranopia (1 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-column-keys",
+    "filter-column-hover"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#261f22 and #211a1d look alike with deuteranopia (2 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-wall-pick-a-row"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #8f858a means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-column-hover at 382px"
+   ]
+  },
+  {
+   "element": "div.kit-stage",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #99213f means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-your-state at 382px",
+    "filter-back-to-california at 382px",
+    "filter-phone-your-state"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "#221b1e and #211a1d look alike with deuteranopia (0 apart, want 7)",
+   "fix": "Make one lighter or darker, or add a pattern or label",
+   "blocks": false,
+   "states": [
+    "filter-phone-tap-square"
+   ]
+  }
+ ],
+ "states": [
+  "filter-column-keys",
+  "filter-column-hover",
+  "filter-wall-pick-a-row",
+  "full",
+  "filter-your-state",
+  "filter-back-to-california",
+  "filter-phone",
+  "filter-phone-tap-square",
+  "filter-phone-your-state"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\""
+ ],
+ "reused": null
+}

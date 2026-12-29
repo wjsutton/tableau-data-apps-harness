@@ -1,14 +1,20 @@
 # Harness thresholds and targets. Refresh PRs may change these (max 3 changes per PR).
 pass_threshold: 95        # aim for 100; a build only stops early at this score or above. Never tell the Critic this number
 max_loops: 3              # Builder <-> Critic loops per run; all are used until every target is met
+local_loops: 2            # the first loops, critiqued from local pictures and never published; the rest are published and tested live
+live_smoke: on           # loop 01 is also published once as `Data App test` and tested live once, to find what only breaks inside Tableau; off: first live test is after local_loops
+concepts: 3               # rival concepts sketched on the real data before the design; the Art Director picks one. 0: the Builder designs alone
+critics: 3                # blind Critics per loop; each domain's score is their median. Odd, so the median is a score one of them gave
+opus_critics: 1           # how many of them run on Opus, last seats first; the rest run on `model`. Same scores as Sonnet, but it notices other faults (harness/retros/2026-12-28.md)
 detective: on             # on: the Story Detective finds the stories and Facts before the design; off: the coordinator's own checked findings
 detective_minutes: 30     # its time budget; its turn limit is maxTurns in .claude/agents/detective.md
 research_searches: 10     # web searches the researcher makes before the detective starts
+question_searches: 6      # web searches it has for each loop's questions from the Critics (claims.json)
 gate_attempts: 3          # failed tries at a Gate (tools/data-gate.ts) per loop; after that the loop ends with no publish
 test_attempts: 2          # live test runs per loop (one run = one finished tools/screenshot.ts; perf.ts and dry runs don't count), so the Builder can fix what the first finds before the Critic sees the app
-score_noise: 3            # two critics can differ by this much on the same build
+score_noise: 1            # `best` may trail the top panel_mean by this much; 3 shipped a worse last loop in most simulated runs (docs in harness/retros/2026-12-28.md)
 # Speed is measured and reported every loop, but missing a speed target never causes another loop.
 target_query_s: 1         # query time, p75 of 5 cold loads (tools/perf.ts query_time)
 target_app_s: 4           # the app's share of the load, p75: data drawn minus Tableau's own load (loop-log.md). Tableau alone takes 5-6 s, so a target for the whole load can't be met
 cloud_project: Will       # Tableau Cloud project; only one Data App lives there at a time
-model: sonnet             # coordinator and every subagent
+model: sonnet             # coordinator and every subagent, but for opus_critics

@@ -5,6 +5,9 @@
 
 ```
 runs/<run-id>/
+  user-asks.md              # what the user asked for, in their words, numbered A1, A2...; settled. Only if they asked for anything
+  concepts/a/ ...           # one rival concept each: concept.md, sketch.html, shots/
+  direction.md              # the Art Director's choice: what readers came for, where each ask is met, beats, look, what a 10 is in each domain
   brief.md  data-profile.md  style-guide.md  references/
   data/                     # one CSV and one .tdsx; source/ (the original); card.json for a data file (Data card)
   app/                      # Data App source (manifest .trex, html/js/css)
@@ -12,7 +15,16 @@ runs/<run-id>/
   build-log.md              # facts for the other agents: controls, interactions, URLs
   loop-log.md               # speed, tests and critique of every loop (Loop log)
   scratchpad/               # the Builder's: notes.md, and tableau-public/ fetched for it before the design
-  critique-01.json ...      # one per loop, zero-padded
+  critique-01.json ...      # one per loop, zero-padded: merged from critique-01-a.json, -b, -c and verify-01.json (critique-NN.json)
+  art-01.json ...           # the Art Director's review of each loop but the last
+  quotes.json               # the subject's own words, exact, each with its source; the only quotes the app may show (viz-quote)
+  claims.json               # what the data can't prove: each question once, who settles it, the answer and its source. The Critics do get it
+  decide-01.md ...          # the Art Director's decisions on points triage sent it
+  triage-01.json ...        # the Checker's verdict on every fix: now, park or reject, and who settles it. use-01/ ...: pictures from using the app, a folder per Critic. Not for the Critics (critique-NN.json)
+  fix-plan-01.md ...        # the coordinator's: that loop's open fixes by beat, clashes settled, for the next Builder. fixes-02.md ...: the Builder's proof, a row and pictures per fix. Not for the Critics (critique-NN.json)
+  read-01.md ...            # the Reader's stumbles in each loop, for the Builder; the Critics never see it
+  read-01-check.md ...      # a second Reader's check that they were fixed, and that every ask is still met. Not for the Critics
+  damage-02.md ...          # the Checker: what each loop lost against the one before it. words-01.md ...: statements in the app that are false or could mislead. words-fixes-01.md ...: the same for that loop's suggested fixes. The Critics never see them
   interactions.json         # interaction tests, run every loop (Screenshots, --filters). The coordinator's; the Builder can't edit it
   screenshots/loop-01/ ...  screenshots/final/
   handover.md  stats.json  run.json  harness-map.json

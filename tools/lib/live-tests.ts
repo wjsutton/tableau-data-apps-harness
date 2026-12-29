@@ -2,7 +2,7 @@
 // the published app; it writes its line in vds-queries.jsonl, and log-publish.mjs writes publishes.jsonl.
 // Contract: harness/contracts.md "Live tests".
 import * as path from 'node:path';
-import { readConfig } from './config.ts';
+import { isSmokeLoop, readConfig } from './config.ts';
 import { readLines } from './files.ts';
 
 export interface Publish {
@@ -31,7 +31,7 @@ export const testsUsed = (runDir: string, loop: string): boolean => liveTests(ru
 
 /** Why this app can't be a loop's work any more, or null if it can: it would go to the Critic untested. */
 export function tooLate(runDir: string, loop: string, hash: () => string): string | null {
-  if (!testsUsed(runDir, loop)) return null;
+  if (isSmokeLoop(loop) || !testsUsed(runDir, loop)) return null; // after a smoke, the loop's work is the app in its local pictures
   const tested = liveTests(runDir, loop).at(-1)!.app_hash;
   if (!tested || tested === hash()) return null; // not known: don't stop the best loop being published again
   return `loop ${loop} has used its ${testAttempts()} live tests, and this isn't the app the last one looked at. Publish nothing more in this loop: keep the change for the next one, and reply READY FOR CRITIC`;

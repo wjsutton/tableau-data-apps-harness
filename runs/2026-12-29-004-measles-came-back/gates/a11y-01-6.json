@@ -1,0 +1,33 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-29T05:19:48.356Z",
+ "app_hash": "e2f64f46d6bae88ec655099f11aaa5987c1aa2f10dd577512f776281d7f5a6a8",
+ "interactions_hash": null,
+ "passed": false,
+ "issues": [
+  {
+   "element": "canvas.svelte-luddjv",
+   "rule": "1.1.1 text alternative",
+   "measured": "the chart has no data table or summary (a canvas shows a screen reader nothing)",
+   "fix": "Point aria-describedby at a sentence or two that says what it shows, or add a table of its data in the same section",
+   "blocks": true,
+   "states": [
+    "full",
+    "full at 382px"
+   ]
+  }
+ ],
+ "feedback": [],
+ "states": [
+  "full"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas"
+ ],
+ "reused": null
+}

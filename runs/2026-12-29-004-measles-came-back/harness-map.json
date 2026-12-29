@@ -1,0 +1,114 @@
+{
+  "harness_version": "v1.1.0",
+  "coordinator": {
+    "model": "sonnet",
+    "skills": [
+      "build-data-app",
+      "component-selector",
+      "humanizer",
+      "svelte-story",
+      "viz-annotation",
+      "viz-chart-form",
+      "viz-dashboard",
+      "viz-explore",
+      "viz-film-sound",
+      "viz-imagery",
+      "viz-interactive-map",
+      "viz-maps-3d",
+      "viz-quote",
+      "viz-scroll-story",
+      "viz-small-multiples",
+      "viz-stepper",
+      "viz-transition",
+      "vizcritique-pro"
+    ],
+    "mcps": [
+      "tableau"
+    ],
+    "tokens": 17115564,
+    "elapsed_s": 16764
+  },
+  "agents": [
+    {
+      "name": "art-director",
+      "model": "sonnet",
+      "skills": [
+        "component-selector",
+        "viz-chart-form"
+      ],
+      "mcps": [],
+      "tokens": 1086540,
+      "elapsed_s": 267
+    },
+    {
+      "name": "builder",
+      "model": "sonnet",
+      "skills": [
+        "build-data-app",
+        "component-selector"
+      ],
+      "mcps": [
+        "tableau"
+      ],
+      "tokens": 45413611,
+      "elapsed_s": 5842
+    },
+    {
+      "name": "checker",
+      "model": "sonnet",
+      "skills": [],
+      "mcps": [],
+      "tokens": 3567914,
+      "elapsed_s": 749
+    },
+    {
+      "name": "concept",
+      "model": "sonnet",
+      "skills": [
+        "component-selector",
+        "viz-chart-form"
+      ],
+      "mcps": [],
+      "tokens": 3635955,
+      "elapsed_s": 982
+    },
+    {
+      "name": "critic",
+      "model": "sonnet",
+      "skills": [
+        "vizcritique-pro"
+      ],
+      "mcps": [],
+      "tokens": 27693423,
+      "elapsed_s": 4498
+    },
+    {
+      "name": "detective",
+      "model": "sonnet",
+      "skills": [],
+      "mcps": [],
+      "tokens": 977362,
+      "elapsed_s": 225
+    },
+    {
+      "name": "reader",
+      "model": "sonnet",
+      "skills": [
+        "viz-annotation",
+        "viz-explore"
+      ],
+      "mcps": [],
+      "tokens": 5716857,
+      "elapsed_s": 986
+    },
+    {
+      "name": "researcher",
+      "model": "sonnet",
+      "skills": [],
+      "mcps": [],
+      "tokens": 540695,
+      "elapsed_s": 209
+    }
+  ],
+  "loops": 3
+}

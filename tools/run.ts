@@ -22,6 +22,7 @@ import { readJson, readLines } from './lib/files.ts';
 import { tooLate } from './lib/live-tests.ts';
 import { appHash } from './lib/queries.ts';
 import { notShot } from './screenshot.ts';
+import { storyStale } from './story.ts';
 import { untestedWork } from './tested-check.ts';
 import { readCurrentRun, readSessions, RUN_ID_RE } from './lib/run-folder.ts';
 import { TOOL_PHASES } from './stats/phases.ts';
@@ -157,6 +158,7 @@ export function main(argv = process.argv.slice(2), repoRoot = process.cwd(), env
   const saved = path.join(runDir, 'tmp', `loop-${loop}`);
   if (command === 'save-loop') {
     if (!hasFiles(app)) throw new Error(`runs/${id}/app/ is missing or empty`);
+    if (fs.readdirSync(app).some((d) => fs.existsSync(path.join(app, d, 'story'))) && storyStale(contentDir(runDir))) throw new Error('story/ has changed since the app was built and checked: run local-app.ts and both Gates again');
     const late = tooLate(runDir, loop!, () => appHash(contentDir(runDir)));
     if (late) throw new Error(late);
     replaceDir(app, path.join(saved, 'app'));

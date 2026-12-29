@@ -1,0 +1,76 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-29T05:18:33.061Z",
+ "app_hash": "dff225d280b1c09d787c51809616b6a078eeb00e54bad5c6142c080313c33a9b",
+ "interactions_hash": null,
+ "passed": false,
+ "issues": [
+  {
+   "element": "html",
+   "rule": "document-title (2.4.2)",
+   "measured": "Document does not have a non-empty <title> element",
+   "fix": "Documents must have <title> element to aid in navigation",
+   "blocks": true,
+   "states": [
+    "full",
+    "full at 382px"
+   ]
+  },
+  {
+   "element": "canvas.svelte-luddjv",
+   "rule": "1.1.1 text alternative",
+   "measured": "the chart has no data table or summary (a canvas shows a screen reader nothing)",
+   "fix": "Point aria-describedby at a sentence or two that says what it shows, or add a table of its data in the same section",
+   "blocks": true,
+   "states": [
+    "full",
+    "full at 382px"
+   ]
+  },
+  {
+   "element": "i in div.kit-stage",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "6 x mark: #ddd5cb on #f7f3ec is 1.31:1, needs 3:1",
+   "fix": "Use a stronger colour or outline, or data-a11y-context=\"why\" if it is only background",
+   "blocks": true,
+   "states": [
+    "full",
+    "full at 382px"
+   ]
+  }
+ ],
+ "feedback": [
+  {
+   "element": "rect.cursor \"1958. 702,030 cases in this data\"",
+   "rule": "2.5.8 target size",
+   "measured": "8.1 x 532 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "full"
+   ]
+  },
+  {
+   "element": "rect.cursor \"1958. 702,030 cases in this data\"",
+   "rule": "2.5.8 target size",
+   "measured": "4.3 x 232.3 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "full at 382px"
+   ]
+  }
+ ],
+ "states": [
+  "full"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas"
+ ],
+ "reused": null
+}

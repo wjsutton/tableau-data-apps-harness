@@ -59,6 +59,10 @@ test('normalizeAgent maps subagent types to harness roles', () => {
     assert.equal(normalizeAgent(type), role, `${type}`);
 });
 
+test('every agent has a role of its own in the stats', () => {
+  for (const f of fs.readdirSync('.claude/agents')) assert.equal(normalizeAgent(path.basename(f, '.md')), path.basename(f, '.md'));
+});
+
 test('a message streamed in chunks is one record: its first time, its last usage', () => {
   const text = [asst({ id: 'x', ts: D('10:00:00'), input: 3, output: 1 }), 'garbage', '', asst({ id: 'x', ts: D('10:00:02'), input: 3, output: 9 })].join('\n');
   const { records, times } = parseTranscriptText(text, 'f', 'builder');
@@ -169,8 +173,12 @@ test('collectSessions does not double count the same messages copied twice', () 
   assert.equal(collectSessions([session, session]).records.length, collectSessions([session]).records.length);
 });
 
+test('the Opus Critic is priced as Opus', () => {
+  assert.equal(priceFor('claude-opus-5-6').output, 20);
+});
+
 test('priceFor matches the longest model prefix and defaults to current Sonnet', () => {
-  assert.deepEqual(['claude-sonnet-5', 'claude-sonnet-5-5', 'something-else', null].map((m) => priceFor(m).cacheRead), [0.2, 0.1, 0.1, 0.1]);
+  assert.deepEqual(['claude-sonnet-5', 'claude-sonnet-5-5', 'claude-sonnet-5-6', 'something-else', null].map((m) => priceFor(m).cacheRead), [0.2, 0.1, 0.1, 0.1, 0.1]);
 });
 
 test('parseAgentFile reads skills, mcpServers and mcp tools defensively', () => {

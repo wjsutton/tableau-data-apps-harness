@@ -1,0 +1,21 @@
+{
+  "previous_fixes_verified": [
+    {"id": "F6", "status": "fixed", "severity": "medium", "evidence": "Film of wall to back (use-02/verify): squares fall into the 1981 columns and none shoots above the plot."},
+    {"id": "F10", "status": "fixed", "severity": "medium", "evidence": "Films of title to cliff on desktop and phone show no axis, vaccine lines or figures over the wall while the squares move; they appear in the settled picture."},
+    {"id": "F2", "status": "partial", "severity": "low", "evidence": "On phone the tap-to-pick instruction is gone, a tap only shows a tooltip and California stays outlined; desktop now says 'Select another state's row'. The wall beat still has no picker or reset (Chart.svelte draws Picker only on 'yours'), so a phone reader waits until the last beat."},
+    {"id": "F1", "status": "fixed", "severity": "medium", "evidence": "The now beat says the US lost elimination status, announced 17 November 2026; the clumps beat explains what 'eliminated' meant."},
+    {"id": "F5", "status": "fixed", "severity": "medium", "evidence": "Mississippi heading reads '... to none reported in 2013-22' and the chart label 'none reported'; no 'averaged 0'."},
+    {"id": "F9", "status": "fixed", "severity": "medium", "evidence": "Phone wall now shows 'Colour: reported cases per 100,000 people' under the key."},
+    {"id": "F3", "status": "fixed", "severity": "medium", "evidence": "Cliff says 'fell about 4 in 10' and 'over 9 in 10'; state words use '1 in N people'; phone key says 'none reported'; 'eliminated' is explained."},
+    {"id": "F4", "status": "fixed", "severity": "medium", "evidence": "Last beat heading states the state's finding (California, Arkansas, Mississippi seen), on desktop and phone."},
+    {"id": "F19", "status": "fixed", "severity": "low", "evidence": "State chart has 'first vaccine, 1963' and new ticks; Arkansas reads 'Highest: 1 in 8,200 in 1986. In 1990: 1 in 46,000'."},
+    {"id": "F8", "status": "partial", "severity": "low", "evidence": "Vaccine line and middle-state comparison added. 'In 1990 it was about 1 in N' still does not say 1990 was the year measles came back (data.js:stateSentences; phone-08-yours.png)."},
+    {"id": "F11", "status": "partial", "severity": "low", "evidence": "The 1989 and 1990 caps are gone from the answer beat, and the dashes are darker. The outside columns are still hollow with no hatch (Columns.svelte fill=\"none\"); 59 and 285 barely show on the now beat."},
+    {"id": "F21", "status": "fixed", "severity": "low", "evidence": "Phone answer label sits between the gridlines, 'first vaccine, 1963' is below the top line, and the 2026 pair on the now beat is lifted just clear of the 10,000 line."},
+    {"id": "F22", "status": "fixed", "severity": "low", "evidence": "State view now shows 'Point at / Tap a column for its year'; wall words say 'Select', matching the click."},
+    {"id": "F12", "status": "fixed", "severity": "low", "evidence": "phone-05-clumps.png: the stacked columns are solid, with no white hairlines inside them apart from the gridlines."},
+    {"id": "F7", "status": "fixed", "severity": "medium", "evidence": "Now beat gives CDC kindergarten MMR coverage, 95.2% to 92.4%, labelled as from outside the data and credited in the method."},
+    {"id": "F24", "status": "partial", "severity": "low", "evidence": "The 'most of all in 1983, 1989 and 1990' sentence was rewritten, not cut: Method.svelte still says 'This data is also well below the national count for 1983', which claims.json does not settle (Q8 not found)."}
+  ],
+  "regressions": []
+}

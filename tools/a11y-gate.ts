@@ -9,6 +9,7 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
 import { syncQueries } from './data-layer.ts';
+import { freshStory } from './story.ts';
 import { runMain } from './lib/cli.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { buildLoop, readA11yReports, stopMessage, writeReport } from './lib/gate/report.ts';
@@ -22,6 +23,7 @@ export async function main(argv = process.argv.slice(2), { root = process.cwd(),
   if (a.loop !== undefined && !/^\d\d$/.test(a.loop)) throw new Error('--loop is two digits, such as 02');
   const content = contentDir(runDir);
   const loop = a.loop ?? buildLoop(runDir);
+  freshStory(content);
   if (fs.existsSync(path.join(content, 'queries.json'))) syncQueries(content); // before hashing: it is part of what ships
 
   const hash = appHash(content), interactions = interactionsHash(runDir);

@@ -1,0 +1,27 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-29T05:17:04.451Z",
+ "app_hash": "fd5eee8384ee4c6e5fb1135619fb8142e5bfeba2688a00d3a8090ed48182d46c",
+ "interactions_hash": null,
+ "passed": false,
+ "issues": [
+  {
+   "element": "the app",
+   "rule": "loads",
+   "measured": "it did not load, so nothing could be checked: the app reports an error state (data-app-state=\"error\")",
+   "fix": "Fix that first",
+   "blocks": true,
+   "states": [
+    "full"
+   ]
+  }
+ ],
+ "feedback": [],
+ "states": [],
+ "not_reached": [],
+ "not_checked": [],
+ "reused": null
+}

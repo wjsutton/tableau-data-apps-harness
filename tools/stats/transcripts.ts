@@ -9,7 +9,9 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseLines, readJson } from '../lib/files.ts';
 
-export type AgentRole = 'coordinator' | 'scout' | 'researcher' | 'detective' | 'builder' | 'critic';
+/** The main session and every agent, in the order of a build. stats.test.ts fails if .claude/agents/ has one that is missing here. */
+export const AGENTS = ['coordinator', 'scout', 'researcher', 'detective', 'concept', 'art-director', 'builder', 'reader', 'checker', 'critic'] as const; // scout: only in runs from before it was merged into the Builder
+export type AgentRole = (typeof AGENTS)[number];
 
 export interface UsageRecord {
   messageId: string;
@@ -43,12 +45,7 @@ export interface ParsedTranscript {
 
 export function normalizeAgent(type: string | null | undefined): AgentRole {
   const t = (type ?? '').toLowerCase();
-  if (t.includes('scout')) return 'scout'; // only in runs from before the Scout was merged into the Builder
-  if (t.includes('researcher')) return 'researcher';
-  if (t.includes('detective')) return 'detective';
-  if (t.includes('builder')) return 'builder';
-  if (t.includes('critic')) return 'critic';
-  return 'coordinator'; // the main session, and any other helper agent it spawned
+  return AGENTS.find((a) => t.includes(a)) ?? 'coordinator'; // the main session, and any other helper agent it spawned
 }
 
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);

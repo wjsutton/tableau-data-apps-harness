@@ -1,0 +1,900 @@
+[
+  {
+    "file": "full.png",
+    "taken_at": "2026-12-29T07:08:33.605Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 70.0808,
+      "distinct_colors": 413,
+      "blank_tile_fraction": 0.1094,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "numbers_are_facts": true
+        },
+        "ok": true,
+        "found": "2 numbers, all known"
+      }
+    ],
+    "suite": "all",
+    "aria": "full.aria.yml",
+    "accessibility": []
+  },
+  {
+    "file": "desktop-01-opening.png",
+    "what": "first screen, untouched",
+    "taken_at": "2026-12-29T07:10:31.086Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 70.0808,
+      "distinct_colors": 413,
+      "blank_tile_fraction": 0.1094,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-02-cliff.png",
+    "what": "story step 1 of 7: cliff",
+    "taken_at": "2026-12-29T07:10:31.117Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 53.449,
+      "distinct_colors": 256,
+      "blank_tile_fraction": 0.2031,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-03-wall.png",
+    "what": "story step 2 of 7: wall",
+    "taken_at": "2026-12-29T07:10:31.157Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 63.4847,
+      "distinct_colors": 815,
+      "blank_tile_fraction": 0.1719,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-04-back.png",
+    "what": "story step 3 of 7: back",
+    "taken_at": "2026-12-29T07:10:31.206Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 28.0746,
+      "distinct_colors": 734,
+      "blank_tile_fraction": 0.4531,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-05-clumps.png",
+    "what": "story step 4 of 7: clumps",
+    "taken_at": "2026-12-29T07:10:31.239Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 40.3935,
+      "distinct_colors": 725,
+      "blank_tile_fraction": 0.2656,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-06-now.png",
+    "what": "story step 5 of 7: now",
+    "taken_at": "2026-12-29T07:10:31.269Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 32.3994,
+      "distinct_colors": 939,
+      "blank_tile_fraction": 0.2656,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-07-answer.png",
+    "what": "story step 6 of 7: answer",
+    "taken_at": "2026-12-29T07:10:31.301Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 51.9239,
+      "distinct_colors": 722,
+      "blank_tile_fraction": 0.25,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-08-yours.png",
+    "what": "story step 7 of 7: yours",
+    "taken_at": "2026-12-29T07:10:31.345Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 37.8058,
+      "distinct_colors": 758,
+      "blank_tile_fraction": 0.1563,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-09-screen.png",
+    "what": "scrolled to 7029px of 7524",
+    "taken_at": "2026-12-29T07:10:31.377Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 29.7415,
+      "distinct_colors": 898,
+      "blank_tile_fraction": 0.2656,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "phone-01-opening.png",
+    "what": "first screen, untouched",
+    "taken_at": "2026-12-29T07:10:59.993Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 68.4227,
+      "distinct_colors": 507,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-02-cliff.png",
+    "what": "story step 1 of 7: cliff",
+    "taken_at": "2026-12-29T07:11:00.039Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 54.7588,
+      "distinct_colors": 572,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-03-wall.png",
+    "what": "story step 2 of 7: wall",
+    "taken_at": "2026-12-29T07:11:00.099Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 60.76,
+      "distinct_colors": 797,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-04-back.png",
+    "what": "story step 3 of 7: back",
+    "taken_at": "2026-12-29T07:11:00.153Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 36.0043,
+      "distinct_colors": 763,
+      "blank_tile_fraction": 0.0938,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-05-clumps.png",
+    "what": "story step 4 of 7: clumps",
+    "taken_at": "2026-12-29T07:11:00.203Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 45.5495,
+      "distinct_colors": 689,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-06-now.png",
+    "what": "story step 5 of 7: now",
+    "taken_at": "2026-12-29T07:11:00.244Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 45.7276,
+      "distinct_colors": 828,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-07-answer.png",
+    "what": "story step 6 of 7: answer",
+    "taken_at": "2026-12-29T07:11:00.280Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 51.9485,
+      "distinct_colors": 716,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-08-yours.png",
+    "what": "story step 7 of 7: yours",
+    "taken_at": "2026-12-29T07:11:00.316Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 47.1565,
+      "distinct_colors": 735,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-09-screen.png",
+    "what": "scrolled to 5387px of 6056",
+    "taken_at": "2026-12-29T07:11:00.364Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 39.4501,
+      "distinct_colors": 806,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "filter-column-hover.png",
+    "taken_at": "2026-12-29T07:08:42.186Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "Reported measles cases by US state and year",
+        "at": [
+          0.5,
+          0.6
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 55.998,
+      "distinct_colors": 259,
+      "blank_tile_fraction": 0.2031,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "cases in this data"
+        },
+        "ok": true,
+        "found": "\"cases in this data. Eliminated meant it was no longer spreading non-stop within the country, not that there were no case\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-column-keys.png",
+    "taken_at": "2026-12-29T07:08:50.049Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "focus": "1958. 702,030 cases in this data"
+      },
+      {
+        "key": "ArrowRight"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 55.9206,
+      "distinct_colors": 261,
+      "blank_tile_fraction": 0.2031,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "focused": "1959."
+        },
+        "ok": true,
+        "found": "focus is on rect \"1959. 374,503 cases in this data\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-wall-pick-a-row.png",
+    "taken_at": "2026-12-29T07:09:02.374Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Enter"
+      },
+      {
+        "expect": [
+          {
+            "focused": "California, 1990"
+          }
+        ]
+      },
+      {
+        "key": "ArrowDown"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 65.7574,
+      "distinct_colors": 837,
+      "blank_tile_fraction": 0.1719,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "focused": "California, 1990"
+        },
+        "ok": true,
+        "found": "focus is on rect \"California, 1990. 6,664 cases reported. 22.2 per 100,000 people\""
+      },
+      {
+        "check": {
+          "announced": "In Colorado, about 1 in"
+        },
+        "ok": true,
+        "found": "\"In Colorado, about 1 in 230 people a year were reported with measles from 1953 to 1962, before the vaccine. In 1990 this\""
+      },
+      {
+        "check": {
+          "text": "Colorado is outlined"
+        },
+        "ok": true,
+        "found": "\"Colorado is outlined in blue. Select another state’s row to make it yours. Measles has come back before: 27,808 US cases\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-your-state.png",
+    "taken_at": "2026-12-29T07:09:14.768Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "select": "Your state",
+        "value": "Texas"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 44.8482,
+      "distinct_colors": 833,
+      "blank_tile_fraction": 0.1563,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "value": "Your state",
+          "is": "Texas"
+        },
+        "ok": true,
+        "found": "\"Texas\" is selected"
+      },
+      {
+        "check": {
+          "text": "In Texas, about 1 in"
+        },
+        "ok": true,
+        "found": "\"In Texas, about 1 in 170 people a year were reported with measles from 1953 to 1962, before the vaccine. In 1990 this da\""
+      },
+      {
+        "check": {
+          "text": "Texas: measles fell from"
+        },
+        "ok": true,
+        "found": "\"Texas: measles fell from 1 in 170 people a year to 1 in 4 million by 2013–22 In Texas, about 1 in 170 people a year were\""
+      },
+      {
+        "check": {
+          "announced": "In Texas, about 1 in"
+        },
+        "ok": true,
+        "found": "\"In Texas, about 1 in 170 people a year were reported with measles from 1953 to 1962, before the vaccine. In 1990 this da\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-back-to-california.png",
+    "taken_at": "2026-12-29T07:09:26.969Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "select": "Your state",
+        "value": "Utah"
+      },
+      {
+        "click": "Back to California"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 38.1349,
+      "distinct_colors": 780,
+      "blank_tile_fraction": 0.1563,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "value": "Your state",
+          "is": "California"
+        },
+        "ok": true,
+        "found": "\"California\" is selected"
+      },
+      {
+        "check": {
+          "text": "In California, about 1 in 330"
+        },
+        "ok": true,
+        "found": "\"In California, about 1 in 330 people a year were reported with measles from 1953 to 1962, before the vaccine. In 1990 th\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-headline-numbers.png",
+    "taken_at": "2026-12-29T07:08:34.287Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "expect": [
+          {
+            "text": "520,154"
+          },
+          {
+            "text": "17,619"
+          },
+          {
+            "text": "9,210"
+          }
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 70.0808,
+      "distinct_colors": 413,
+      "blank_tile_fraction": 0.1094,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "520,154"
+        },
+        "ok": true,
+        "found": "\"520,154 reported in an average year from 1953 to 1962. The count stops at 17 December, so the year isn’t over. Californi\""
+      },
+      {
+        "check": {
+          "text": "17,619"
+        },
+        "ok": true,
+        "found": "\"17,619 cases for 1990. Dashed tops reach Our World in Data’s national counts. Rare isn’t gone: in 2019, 71% of US cases \""
+      },
+      {
+        "check": {
+          "text": "9,210"
+        },
+        "ok": true,
+        "found": "\"9,210 cases. The US has lost its measles elimination status, announced on 17 November 2026. Kindergarten MMR vaccine cov\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-phone.png",
+    "taken_at": "2026-12-29T07:09:37.837Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 68.4227,
+      "distinct_colors": 507,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  },
+  {
+    "file": "filter-phone-tap-square.png",
+    "taken_at": "2026-12-29T07:09:49.946Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "tap": "Reported measles cases by US state and year",
+        "at": [
+          0.45,
+          0.3
+        ]
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 78.002,
+      "distinct_colors": 812,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "cases reported"
+        },
+        "ok": true,
+        "found": "\"cases reported 713.0 per 100,000 people\""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone-tap-square.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  },
+  {
+    "file": "filter-phone-your-state.png",
+    "taken_at": "2026-12-29T07:10:04.374Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "key": "Tab"
+      },
+      {
+        "select": "Your state",
+        "value": "New York"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 55.4946,
+      "distinct_colors": 860,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "In New York, about 1 in"
+        },
+        "ok": true,
+        "found": "\"In New York, about 1 in 380 people a year were reported with measles from 1953 to 1962, before the vaccine. In 1990 this\""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone-your-state.aria.yml",
+    "layout_warnings": [],
+    "accessibility": [
+      {
+        "blocks": false,
+        "issue": "div.kit-stage: 1.4.1 use of colour: nothing but colour says what #99213f means. Label the series directly, or name them in the legend. [filter-phone-your-state]"
+      }
+    ]
+  }
+]

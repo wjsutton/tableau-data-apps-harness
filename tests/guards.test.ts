@@ -38,12 +38,15 @@ test('guard-agents: a build starts only its four agents, and only from the coord
   await check('guard-agents', repo(false).root, null, [call({ to: 'abc', prompt: 'x' })]);
   const { root } = repo();
   await check('guard-agents', root, null, [
-    ...['researcher', 'detective', 'builder', 'critic'].map((subagent_type) => call({ subagent_type })),
+    ...['researcher', 'detective', 'concept', 'art-director', 'builder', 'reader', 'checker', 'critic'].map((subagent_type) => call({ subagent_type })),
     call({ subagent_type: 'Explore' }, { session_id: 'someone-else' }),
   ]);
   await check('guard-agents', root, /^Agent always starts a NEW agent/, [
     call({ to: 'abc', prompt: 'x' }), call({ to: 'abc', subagent_type: 'builder' }), call({ prompt: 'x' }), call({ subagent_type: 'general-purpose' }),
   ]);
+  const alone = path.join(root, 'alone', 'hooks');
+  fs.cpSync('.claude/hooks', alone, { recursive: true }); // and no agents folder beside it
+  await check('guard-agents', root, /could not be read/, [call({ subagent_type: 'builder' })], { hooks: alone });
   await check('guard-agents', root, /^Subagents never start other agents/, [call({ subagent_type: 'builder' }, { agent_id: 'sub1' })]);
 });
 
@@ -55,11 +58,11 @@ test('guard-researcher: it writes only its notes, and reads only the run in prog
   const sessions = path.join(os.homedir(), '.claude', 'projects', 'p');
   await check('guard-researcher', repo(false).root, refused, calls('Write', [notes]));
   await check('guard-researcher', root, null, [
-    ...calls('Write', [notes, 'runs/r1/story/00_research.md']),
+    ...calls('Write', [notes, 'runs/r1/story/00_research.md', 'runs/r1/claims.json', 'runs/r1/quotes.json']),
     ...calls('Read', ['runs/r1/data-profile.md', 'harness/config.yaml', path.join(sessions, 's', 'tool-results', 'a.pdf')]),
   ]);
   await check('guard-researcher', root, refused, [
-    ...calls('Write', ['runs/r1/facts.json', 'runs/r2/story/00_research.md', '.claude/settings.json', 'runs/r1/story/../../../tools/run.ts', '']),
+    ...calls('Write', ['runs/r1/facts.json', 'runs/r2/claims.json', 'runs/r2/story/00_research.md', '.claude/settings.json', 'runs/r1/story/../../../tools/run.ts', '']),
     ...calls('Read', ['runs/r2/facts.json', 'runs/r1/../r2/facts.json', 'harness/learnings.md', path.join(os.homedir(), '.ssh', 'id'), path.join(sessions, 's.jsonl'), 'Z:/another-drive.txt']),
   ]);
 });

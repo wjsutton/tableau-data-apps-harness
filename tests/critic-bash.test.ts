@@ -36,6 +36,17 @@ test('csv_sql: one SELECT over the run\'s CSVs, as a capped table', () => {
   assert.match(bad.stderr, /mile_splits\(runner VARCHAR, mile_number BIGINT, elapsed_seconds BIGINT\)/); // says what it does have
 });
 
+test('csv_sql: `data` names a run\'s only CSV; with two it has to be said which', () => {
+  const { root, sql } = repo();
+  assert.match(sql('r1', 'SELECT COUNT(*) AS n FROM data').stdout, /\| 5 \|/);
+  assert.equal(sql('r1', 'SELECT nope FROM data').stderr.match(/runner VARCHAR/g)?.length, 1, 'the columns are listed once');
+  fs.writeFileSync(path.join(root, 'runs', 'r1', 'data', 'ferries.csv'), 'ferry\nA\n');
+  assert.match(sql('r1', 'SELECT * FROM data').stderr, /tables:\s+ferries\([^]*mile_splits\(/);
+  fs.writeFileSync(path.join(root, 'runs', 'r2', 'data', 'data.csv'), 'z\n7\n');
+  fs.rmSync(path.join(root, 'runs', 'r2', 'data', 'other.csv'));
+  assert.match(sql('r2', 'SELECT z FROM data').stdout, /\| 7 \|/, 'a file of that name is itself');
+});
+
 test('csv_sql: a column that isn\'t there gets the closest that is, quoted when it needs quotes', () => {
   const { root, sql } = repo();
   fs.writeFileSync(path.join(root, 'runs', 'r1', 'data', 'splits.csv'), 'Last Name,Split Time_seconds\nHall,300\n');
@@ -73,6 +84,7 @@ test('guard-critic-bash: the Critic\'s Bash runs csv_sql.py and nothing else, an
     "python3 tools/csv_sql.py 2026-12-21-001-marathon-mile-splits 'SELECT runner FROM t WHERE gender = \"F\"' --limit 20",
     'python3 tools/csv_sql.py r1 "SELECT runner FROM t WHERE gender = \'F\'"',
     '  python3 tools/csv_sql.py r1 "SELECT 1"  ',
+    'npx tsx tools/use-app.ts r1 02 a \'[{"beat":"late"},{"hover":"Age 41, 1971"}]\' --phone', 'npx tsx tools/use-app.ts r1 02 verify',
   ]) assert.equal(ask(command), null, command);
   for (const command of [
     'python3 tools/csv_sql.py r1 "SELECT 1" > out.txt', 'python3 tools/csv_sql.py r1 "SELECT 1"; rm -rf app',
@@ -80,7 +92,7 @@ test('guard-critic-bash: the Critic\'s Bash runs csv_sql.py and nothing else, an
     'python3 tools/csv_sql.py r1 "SELECT $(touch x)"', 'python3 tools/csv_sql.py r1 "SELECT `touch x`"', 'python3 tools/csv_sql.py r1 "SELECT $HOME"',
     'python3 tools/csv_sql.py r1 "SELECT 1"\ntouch x', 'python3 tools/csv_sql.py r1 \'SELECT 1\'\'x\'', 'python3 tools/csv_sql.py r1 "a"&touch x',
     'python3 tools/csv_sql.py r1', 'python3 tools/csv_sql.py', 'python3 tools/csv_sql.pyx r1 "SELECT 1"', 'python3 tools/clean_csv.py a b',
-    'python3 -c "open(\'x\',\'w\')"', 'cat runs/r1/data/a.csv', 'npx tsx tools/run.ts', 'cd .. && python3 tools/csv_sql.py r1 "SELECT 1"',
+    'python3 -c "open(\'x\',\'w\')"', 'cat runs/r1/data/a.csv', 'npx tsx tools/run.ts', 'npx tsx tools/use-app.tsx r1 02 a', 'npx tsx tools/use-app.ts r1 02 a \'[]\' > x', 'npx tsx tools/use-app.ts r1 02 a "$(touch x)"', 'cd .. && python3 tools/csv_sql.py r1 "SELECT 1"',
     'python3 tools/csv_sql.py r1 "SELECT 1" 2>err', 'python3 tools/csv_sql.py r1 *', '', 42, undefined,
   ]) assert.match(ask(command) ?? '(let through)', ALLOWED, String(command));
   for (const input of ['not json', JSON.stringify({ tool_name: 'Bash' }), JSON.stringify({ tool_name: 'Read', tool_input: { command: 'python3 tools/csv_sql.py r1 "SELECT 1"' } })])

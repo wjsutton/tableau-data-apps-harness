@@ -3,6 +3,7 @@
     python3 tools/csv_sql.py <run-id> "<one SELECT>" [--limit N]
 
 Each runs/<run-id>/data/*.csv becomes a table named after its file (marathon_mile_splits.csv -> marathon_mile_splits).
+With only one CSV, `data` names it too.
 Prints at most --limit rows (default 50, never more than 200) as a table, and says when it cut the result short.
 On an error it lists every table's columns (quoted where SQL needs quotes) and, for a column that isn't there, the
 closest one that is ("Split_Time_seconds" -> "Split Time_seconds").
@@ -60,6 +61,8 @@ def connect(csvs: dict[str, Path]) -> duckdb.DuckDBPyConnection:
     con = duckdb.connect(':memory:')
     for name, path in csvs.items():
         con.execute(f'CREATE TABLE "{name}" AS SELECT * FROM read_csv_auto(?)', [str(path)])
+    if len(csvs) == 1 and 'data' not in csvs:  # the name agents guess: 36 queries failed on it in two runs
+        con.execute(f'CREATE VIEW data AS SELECT * FROM "{next(iter(csvs))}"')
     con.execute('SET enable_external_access = false')
     con.execute('SET lock_configuration = true')
     return con
@@ -72,6 +75,7 @@ def quoted(name: str) -> str:
 
 def columns(con: duckdb.DuckDBPyConnection) -> list[tuple[str, str, str]]:
     return con.execute('SELECT table_name, column_name, data_type FROM information_schema.columns '
+                       'WHERE table_name NOT IN (SELECT view_name FROM duckdb_views()) '
                        'ORDER BY table_name, ordinal_position').fetchall()
 
 

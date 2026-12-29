@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { parseArgs } from 'node:util';
+import { parse } from 'yaml';
 import { cardIssues, readCard } from './lib/card.ts';
 import { runMain } from './lib/cli.ts';
 import { readFacts, runFactCheck, type Fact } from './lib/facts.ts';
@@ -15,6 +16,7 @@ import { readText } from './lib/files.ts';
 import { CannotTranslate, findExtract, HyperEngine } from './lib/hyper-query.ts';
 import { around, unknownNumbers } from './lib/known-numbers.ts';
 import { matchesValue, numbersIn } from './lib/numbers.ts';
+import { quoteProblems, readQuotes, type Quote } from './lib/quotes.ts';
 import { runFolder } from './lib/run-folder.ts';
 
 const SCRIPT_TIMEOUT_MS = 120_000;
@@ -89,6 +91,14 @@ export function checkStory(runDir: string, facts: Fact[]): string[] {
   const profile = read('story/02_audience_profile.md');
   if (profile.trim() && !SUMMARY.test(profile.split('\n')[0])) issues.push('- story/02_audience_profile.md: its first line is not "**Audience summary:** <one line>"');
   if (/\bF\d+\b/.test(profile)) issues.push('- story/02_audience_profile.md: it cites Facts, but what people want to know is decided before any results');
+
+  let quotes: Quote[] = [];
+  try {
+    ({ quotes } = readQuotes(runDir));
+  } catch (err) {
+    issues.push(`- ${(err as Error).message}`);
+  }
+  issues.push(...quoteProblems(quotes, parse(fs.readFileSync(new URL('../harness/style-rules.yaml', import.meta.url), 'utf8')).quote.words).map((p) => `- quotes.json: ${p}`));
 
   const brief = read('story/06_story_brief.md');
   const headings = brief.split('\n').filter((line) => line.startsWith('#')).join('\n').replaceAll('’', "'").toLowerCase();

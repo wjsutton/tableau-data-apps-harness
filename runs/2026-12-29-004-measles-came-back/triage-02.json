@@ -1,0 +1,29 @@
+{"fixes": [
+{"id": "F25", "verdict": "now", "owner": "builder", "why": "Pointing at California 1990 reads Arizona 1990, so the wall names and picks the wrong state", "evidence": "use-02/triage/desktop-01-02-hover-california-1990.png"},
+{"id": "F26", "verdict": "now", "owner": "builder", "why": "State beat gives 'In 1990 it was about 1 in 4,500' with no word that this data is short for 1989 to 1991", "evidence": "screenshots/loop-02/phone-08-yours.png"},
+{"id": "F29", "verdict": "now", "owner": "art-director", "needs": ["Q3"], "why": "Heading leads with 17,619 while the same beat gives 27,808 nationally. direction.md named this heading, so somebody must decide which figure leads", "evidence": "screenshots/loop-02/desktop-04-back.png"},
+{"id": "F24", "verdict": "now", "owner": "builder", "needs": ["Q11"], "why": "1,013 is featured as the 1983 count; only the last note says it is well below the national one, and nobody has checked that", "evidence": "screenshots/loop-02/desktop-04-back.png; query: 1983 sum without territories 1017 including 4 from Virgin Islands"},
+{"id": "F27", "verdict": "now", "owner": "builder", "same": ["F36"], "why": "'For its population, fell about 4 in 10 from 1933-42 to 1953-62' needs a second read beside a chart of counts", "evidence": "screenshots/loop-02/phone-02-cliff.png"},
+{"id": "F30", "verdict": "now", "owner": "builder", "why": "Phone wall key's second row touches the colour caption", "evidence": "screenshots/loop-02/phone-03-wall.png"},
+{"id": "F28", "verdict": "now", "owner": "builder", "why": "Tap on the lower strip rings a spot on the upper chart", "evidence": "use-02/triage/phone-02-03-tap-reported-measles-cases-by-us-s.png"},
+{"id": "F32", "verdict": "now", "owner": "builder", "why": "Heading and labels say '1 in 330' while the axis is per 100,000, with nothing linking them", "evidence": "screenshots/loop-02/phone-08-yours.png"},
+{"id": "F11", "verdict": "now", "owner": "art-director", "why": "The 9,210 column is still a thin hollow outline. direction.md orders hollow dashed, and art-02's biggest_move keeps it hollow and wider where this fix asks for a hatch: somebody must choose", "evidence": "screenshots/loop-02/phone-06-now.png"},
+{"id": "F31", "verdict": "now", "owner": "builder", "why": "Scale jumps from a 1,400 top back to 30,000 with no note, unlike the two beats before", "evidence": "screenshots/loop-02/desktop-06-now.png"},
+{"id": "F34", "verdict": "now", "owner": "builder", "why": "9,210 floats far above its column and breaks the 'data ends' rule; on phone it shares a line with the 1991 label. The key crowding half is covered by F30", "evidence": "screenshots/loop-02/phone-06-now.png"},
+{"id": "F37", "verdict": "now", "owner": "builder", "why": "Phone '1,013' runs against the '10k' axis label, key and cue lines are packed with ragged edges, and the state strip is very short", "evidence": "screenshots/loop-02/phone-04-back.png screenshots/loop-02/phone-08-yours.png"},
+{"id": "F35", "verdict": "now", "owner": "builder", "why": "Raised by a second panel: the canvas carries the same description the hidden paragraph already gives (Squares.svelte line 42, Chart.svelte line 35)", "evidence": "screenshots/loop-02/desktop.aria.yml"},
+{"id": "F38", "verdict": "now", "owner": "builder", "why": "Raised by a second panel: the 2026 and title text alternatives leave out their finding (beats.js 'now', Title.svelte wall-said)", "evidence": "screenshots/loop-02/desktop.aria.yml"},
+{"id": "F43", "verdict": "now", "owner": "builder", "why": "Raised by a second panel: the answer chart's text alternative never gives the 2026 figure the picture prints", "evidence": "screenshots/loop-02/desktop.aria.yml"},
+{"id": "F2", "verdict": "park", "why": "The phone words now say the state is chosen at the end, where the picker and reset are; the wall beat works as a reading"},
+{"id": "F8", "verdict": "park", "why": "Vaccine line and comparison are in; the back beat has already said 1990 was the return"},
+{"id": "F33", "verdict": "park", "why": "Each beat's key says what its grey means"},
+{"id": "F39", "verdict": "park", "why": "'0 cases reported' against 'None reported' is true wording either way"},
+{"id": "F40", "verdict": "park", "why": "The two periods are bracketed and labelled on the desktop wall; extra ticks are polish"},
+{"id": "F41", "verdict": "park", "why": "17,619 sits tight on its caption but both read"},
+{"id": "F42", "verdict": "park", "why": "Escape leaves a hover tip open, but moving the pointer clears it"}
+],
+"questions": [
+{"id": "Q9", "for": "researcher", "claim": "Before the vaccine, measles in the US meant about 50,000 hospital stays and hundreds of deaths a year", "screen": "Before the vaccine, measles also meant about 50,000 hospital stays and hundreds of deaths a year (Our World in Data).", "where": "story/App.svelte"},
+{"id": "Q10", "for": "researcher", "claim": "Measles 'eliminated' means it is no longer spreading continuously within the country, not that there are no cases", "screen": "Eliminated meant it was no longer spreading non-stop within the country, not that there were no cases.", "where": "story/App.svelte"},
+{"id": "Q11", "for": "researcher", "claim": "The national measles count for 1983, and whether this data's 1,013 is well below it", "screen": "This data is also well below the national count for 1983.", "where": "story/Method.svelte"}
+]}

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { buildStart, unhumanized } from '../tools/humanized.ts';
-import { appWords, jsStrings } from '../tools/lib/app-words.ts';
-import { staleNotes, unfinished } from '../tools/tested-check.ts';
+import { appWords, jsStrings, splitMarkup } from '../tools/lib/app-words.ts';
+import { staleNotes, tellsHistory, unproven } from '../tools/tested-check.ts';
 import { runTool, tmpDir } from './helpers.ts';
 
 test('jsStrings reads every string literal, and nothing inside comments or regexes', () => {
@@ -17,6 +17,12 @@ test('jsStrings reads every string literal, and nothing inside comments or regex
     'const o = { k: `x ${ {a: 1}.a } y` };',
   ].join('\n');
   assert.deepEqual(jsStrings(src), ['one two', 'three "four"', ' and the top four', '', '<p># ran faster#.</p>', 'x # y']);
+});
+
+test('splitMarkup pairs the braces, so a title written as a template keeps its words', () => {
+  const { plain, strings } = splitMarkup('<Panel title={`${ranked[0].name} leads the ${rows.length} items`} says={{ a: "one } two" }}>{#if x}Seen here{:else}{@render mark("not seen")}{/if} at the end</Panel>');
+  assert.deepEqual(strings, ['# leads the # items', 'one } two', 'not seen']);
+  assert.equal(plain, '<Panel title=# says=#>#Seen here### at the end</Panel>');
 });
 
 /** An app with words in its page and its code, and a file of each kind that must not count. */
@@ -74,19 +80,37 @@ test('notes.md must change after the loop starts: the next loop\'s Builder knows
   assert.equal(staleNotes(runDir, '01'), null);
 });
 
-const REAL = 'runs/2026-12-21-001-marathon-mile-splits';
-test('the 21 Dec marathon run would have been sent back every loop: notes from the design only, no humanizer pass', { skip: !fs.existsSync(path.join(REAL, 'phases.log')) && 'that run folder is not on this computer' }, () => {
-  for (const loop of ['01', '02', '03']) {
-    assert.match(staleNotes(REAL, loop)!, new RegExp(`before build ${loop} started`), loop);
-    assert.match(unhumanized(REAL, loop)!, /no humanizer pass was recorded/, loop);
-    assert.equal(unfinished(REAL, loop).length, 2);
-  }
-});
-
 test('the Builder is told to record its humanizer pass and check its palette, and is a new agent each loop', () => {
   const builder = fs.readFileSync('.claude/agents/builder.md', 'utf8');
   for (const tool of ['tools/humanized.ts --run <run-id>', 'tools/palette-check.ts --run <run-id>']) assert.ok(builder.includes(tool), tool);
   const coordinator = fs.readFileSync('.claude/commands/data-app.md', 'utf8');
   assert.doesNotMatch(coordinator, /continue the \*\*same\*\* Builder/);
   assert.match(coordinator, /tested-check\.ts[\s\S]*exits 2/);
+});
+
+test('unproven wants a row for every fix, and this loop\'s desktop and phone pictures for each one called fixed', () => {
+  const dir = tmpDir('unproven-');
+  const write = (f: string, text: string) => { fs.mkdirSync(path.dirname(path.join(dir, f)), { recursive: true }); fs.writeFileSync(path.join(dir, f), text); };
+  assert.equal(unproven(dir, '01'), null, 'no critique yet');
+  write('critique-01.json', JSON.stringify({ fixes: [{ id: 'F1' }, { id: 'F2' }] }));
+  assert.match(unproven(dir, '02')!, /F1 has no row; F2 has no row/);
+  write('tmp/style/desktop-01-a.png', 'x');
+  write('fixes-02.md', '| F1 | fixed | tmp/style/desktop-01-a.png | names show |\n| F2 | left | | |\n');
+  assert.match(unproven(dir, '02')!, /F1 is fixed with no phone picture; F2 is left with no reason/);
+  write('tmp/style/phone-01-a.png', 'x');
+  write('fixes-02.md', '| F1 | fixed | tmp/style/desktop-01-a.png tmp/style/phone-01-a.png | names show |\n| F2 | left | | not in the data |\n');
+  assert.equal(unproven(dir, '02'), null);
+  assert.match(unproven(dir, '03')!, /fixes-03\.md doesn't prove every fix in critique-01\.json/, 'loop 02 failed and left no critique');
+  write('phases.log', '2099-01-01T00:00:00Z START build 02\n');
+  assert.match(unproven(dir, '02')!, /isn't a picture from this loop/);
+});
+
+test('style-guide.md goes to blind Critics, so it may not tell how the piece got there', () => {
+  const dir = tmpDir('guide-');
+  const told = (guide: string) => { fs.writeFileSync(path.join(dir, 'style-guide.md'), guide); return tellsHistory(dir); };
+  assert.equal(tellsHistory(dir), null, 'no guide');
+  for (const guide of ['Loop 02 made the tide line thicker', 'The key moved, as critique-01 asked', 'both Critics liked the reservoir', 'art-02 cut the second heading', 'Critic b read the ferry as a bridge'])
+    assert.match(told(guide)!, /Critics read it blind/, guide);
+  for (const guide of ['Blue is the ferry (F2 in facts.json).', "Critics' scores run along the bottom", 'Two critics wrote about the library', 'A loop of the island takes 40 minutes', 'Loops: the canal has 12 of them'])
+    assert.equal(told(guide), null, guide);
 });

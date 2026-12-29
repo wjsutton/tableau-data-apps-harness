@@ -101,7 +101,9 @@ Sizes are bytes; divide by about 4 for tokens. Each of these is paid again on ev
 
 Done: the `contracts.md` split. The Coordinator now reads about 25 KB of contracts at the start instead of 61 KB. The Detective, Builder and Critic open only the files named in their prompts.
 
-Not done: the humanizer row. (Since 21 Dec 2026 a new Builder starts each loop, so it now pays for the skill once per loop; still preloaded, because every loop writes words.) It writes words in its first job, so loading the skill on demand would save only a few early turns. `tests/ai-tells.test.ts` also expects the skill to be preloaded, on purpose.
+Done 26 Dec 2026, at Will's request: the Builder reads the humanizer skill when it writes words. The reasoning below is why it was left until then.
+
+Was not done: the humanizer row. (Since 21 Dec 2026 a new Builder starts each loop, so it now pays for the skill once per loop; still preloaded, because every loop writes words.) It writes words in its first job, so loading the skill on demand would save only a few early turns. `tests/ai-tells.test.ts` also expects the skill to be preloaded, on purpose.
 
 `vizcritique-pro` is untouched. It is the scoring judge, so it stays as it is.
 

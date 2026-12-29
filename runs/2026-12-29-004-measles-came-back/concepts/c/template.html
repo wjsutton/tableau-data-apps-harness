@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Born into measles</title>
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="fonts.css">
+<style>
+:root{--bg:#f7f2e9;--ink:#1f1b18;--soft:#5c554c;--rule:#dcd3c3;--quiet:#a49c8f;--accent:#a8261d}
+.kit-title h1{letter-spacing:-.02em}
+.kit-title-picture{min-height:0}
+.spot{fill:var(--accent)}
+.ring{fill:none;stroke:var(--accent);stroke-width:1.4}
+.kit-svg text.big{font:700 120px/1 var(--head);fill:var(--ink)}
+.kit-svg text.mid{font:700 26px/1.1 var(--head);fill:var(--ink)}
+.kit-svg text.note{fill:var(--ink)}
+.kit-svg text.red{fill:var(--accent);font-weight:700}
+.kit-controls select{padding:6px 10px;border:1.5px solid var(--soft);border-radius:6px;background:#fff}
+#you{height:min(70svh,560px);margin-top:12px}
+#say{font:700 clamp(21px,2.4vw,30px)/1.25 var(--head);max-width:30em;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<header class="kit-title">
+  <div><h1>Born into measles</h1><p class="kit-hook" id="promise">You’ve heard measles is back. Did it ever really leave?</p></div>
+  <div class="kit-title-picture" id="art" role="img" aria-label="Ten columns of red spots, one for each year of a childhood" aria-describedby="promise"></div>
+  <a class="kit-cue" href="#story">Follow one birth year: California, 1953</a>
+</header>
+
+<section class="kit-story" id="story" data-form="scroll" aria-label="The story">
+<div class="kit-steps">
+ <div class="kit-step" data-step="child"><div class="kit-step-words"><h2>Born in 1953, she grew up with it</h2><p>Meet a birth year, not a real person: a woman born in California in 1953. Each <span class="kit-key">spot</span> is one reported case for every 10,000 people, in one year of her childhood.</p><p>That first year, the state reported 70,179 cases.</p></div></div>
+ <div class="kit-step" data-step="youth"><div class="kit-step-words"><h2>At 10, a vaccine. By 15, it has collapsed</h2><p>Years swung before the vaccine, but always came back high. It arrived in 1963, a better one in 1968. That year California reported 1,636 cases, against 34,913 when she was five.</p></div></div>
+ <div class="kit-step" data-step="back"><div class="kit-step-words"><h2>At 37, it comes back</h2><p>Look ten times closer. In 1983 California reported 156 cases. In 1990 it reported 6,664, and a CDC report counts nearly twice that.</p></div></div>
+ <div class="kit-step" data-step="gone"><div class="kit-step-words"><h2>She was 68 before a year with none</h2><p>Now each spot is one person. Measles was declared eliminated in the US in 2000, when she was 47. California still reported cases every year until 2021.</p></div></div>
+ <div class="kit-step" data-step="all"><div class="kit-step-words"><h2>Every state fell. Hers took longest to hit zero</h2><p>In all 50 states, the rate in 1968 to 1977 was under a fifth of the rate in 1953 to 1962. But counted from 1953, California waited longest for a year with none.</p></div></div>
+ <div class="kit-step" data-step="now"><div class="kit-step-words"><h2>Now she is 73, and it is back</h2><p>This data stops at 2022. Since then, the CDC counted 9,210 US cases in 2026, to 17 December, and on 17 November the US lost its eliminated status.</p><p>Rare was never the same as gone.</p></div></div>
+</div>
+<div class="kit-stage"><p class="kit-stage-head" aria-hidden="true"></p><div class="kit-stage-body"></div></div>
+</section>
+
+<section class="kit-wide" aria-labelledby="yours" style="padding-top:56px">
+  <h2 id="yours">What did you grow up with?</h2>
+  <div class="kit-controls"><label>State <select id="st"></select></label><label>Born in <select id="yr"></select></label></div>
+  <p id="say"></p>
+  <div id="you"></div>
+</section>
+<footer class="kit-col kit-end kit-note"><p>Reported cases, not infections; many were never reported. A year with none means none reported. The data does not prove what caused the fall. Source: Our World in Data (Dattani and Spooner, CC BY 4.0), from Project Tycho and CDC. 1989 and 1990 here are about a third below national figures. Later figures: CDC and CNBC, not in the data.</p></footer>
+</main>
+<script src="kit.js"></script>
+<script>
+/*DATA*/
+const rate = (s, y) => { const v = DATA[s][y - 1928]; return v === undefined ? null : v; };
+const range = (a, b) => Array.from({length: b - a + 1}, (_, i) => a + i);
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+
+// One column (desktop) or row (phone) per year of a life; unit = what one spot stands for.
+function life(c, {state = 'California', born = 1953, from, to, unit = 'ten', last = 2022, labels = true, notes = []}) {
+  const years = range(from, to);
+  const val = (y) => {
+    if (y > last) return undefined;
+    const r = rate(state, y);
+    if (r === null) return null;
+    if (unit === 'case') return CA[y];
+    return r / (unit === 'ten' ? 10 : 1);
+  };
+  const max = Math.max(1, ...years.map(val).filter((v) => v > 0));
+  const ph = c.phone;
+  const m = ph ? {l: 62, r: 8, t: 8, b: 6} : {l: 14, r: 14, t: 30, b: 48};
+  const W = c.w - m.l - m.r, H = c.h - m.t - m.b;
+  const band = (ph ? H : W) / years.length;   // thickness of one year
+  const len = ph ? W : H * (notes.length ? 0.86 : 0.96); // room for the spots to run
+  let best = {p: 0, k: 1};
+  for (let k = 1; k <= 8; k++) {
+    const p = Math.min(band * (ph ? 0.92 : 0.84) / k, len / Math.ceil(max / k));
+    if (p > best.p * 1.02) best = {p, k};
+  }
+  const {k} = best, p = Math.min(best.p, 30), r = p * 0.42;
+  const pos = (yi, i, n) => {
+    const across = Math.min(k, Math.max(1, n));
+    const side = ((i % k) - (across - 1) / 2) * p, along = (Math.floor(i / k) + 0.5) * p;
+    const mid = (yi + 0.5) * band;
+    return ph ? {cx: m.l + along, cy: m.t + mid + side} : {cx: m.l + mid + side, cy: m.t + H - along};
+  };
+  const spots = [], rings = [], gaps = [];
+  years.forEach((y, yi) => {
+    const v = val(y);
+    if (v === undefined) return;
+    if (v === null) { gaps.push({y, yi}); return; }
+    if (v === 0) return;
+    if (v < 0.35) { rings.push({y, yi}); return; }
+    const full = Math.floor(v), rem = v - full;
+    const n = full + (rem > 0.15 ? 1 : 0);
+    for (let i = 0; i < n; i++) spots.push({y, yi, i, n, f: i < full ? 1 : Math.sqrt(rem)});
+  });
+  Kit.marks(c, spots, {key: (d) => d.y + '-' + d.i, className: 'spot', attrs: (d) => ({...pos(d.yi, d.i, d.n), r: r * d.f})});
+  Kit.marks(c, rings, {key: (d) => 'o' + d.y, className: 'ring', attrs: (d) => ({...pos(d.yi, 0, 1), r: Math.max(2, Math.min(r * 0.75, 7))})});
+
+  const g = c.layers.axis; g.replaceChildren();
+  c.layers.notes.replaceChildren();
+  const add = (tag, a, text, layer = g) => { const n = layer.appendChild(Kit.svgEl(tag, a)); if (text !== undefined) n.textContent = text; return n; };
+  const at = (y) => (y - from) * band;
+  // the years the data does not reach
+  if (to > last) {
+    const a = at(last + 1), w = (to - last) * band;
+    add('rect', ph ? {x: m.l, y: m.t + a, width: W, height: w, fill: '#e6ddcc'} : {x: m.l + a, y: m.t, width: w, height: H, fill: '#e6ddcc'});
+  }
+  add('line', ph ? {x1: m.l - 3, x2: m.l - 3, y1: m.t, y2: m.t + H, class: 'kit-rule'} : {x1: m.l, x2: m.l + W, y1: m.t + H + 1, y2: m.t + H + 1, class: 'kit-rule', style: 'stroke:#8b8275'});
+  if (labels) {
+    const every = ph ? (band > 15 ? 1 : 5) : (band > 34 ? 1 : 5);
+    years.forEach((y, yi) => {
+      const age = y - born;
+      const show = every === 1 || age % every === 0 || (y === to && !ph);
+      if (!show || (every > 1 && y === to && age % every > 0 && age % every < 3)) return;
+      const mid = at(y) + band / 2;
+      if (ph) add('text', {x: m.l - 8, y: m.t + mid, dy: '.35em', 'text-anchor': 'end', style: 'font-size:12px'}, `${y} · ${age}`);
+      else {
+        add('text', {x: m.l + mid, y: m.t + H + 19, 'text-anchor': 'middle', class: 'note', style: 'font-weight:600'}, age === 0 && band > 40 ? 'born' : age);
+        add('text', {x: m.l + mid, y: m.t + H + 37, 'text-anchor': 'middle', style: 'font-size:12px'}, band > 34 ? y : "'" + String(y).slice(2));
+      }
+    });
+    if (!ph) add('text', {x: m.l, y: 12, style: 'font-size:13px'}, 'Her age below each column, then the year');
+  }
+  gaps.forEach(({yi}) => add('text', ph ? {x: m.l + 4, y: m.t + (yi + .5) * band, dy: '.35em'} : {x: m.l + (yi + .5) * band, y: m.t + H - 8, 'text-anchor': 'middle'}, '–'));
+  for (const n of notes) {
+    // {year, lines, up}: a flag on one year
+    const yi = n.year - from, mid = (yi + 0.5) * band;
+    const v = val(n.year), tall = v > 0.35 ? Math.ceil(Math.ceil(v) / k) * p : 14;
+    if (ph) {
+      const x = n.px !== undefined ? m.l + n.px * W : Math.min(m.l + tall + 10, c.w - 150);
+      const y = m.t + mid + (n.pdy ?? 0);
+      n.lines.forEach((t, i) => add('text', {x, y: y + i * 15, dy: '.35em', class: i ? 'note' : 'note red', style: 'font-size:13px'}, t, c.layers.notes));
+    } else {
+      const x = m.l + mid, top = n.at !== undefined ? m.t + n.at * H : Math.max(m.t + 24, m.t + H - tall - 30 - (n.up ?? 0));
+      const anchor = n.anchor ?? (x > c.w * 0.72 ? 'end' : x < c.w * 0.18 ? 'start' : 'middle');
+      add('line', {x1: x, x2: x, y1: top + (n.lines.length - 1) * 17 + 7, y2: m.t + H - tall - 6, class: 'kit-leader'}, undefined, c.layers.notes);
+      n.lines.forEach((t, i) => add('text', {x, y: top + i * 17, 'text-anchor': anchor, class: i ? 'note' : 'note red'}, t, c.layers.notes));
+    }
+  }
+  return {m, W, H, band, add, at};
+}
+
+// ---------- 50 lives ----------
+const firstNone = (s, from) => { for (let y = from; y <= 2022; y++) if (rate(s, y) === 0) return y; return null; };
+const ORDER = Object.keys(DATA).sort((a, b) => (firstNone(a, 1953) ?? 3000) - (firstNone(b, 1953) ?? 3000) || a.localeCompare(b));
+function all50(c) {
+  c.keyed ??= new Map();
+  c.layers.marks.replaceChildren();
+  c.keyed.clear(); c.layers.axis.replaceChildren(); c.layers.notes.replaceChildren();
+  const cols = c.phone ? 5 : (c.w > 800 ? 10 : 7), rows = Math.ceil(50 / cols);
+  const cw = c.w / cols, ch = (c.h - 4) / rows;
+  const add = (tag, a, text) => { const n = c.layers.notes.appendChild(Kit.svgEl(tag, a)); if (text !== undefined) n.textContent = text; return n; };
+  ORDER.forEach((s, i) => {
+    const x = (i % cols) * cw + 4, y = Math.floor(i / cols) * ch, w = cw - 10, h = ch - 34;
+    const max = Math.max(...range(1953, 2022).map((v) => rate(s, v) ?? 0));
+    const hot = s === 'California';
+    if (hot) add('rect', {x: x - 4, y: y, width: cw - 2, height: ch - 2, fill: '#fff', stroke: '#a8261d', 'stroke-width': 1.5});
+    const bw = w / 70;
+    range(1953, 2022).forEach((yr) => {
+      const v = rate(s, yr);
+      if (v === null || v === 0) return;
+      const bh = Math.max(1, (v / max) * h);
+      add('rect', {x: x + (yr - 1953) * bw, y: y + 4 + h - bh, width: Math.max(1, bw - .2), height: bh, fill: '#a8261d'});
+    });
+    add('line', {x1: x, x2: x + w, y1: y + 4.5 + h, y2: y + 4.5 + h, stroke: '#8b8275'});
+    const z = firstNone(s, 1953);
+    if (z) add('circle', {cx: x + (z - 1953 + .5) * bw, cy: y + 4.5 + h, r: c.phone ? 2.5 : 3.5, fill: '#f7f2e9', stroke: '#1f1b18', 'stroke-width': 1.5});
+    const short = {'Massachusetts': 'Mass.', 'North Carolina': 'N. Carolina', 'South Carolina': 'S. Carolina', 'New Hampshire': 'New Hamp.', 'North Dakota': 'N. Dakota', 'South Dakota': 'S. Dakota', 'West Virginia': 'W. Virginia', 'Pennsylvania': 'Penn.', 'Connecticut': 'Conn.'};
+    add('text', {x, y: y + h + 18, class: hot ? 'red' : 'note', style: `font-size:${c.phone ? 11 : 13}px`}, (c.phone || cw < 100) ? (short[s] ?? s) : s);
+    add('text', {x, y: y + h + 30, style: `font-size:${c.phone ? 10 : 11}px`}, z ? (c.phone ? `○ ${z}` : `none in ${z}`) : 'never none');
+  });
+}
+
+const RAMP = {ten: '1 spot = 1 case per 10,000 people', one: '1 spot = 1 case per 100,000 people', case: '1 spot = 1 reported case'};
+function draw(c, step) {
+  const ph = c.phone;
+  const key = (unit, extra = []) => c.key([{label: ph ? RAMP[unit].replace(' case ', ' ').replace(' people', '').replace('1 spot', 'spot').replace('spot = 1 reported', '1 spot = 1') : RAMP[unit], colour: '#a8261d'}, ...extra]);
+  const ring = {label: ph ? 'under half' : 'some, but under half a spot', colour: '#a8261d', outline: true};
+  if (step === 'all') {
+    all50(c);
+    c.key([{label: ph ? 'Rate, 1953 to 2022' : 'Reported case rate, 1953 to 2022, each state on its own scale', colour: '#a8261d'}, {label: ph ? 'first none' : 'first year with none', colour: '#1f1b18', outline: true}]);
+    c.describe('Fifty small charts, one per state. All fall steeply after the 1960s. California is the last to reach a year with no reported case, in 2021.');
+    return;
+  }
+  // coming back from the fifty, start clean
+  for (const n of [...c.layers.notes.children]) n.remove();
+  if (step === 'child') {
+    key('ten');
+    life(c, {from: 1953, to: 1962, notes: [
+      ...(ph ? [] : [{year: 1953, lines: ['572 per 100,000', '70,179 cases'], anchor: 'start'}]),
+      {year: 1958, lines: ['Age 5', '34,913 cases'], up: 30, px: .66}]});
+    c.describe('Her first ten years: between 14 and 57 spots every year.');
+  } else if (step === 'youth') {
+    key('ten', [ring]);
+    life(c, {from: 1953, to: 1977, notes: [
+      {year: 1963, lines: ['Age 10: first vaccine', '1963'], at: .26, anchor: 'start', px: .6},
+      {year: 1968, lines: ['Age 15: better vaccine', '1,636 cases'], at: .55, anchor: 'start', px: .42, pdy: 2}]});
+    c.describe('From 1967 her columns shrink to a spot or a few.');
+  } else if (step === 'back') {
+    key('one', [ring]);
+    life(c, {from: 1978, to: 1999, unit: 'one', notes: [
+      {year: 1983, lines: ['Age 30', '156 cases'], up: 70, px: .3},
+      {year: 1990, lines: ['Age 37', '6,664 cases'], anchor: 'end', px: .66}]});
+    const k = c.layers.notes;
+    const t = k.appendChild(Kit.svgEl('text', {x: c.w - 12, y: ph ? c.h - 22 : 40, 'text-anchor': 'end', class: 'note', style: `font-size:${ph ? 12 : 15}px`}));
+    t.textContent = 'At this size, age 0 would need 572 spots';
+    c.describe('Closer view, 1978 to 1999. One column, 1990, stands far above the rest.');
+  } else if (step === 'gone') {
+    key('case');
+    const o = life(c, {from: 2000, to: 2022, unit: 'case', notes: [
+      {year: 2000, lines: ['"Eliminated"', '1 case'], up: ph ? 0 : 90, anchor: 'start', px: .5},
+      {year: 2014, lines: ['Age 61', '92 cases'], anchor: 'end', px: .72, pdy: ph ? -34 : 0},
+      {year: 2021, lines: ['Age 68 and 69', 'none'], at: .42, anchor: 'end', px: .2, pdy: 6}]});
+    const big = c.layers.notes.appendChild(Kit.svgEl('text', {x: ph ? c.w - 8 : o.m.l + o.W * .2, y: ph ? o.m.t + o.H * .33 : o.m.t + 120, class: 'big', 'text-anchor': ph ? 'end' : 'start', style: ph ? 'font-size:88px' : ''}));
+    big.textContent = '68';
+    const s = c.layers.notes.appendChild(Kit.svgEl('text', {x: ph ? c.w - 8 : o.m.l + o.W * .2, y: ph ? o.m.t + o.H * .33 + 24 : o.m.t + 150, class: 'mid', 'text-anchor': ph ? 'end' : 'start', style: ph ? 'font-size:17px' : ''}));
+    s.textContent = 'years old, first empty year';
+    for (const y of [2021, 2022]) {
+      const mid = o.at(y) + o.band / 2;
+      const z = c.layers.notes.appendChild(Kit.svgEl('text', ph ? {x: o.m.l + 4, y: o.m.t + mid, dy: '.35em', class: 'red'} : {x: o.m.l + mid, y: o.m.t + o.H - 6, 'text-anchor': 'middle', class: 'mid'}));
+      z.textContent = '0';
+    }
+    c.describe('One spot per reported case, 2000 to 2022. Every year has spots until 2021 and 2022, which are empty.');
+  } else if (step === 'now') {
+    key('ten', [ring, {label: ph ? 'no data' : 'not in this data', colour: '#e6ddcc'}]);
+    const o = life(c, {from: 1953, to: 2026, notes: [
+      {year: 1958, lines: ['Childhood'], anchor: 'start', up: 40, px: .76, pdy: 22},
+      {year: 1990, lines: ['1990'], up: 24, px: .28}]});
+    const a = o.at(2023), w = 4 * o.band;
+    const x = ph ? o.m.l + o.W - 4 : o.m.l + o.W, y = ph ? o.m.t + o.at(1981) : o.m.t + o.H * .26;
+    [['2026, whole US:', 'note red'], ['9,210 cases', 'mid'], ['CDC, to 17 Dec', 'note']].forEach(([t, cl], i) => {
+      const n = c.layers.notes.appendChild(Kit.svgEl('text', {x, y: y + (ph ? [-28, -6, 11][i] : [0, 30, 52][i]), 'text-anchor': 'end', class: cl})); n.textContent = t;
+    });
+    if (!ph) c.layers.notes.appendChild(Kit.svgEl('line', {x1: x - w / 2, x2: x - w / 2, y1: y + 62, y2: o.m.t + o.H - 4, class: 'kit-leader'}));
+    c.describe('Her whole life, ages 0 to 73. A tall childhood, then almost nothing, a small return in 1990. Years after 2022 are outside this data; the CDC counted 9,210 US cases in 2026.');
+  }
+}
+
+Kit.story(document.getElementById('story'), {
+  setup: (host) => Kit.chart(host, {name: 'One life in measles spots', keyed: true, margin: {bottom: 0}}),
+  draw,
+});
+
+// ---------- title picture ----------
+const art = document.getElementById('art');
+function title() {
+  art.replaceChildren();
+  const c = Kit.chart(art, {name: 'Childhood spots', moves: false});
+  c.moves = false;
+  life(c, {from: 1953, to: 1962, labels: false});
+  c.svg.removeAttribute('role'); c.svg.setAttribute('aria-hidden', 'true');
+}
+title();
+
+// ---------- yours ----------
+const st = document.getElementById('st'), yr = document.getElementById('yr');
+Object.keys(DATA).sort().forEach((s) => st.add(new Option(s, s)));
+range(1928, 2015).forEach((y) => yr.add(new Option(y, y)));
+st.value = 'Texas'; yr.value = 1960;
+let you;
+function yours() {
+  const s = st.value, b = +yr.value, host = document.getElementById('you');
+  host.replaceChildren();
+  you = Kit.chart(host, {name: 'Your life in measles spots', keyed: true});
+  you.moves = false;
+  you.key([{label: you.phone ? 'spot = 1 per 10,000' : RAMP.ten, colour: '#a8261d'}, {label: you.phone ? 'under half' : 'some, but under half a spot', colour: '#a8261d', outline: true}]);
+  life(you, {state: s, born: b, from: b, to: 2022});
+  const z = firstNone(s, b);
+  const peak = Math.max(...range(b, Math.min(2022, b + 9)).map((y) => rate(s, y) ?? 0));
+  const said = `Born in ${s} in ${b}: in your worst year before age 10, reported measles reached ${peak < 1 ? peak.toFixed(1) : fmt(peak)} per 100,000. ` + (z ? `Your state's first year with none came when you were ${z - b}.` : 'Your state has not had a year with none since you were born.');
+  document.getElementById('say').textContent = said;
+}
+st.onchange = yr.onchange = yours;
+yours();
+addEventListener('resize', () => { title(); yours(); });
+</script>
+</body>
+</html>

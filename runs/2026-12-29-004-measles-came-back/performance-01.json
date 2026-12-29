@@ -1,0 +1,346 @@
+{
+  "run_id": "2026-12-29-004-measles-came-back",
+  "view": "DataApptest_17985223023140/Measlescameback",
+  "measured_at": "2026-12-29T05:34:25.206Z",
+  "test_type": "lab",
+  "note": "Cold loads on one machine and network, through an embed page. Core Web Vitals are assessed on real-user data at p75, so this is an indication, not an assessment.",
+  "environment": {
+    "chromium": "160.0.8195.19",
+    "platform": "win32",
+    "cpu": "AMD Ryzen AI 9 HX PRO 370 w/ Radeon 890M",
+    "viewport": {
+      "width": 1600,
+      "height": 1000
+    }
+  },
+  "samples_requested": 3,
+  "click": null,
+  "select": null,
+  "warnings": [],
+  "overall": {
+    "rating": "poor",
+    "because": [
+      "page_lcp",
+      "tableau_load"
+    ],
+    "by_owner": {
+      "tableau": "poor",
+      "app": "good",
+      "both": "poor"
+    }
+  },
+  "metrics": [
+    {
+      "id": "data_ready",
+      "label": "Page start to data drawn",
+      "unit": "s",
+      "owner": "both",
+      "good": 5,
+      "poor": 10,
+      "basis": "own",
+      "source": "https://www.nngroup.com/articles/response-times-3-important-limits/",
+      "why": "good = LCP's 2.5 s twice, because Tableau's page has to load before the app's page; poor = NN/g's 10 s limit for holding attention",
+      "median": 8.69,
+      "p75": 8.89,
+      "min": 8.33,
+      "max": 9.09,
+      "n": 3,
+      "rating": "needs improvement"
+    },
+    {
+      "id": "page_lcp",
+      "label": "LCP, whole page",
+      "unit": "s",
+      "owner": "both",
+      "good": 2.5,
+      "poor": 4,
+      "basis": "standard",
+      "source": "https://web.dev/articles/lcp",
+      "why": "largest text or image in any frame, timed from page start. Canvas and SVG charts never count towards LCP",
+      "median": 6.01,
+      "p75": 6.21,
+      "min": 5.68,
+      "max": 6.41,
+      "n": 3,
+      "rating": "poor"
+    },
+    {
+      "id": "tableau_load",
+      "label": "Tableau load, before the app starts",
+      "unit": "s",
+      "owner": "tableau",
+      "good": 2.5,
+      "poor": 4,
+      "basis": "own",
+      "source": "https://web.dev/articles/lcp",
+      "why": "no standard covers a host page; we give Tableau's page the same limits LCP gives any page",
+      "median": 4.78,
+      "p75": 4.97,
+      "min": 4.38,
+      "max": 5.17,
+      "n": 3,
+      "rating": "poor"
+    },
+    {
+      "id": "app_ttfb",
+      "label": "App TTFB",
+      "unit": "s",
+      "owner": "tableau",
+      "good": 0.8,
+      "poor": 1.8,
+      "basis": "standard",
+      "source": "https://web.dev/articles/ttfb",
+      "why": "web.dev's page threshold, applied to the app's own frame and timed from when that frame starts loading; Tableau hosts the app's files",
+      "median": 0.35,
+      "p75": 0.35,
+      "min": 0.34,
+      "max": 0.35,
+      "n": 3,
+      "rating": "good"
+    },
+    {
+      "id": "app_fcp",
+      "label": "App FCP",
+      "unit": "s",
+      "owner": "app",
+      "good": 1.8,
+      "poor": 3,
+      "basis": "standard",
+      "source": "https://web.dev/articles/fcp",
+      "why": "web.dev's page threshold, applied to the app's own frame and timed from when that frame starts loading",
+      "median": 1.24,
+      "p75": 1.27,
+      "min": 1.24,
+      "max": 1.3,
+      "n": 3,
+      "rating": "good"
+    },
+    {
+      "id": "app_lcp",
+      "label": "App LCP",
+      "unit": "s",
+      "owner": "app",
+      "good": 2.5,
+      "poor": 4,
+      "basis": "standard",
+      "source": "https://web.dev/articles/lcp",
+      "why": "web.dev's page threshold, applied to the app's own frame and timed from when that frame starts loading",
+      "median": 1.24,
+      "p75": 1.27,
+      "min": 1.24,
+      "max": 1.3,
+      "n": 3,
+      "rating": "good"
+    },
+    {
+      "id": "app_title",
+      "label": "App start to title seen",
+      "unit": "s",
+      "owner": "app",
+      "good": 1.8,
+      "poor": 3,
+      "basis": "own",
+      "source": "https://web.dev/articles/fcp",
+      "why": "FCP's limits, for the first visible h1: FCP itself also counts a line that says it is loading",
+      "median": 1.24,
+      "p75": 1.27,
+      "min": 1.24,
+      "max": 1.3,
+      "n": 3,
+      "rating": "good"
+    },
+    {
+      "id": "app_cls",
+      "label": "App CLS during load",
+      "unit": "",
+      "owner": "app",
+      "good": 0.1,
+      "poor": 0.25,
+      "basis": "standard",
+      "source": "https://web.dev/articles/cls",
+      "why": "layout shifts inside the app frame only",
+      "median": 0,
+      "p75": 0,
+      "min": 0,
+      "max": 0,
+      "n": 3,
+      "rating": "good"
+    },
+    {
+      "id": "app_tbt",
+      "label": "App TBT",
+      "unit": "s",
+      "owner": "app",
+      "good": 0.15,
+      "poor": 0.35,
+      "basis": "standard",
+      "source": "https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time",
+      "why": "Lighthouse's desktop limits. Counted from app FCP to data drawn; the CPU isn't throttled, so it depends on the machine",
+      "median": 0.04,
+      "p75": 0.04,
+      "min": 0.03,
+      "max": 0.05,
+      "n": 3,
+      "rating": "good"
+    },
+    {
+      "id": "query_time",
+      "label": "Query time",
+      "unit": "s",
+      "owner": "both",
+      "good": 1,
+      "poor": 4,
+      "basis": "own",
+      "source": "https://www.nngroup.com/articles/response-times-3-important-limits/",
+      "why": "there is no recognised standard for dashboard query time; good = NN/g's 1 s limit for an unbroken train of thought; poor = LCP's 4 s, since a slower query fails LCP's limit on its own",
+      "median": 1.77,
+      "p75": 1.77,
+      "min": 1.75,
+      "max": 1.77,
+      "n": 3,
+      "rating": "needs improvement"
+    }
+  ],
+  "phases": [
+    {
+      "id": "tableau_load",
+      "label": "Page start to app frame start: Embedding API, sign-in, Tableau's own page and session",
+      "median": 4.78,
+      "p75": 4.97,
+      "min": 4.38,
+      "max": 5.17,
+      "n": 3
+    },
+    {
+      "id": "app_files",
+      "label": "App frame start to first Extensions API call: download and run the HTML, CSS and JS",
+      "median": 1.24,
+      "p75": 1.25,
+      "min": 1.23,
+      "max": 1.27,
+      "n": 3
+    },
+    {
+      "id": "api_setup",
+      "label": "First Extensions API call to query sent: initializeAsync, finding the data source",
+      "median": 0.8,
+      "p75": 0.81,
+      "min": 0.8,
+      "max": 0.81,
+      "n": 3
+    },
+    {
+      "id": "query",
+      "label": "Query sent to result back in the app",
+      "median": 1.77,
+      "p75": 1.77,
+      "min": 1.75,
+      "max": 1.77,
+      "n": 3
+    },
+    {
+      "id": "query_wait",
+      "label": "of which waiting for the first byte (Tableau running the query)",
+      "median": 0.6,
+      "p75": 0.6,
+      "min": 0.57,
+      "max": 0.6,
+      "n": 3
+    },
+    {
+      "id": "query_download",
+      "label": "of which receiving the rows",
+      "median": 1.16,
+      "p75": 1.16,
+      "min": 1.16,
+      "max": 1.16,
+      "n": 3
+    },
+    {
+      "id": "render",
+      "label": "Result back to data drawn: reshape the rows and draw",
+      "median": 0.11,
+      "p75": 0.12,
+      "min": 0.11,
+      "max": 0.13,
+      "n": 3
+    }
+  ],
+  "samples": [
+    {
+      "metrics": {
+        "data_ready": 8.686,
+        "tableau_load": 4.778,
+        "app_ttfb": 0.342,
+        "page_lcp": 6.014,
+        "app_lcp": 1.236,
+        "app_fcp": 1.236,
+        "app_tbt": 0.037,
+        "app_title": 1.236,
+        "app_cls": 0,
+        "query_time": 1.77
+      },
+      "phases": {
+        "tableau_load": 4.778,
+        "query": 1.77,
+        "app_files": 1.229,
+        "api_setup": 0.799,
+        "render": 0.11,
+        "query_wait": 0.6,
+        "query_download": 1.161
+      },
+      "queries": 1,
+      "query_kb": 420
+    },
+    {
+      "metrics": {
+        "data_ready": 9.088,
+        "tableau_load": 5.168,
+        "app_ttfb": 0.348,
+        "page_lcp": 6.412,
+        "app_lcp": 1.244,
+        "app_fcp": 1.244,
+        "app_tbt": 0.034,
+        "app_title": 1.244,
+        "app_cls": 0,
+        "query_time": 1.775
+      },
+      "phases": {
+        "tableau_load": 5.168,
+        "query": 1.775,
+        "app_files": 1.236,
+        "api_setup": 0.802,
+        "render": 0.108,
+        "query_wait": 0.604,
+        "query_download": 1.164
+      },
+      "queries": 1,
+      "query_kb": 420
+    },
+    {
+      "metrics": {
+        "data_ready": 8.331,
+        "tableau_load": 4.383,
+        "app_ttfb": 0.352,
+        "page_lcp": 5.678,
+        "app_lcp": 1.296,
+        "app_fcp": 1.296,
+        "app_tbt": 0.05,
+        "app_title": 1.296,
+        "app_cls": 0,
+        "query_time": 1.746
+      },
+      "phases": {
+        "tableau_load": 4.383,
+        "query": 1.746,
+        "app_files": 1.266,
+        "api_setup": 0.808,
+        "render": 0.127,
+        "query_wait": 0.573,
+        "query_download": 1.162
+      },
+      "queries": 1,
+      "query_kb": 420
+    }
+  ]
+}

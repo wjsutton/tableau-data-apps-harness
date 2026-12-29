@@ -8,7 +8,7 @@ Checks the app's queries on this computer, cheapest tier first, and stops at the
 
 | Tier | Checks |
 |---|---|
-| 1. Static | `queries.json` is valid, has no unknown keys and names this run's data source; `disaggregate` has its reason; only `dataLayer.js` queries Tableau, and it is unchanged; no literal array of more than 20 rows in the app's code; no secrets; `index.html` loads the scripts in order |
+| 1. Static | `queries.json` is valid, has no unknown keys and names this run's data source; `disaggregate` has its reason; only `dataLayer.js` queries Tableau, and it is unchanged; no literal array of more than 20 rows in the app's code, nor as many rows in a `.json`, `.csv` or `.tsv` file in `story/` (a map's outlines may stay, without numbers in their `properties`); no secrets; `index.html` loads the scripts in order |
 | 2. Schema | fields exist (the closest name is suggested); functions suit the type; amounts in `fields`, or ranked by a TOP filter, have a function; query names are unique; no field twice in a query; filters beside a TOP filter say `context`. With a Data card, for SUM and AVG, unless the query returns single rows of the file or has `allowMixed`: no `rate`; no totals beside their parts; no `stock` added up over time |
 | 3. Dry run | each query runs with its own options, and its rows meet `expect` |
 | 4. Reconcile | for each query that names them, `controlTotals` against a grand total with the same filters, and against the quality Facts; `rowsEqualDistinct` against the source's own distinct count |

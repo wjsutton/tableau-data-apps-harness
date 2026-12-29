@@ -1,0 +1,21 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-29T05:20:13.370Z",
+ "app_hash": "6ee1341ad99d2a137b98cb24bb600fb4284ace53077736c7dc2c03e5b6aea46c",
+ "interactions_hash": null,
+ "passed": true,
+ "issues": [],
+ "feedback": [],
+ "states": [
+  "full"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "canvas.svelte-luddjv: contrast and colours inside a canvas",
+  "canvas.svelte-2xde4h: contrast and colours inside a canvas"
+ ],
+ "reused": null
+}

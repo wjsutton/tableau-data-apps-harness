@@ -42,6 +42,7 @@ interface Recording {
   longTasks: { t: number; duration: number }[];
   sent: { id: string; verb: string; t: number }[]; // Extensions API calls reaching Tableau's frame
   answered: Record<string, number>; // call id -> when the answer reached the app's frame
+  title: number | null; // when the first visible h1 reached the screen
   drawn: number | null; // when the app's data reached the screen
   click: number | null; // or the choice in a dropdown
   inp: number | null;
@@ -55,7 +56,7 @@ function recorder(appPath: string): void {
   const epoch = (t: number) => performance.timeOrigin + t;
   const r: Recording = {
     start: performance.timeOrigin, ttfb: 0, fcp: null, lcp: null, shifts: [], longTasks: [], sent: [], answered: {},
-    drawn: null, click: null, inp: null, changed: 0, painted: null, downloads: [],
+    title: null, drawn: null, click: null, inp: null, changed: 0, painted: null, downloads: [],
   };
   (window as any).__perf = r;
   const watch = (type: string, each: (e: any) => void, extra = {}) =>
@@ -82,20 +83,27 @@ function recorder(appPath: string): void {
   // When the current DOM reaches the screen. requestAnimationFrame fires before the frame is presented, so add a 1px
   // marker to the same frame and let Element Timing report its presentation time. It sits outside <body>.
   const markers = new Map<string, (t: number) => void>();
+  let marked = 0;
   const onScreen = (fn: (t: number) => void) => {
     const m = document.createElement('i');
     m.textContent = '.';
     m.style.cssText = 'position:fixed;left:0;top:0;font-size:1px;line-height:1px;pointer-events:none';
-    const id = `perf-marker-${performance.now()}`;
+    const id = `perf-marker-${++marked}`; // not the time: title and data can arrive in one change
     m.setAttribute('elementtiming', id);
     markers.set(id, (t) => { m.remove(); fn(t); });
     document.documentElement.append(m);
   };
   watch('element', (e) => { markers.get(e.identifier)?.(epoch(e.renderTime)); markers.delete(e.identifier); });
   let was = false;
+  let titled = false;
   new MutationObserver((records) => {
     const ours = (n: Node) => n instanceof Element && !!n.getAttribute('elementtiming')?.startsWith('perf-marker-');
     if (records.every((m) => m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every(ours))) return;
+    const h1 = titled ? null : document.querySelector('h1');
+    if (h1?.textContent?.trim() && h1.checkVisibility()) {
+      titled = true;
+      onScreen((t) => { r.title = t; });
+    }
     r.changed = epoch(performance.now());
     const change = r.changed;
     if (r.click) return onScreen((t) => { if (r.changed === change) r.painted = t; });
@@ -185,6 +193,7 @@ export async function measure(
       metrics.app_fcp = secs(own.start, own.fcp);
       metrics.app_tbt = tbtOf(own.longTasks, own.fcp, drawn) / 1000;
     }
+    if (own.title) metrics.app_title = secs(own.start, own.title);
     metrics.app_cls = clsOf(own.shifts);
 
     const initial = firstViewQueries(queries, drawn);

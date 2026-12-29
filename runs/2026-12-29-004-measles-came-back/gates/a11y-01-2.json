@@ -1,0 +1,27 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-29T05:18:15.079Z",
+ "app_hash": "fbc51f718ba52f18c0079baf8ffc597805604b6561c28d9336cc22f1cca8dd25",
+ "interactions_hash": null,
+ "passed": false,
+ "issues": [
+  {
+   "element": "the app",
+   "rule": "loads",
+   "measured": "it did not load, so nothing could be checked: the app was still loading its data after 60000 ms",
+   "fix": "Fix that first",
+   "blocks": true,
+   "states": [
+    "full"
+   ]
+  }
+ ],
+ "feedback": [],
+ "states": [],
+ "not_reached": [],
+ "not_checked": [],
+ "reused": null
+}

@@ -5,6 +5,7 @@ import { control, NAME_SHIM } from './embed-session.ts';
 import type { Fact } from './facts.ts';
 import { around, unknownNumbers } from './known-numbers.ts';
 import { closest, matchesValue, numbersIn } from './numbers.ts';
+import { DESKTOP } from './phone.ts';
 
 export type Check =
   | { text: string }
@@ -153,7 +154,7 @@ const AXIS_OR_LEGEND = '(axis|axes|legend)([-_]{0,2}(labels?|ticks?|items?))?$';
 
 /** Is every number the first screen states in words in a Fact, or in data-profile.md? */
 export async function numbersAreFacts(app: Frame, facts: Fact[], profileText: string): Promise<CheckResult> {
-  const text = await app.evaluate(visibleText, { spaced: true, firstScreen: true, notWords: NOT_WORDS, axisOrLegend: AXIS_OR_LEGEND });
+  const text = await app.evaluate(visibleText, { spaced: true, firstScreen: true, screenHeight: DESKTOP.height, notWords: NOT_WORDS, axisOrLegend: AXIS_OR_LEGEND });
   const { shown, unknown: wrong } = unknownNumbers(text, facts, profileText);
   const list = wrong.slice(0, 10).map((n) => around(text, n)).join(' | ') + (wrong.length > 10 ? ` | and ${wrong.length - 10} more` : '');
   return { check: { numbers_are_facts: true }, ok: !wrong.length, found: wrong.length ? `not in facts.json or data-profile.md: ${list}` : `${shown} numbers, all known` };
@@ -195,7 +196,8 @@ function nameWith(want: string): string | null {
 
 interface TextOptions {
   spaced?: boolean; // put a space where a gap on screen separates two texts, so "Men" beside "111" isn't a name, "Men111"
-  firstScreen?: boolean; // only text that starts above the bottom of the viewport, or of 1000 px when a capture is sized to fit the whole app
+  screenHeight?: number;
+  firstScreen?: boolean; // only text that starts above the bottom of the viewport, or of a normal screen when a capture is sized to fit the whole app
   notWords?: string; // a selector to leave out
   axisOrLegend?: string; // a pattern for class names and IDs to leave out
 }
@@ -204,7 +206,7 @@ interface TextOptions {
 export const shownText = (app: Frame): Promise<string> => app.evaluate(visibleText, {});
 
 /** Runs in the page: the text a sighted user can see. Playwright's isVisible() and innerText both include sr-only text. */
-function visibleText({ spaced, firstScreen, notWords, axisOrLegend }: TextOptions): string {
+function visibleText({ spaced, firstScreen, notWords, axisOrLegend, screenHeight = Infinity }: TextOptions): string {
   const blockOf = (n: Node) => {
     let e = n.parentElement;
     while (e && getComputedStyle(e).display === 'inline') e = e.parentElement;
@@ -249,7 +251,7 @@ function visibleText({ spaced, firstScreen, notWords, axisOrLegend }: TextOption
     if (!n.textContent!.trim()) { out += ' '; continue; }
     if (leftOut(n)) { last = null; continue; }
     const boxes = seen(n);
-    if (!boxes.length || (firstScreen && boxes.every((b) => b.t >= Math.min(innerHeight, 1000)))) continue;
+    if (!boxes.length || (firstScreen && boxes.every((b) => b.t >= Math.min(innerHeight, screenHeight)))) continue;
     const block = blockOf(n);
     out += (block === last && !(spaced && boxes[0].l - right > 1) ? '' : ' ') + n.textContent;
     last = block;
@@ -258,7 +260,9 @@ function visibleText({ spaced, firstScreen, notWords, axisOrLegend }: TextOption
   return out;
 }
 
-/** Call before the page loads. Returns a reader for the errors seen in the app's own frame, and its files that didn't load: those with appUrl in their address. Tableau's are ignored. */
+const BROKEN_MARK = /^Error: (<\w+>) attribute (\S+): Expected .*(NaN|undefined)/; // a sum that lacked a number: the mark is drawn at 0, or not at all
+
+/** Call before the page loads. Returns a reader for the errors seen in the app's own frame, its marks with no place, and its files and fonts that didn't load: those with appUrl in their address. Tableau's are ignored. */
 export async function recordErrors(page: Page, appUrl: string): Promise<(app: Frame) => Promise<string[]>> {
   await page.addInitScript(NAME_SHIM);
   await page.addInitScript(() => {
@@ -274,10 +278,16 @@ export async function recordErrors(page: Page, appUrl: string): Promise<(app: Fr
       real.apply(console, args);
     };
   });
-  const missing: string[] = []; // the browser logs these itself, so console.error above doesn't see them
+  const logged = new Set<string>(); // by the browser itself, so console.error above doesn't see them
   page.on('console', (m) => {
     const { url } = m.location();
-    if (m.type() === 'error' && url.includes(appUrl) && /^Failed to load resource/.test(m.text())) missing.push(`${m.text()} ${url.split('?')[0].split('/').pop()}`);
+    if (m.type() !== 'error' || !url.includes(appUrl)) return;
+    const mark = BROKEN_MARK.exec(m.text());
+    if (mark) logged.add(`broken mark: ${mark[1]} has ${mark[2]}="${mark[3]}", so it isn't where its data says`);
+    else if (/^Failed to load resource/.test(m.text())) logged.add(`${m.text()} ${url.split('?')[0].split('/').pop()}`);
   });
-  return async (app) => [...(await app.evaluate(() => (window as any).__appErrors as string[])), ...missing];
+  return async (app) => [...(await app.evaluate(() => [
+    ...((window as any).__appErrors as string[]),
+    ...[...document.fonts].filter((f) => f.status === 'error').map((f) => `font did not load: ${f.family}`), // Tableau blocks font files, and the page only looks a little wrong
+  ])), ...logged];
 }

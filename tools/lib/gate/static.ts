@@ -7,6 +7,7 @@ import { PATTERNS } from '../../../scripts/ci/secrets-scan.mjs';
 import { dataLayerState } from '../../data-layer.ts';
 import { quoted, reasonOf, type Found, type Issue } from '../dry-run.ts';
 import { readText } from '../files.ts';
+import { BUNDLE, scriptsOf, storyDir, storyFiles, storySources } from '../story-source.ts';
 import type { Expect, Options } from '../queries.ts';
 
 /** More rows than this in one array literal is pasted data. Palettes, axis ticks and column settings are shorter. */
@@ -114,16 +115,58 @@ function checkDataLayer(content: string, run: string): Issue[] {
   return [{ query: DATA_LAYER, problem: state === 'missing' ? 'it is missing' : "it is not the harness's own copy", fix: `Run npx tsx tools/data-layer.ts install --run ${run}` }];
 }
 
-/** Secrets in any file, and queries or pasted data in the app's own scripts. */
+/** Secrets and linked fonts in any file, and queries or pasted data in the app's own scripts. */
 function checkCode(content: string): Issue[] {
   const issues: Issue[] = [];
+  const story = storyDir(content);
   for (const name of fs.readdirSync(content, { recursive: true, encoding: 'utf8' }).map((f) => f.replaceAll('\\', '/')).sort()) {
     if (!/\.(m?js|html?|css|json|svg)$/i.test(name) || LIBRARY.test(name) || [QUERIES, DATA_LAYER].includes(name)) continue;
     const text = fs.readFileSync(path.join(content, name), 'utf8');
     const code = /\.m?js$/i.test(name) ? text : /\.html?$/i.test(name) ? inlineScripts(text) : '';
-    issues.push(...[...secretsIn(text), ...checkScript(code)].map((f) => ({ query: name, ...f })));
+    // A built bundle holds Svelte's and D3's own tables, so rows are looked for in its source, below.
+    issues.push(...[...secretsIn(text), ...fontFiles(text), ...checkScript(code, name === BUNDLE && !!story)].map((f) => ({ query: name, ...f })));
+  }
+  for (const name of story ? storyFiles(story) : []) {
+    const text = fs.readFileSync(path.join(story!, name), 'utf8');
+    issues.push(...[...secretsIn(text), ...fontFiles(text), ...checkScript(scriptsOf(name, text))].map((f) => ({ query: `story/${name}`, ...f })));
+  }
+  for (const name of story ? storySources(story).filter((f) => /\.(json|csv|tsv)$/i.test(f)) : []) {
+    const text = fs.readFileSync(path.join(story!, name), 'utf8');
+    issues.push(...[...secretsIn(text), ...rowsInData(name, text)].map((f) => ({ query: `story/${name}`, ...f })));
   }
   return issues;
+}
+
+/** Rows in a data file that the build puts in the app. The outlines of a map (GeoJSON, TopoJSON) may stay, but not numbers carried on them. */
+export function rowsInData(name: string, text: string): Found[] {
+  const fix = 'Get the data with a query in queries.json: the app holds none of its own';
+  if (!/\.json$/i.test(name)) {
+    const rows = text.split(/\r?\n/).filter((l) => l.trim()).length - 1;
+    return rows > MAX_LITERAL_ROWS ? [{ problem: `it has ${rows} rows`, fix }] : [];
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return []; // the build says so
+  }
+  const found: Found[] = [];
+  const isShape = (v: any) => /^(Feature|(Multi)?(Point|LineString|Polygon)|GeometryCollection)$/.test(v?.type) && ['geometry', 'coordinates', 'arcs', 'geometries'].some((k) => k in v);
+  const visit = (v: any): void => {
+    if (!v || typeof v !== 'object') return;
+    if (Array.isArray(v)) {
+      const shapes = v.filter(isShape);
+      const rows = v.filter((e) => e && typeof e === 'object').length - shapes.length;
+      const measured = shapes.filter((s) => Object.values(s.properties ?? {}).some((p) => typeof p === 'number')).length;
+      if (rows > MAX_LITERAL_ROWS) return void found.push({ problem: `it has a list of ${rows} rows`, fix });
+      if (measured > MAX_LITERAL_ROWS) return void found.push({ problem: `${measured} map shapes carry numbers in "properties"`, fix: `Leave each shape its name and an ID written as text. ${fix}` });
+      return v.forEach(visit);
+    }
+    const map = isShape(v) || v.type === 'Topology';
+    for (const [key, part] of Object.entries(v)) if (!(map && ['coordinates', 'arcs'].includes(key))) visit(part);
+  };
+  visit(value);
+  return found;
 }
 
 function secretsIn(text: string): Found[] {
@@ -132,6 +175,13 @@ function secretsIn(text: string): Found[] {
     for (const { id, re } of PATTERNS as { id: string; re: RegExp }[]) if (!found.has(id) && re.test(line)) found.set(id, i + 1);
   });
   return [...found].map(([id, line]) => ({ problem: `line ${line} looks like a secret (${id})`, fix: 'Remove it: anyone who opens the app can read it' }));
+}
+
+/** Tableau's sandbox blocks a font file, in the package or not, and the app falls back to another face without a word. */
+function fontFiles(text: string): Found[] {
+  const linked = [...text.matchAll(/@font-face\s*\{[^}]*\}/gi)].flatMap(([face]) => [...face.matchAll(/url\(\s*["']?(?!data:)([^"')\s]+)/gi)].map((m) => m[1]));
+  const hosted = text.match(/fonts\.(?:googleapis|gstatic)\.com/i) ?? [];
+  return [...new Set([...linked, ...hosted])].map((from) => ({ problem: `it loads a font from ${from.slice(0, 80)}, which Tableau blocks`, fix: 'Run npx tsx tools/fonts.ts, which puts the face inside the stylesheet' }));
 }
 
 const SCRIPT = /(<script\b([^>]*)>)([\s\S]*?)<\/script>/gi;
@@ -150,7 +200,7 @@ function inlineScripts(html: string): string {
 }
 
 /** Parsed, not searched: a comment may say queryAsync, and rows are found however they are laid out. */
-function checkScript(code: string): Found[] {
+function checkScript(code: string, bundled = false): Found[] {
   const source = ts.createSourceFile('app.js', code, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS);
   const lineOf = (node: ts.Node) => source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
   const found: Found[] = [];
@@ -158,7 +208,7 @@ function checkScript(code: string): Found[] {
     if ((ts.isIdentifier(node) || ts.isStringLiteralLike(node)) && ['queryAsync', 'readMetadataAsync'].includes(node.text)) {
       found.push({ problem: `line ${lineOf(node)} uses ${node.text}, which only ${DATA_LAYER} may`, fix: 'Put the query in queries.json and call getData("<name>")' });
     }
-    if (ts.isArrayLiteralExpression(node)) {
+    if (!bundled && ts.isArrayLiteralExpression(node)) {
       const rows = node.elements.filter((e) => ts.isObjectLiteralExpression(e) || ts.isArrayLiteralExpression(e)).length;
       if (rows > MAX_LITERAL_ROWS) {
         found.push({ problem: `line ${lineOf(node)} has a literal array of ${rows} rows`, fix: 'Get the data with a query in queries.json: the app holds none of its own' });
