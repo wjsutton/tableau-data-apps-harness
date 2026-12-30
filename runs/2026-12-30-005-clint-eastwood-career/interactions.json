@@ -1,0 +1,439 @@
+[
+ {
+  "name": "phone",
+  "device": "phone"
+ },
+ {
+  "name": "hover-nominated",
+  "steps": [
+   {
+    "click": "See what he made"
+   },
+   {
+    "hover": "Million Dollar Baby. 2004"
+   }
+  ],
+  "expect": [
+   {
+    "text": "3 nominations, 2 wins"
+   }
+  ]
+ },
+ {
+  "name": "keys-square",
+  "steps": [
+   {
+    "hover": "Each square is a title, by the age he turned that year: 25 in 1955 to 94 in 2024."
+   },
+   {
+    "focus": "Unforgiven. 1992"
+   },
+   {
+    "key": "ArrowRight"
+   }
+  ],
+  "expect": [
+   {
+    "focused": "A Perfect World. 1993"
+   }
+  ]
+ },
+ {
+  "name": "age-45",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "45"
+   },
+   {
+    "key": "Tab"
+   }
+  ],
+  "expect": [
+   {
+    "text": "At 45, he still had 46 titles and all 11 nominations ahead"
+   },
+   {
+    "text": "At 45 came The Eiger Sanction."
+   }
+  ]
+ },
+ {
+  "name": "age-older",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "click": "One year older"
+   }
+  ],
+  "expect": [
+   {
+    "text": "At 61, he still had 27 titles and all 11 nominations ahead"
+   }
+  ]
+ },
+ {
+  "name": "age-younger-and-back",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "click": "One year younger"
+   },
+   {
+    "expect": [
+     {
+      "text": "At 59, he still had 29 titles"
+     }
+    ]
+   },
+   {
+    "click": "Whole face"
+   }
+  ],
+  "expect": [
+   {
+    "text": "He made more than a third of these titles after 60"
+   }
+  ]
+ },
+ {
+  "name": "age-before-start",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "20"
+   },
+   {
+    "key": "Tab"
+   }
+  ],
+  "expect": [
+   {
+    "text": "At 20, none of these 77 titles was out yet"
+   }
+  ]
+ },
+ {
+  "name": "age-96",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "96"
+   },
+   {
+    "key": "Tab"
+   }
+  ],
+  "expect": [
+   {
+    "text": "At 96, all 77 titles were behind him"
+   }
+  ]
+ },
+ {
+  "name": "age-wrong",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "abc"
+   },
+   {
+    "key": "Tab"
+   }
+  ],
+  "expect": [
+   {
+    "text": "Try an age from 16 to 96"
+   },
+   {
+    "text": "At 60, he still had 27 titles"
+   }
+  ]
+ },
+ {
+  "name": "phone-age",
+  "device": "phone",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "tap": "One year older"
+   }
+  ],
+  "expect": [
+   {
+    "text": "At 61, he still had 27 titles and all 11 nominations ahead"
+   }
+  ]
+ },
+ {
+  "name": "phone-tap-square",
+  "device": "phone",
+  "steps": [
+   {
+    "click": "See what he made"
+   },
+   {
+    "tap": "Juror #2. 2024"
+   }
+  ],
+  "expect": [
+   {
+    "text": "2024, age 94"
+   }
+  ]
+ },
+ {
+  "name": "all-titles",
+  "steps": [
+   {
+    "click": "All 77 titles, oldest first"
+   }
+  ],
+  "expect": [
+   {
+    "text": "Francis in the Navy"
+   }
+  ]
+ },
+ {
+  "name": "headings",
+  "expect": [
+   {
+    "text": "No Oscar nomination until he was 62. Then 11"
+   },
+   {
+    "text": "7 westerns in 57 titles"
+   },
+   {
+    "text": "89% with critics. No sequel passed 69%"
+   },
+   {
+    "text": "for another director in only two of these titles"
+   }
+  ]
+ },
+ {
+  "name": "critics-scores",
+  "steps": [
+   {
+    "click": "See what he made"
+   },
+   {
+    "hover": "Critics did not score his later work any higher"
+   }
+  ],
+  "expect": [
+   {
+    "text": "79%"
+   },
+   {
+    "text": "76%"
+   }
+  ]
+ },
+ {
+  "name": "age-typed",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "45"
+   }
+  ],
+  "expect": [
+   {
+    "text": "At 45, he still had 46 titles and all 11 nominations ahead"
+   },
+   {
+    "text": "At 45 came The Eiger Sanction."
+   }
+  ]
+ },
+ {
+  "name": "phone-age-wrong",
+  "device": "phone",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "5"
+   },
+   {
+    "key": "Enter"
+   }
+  ],
+  "expect": [
+   {
+    "text": "Try an age from 16 to 96"
+   }
+  ]
+ },
+ {
+  "name": "face-tip",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "click": "One year younger"
+   },
+   {
+    "focus": "Unforgiven. 1992"
+   }
+  ],
+  "expect": [
+   {
+    "text": "3 nominations, 2 wins, still to come"
+   }
+  ]
+ },
+ {
+  "name": "whole-face",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   }
+  ],
+  "expect": [
+   {
+    "text": "He made more than a third of these titles after 60"
+   }
+  ]
+ },
+ {
+  "name": "phone-whole-face",
+  "device": "phone",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   }
+  ],
+  "expect": [
+   {
+    "text": "He made more than a third of these titles after 60"
+   }
+  ]
+ },
+ {
+  "name": "desktop-age-typed",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "45"
+   }
+  ],
+  "expect": [
+   {
+    "text": "At 45, he still had 46 titles and all 11 nominations ahead"
+   },
+   {
+    "text": "At 45 came The Eiger Sanction."
+   }
+  ]
+ },
+ {
+  "name": "age-emptied",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "45"
+   },
+   {
+    "fill": "Try your age",
+    "value": ""
+   }
+  ],
+  "expect": [
+   {
+    "text": "He made more than a third of these titles after 60"
+   }
+  ]
+ },
+ {
+  "name": "phone-age-typed",
+  "device": "phone",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "45"
+   }
+  ],
+  "expect": [
+   {
+    "text": "At 45, he still had 46 titles and all 11 nominations ahead"
+   }
+  ]
+ },
+ {
+  "name": "desktop-age-wrong",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "5"
+   },
+   {
+    "key": "Enter"
+   }
+  ],
+  "expect": [
+   {
+    "text": "Try an age from 16 to 96"
+   }
+  ]
+ },
+ {
+  "name": "phone-face-tip",
+  "device": "phone",
+  "steps": [
+   {
+    "hover": "At 78 he told Cal Fussman of Esquire: \u201cI'm still working because I learn something new all the time.\u201d"
+   },
+   {
+    "fill": "Try your age",
+    "value": "59"
+   },
+   {
+    "focus": "Unforgiven. 1992"
+   }
+  ],
+  "expect": [
+   {
+    "text": "3 nominations, 2 wins, still to come"
+   }
+  ]
+ }
+]

@@ -1,0 +1,34 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-30T02:36:08.360Z",
+ "app_hash": "7ee316db149112fc8128ccd1feb0da90fc5db65a67daad4c025a047adcfb1894",
+ "interactions_hash": null,
+ "passed": true,
+ "issues": [],
+ "feedback": [],
+ "states": [
+  "filter-phone",
+  "full",
+  "filter-all-titles"
+ ],
+ "not_reached": [
+  "filter-hover-nominated",
+  "filter-keys-square",
+  "filter-age-45",
+  "filter-age-older",
+  "filter-age-younger-and-back",
+  "filter-age-before-start",
+  "filter-age-96",
+  "filter-age-wrong",
+  "filter-phone-age",
+  "filter-phone-tap-square"
+ ],
+ "not_checked": [
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "axe could not decide \"Elements must have their visible text as part of their accessible name\""
+ ],
+ "reused": null
+}

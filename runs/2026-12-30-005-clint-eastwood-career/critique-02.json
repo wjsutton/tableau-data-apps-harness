@@ -1,0 +1,740 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Clint Eastwood, piece by piece",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": 1.6,
+    "long_form_detected": false,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {
+    "stated": true,
+    "audience_type": "External",
+    "inference_confidence": null
+  },
+  "ethics_violations": [],
+  "ethics_cap_applied": false,
+  "ethics_cap": {
+    "triggered": false,
+    "cap_ceiling": null,
+    "raw_overall_score": 86
+  },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 8.5,
+      "anchor_matched": "9: Story 1",
+      "confidence": "High",
+      "rationale": "Plain words, one control with a set default, and the answer is on the first chart after the title. Three chart forms. Small mismatches: seven beats with two near-identical face beats, a decade-by-digit calendar to learn, and a phone column head that needs the key.",
+      "signals_evaluated": [
+        "title screen hook and way down",
+        "first chart states 62 and 11",
+        "seven beats",
+        "method text kept at the foot",
+        "phone images"
+      ],
+      "ten_looks_like": "A first-time phone reader gets every chart without decoding a column head, and no beat repeats the one before.",
+      "recommendations": [
+        "Use plain column heads on the phone and name the units of the calendar columns.",
+        "Say what the critic scores match in the footer."
+      ]
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 8.5,
+      "anchor_matched": "9: Story 2",
+      "confidence": "High",
+      "rationale": "Beat 1's claim is true and reads in about 5 seconds, and most headings state a finding. The last heading describes the picture (the pieces complete his face) rather than anything about him, and the last two beats repeat the same large 27.",
+      "signals_evaluated": [
+        "seven headings",
+        "back and whole beats side by side",
+        "end questions"
+      ],
+      "ten_looks_like": "Every heading, the last one included, says something about his working life that the reader can carry to their own.",
+      "recommendations": [
+        "Give the whole-face beat a finding for its heading."
+      ]
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 9,
+      "anchor_matched": "9: Story 3",
+      "confidence": "High",
+      "rationale": "Unit squares, a left/right split, bars from zero and a score strip each fit their question, and the rows are learnt once. The critics strip drops the gold that would show how the nominated films scored.",
+      "signals_evaluated": [
+        "decade calendar",
+        "westerns split",
+        "five bars from zero",
+        "three role columns",
+        "score strip with two medians"
+      ],
+      "recommendations": [
+        "Keep the five nominated films gold on the critics strip."
+      ],
+      "ten_looks_like": "The critics strip shows where the five nominated films fall."
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 9,
+      "anchor_matched": "9: Story 4",
+      "confidence": "Medium",
+      "rationale": "Words left, pinned picture right, one story order, and the chart is the largest thing on every beat. Phone fits each chart on one screen. A few labels sit without a clear square.",
+      "signals_evaluated": [
+        "two-column scroll",
+        "phone picture above words",
+        "control under the face",
+        "Rawhide label without a leader"
+      ],
+      "recommendations": [
+        "Tie the Rawhide label to its square."
+      ],
+      "ten_looks_like": "Every chart label points unambiguously at its square."
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 8.5,
+      "anchor_matched": "9: Story 5",
+      "confidence": "High",
+      "rationale": "One hue per meaning (gold, rust, blue, teal) with position, counts or heads as a second channel, and a steady type ladder. Drifts: the ink outline means still to come in one face beat and came after 60 in the next, and the solid ink progress bar is the heaviest mark above each chart.",
+      "signals_evaluated": [
+        "keys on each beat",
+        "face beats' outlines",
+        "progress bar",
+        "label type"
+      ],
+      "ten_looks_like": "The ink outline means one thing and the progress bar recedes.",
+      "recommendations": [
+        "Lighten the progress bar and keep the ink outline for empty pieces only."
+      ]
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 8.5,
+      "anchor_matched": "9: Story 6",
+      "confidence": "Medium",
+      "rationale": "Judged, not tested: text alternatives give real findings and change with the age; reading order puts the main claim straight after the title; every chart is understood without hovering; no needed mark appears to be hidden. Two gaps: on photo pieces the keyboard focus ring surrounds nearly the whole face, so the reader can't see which piece is selected, and the first chart's description opens with how it is laid out before its finding.",
+      "signals_evaluated": [
+        "desktop.aria.yml reading order",
+        "Face description at ages 20, 45, 46 and 95",
+        "Focus ring after ArrowLeft from Unforgiven to White Hunter Black Heart",
+        "Prizes description: layout first, nominations second"
+      ],
+      "recommendations": [
+        "Draw the focus ring on the piece itself.",
+        "Open the first description with the finding."
+      ],
+      "ten_looks_like": "The focused piece is always outlined, and every description starts with its finding."
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 8,
+      "anchor_matched": "8-9: score table",
+      "confidence": "High",
+      "rationale": "The story reads without touching anything. The age control is labelled, takes typing or steps, has a clear reset, and moves heading, number, face and sentence together on desktop and phone. The tooltip fails on the face: on any photo piece it opens under the bottom of the face instead of by the piece, and in the last beat it covers the age box.",
+      "signals_evaluated": [
+        "Age set to 45, 46, 20 and 95, then Whole face",
+        "Tooltips right in prizes, west, harry, direct and critics",
+        "Tooltip under the face for Firefox, White Hunter Black Heart and The Rookie",
+        "Tooltip over the age input in desktop-04-15"
+      ],
+      "recommendations": [
+        "Measure the piece, not the hidden full photo, when placing the tooltip."
+      ],
+      "ten_looks_like": "Pointing at any piece of his face names it right there, and nothing ever covers the age box."
+    }
+  ],
+  "overall_score": 86,
+  "raw_overall_score": 86,
+  "score": 86,
+  "tier": "Vizzy Good",
+  "band": "Vizzy Good",
+  "top_strengths": [
+    "One set of 77 squares carries the whole story, from face to calendar to face, so the reader learns the mark once.",
+    "Beat 1 makes a true, sharp claim and the chart proves it at a glance, with the line at 62 drawn on it.",
+    "The age control turns his career into the reader's own question, and heading, number, face and description move together."
+  ],
+  "top_recommendations": [
+    "Let the finished face be seen: one outline for the late block instead of 27 heavy rings, and a heading that says something about him.",
+    "Keep the prize films gold on the critic score chart.",
+    "Carry the reader's age through: the words beside the face and the closing question should follow it."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "Targeted polish only."
+  },
+  "delivery": {
+    "tier_a_rendered": false,
+    "tier_b_saved": false,
+    "tier_b_file_path": null,
+    "tier_b_format": null
+  },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-30T00:00:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "inputs": {
+    "run_id": "2026-12-30-005-clint-eastwood-career",
+    "loop": "02",
+    "screenshots": [
+      {
+        "file": "desktop-01-opening.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "section"
+      },
+      {
+        "file": "desktop-02-prizes.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "section"
+      },
+      {
+        "file": "desktop-03-west.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "section"
+      },
+      {
+        "file": "desktop-04-harry.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "section"
+      },
+      {
+        "file": "desktop-05-direct.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "section"
+      },
+      {
+        "file": "desktop-06-critics.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "section"
+      },
+      {
+        "file": "desktop-07-back.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "section"
+      },
+      {
+        "file": "desktop-08-whole.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "section"
+      },
+      {
+        "file": "phone-01-opening.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "state"
+      },
+      {
+        "file": "filter-keys-square.png",
+        "method": "playwright",
+        "filters": "keyboard on a square",
+        "role": "state"
+      },
+      {
+        "file": "sheet-desktop.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "section"
+      },
+      {
+        "file": "sheet-phone.png",
+        "method": "playwright",
+        "filters": null,
+        "role": "state"
+      }
+    ],
+    "manifest": "screenshots/loop-02/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": null,
+    "app_dir": "tmp/loop-02/app"
+  },
+  "fixes": [
+    {
+      "id": "F41",
+      "severity": "medium",
+      "area": "Accessibility",
+      "location": "app/Clint Eastwood piece by piece/story/Mark.svelte:{#if photo} slice",
+      "issue": "Every square that carries a piece of photo has the box of the whole photo, not of the square (the nested svg is clipped to the eye but not for measuring). On the finished face, and on the made squares of the age-60 and typed-age faces, the desktop tooltip opens at the foot of the whole face, over 'Try your age', far from its square, and keyboard focus draws its ring round the whole face, so nobody can tell which square is being read. Seen with Firefox, Honkytonk Man, Sudden Impact, City Heat. A test click on the named square also lands on the middle square. Phone: the ring and the near-miss tap (kit nearest-mark distance uses the same box) are affected, judged from code.",
+      "suggested_fix": "Draw each slice so its box equals the square: fill the piece's rect with an SVG pattern (one per col/row/photo, showing that 80x80 region), or cut the 77 slices on a canvas once and draw each as <image width=\"100\" height=\"100\">. Then check getBoundingClientRect() of a .kit-mark on the face equals the piece side.",
+      "found_by": "use",
+      "steps": [
+        {
+          "beat": "whole"
+        },
+        {
+          "click": "Firefox. 1982"
+        },
+        {
+          "key": "ArrowRight"
+        }
+      ],
+      "seen_by": 2,
+      "also": [
+        {
+          "id": "F44",
+          "severity": "medium",
+          "area": "Interactive-Design Signals",
+          "location": "app/Clint Eastwood piece by piece/story/Mark.svelte:{#if photo}",
+          "issue": "On his face (beats back and whole, and any age set there) a photo piece is measured as the whole photo, because its slice is a <use> of the full 560 x 880 image. On desktop the tooltip therefore opens under the bottom of the face, far from the piece pointed at, and in the last beat it covers the 'your age' box. The keyboard focus ring goes round nearly the whole face, so a keyboard reader can't see which piece is selected. Empty and gold pieces, and squares in the other five beats, are right.",
+          "suggested_fix": "Make the mark's box the piece itself. Either draw each slice from its own cropped 80 x 80 image instead of a <use> of the full photo, or keep the slice in a separate layer behind and leave only the 100 x 100 rect inside .kit-mark. Then check that getBoundingClientRect() on a photo mark returns the piece's own size.",
+          "found_by": "use",
+          "steps": [
+            {
+              "beat": "back"
+            },
+            {
+              "click": "Unforgiven. 1992"
+            },
+            {
+              "key": "ArrowLeft"
+            }
+          ],
+          "seen_by": 1
+        }
+      ],
+      "owner": "builder"
+    },
+    {
+      "id": "F37",
+      "severity": "medium",
+      "area": "Color and Typography",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Back.svelte:placeBack",
+      "issue": "The payoff picture is hard to see, on desktop and phone: 27 thick ink or gold frames lie across the forehead and eyes, and the top two rows and left column are near-flat grey that looks unfilled, so 'eyes and all' is not felt. The same ink outline means 'still to come' on the age-60 face and 'came after 60' (made) on the next.",
+      "suggested_fix": "On the whole face replace the full ink ring with a small corner tick or a 1px ring, keeping the gold chips. Re-crop camp-pendleton-2019.jpg so head and features fill the top rows with less flat sky, and add contrast to the upper third. Update the key to match the new mark.",
+      "found_by": "picture",
+      "seen_by": 3,
+      "also": [
+        {
+          "id": "F42",
+          "severity": "medium",
+          "area": "Layout and Hierarchy",
+          "location": "app/Clint Eastwood piece by piece/story/pictures/Back.svelte:placeBack",
+          "issue": "In the finished face, desktop and phone, 27 pieces carry 3px (phone 2px) ink or gold rings plus five gold chips, all over the forehead and eyes. The pay-off picture reads as a grid of boxes and his face, which the heading says is complete, is never seen whole. A reader reaching the end is affected.",
+          "suggested_fix": "In the age === null branch set ring to null and draw one stepped path around the block of d.age > 60 pieces (1.5px ink) in the Back picture's front layer; keep only the small gold chips. Update the key entry to 'Inside the line: came after 60'.",
+          "found_by": "picture",
+          "seen_by": 1
+        }
+      ],
+      "owner": "art-director"
+    },
+    {
+      "id": "F40",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:whole step words",
+      "issue": "After the reader sets an age, the words beside the face still say 'Here he is at 89' while the heading says 'At 45...' and the face shows only shirt and chin with empty squares above. Same on desktop and phone, at every age entered.",
+      "suggested_fix": "Make the sentence follow age: with age === null keep 'Here he is at 89. Try your own age under the face.', otherwise 'The photo is of him at 89. The empty squares are titles still to come at your age.'",
+      "found_by": "use",
+      "steps": [
+        {
+          "beat": "whole"
+        },
+        {
+          "fill": "Try your age",
+          "value": "45"
+        }
+      ],
+      "seen_by": 2,
+      "owner": "builder"
+    },
+    {
+      "id": "F38",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:wholeTitle",
+      "issue": "The last heading, 'The titles after 60 complete his face, eyes and all', describes the graphic, not his working life, and the beat shows the same large 27 as the beat before; the end section says it a third time.",
+      "suggested_fix": "Make the untouched heading ask the reader's question, for example 'He made 27 of these 77 titles after 60. What is ahead at your age?', and let the large number appear on the whole-face beat only once an age is typed (or show 77 titles).",
+      "found_by": "picture",
+      "seen_by": 2,
+      "owner": "art-director"
+    },
+    {
+      "id": "F13",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:Step back",
+      "issue": "His best line about work, the one the closing question 'What are you still learning?' leans on, is reported flat: 'At 78 he told Esquire he was still working because he learnt something new all the time.' The checked quote V3 is available. Readers who came for his interviews and for lessons get only one line in his own voice in the whole story. (still open: The last beat still reports it flat: 'At 78 he told Esquire he was still working because he learnt something new all the time.' (App.svelte, Step whole; desktop-08-whole.png). Quote V3 is not set.)",
+      "suggested_fix": "Replace that paragraph with the Quote component used in the direct beat: id V3, words and credit letter for letter from quotes.json ('I'm still working because I learn something new all the time.' / 'Clint Eastwood at 78, to Cal Fussman of Esquire, 2008').",
+      "found_by": "picture",
+      "seen_by": 0,
+      "owner": "builder"
+    },
+    {
+      "id": "F43",
+      "severity": "medium",
+      "area": "Interactive-Design Signals",
+      "location": "app/Clint Eastwood piece by piece/story/End.svelte:questions",
+      "issue": "The reader's age changes the face but not the closing questions: the first still reads 'At 60, he still had 27 titles and all 11 Oscar nominations ahead' after they enter 45. The reflection the app asks for stays about 60, not about them.",
+      "suggested_fix": "Pass age from App.svelte to End and build the first line with heading(titles, age ?? 60) from data.js, with 'Oscar nominations' wording kept.",
+      "found_by": "code",
+      "seen_by": 1,
+      "owner": "builder"
+    },
+    {
+      "id": "F39",
+      "severity": "medium",
+      "area": "Chart Usage",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Critics.svelte:placeCritics look",
+      "issue": "All squares turn grey, so the words 'The record does not say why the prizes came when they did' refer to prizes that are not on the chart, and a reader cannot see whether the nominated films were the better-reviewed ones (desktop and phone).",
+      "suggested_fix": "Keep the five nominated squares gold here (look: fill d.nominations ? COLOUR.gold : COLOUR.grey) and add a one-item key 'Brought him Oscar nominations' for critics in App.svelte key().",
+      "found_by": "picture",
+      "seen_by": 2,
+      "owner": "builder"
+    },
+    {
+      "id": "F36",
+      "severity": "medium",
+      "area": "Audience Adaptation",
+      "location": "app/Clint Eastwood piece by piece/story/End.svelte:.sources",
+      "issue": "The note says critic scores have no stated source, while claims.json Q9 settled that the titles checked match Rotten Tomatoes' Tomatometer. A reader cannot tell whose critics these are. [[ANSWER, which wins over the suggested words: Q9 confirmed: The titles checked match Rotten Tomatoes' Tomatometer, the percentage of professional critic reviews that are positive; the file states no date.]]",
+      "suggested_fix": "Say: 'The titles checked match Rotten Tomatoes' Tomatometer, the percentage of professional critic reviews that are positive; the file states no date. 11 titles have none.'",
+      "found_by": "data",
+      "seen_by": 3,
+      "owner": "builder",
+      "needs": [
+        "Q9"
+      ]
+    },
+    {
+      "id": "F54",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Direct.svelte",
+      "issue": "On the phone the first column is headed 'For others' while its key says 'Acted, another directed', and 'For others' alone does not say he was acting. In the beat 1 calendar, column figures 0 to 9 carry no label of their own, so a reader must work out that row plus column is his age.",
+      "suggested_fix": "Head the phone column 'Acted only' to pair with 'Both' and 'Directed only'. In Calendar.svelte label the column row 'Age, last digit' or head the columns +0 to +9.",
+      "found_by": "picture",
+      "seen_by": 2,
+      "set_aside_before": "F26: park, Key and column heads repeat each other, and the phone says 'For others'; the key still explains it",
+      "also": [
+        {
+          "id": "F58",
+          "severity": "low",
+          "area": "Color and Typography",
+          "location": "app/Clint Eastwood piece by piece/story/App.svelte:key",
+          "issue": "West and direct show a colour key directly above column heads that say the same thing, so the reader reads each label twice. On the phone the direct beat gives one column two names: 'Acted, another directed' in the key and 'For others' over the squares.",
+          "suggested_fix": "Return [] for west and direct in key(), as critics already does, and let the column heads carry the meaning. On the phone head the first column 'Acted only' or 'Acted for others', so it reads without a key.",
+          "found_by": "picture",
+          "seen_by": 1,
+          "set_aside_before": "F26: park, Key and column heads repeat each other, and the phone says 'For others'; the key still explains it"
+        }
+      ],
+      "owner": "builder"
+    },
+    {
+      "id": "F57",
+      "severity": "low",
+      "area": "Layout and Hierarchy",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Critics.svelte:.middle",
+      "issue": "Labels sit on lines. Critics, both sizes: the 76% line runs into the '75%' tick label. Critics, phone: 'Unforgiven 96%' lies across the 76% line. Prizes, desktop: the dashed line touches the foot of 'Age 62', and 'Unforgiven' sits above that line, on the 'before 62' side, though the film is the first one after it. Prizes, phone: 'Rawhide, 29 to 35' rests on a 30s square.",
+      "suggested_fix": "In Critics.svelte end the 76% line above the scale (y2 = scoreY - 18) and on the phone put Unforgiven's label to the left of the line or on the row below. In Calendar.svelte raise 'Age 62' to step.top - 8, put 'Unforgiven' under its square as the phone does, and give the phone's Rawhide label one line ('Rawhide, 29-35').",
+      "found_by": "picture",
+      "seen_by": 1,
+      "owner": "builder"
+    },
+    {
+      "id": "F48",
+      "severity": "low",
+      "area": "Layout and Hierarchy",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Calendar.svelte:names and gold",
+      "issue": "'Rawhide, 29 to 35' floats under the 8 and 9 columns of the 20s row with no line to a square, on desktop and phone, so the reader cannot tell which square is Rawhide.",
+      "suggested_fix": "Draw a short leader from the label to Rawhide's square, as done for Gran Torino.",
+      "found_by": "picture",
+      "seen_by": 1,
+      "owner": "builder"
+    },
+    {
+      "id": "F46",
+      "severity": "low",
+      "area": "Color and Typography",
+      "location": "app/Clint Eastwood piece by piece/story/Mark.svelte:{#if count}",
+      "issue": "On the phone calendar the nomination number and win dots are squeezed into a square of about 15px: the 3 on Unforgiven and Million Dollar Baby touches the top edge and the dots are specks.",
+      "suggested_fix": "On phones make the five gold squares a few px larger (overlapping the gap), or move the number inside the name label, such as 'Unforgiven: 3, 2 wins'.",
+      "found_by": "picture",
+      "seen_by": 2,
+      "owner": "builder"
+    }
+  ],
+  "previous_fixes_verified": [
+    {
+      "id": "F2",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "Used: filling 30 (desktop) and 45 (phone) updates heading, face, number and text alternative at once, without Enter. The control now sits on the new 'whole' beat."
+    },
+    {
+      "id": "F3",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "phone-02-prizes.png: all five gold films are named, each by its own square; Unforgiven is under its square and clear of the grey ones."
+    },
+    {
+      "id": "F10",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "Films of prizes and back (desktop and phone) and harry (desktop): labels, numbers and quotes wait until the squares have landed, and the photo now travels with the pieces."
+    },
+    {
+      "id": "F8",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "Used with 5 then Enter: 'Try an age from 16 to 96' is shown in full beside the face on phone and desktop."
+    },
+    {
+      "id": "F5",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "The westerns beat now says bit parts at 25, Rawhide at 29 and A Fistful of Dollars at 34, on both widths. Quotes V1 and V4 are still not used."
+    },
+    {
+      "id": "F11",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "The harry beat defines a critic score, and the critics words explain the middle score with both figures, 79% and 76%. The source is still stated only in the footer."
+    },
+    {
+      "id": "F1",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "The trivia line is gone: the harry words now say he played Harry four more times, from 43 to 58, and directed Sudden Impact."
+    },
+    {
+      "id": "F4",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "End section: the first question now follows '27 titles and all 11 Oscar nominations ahead' at 60, and the westerns question has gone."
+    },
+    {
+      "id": "F13",
+      "status": "not_fixed",
+      "severity": "medium",
+      "evidence": "The last beat still reports it flat: 'At 78 he told Esquire he was still working because he learnt something new all the time.' (App.svelte, Step whole; desktop-08-whole.png). Quote V3 is not set."
+    },
+    {
+      "id": "F7",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "Beat 1 columns are now headed 0 to 9 under 'Age', with rows 20s to 90s; '+0' and '+9' are gone on both widths."
+    },
+    {
+      "id": "F14",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "phone-03-west.png: 'Fistful' is clear of the centre line and 'The Good, the Bad...' is on its own line under the 30s row."
+    },
+    {
+      "id": "F16",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "Used: the Unforgiven tip reads '3 nominations, 2 wins, still to come' on the face beats, desktop and phone."
+    },
+    {
+      "id": "F25",
+      "status": "fixed",
+      "severity": "low",
+      "evidence": "Used: Escape closes a hovered tip on the back and whole beats (desktop) and on critics and whole (phone run); the handler in Chart.svelte covers every beat."
+    }
+  ],
+  "regressions": [],
+  "notes": "Blind panel of 3: 85, 86, 87. Each domain is the median Critic's.\nCritic a: Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, the app in use, interaction checks and app source; no workbook XML read. Headline check: 'No Oscar nomination until he was 62. Then 11' names him: 0 nominations across the 50 titles before age 62 and 11 from 62 on (77 titles, first nominated title at 62); true. Other headings also hold: 7 of 57 westerns from 40 (9 of 20 before); 89% against sequels 67, 69, 51, 53; 2 acted-only titles from 60; median score 79 before 62 and 76 from 62; 27 titles after 60. 'Directed all five gold films' and '15 directed before' hold. Unchecked claims: none beyond those settled in claims.json and quotes.json. No bonus or penalty. Accessibility points from text alternatives and code are judged, not tested. Touch was judged in the emulated phone only.\nCritic b: Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, the app in use, interaction checks and app source; no workbook XML read. Headline check: 'No Oscar nomination until he was 62. Then 11' names him only; of 77 titles, 50 came before age 62 with 0 nominations, the first nomination is at 62 (Unforgiven) and 11 nominations fall from 62 on: true. Also checked by query: 9 of 20 westerns before 40 and 7 of 57 from 40; Harry 89% then 67, 69, 51, 53; two acted-only titles from 60; middle score 79% before 62 and 76% from 62; 11 titles under 50%; 27 titles after 60; 15 directed before 62. All match. No bonus or penalty, no ethics trigger, no allowMixed in queries.json. Judged only from code or aria, not tested with a screen reader: announcements, reading order and keyboard. Reduced-motion stills not judged. Tapping a named square in the finished face with use-app moved the page to another beat; this looks like the tool scrolling to the mark, so it is not reported as a fault. Unchecked claims: none beyond those settled in claims.json and quotes.json (the Esquire and 2003 paraphrases on the end section rest on Q5 and Q8). On the ask: no objection.\nCritic c: Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, the app in use, interaction checks and app source; no workbook XML read. Headline check: 'No Oscar nomination until he was 62. Then 11': 50 titles before 62 have 0 nominations; 27 titles from 62 have 11 nominations and 4 wins, on five films, the first (Unforgiven) at 62: true. Other headings: westerns 9 of 20 before 40 and 7 of 57 from 40, true; Dirty Harry 89% and sequels 67, 69, 51 and 53%, true; from 60 'Acted only' is two titles, In the Line of Fire and Trouble with the Curve, true; median critic score 79% before 62 (39 scored) and 76% from 62 (27 scored), with means of 71.1 and 70.1, so 'not any higher' is true; at 60, 27 titles ahead, true. 15 titles directed before Unforgiven, true. 11 titles scored under 50%, true. Unchecked claims: none beyond those claims.json settles. No bonus or penalty applied. The weighted sum is 87.3. The age control, tooltips and both sizes were used. On the phone, tapping a photo piece was not separately confirmed, so F1 describes desktop.",
+  "panel": [
+    85,
+    86,
+    87
+  ],
+  "panel_mean": 86.1,
+  "set_aside": [
+    {
+      "id": "F45",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Back.svelte:typing",
+      "issue": "Typing 99, 12 or letters into 'Try your age' changes nothing and says nothing until Enter or leaving the box; the box shows the entry beside an unchanged face. Desktop and phone share the code.",
+      "suggested_fix": "In typing(), when the text has two characters and is not an age from 16 to 96 (or is not digits), set wrong = true and announce 'Try an age from 16 to 96'.",
+      "found_by": "use",
+      "steps": [
+        {
+          "beat": "whole"
+        },
+        {
+          "fill": "Try your age",
+          "value": "99"
+        }
+      ],
+      "seen_by": 2,
+      "triage": {
+        "verdict": "park",
+        "why": "An age out of range leaves the face as it was until Enter or leaving the box, and then the message appears"
+      }
+    },
+    {
+      "id": "F56",
+      "severity": "low",
+      "area": "Chart Usage",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/West.svelte:.tally",
+      "issue": "'9 of 20 before 40' and '7 of 57 from 40' stand at the right-hand end of the grey 'Everything else' rows and never say they count westerns. A reader who looks at the chart first can take them as counts of the grey squares. Desktop and phone.",
+      "suggested_fix": "Change the lines under the totals to 'westerns before 40' and 'westerns from 40', and fill .tally with the rust #97381a that already means western.",
+      "found_by": "picture",
+      "seen_by": 1,
+      "triage": {
+        "verdict": "park",
+        "why": "The tallies don't say 'westerns', but the heading and the column heads on the same screen do"
+      }
+    },
+    {
+      "id": "F55",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:Step#critics",
+      "issue": "'Line up each period's scores from lowest to highest: the middle one was 79%...' asks a general reader to picture a procedure before getting the finding, in the longest paragraph of the story.",
+      "suggested_fix": "Write: 'Before 62, half his scored titles got 79% or more. From 62, half got 76% or more.' Keep the sentence on the 11 titles under 50% as its own paragraph.",
+      "found_by": "picture",
+      "seen_by": 1,
+      "triage": {
+        "verdict": "park",
+        "why": "The sentence on the middle score is long but says what it means; rewording risks the explanation a previous loop added"
+      }
+    },
+    {
+      "id": "F47",
+      "severity": "low",
+      "area": "Message Alignment",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:Step harry",
+      "issue": "The Dirty Harry beat is about critic scores only, so it drops the thread of how a career unfolds: a reader thinking about their own work gets no idea that this was a role he returned to for 17 years.",
+      "suggested_fix": "Lead with the career fact, for example heading 'He played Dirty Harry five times, from 41 to 58', with the 89% against no sequel above 69% in the words.",
+      "found_by": "picture",
+      "seen_by": 1,
+      "triage": {
+        "verdict": "park",
+        "why": "The words already say he played Harry four more times, from 43 to 58"
+      }
+    },
+    {
+      "id": "F49",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/West.svelte:NAMED",
+      "issue": "On the phone the best-known western is cut to 'The Good, the Bad...'.",
+      "suggested_fix": "Use the short form 'Good, Bad, Ugly', or set the full name on two lines.",
+      "found_by": "picture",
+      "seen_by": 1,
+      "triage": {
+        "verdict": "park",
+        "why": "Phone: the cut title is still recognisable"
+      }
+    },
+    {
+      "id": "F50",
+      "severity": "low",
+      "area": "Chart Usage",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Harry.svelte:placeHarry",
+      "issue": "The quotes sit between the bars and add 112px and 84px of room on desktop (74 and 50 on phone), so the five films the heading asks the reader to compare are spaced unevenly and the first is set apart from the sequels.",
+      "suggested_fix": "On desktop set room to 0 and place the two quotes to the right of the plot or in the step words; keep the bars at one pitch. On the phone move both quotes below the fifth bar, each naming its film as its credit already does.",
+      "found_by": "picture",
+      "seen_by": 1,
+      "triage": {
+        "verdict": "park",
+        "why": "Uneven bar spacing from the quotes; the five bars still compare from one zero"
+      }
+    },
+    {
+      "id": "F51",
+      "severity": "low",
+      "area": "Color and Typography",
+      "location": "app/Clint Eastwood piece by piece/Packages/com.tableau.mcp.clint-eastwood-piece-by-piece/content/src/kit.css:.kit-progress i",
+      "issue": "The 5px solid ink progress segments across the top of every chart are heavier than the keys and compete with the data, on desktop and phone.",
+      "suggested_fix": "Override in the story's own styles (App.svelte, :global(.kit-progress i)) to height 2px with --rule for unvisited and --soft for visited segments.",
+      "found_by": "picture",
+      "seen_by": 1,
+      "triage": {
+        "verdict": "park",
+        "why": "The progress bar is heavy but hides nothing"
+      }
+    },
+    {
+      "id": "F52",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Back.svelte:style .no-hint",
+      "issue": "The finished face shows five gold counts but names no film and removes the 'read a square' hint, though squares still respond. A reader cannot tell that the chips can be read or which films they are.",
+      "suggested_fix": "Keep the hint in the whole beat (remove the .no-hint override) or add one line under the key: 'Tap a gold number for its film'.",
+      "found_by": "code",
+      "seen_by": 1,
+      "triage": {
+        "verdict": "park",
+        "why": "The finished face has no 'read a square' hint; the story does not depend on reading one"
+      }
+    },
+    {
+      "id": "F53",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:setAge",
+      "issue": "Judged, not tested. setAge announces only the heading, not the sentence that changes with it ('At 45 came The Eiger Sanction.'). faceSaid gives gold counts for the back and whole beats without naming the five films, which a sighted reader can find by pointing.",
+      "suggested_fix": "Announce `${wholeTitle}. ${thatYear(titles, age)}` when age is not null, and append the five film titles from gold.map(d => d.title) to faceSaid.",
+      "found_by": "code",
+      "seen_by": 1,
+      "triage": {
+        "verdict": "park",
+        "why": "Announcements judged from code only, not tested with a screen reader"
+      }
+    },
+    {
+      "id": "F59",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:says.prizes",
+      "issue": "Judged, not tested: the first chart's description opens with about 35 words on how the calendar is laid out before a screen-reader user hears the finding. The west and direct descriptions also open with layout.",
+      "suggested_fix": "Lead with the finding: 'No Oscar nomination for the 50 titles before he was 62, then 11 for five films: Unforgiven 3 and 2 wins, ... Shown as 77 squares, a row for each decade of his age.' Do the same for west ('Westerns were 9 of 20 titles before 40 and 7 of 57 from 40') and direct.",
+      "found_by": "code",
+      "seen_by": 1,
+      "triage": {
+        "verdict": "park",
+        "why": "Description order for screen readers; judged from code only"
+      }
+    }
+  ],
+  "answered": true
+}

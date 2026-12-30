@@ -1,0 +1,1411 @@
+[
+  {
+    "file": "full.png",
+    "taken_at": "2026-12-30T04:49:08.424Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 78.1817,
+      "distinct_colors": 572,
+      "blank_tile_fraction": 0.0781,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "numbers_are_facts": true
+        },
+        "ok": true,
+        "found": "4 numbers, all known"
+      }
+    ],
+    "suite": "all",
+    "aria": "full.aria.yml",
+    "accessibility": []
+  },
+  {
+    "file": "desktop-01-opening.png",
+    "what": "first screen, untouched",
+    "taken_at": "2026-12-30T04:53:14.064Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 78.1817,
+      "distinct_colors": 572,
+      "blank_tile_fraction": 0.0781,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-02-prizes.png",
+    "what": "story step 1 of 7: prizes",
+    "taken_at": "2026-12-30T04:53:14.123Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 36.9814,
+      "distinct_colors": 373,
+      "blank_tile_fraction": 0.0313,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-03-west.png",
+    "what": "story step 2 of 7: west",
+    "taken_at": "2026-12-30T04:53:14.171Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 40.5709,
+      "distinct_colors": 808,
+      "blank_tile_fraction": 0.0313,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-04-harry.png",
+    "what": "story step 3 of 7: harry",
+    "taken_at": "2026-12-30T04:53:14.203Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 54.1232,
+      "distinct_colors": 744,
+      "blank_tile_fraction": 0.0781,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-05-direct.png",
+    "what": "story step 4 of 7: direct",
+    "taken_at": "2026-12-30T04:53:14.237Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 42.1498,
+      "distinct_colors": 859,
+      "blank_tile_fraction": 0.0625,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-06-critics.png",
+    "what": "story step 5 of 7: critics",
+    "taken_at": "2026-12-30T04:53:14.268Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 29.8734,
+      "distinct_colors": 786,
+      "blank_tile_fraction": 0.0313,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-07-back.png",
+    "what": "story step 6 of 7: back",
+    "taken_at": "2026-12-30T04:53:14.317Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 74.2407,
+      "distinct_colors": 680,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-08-whole.png",
+    "what": "story step 7 of 7: whole",
+    "taken_at": "2026-12-30T04:53:14.352Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 73.0001,
+      "distinct_colors": 722,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "desktop-09-screen.png",
+    "what": "scrolled to 7029px of 7685",
+    "taken_at": "2026-12-30T04:53:14.390Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 49.6864,
+      "distinct_colors": 976,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all"
+  },
+  {
+    "file": "phone-01-opening.png",
+    "what": "first screen, untouched",
+    "taken_at": "2026-12-30T04:53:43.565Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 83.1748,
+      "distinct_colors": 679,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-02-prizes.png",
+    "what": "story step 1 of 7: prizes",
+    "taken_at": "2026-12-30T04:53:43.621Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 44.7891,
+      "distinct_colors": 546,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-03-west.png",
+    "what": "story step 2 of 7: west",
+    "taken_at": "2026-12-30T04:53:43.659Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 44.9635,
+      "distinct_colors": 777,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-04-harry.png",
+    "what": "story step 3 of 7: harry",
+    "taken_at": "2026-12-30T04:53:43.691Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 54.9166,
+      "distinct_colors": 649,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-05-direct.png",
+    "what": "story step 4 of 7: direct",
+    "taken_at": "2026-12-30T04:53:43.726Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 48.9192,
+      "distinct_colors": 764,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-06-critics.png",
+    "what": "story step 5 of 7: critics",
+    "taken_at": "2026-12-30T04:53:43.769Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 41.7967,
+      "distinct_colors": 680,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-07-back.png",
+    "what": "story step 6 of 7: back",
+    "taken_at": "2026-12-30T04:53:43.807Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 67.8142,
+      "distinct_colors": 606,
+      "blank_tile_fraction": 0.0938,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-08-whole.png",
+    "what": "story step 7 of 7: whole",
+    "taken_at": "2026-12-30T04:53:43.840Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 66.5925,
+      "distinct_colors": 667,
+      "blank_tile_fraction": 0.0938,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-09-screen.png",
+    "what": "scrolled to 5387px of 6568",
+    "taken_at": "2026-12-30T04:53:43.883Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 51.8842,
+      "distinct_colors": 658,
+      "blank_tile_fraction": 0.0156,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "phone-10-screen.png",
+    "what": "scrolled to 6139px of 6568",
+    "taken_at": "2026-12-30T04:53:43.924Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 49.9621,
+      "distinct_colors": 714,
+      "blank_tile_fraction": 0.0469,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone"
+  },
+  {
+    "file": "filter-phone.png",
+    "taken_at": "2026-12-30T04:51:31.852Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 83.1748,
+      "distinct_colors": 679,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  },
+  {
+    "file": "filter-hover-nominated.png",
+    "taken_at": "2026-12-30T04:49:16.557Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "See what he made"
+      },
+      {
+        "hover": "Million Dollar Baby. 2004"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 78.6303,
+      "distinct_colors": 659,
+      "blank_tile_fraction": 0.0781,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "3 nominations, 2 wins"
+        },
+        "ok": true,
+        "found": "the accessible name of img \"Unforgiven. 1992, age 62. 3 nominations, 2 wins\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-keys-square.png",
+    "taken_at": "2026-12-30T04:49:25.901Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "Each square is a title, by the age he turned that year: 25 in 1955 to 94 in 2024."
+      },
+      {
+        "focus": "Unforgiven. 1992"
+      },
+      {
+        "key": "ArrowRight"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 55.691,
+      "distinct_colors": 470,
+      "blank_tile_fraction": 0.0313,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "focused": "A Perfect World. 1993"
+        },
+        "ok": true,
+        "found": "focus is on g \"A Perfect World. 1993, age 63. No Oscar nomination\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-age-45.png",
+    "taken_at": "2026-12-30T04:49:33.647Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "45"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 67.93,
+      "distinct_colors": 734,
+      "blank_tile_fraction": 0.1563,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "At 45, he still had 46 titles and all 11 nominations ahead"
+        },
+        "ok": true,
+        "found": "\"At 45, he still had 46 titles and all 11 nominations ahead The photo shows him at 89. Empty squares are titles that came\""
+      },
+      {
+        "check": {
+          "text": "At 45 came The Eiger Sanction."
+        },
+        "ok": true,
+        "found": "\"At 45 came The Eiger Sanction. Try your age − + Whole face Three questions to take with you At 45, he still had 46 title\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-age-older.png",
+    "taken_at": "2026-12-30T04:49:42.858Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "click": "One year older"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 73.9154,
+      "distinct_colors": 788,
+      "blank_tile_fraction": 0.1563,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "At 61, he still had 27 titles and all 11 nominations ahead"
+        },
+        "ok": true,
+        "found": "\"At 61, he still had 27 titles and all 11 nominations ahead The photo shows him at 89. Empty squares are titles that came\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-age-younger-and-back.png",
+    "taken_at": "2026-12-30T04:49:51.684Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "click": "One year younger"
+      },
+      {
+        "expect": [
+          {
+            "text": "At 59, he still had 29 titles"
+          }
+        ]
+      },
+      {
+        "click": "Whole face"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 72.2789,
+      "distinct_colors": 645,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "At 59, he still had 29 titles"
+        },
+        "ok": true,
+        "found": "\"At 59, he still had 29 titles and all 11 nominations ahead The photo shows him at 89. Empty squares are titles that came\""
+      },
+      {
+        "check": {
+          "text": "He made more than a third of these titles after 60"
+        },
+        "ok": true,
+        "found": "\"He made more than a third of these titles after 60 Here he is at 89. Try your own age under the face. At 78 he told Cal \""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-age-before-start.png",
+    "taken_at": "2026-12-30T04:49:59.021Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "20"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 42.0119,
+      "distinct_colors": 696,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "At 20, none of these 77 titles was out yet"
+        },
+        "ok": true,
+        "found": "\"At 20, none of these 77 titles was out yet The photo shows him at 89. Empty squares are titles that came after the age y\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-age-96.png",
+    "taken_at": "2026-12-30T04:50:07.236Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "96"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 72.6878,
+      "distinct_colors": 685,
+      "blank_tile_fraction": 0.2031,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "At 96, all 77 titles were behind him"
+        },
+        "ok": true,
+        "found": "\"At 96, all 77 titles were behind him The photo shows him at 89. At 78 he told Cal Fussman of Esquire: “I'm still working\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-age-wrong.png",
+    "taken_at": "2026-12-30T04:50:16.081Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "abc"
+      },
+      {
+        "key": "Tab"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 72.4488,
+      "distinct_colors": 679,
+      "blank_tile_fraction": 0.1719,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Try an age from 16 to 96"
+        },
+        "ok": true,
+        "found": "\"Try an age from 16 to 96 Three questions to take with you At 60, he still had 27 titles and all 11 Oscar nominations ahe\""
+      },
+      {
+        "check": {
+          "text": "At 60, he still had 27 titles"
+        },
+        "ok": true,
+        "found": "\"At 60, he still had 27 titles and all 11 nominations ahead The same squares build a later photo of him, from the bottom \""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-phone-age.png",
+    "taken_at": "2026-12-30T04:51:45.749Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "tap": "One year older"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 70.0978,
+      "distinct_colors": 785,
+      "blank_tile_fraction": 0.1094,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "At 61, he still had 27 titles and all 11 nominations ahead"
+        },
+        "ok": true,
+        "found": "\"At 61, he still had 27 titles and all 11 nominations ahead Made To come Number: nominations; dot: a win 3 2 3 2 1 27 of \""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone-age.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  },
+  {
+    "file": "filter-phone-tap-square.png",
+    "taken_at": "2026-12-30T04:51:58.612Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "See what he made"
+      },
+      {
+        "tap": "Juror #2. 2024"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 80.7521,
+      "distinct_colors": 668,
+      "blank_tile_fraction": 0,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "2024, age 94"
+        },
+        "ok": true,
+        "found": "the accessible name of img \"Juror #2. 2024, age 94. No Oscar nomination\""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone-tap-square.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  },
+  {
+    "file": "filter-all-titles.png",
+    "taken_at": "2026-12-30T04:50:24.067Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "All 77 titles, oldest first"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 50.1062,
+      "distinct_colors": 982,
+      "blank_tile_fraction": 0.125,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Francis in the Navy"
+        },
+        "ok": true,
+        "found": "\"Francis in the Navy Acted only no score No Oscar nomination 1955 25 Lady Godiva of Coventry Acted only no score No Oscar\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-headings.png",
+    "taken_at": "2026-12-30T04:49:09.155Z",
+    "method": "playwright",
+    "filters": null,
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 78.1817,
+      "distinct_colors": 572,
+      "blank_tile_fraction": 0.0781,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "No Oscar nomination until he was 62. Then 11"
+        },
+        "ok": true,
+        "found": "\"No Oscar nomination until he was 62. Then 11 Each square is a title, by the age he turned that year: 25 in 1955 to 94 in\""
+      },
+      {
+        "check": {
+          "text": "7 westerns in 57 titles"
+        },
+        "ok": true,
+        "found": "\"7 westerns in 57 titles His first bit parts reached cinemas when he was 25. The TV western Rawhide began when he was 29,\""
+      },
+      {
+        "check": {
+          "text": "89% with critics. No sequel passed 69%"
+        },
+        "ok": true,
+        "found": "\"89% with critics. No sequel passed 69% He played Harry four more times, from 43 to 58, and directed one of those films, \""
+      },
+      {
+        "check": {
+          "text": "for another director in only two of these titles"
+        },
+        "ok": true,
+        "found": "\"for another director in only two of these titles He was 41 when the first title he directed, Play Misty for Me, came out\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-critics-scores.png",
+    "taken_at": "2026-12-30T04:50:31.675Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "click": "See what he made"
+      },
+      {
+        "hover": "Critics did not score his later work any higher"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 29.8734,
+      "distinct_colors": 786,
+      "blank_tile_fraction": 0.0313,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "79%"
+        },
+        "ok": true,
+        "found": "\"79% before he was 62 and 76% from then on. 11 titles scored under 50%, from his 20s to his 80s, and the releases kept co\""
+      },
+      {
+        "check": {
+          "text": "76%"
+        },
+        "ok": true,
+        "found": "\"76% from then on. 11 titles scored under 50%, from his 20s to his 80s, and the releases kept coming. The record does not\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-age-typed.png",
+    "taken_at": "2026-12-30T04:50:39.361Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "45"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 67.9532,
+      "distinct_colors": 731,
+      "blank_tile_fraction": 0.1563,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "At 45, he still had 46 titles and all 11 nominations ahead"
+        },
+        "ok": true,
+        "found": "\"At 45, he still had 46 titles and all 11 nominations ahead The photo shows him at 89. Empty squares are titles that came\""
+      },
+      {
+        "check": {
+          "text": "At 45 came The Eiger Sanction."
+        },
+        "ok": true,
+        "found": "\"At 45 came The Eiger Sanction. Try your age − + Whole face Three questions to take with you At 45, he still had 46 title\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-phone-age-wrong.png",
+    "taken_at": "2026-12-30T04:52:10.770Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "5"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 67.4648,
+      "distinct_colors": 691,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Try an age from 16 to 96"
+        },
+        "ok": true,
+        "found": "\"Try an age from 16 to 96 Three questions to take with you At 60, he still had 27 titles and all 11 Oscar nominations ahe\""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone-age-wrong.aria.yml",
+    "layout_warnings": [],
+    "accessibility": [
+      {
+        "blocks": false,
+        "issue": "path.under in svg.kit-svg: 1.4.11 contrast of marks: mark under 3:1, marked as context: \"paper edge under the ink line, so it shows against dark parts of the photo\". Fine only if a reader can follow the chart without them. [filter-phone-age-wrong]"
+      },
+      {
+        "blocks": false,
+        "issue": "svg.kit-svg: 1.4.1 use of colour: nothing but colour says what #6b655d, #956409 mean. Label the series directly, or name them in the legend. [filter-phone-age-wrong]"
+      }
+    ]
+  },
+  {
+    "file": "filter-face-tip.png",
+    "taken_at": "2026-12-30T04:50:47.567Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "click": "One year younger"
+      },
+      {
+        "focus": "Unforgiven. 1992"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 75.8344,
+      "distinct_colors": 738,
+      "blank_tile_fraction": 0.1563,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "3 nominations, 2 wins, still to come"
+        },
+        "ok": true,
+        "found": "\"3 nominations, 2 wins, still to come\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-whole-face.png",
+    "taken_at": "2026-12-30T04:50:55.227Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 72.2783,
+      "distinct_colors": 645,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "He made more than a third of these titles after 60"
+        },
+        "ok": true,
+        "found": "\"He made more than a third of these titles after 60 Here he is at 89. Try your own age under the face. At 78 he told Cal \""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-phone-whole-face.png",
+    "taken_at": "2026-12-30T04:52:22.747Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 66.5925,
+      "distinct_colors": 667,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "He made more than a third of these titles after 60"
+        },
+        "ok": true,
+        "found": "\"He made more than a third of these titles after 60 Above line: 27 after 60 Gold: nominations 3 2 3 2 1 Try your age − + \""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone-whole-face.aria.yml",
+    "layout_warnings": [],
+    "accessibility": [
+      {
+        "blocks": false,
+        "issue": "path.under in svg.kit-svg: 1.4.11 contrast of marks: mark under 3:1, marked as context: \"paper edge under the ink line, so it shows against dark parts of the photo\". Fine only if a reader can follow the chart without them. [filter-phone-whole-face]"
+      },
+      {
+        "blocks": false,
+        "issue": "svg.kit-svg: 1.4.1 use of colour: nothing but colour says what #6b655d, #956409 mean. Label the series directly, or name them in the legend. [filter-phone-whole-face]"
+      }
+    ]
+  },
+  {
+    "file": "filter-desktop-age-typed.png",
+    "taken_at": "2026-12-30T04:51:02.702Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "45"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 67.9532,
+      "distinct_colors": 731,
+      "blank_tile_fraction": 0.1563,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "At 45, he still had 46 titles and all 11 nominations ahead"
+        },
+        "ok": true,
+        "found": "\"At 45, he still had 46 titles and all 11 nominations ahead The photo shows him at 89. Empty squares are titles that came\""
+      },
+      {
+        "check": {
+          "text": "At 45 came The Eiger Sanction."
+        },
+        "ok": true,
+        "found": "\"At 45 came The Eiger Sanction. Try your age − + Whole face Three questions to take with you At 45, he still had 46 title\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-age-emptied.png",
+    "taken_at": "2026-12-30T04:51:12.312Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "45"
+      },
+      {
+        "fill": "Try your age",
+        "value": ""
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 72.3822,
+      "distinct_colors": 660,
+      "blank_tile_fraction": 0.1875,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "He made more than a third of these titles after 60"
+        },
+        "ok": true,
+        "found": "\"He made more than a third of these titles after 60 Here he is at 89. Try your own age under the face. At 78 he told Cal \""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-phone-age-typed.png",
+    "taken_at": "2026-12-30T04:52:35.048Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "45"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 66.1182,
+      "distinct_colors": 754,
+      "blank_tile_fraction": 0.125,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "At 45, he still had 46 titles and all 11 nominations ahead"
+        },
+        "ok": true,
+        "found": "\"At 45, he still had 46 titles and all 11 nominations ahead Made To come Number: nominations; dot: a win 3 2 3 2 1 46 of \""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone-age-typed.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  },
+  {
+    "file": "filter-desktop-age-wrong.png",
+    "taken_at": "2026-12-30T04:51:20.813Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "5"
+      },
+      {
+        "key": "Enter"
+      }
+    ],
+    "blank_check": {
+      "width": 1440,
+      "height": 900,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 72.4662,
+      "distinct_colors": 681,
+      "blank_tile_fraction": 0.1719,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "Try an age from 16 to 96"
+        },
+        "ok": true,
+        "found": "\"Try an age from 16 to 96 Three questions to take with you At 60, he still had 27 titles and all 11 Oscar nominations ahe\""
+      }
+    ],
+    "suite": "all"
+  },
+  {
+    "file": "filter-phone-face-tip.png",
+    "taken_at": "2026-12-30T04:52:46.734Z",
+    "method": "playwright",
+    "filters": [
+      {
+        "hover": "At 78 he told Cal Fussman of Esquire: “I'm still working because I learn something new all the time.”"
+      },
+      {
+        "fill": "Try your age",
+        "value": "59"
+      },
+      {
+        "focus": "Unforgiven. 1992"
+      }
+    ],
+    "blank_check": {
+      "width": 780,
+      "height": 1688,
+      "blank": false,
+      "half_drawn": false,
+      "ok": true,
+      "reason": "ok",
+      "luma_stddev": 84.5264,
+      "distinct_colors": 723,
+      "blank_tile_fraction": 0.125,
+      "largest_blank_band": 0
+    },
+    "checks": [
+      {
+        "check": {
+          "text": "3 nominations, 2 wins, still to come"
+        },
+        "ok": true,
+        "found": "\"3 nominations, 2 wins, still to come\""
+      }
+    ],
+    "suite": "all",
+    "device": "phone",
+    "aria": "filter-phone-face-tip.aria.yml",
+    "layout_warnings": [],
+    "accessibility": []
+  }
+]

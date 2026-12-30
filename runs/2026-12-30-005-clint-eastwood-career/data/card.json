@@ -1,0 +1,43 @@
+{
+  "source": {
+    "status": "supplied",
+    "publisher": "Wikidata; DLu/oscar_data",
+    "licence": "CC0 (Wikidata); BSD-2-Clause (DLu/oscar_data)",
+    "credit": "Wikidata (CC0); DLu/oscar_data (BSD-2-Clause)"
+  },
+  "changes": [],
+  "grain": [
+    "title"
+  ],
+  "time": {
+    "field": "year"
+  },
+  "measures": {
+    "last_year": {
+      "kind": "rate",
+      "unit": "calendar year the title ended"
+    },
+    "age_turned_that_year": {
+      "kind": "rate",
+      "unit": "years of age reached in the release year"
+    },
+    "critic_score_pct": {
+      "kind": "rate",
+      "unit": "per cent critic score, source and date not stated"
+    },
+    "oscar_nominations": {
+      "kind": "flow",
+      "unit": "Eastwood's own Oscar nominations"
+    },
+    "oscar_wins": {
+      "kind": "flow",
+      "unit": "Eastwood's own Oscar wins"
+    }
+  },
+  "avoid": {
+    "flop": "a title that scored under 50% with critics",
+    "every film": "the titles in this list",
+    "every credit": "the titles in this list",
+    "audience score": "critic score"
+  }
+}

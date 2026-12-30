@@ -13,7 +13,7 @@ Each section is its own file, so an agent reads only the ones its job needs. Cod
 | run.json | `harness/contracts/run-json.md` |
 | critique-NN.json | `harness/contracts/critique.md` |
 | stats.json (written by the SessionEnd hook) | `harness/contracts/stats-json.md` |
-| harness-map.json | `harness/contracts/harness-map-json.md` |
+| harness-map.json | `harness/contracts/stats-json.md` |
 | Screenshots | `harness/contracts/screenshots.md` |
 | Local app | `harness/contracts/local-app.md` |
 | Data card | `harness/contracts/data-card.md` |

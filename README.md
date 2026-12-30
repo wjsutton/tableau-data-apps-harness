@@ -10,7 +10,7 @@ Once you have done the [setup](#set-up-your-computer), open Claude Code in this 
 /data-app https://public.tableau.com/app/profile/<author>/viz/<workbook>/<view>
 ```
 
-`/data-app` adds the viz to the inbox, checks that the topic is safe to publish, builds the Data App and marks the inbox row `published` when it finishes. In v1.2.0, expect 2.5 to 3 hours and about $50 of tokens at API prices: the last build took 2 h 31 min and $48. v1.1.0 took about 70 minutes and $15. For a cheaper build with a less reliable score, set `critics: 1` and `opus_critics: 0` in `harness/config.yaml`. See [Example builds](#example-builds) for what comes out.
+`/data-app` adds the viz to the inbox, checks that the topic is safe to publish, builds the Data App and marks the inbox row `published` when it finishes. In v1.2.0, expect 2.5 to 3 hours and about $50 of tokens at API prices: the last two took 2 h 31 min and $48, and 3 h 3 min and $54. v1.1.0 took about 70 minutes and $15. For a cheaper build with a less reliable score, set `critics: 1` and `opus_critics: 0` in `harness/config.yaml`. See [Example builds](#example-builds) for what comes out.
 
 You can also give it your own data, or both:
 
@@ -33,6 +33,7 @@ You can also give it your own data, or both:
 | [Old Meets Young](runs/2026-12-21-002-population-age-groups/handover.md) | v1.1.0, just before release | A data file | 81, 86, **88** | 1 h 11 min | $14 |
 | [The Twelve Days Bill](runs/2026-12-22-003-twelve-days-christmas/handover.md) | v1.1.0 | A data file | 83, 87, **88** | 55 min | $12 |
 | [Measles came back](runs/2026-12-29-004-measles-came-back/handover.md) | v1.2.0, just before release | A data file | 87, 85, **88** | 2 h 31 min | $48 |
+| [Clint Eastwood, piece by piece](runs/2026-12-30-005-clint-eastwood-career/handover.md) | v1.2.0 | A data file and a 30-word brief | 86, 86, **87** | 3 h 3 min | $54 |
 
 The score in bold is the loop that was published. The costs are API list prices, not a bill. The builds had different data, and the first used an older version of the scoring rubric, so they don't show how much of the change came from the harness.
 
@@ -46,6 +47,7 @@ Each example includes its workbook and its data:
 | Old Meets Young | [.twbx](runs/2026-12-21-002-population-age-groups/old-meets-young.twbx) | [CSV](runs/2026-12-21-002-population-age-groups/data/population-by-age-group.csv), [.tdsx](runs/2026-12-21-002-population-age-groups/data/population-by-age-group.tdsx) | UN, World Population Prospects (2024), processed by Our World in Data (CC BY 4.0). The source was worked out from the file and is not fully confirmed. |
 | The Twelve Days Bill | [.twbx](runs/2026-12-22-003-twelve-days-christmas/the-twelve-days-bill.twbx) | [CSV](runs/2026-12-22-003-twelve-days-christmas/data/twelve-days-christmas.csv), [.tdsx](runs/2026-12-22-003-twelve-days-christmas/data/twelve-days-christmas.tdsx) | [PNC Christmas Price Index 2026](https://www.pnc.com/en/about-pnc/topics/pnc-christmas-price-index.html). Also shared as [#MakeoverMonday 2026 week 51](https://makeovermonday.vercel.app/dataset/twelve-days-of-christmas). Neither page states a reuse licence, and PNC's says all rights reserved. Not made or endorsed by PNC. |
 | Measles came back | [.twbx](runs/2026-12-29-004-measles-came-back/measles-came-back.twbx) | [CSV](runs/2026-12-29-004-measles-came-back/data/measles-came-back.csv), [.tdsx](runs/2026-12-29-004-measles-came-back/data/measles-came-back.tdsx) | [Our World in Data](https://ourworldindata.org/measles-vaccines-save-lives), from Project Tycho, CDC and the US Census Bureau (CC BY 4.0). A makeover of its heatmap, for #MakeoverMonday 2026 week 52. |
+| Clint Eastwood, piece by piece | [.twbx](runs/2026-12-30-005-clint-eastwood-career/clint-eastwood-piece-by-piece.twbx) | [CSV](runs/2026-12-30-005-clint-eastwood-career/data/clint-eastwood-career.csv), [.tdsx](runs/2026-12-30-005-clint-eastwood-career/data/clint-eastwood-career.tdsx) | Wikidata (CC0) and [DLu/oscar_data](https://github.com/DLu/oscar_data) (BSD-2-Clause). The file does not say where its critic scores come from; the ones checked match Rotten Tomatoes. The harness found the photos on Wikimedia Commons: [credits and licences](runs/2026-12-30-005-clint-eastwood-career/references/photos/credits.json). Not made or endorsed by anyone named in it. |
 
 Each workbook reads its data from a data source on Tableau Cloud, so it does not hold the data itself. To use one on your own site, publish the `.tdsx` there first, then point the workbook at it.
 
@@ -379,7 +381,7 @@ To change the harness, start with [the component map](harness/components.md). It
 | `.claude/agents/` | The instructions for the Researcher, the Story Detective, the Concept agents, the Art Director, the Builder, the Reader, the Checker and the Critic. |
 | `.claude/skills/build-data-app/` | The instructions to build and publish a Data App. |
 | `.claude/skills/component-selector/` | What award-winning data stories do, what to build for, and how to choose a story's components. Each component has its own `viz-*` skill beside it. The Concept agents, the Art Director and the Builder use it. |
-| `harness/first-build.md` | What to get right in the first loop. The Builder reads it before loop 01. The faults behind each line are in `harness/first-build-evidence.md`. |
+| `harness/first-build.md` | What to get right in the first loop. The Builder reads it before loop 01. |
 | `harness/style-rules.yaml` | The general rules of layout, type, colour, words and motion, as numbers. `tools/style-check.ts` measures them on every beat. |
 | `.claude/skills/humanizer/` | Takes the AI habits out of the app's text. The Builder uses it. By Siqi Chen, MIT licence: [blader/humanizer](https://github.com/blader/humanizer). |
 | `.claude/skills/vizcritique-pro/` | The instructions to score a Data App. The scoring rules are in `vendor/vizcritique-pro/`. |

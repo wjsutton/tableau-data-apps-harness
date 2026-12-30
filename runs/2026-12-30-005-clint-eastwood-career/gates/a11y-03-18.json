@@ -1,0 +1,150 @@
+{
+ "gate": "a11y",
+ "loop": "03",
+ "attempt": 3,
+ "trigger": "check",
+ "at": "2026-12-30T04:43:41.812Z",
+ "app_hash": "d245845579ec4aeca8ba26b941fabc7d9b43024a7fb3249386fb708a0646b0f3",
+ "interactions_hash": "63cd5fc18a2eb22f",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "g.kit-mark \"A Perfect World. 1993, age 63. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-keys-square at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-hover-nominated at 382px"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #956409 means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-age-before-start"
+   ]
+  },
+  {
+   "element": "path.under in svg.kit-svg",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "mark under 3:1, marked as context: \"paper edge under the ink line, so it shows against dark parts of the photo\"",
+   "fix": "Fine only if a reader can follow the chart without them",
+   "blocks": false,
+   "states": [
+    "filter-age-younger-and-back",
+    "filter-age-younger-and-back at 382px",
+    "filter-age-wrong",
+    "filter-age-wrong at 382px",
+    "filter-all-titles",
+    "filter-all-titles at 382px",
+    "filter-phone-age-wrong",
+    "filter-whole-face",
+    "filter-phone-whole-face",
+    "filter-whole-face at 382px",
+    "filter-age-emptied",
+    "filter-age-emptied at 382px",
+    "filter-desktop-age-wrong",
+    "filter-desktop-age-wrong at 382px"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #6b655d, #956409 mean",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-age-younger-and-back at 382px",
+    "filter-age-wrong",
+    "filter-age-wrong at 382px",
+    "filter-all-titles at 382px",
+    "filter-phone-age-wrong",
+    "filter-whole-face",
+    "filter-phone-whole-face",
+    "filter-whole-face at 382px",
+    "filter-age-emptied",
+    "filter-age-emptied at 382px",
+    "filter-desktop-age-wrong",
+    "filter-desktop-age-wrong at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "20 x 20 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "9 x 9 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores at 382px"
+   ]
+  }
+ ],
+ "states": [
+  "filter-phone",
+  "filter-keys-square",
+  "filter-hover-nominated",
+  "filter-age-45",
+  "full",
+  "filter-age-older",
+  "filter-age-before-start",
+  "filter-age-younger-and-back",
+  "filter-age-96",
+  "filter-age-wrong",
+  "filter-phone-age",
+  "filter-all-titles",
+  "filter-headings",
+  "filter-phone-tap-square",
+  "filter-critics-scores",
+  "filter-age-typed",
+  "filter-phone-age-wrong",
+  "filter-whole-face",
+  "filter-phone-whole-face",
+  "filter-face-tip",
+  "filter-desktop-age-typed",
+  "filter-age-emptied",
+  "filter-phone-age-typed",
+  "filter-desktop-age-wrong",
+  "filter-phone-face-tip"
+ ],
+ "not_reached": [
+  "filter-c-wrong",
+  "filter-c-phone-wrong",
+  "filter-c-16",
+  "filter-c-62",
+  "filter-c-96",
+  "filter-c-phone-30",
+  "filter-c-wrong-then-good",
+  "filter-c-phone-wrong-type"
+ ],
+ "not_checked": [
+  "svg.kit-svg: contrast of patterned fills",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "axe could not decide \"Elements must have their visible text as part of their accessible name\""
+ ],
+ "reused": null
+}

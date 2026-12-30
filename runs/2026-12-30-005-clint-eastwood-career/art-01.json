@@ -1,0 +1,32 @@
+{
+  "axes": {"concept": 6, "opening": 8, "story": 6, "picture_and_type": 6, "ending": 3},
+  "evidence": {
+    "concept": "The idea is on screen. desktop-01-opening.png cuts the Rawhide face into squares, the squares become a calendar (desktop-02-prizes.png) and they return as a later face (desktop-07-back.png). But the returned face is a chin, a mouth and a tie under 27 empty or gold boxes. It reads as an unfinished loading image, not as a man with more to come, and neither sheet-desktop.png nor sheet-phone.png ever shows it whole.",
+    "opening": "desktop-01-opening.png and phone-01-opening.png would stop a stranger: a large slab name, a sharp face filling its half, loose pieces up and to the right, and a hook that asks something. The loose pieces are blank sky, so they read more as decoration than as titles leaving him.",
+    "story": "desktop-02-prizes.png lands the main number at once. desktop-03-west.png and desktop-05-direct.png each change shape and say something repeatable. desktop-04-harry.png is a plain bar chart with a thin strip of 72 ticks at the foot. desktop-06-critics.png is the weakest frame: scattered grey squares for a finding that nothing changed, just before the turn, and it does not carry the line the direction asked for on why the record cannot explain the timing.",
+    "picture_and_type": "desktop-03-west.png is clean and memorable, and the gold in desktop-02-prizes.png is the one thing seen. desktop-02, 05 and 06 are mostly small grey squares on cream with small condensed labels, and in sheet-desktop.png frames 2 and 6 look like the same speckle. No face or other trace of the man appears between the title screen and beat 6.",
+    "ending": "desktop-07-back.png and phone-07-back.png are where the piece stops: eyes missing, five solid gold blocks where the face should be. The hook promised the squint (desktop-01-opening.png) and it never comes back. desktop-08-screen.png then leaves a cropped tie above three text columns. concepts/a/shots/desktop-09-back.png, with the whole face, had the emotional payoff this lost."
+  },
+  "verdict": "lift",
+  "last_move": "none",
+  "biggest_move": {
+    "what": "Give beat 6 a second scroll state where the face completes. The first state stays as built (at 60, top empty). One scroll further, the 27 missing pieces fill in, oldest first from the bottom up, and the whole 2019 face is there, eyes included.",
+    "why": "The gap only means something if it closes. The hook is about the squint and the piece's sentence says his eyes were still to come, yet a reader who does not work the age control never sees them. This turns the last picture from a broken image into the thing someone describes to a friend.",
+    "beats": ["back"],
+    "picture": "State A, unchanged: heading 'At 60, he still had 27 titles and all 11 nominations ahead', top rows empty with ink outlines, the five gold blocks, large 27 'titles still to come'. The age control is not shown yet. State B: the same 7 x 11 frame at the same size and position, every square filled with the photo, so forehead and eyes are fully visible. The 27 pieces that were empty keep a solid ink outline about 3px wide, drawn inside the square with no tint over the photo, so they can still be counted. The five nominated pieces show the photo with a 3px gold outline and a small gold chip in the bottom right corner, about a third of the square's width, holding 3, 2, 3, 2 or 1 (chips add to 11, win dots are dropped here). No solid gold blocks, and no single line drawn round the group. Heading: '27 more titles and all 11 nominations came after 60'. The large 27 stays, labelled 'titles after 60'. The words about the later photo and the Esquire quote (V3) sit with this state. The age control appears under the face in state B: the number box is empty, reads 'your age' and takes typing as well as minus and plus. Until an age is entered the whole face stays. Once one is, the face empties above that age and the heading, large number and sentence follow as they do now. Legend in state B: 'Outlined: came after 60' and 'Gold number: Oscar nominations'. With motion off, both states are still frames one after the other. On a phone the same two states, with face, number and heading on one screen."
+  },
+  "keep": [
+    "The title screen as it is on both screens (desktop-01-opening.png, phone-01-opening.png).",
+    "The gold pieces with their counts and the stepped age 62 line (desktop-02-prizes.png).",
+    "The westerns spine with '9 of 20' and '7 of 57' (desktop-03-west.png).",
+    "Filling the face from the bottom up, so that the eyes arrive last."
+  ],
+  "cut": [
+    "The solid gold blocks over the face once it is complete.",
+    "The 'Point at a square to read it' line under the final face, where it competes with the age control (desktop-07-back.png)."
+  ],
+  "for_the_user": [
+    "A licensed still of him as Dirty Harry or directing would give the middle of the story some trace of the man. None was found free.",
+    "The critic score's source and date are unknown, and two beats rest on it (Dirty Harry and critics)."
+  ]
+}

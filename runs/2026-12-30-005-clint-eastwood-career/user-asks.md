@@ -1,0 +1,8 @@
+- A1: "Clint Eastwood's career history, early days to his 90s"
+- A2: "lessons learned"
+- A3: "westerns"
+- A4: "Dirty Harry"
+- A5: "film quotes"
+- A6: "interviews"
+- A7: "Make readers reflect on their own careers."
+- A8: "Find and download freely licensed photos."

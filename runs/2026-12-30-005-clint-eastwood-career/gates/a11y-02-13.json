@@ -1,0 +1,110 @@
+{
+ "gate": "a11y",
+ "loop": "02",
+ "attempt": 3,
+ "trigger": "check",
+ "at": "2026-12-30T03:38:04.858Z",
+ "app_hash": "94432ddcbd58e518138ad9c8253a721e800b54a9bdced68109bc264a8e2768d1",
+ "interactions_hash": "19e5154d58ffa577",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "g.kit-mark \"A Perfect World. 1993, age 63. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-keys-square at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-hover-nominated at 382px"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #956409 means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-age-before-start"
+   ]
+  },
+  {
+   "element": "rect.svelte-jzp9pi in svg.kit-svg",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "the pale end of a colour scale: #f4efe4 on #f4efe4 is 1:1",
+   "fix": "WCAG allows it in a heat map; a thin darker outline would help",
+   "blocks": false,
+   "states": [
+    "filter-age-younger-and-back",
+    "filter-age-younger-and-back at 382px",
+    "filter-age-wrong",
+    "filter-age-wrong at 382px",
+    "filter-all-titles",
+    "filter-all-titles at 382px",
+    "filter-phone-age-wrong",
+    "filter-whole-face",
+    "filter-phone-whole-face",
+    "filter-whole-face at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "20 x 20 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "9 x 9 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores at 382px"
+   ]
+  }
+ ],
+ "states": [
+  "filter-phone",
+  "filter-keys-square",
+  "filter-hover-nominated",
+  "filter-age-45",
+  "full",
+  "filter-age-older",
+  "filter-age-before-start",
+  "filter-age-younger-and-back",
+  "filter-age-96",
+  "filter-age-wrong",
+  "filter-phone-age",
+  "filter-all-titles",
+  "filter-headings",
+  "filter-phone-tap-square",
+  "filter-critics-scores",
+  "filter-age-typed",
+  "filter-phone-age-wrong",
+  "filter-whole-face",
+  "filter-phone-whole-face",
+  "filter-face-tip"
+ ],
+ "not_reached": [],
+ "not_checked": [
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "axe could not decide \"Elements must have their visible text as part of their accessible name\""
+ ],
+ "reused": null
+}

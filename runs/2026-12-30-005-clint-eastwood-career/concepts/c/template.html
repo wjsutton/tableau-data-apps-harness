@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clint Eastwood, one square a year</title>
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="fonts.css">
+<style>
+  :root { --bg:#f5f0e4; --ink:#201c17; --soft:#57503f; --rule:#d8cfbb; --accent:#b4321a; --size:18px; }
+  .kit-title h1 { font-size: clamp(46px, 7.4vw, 108px); }
+  .kit-hook { max-width: 24em; margin-top: .35em; }
+  .faces { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; height:100%; min-height:0; }
+  .faces figure { margin:0; display:flex; flex-direction:column; min-height:0; }
+  .faces img { flex:1; min-height:0; width:100%; object-fit:cover; object-position:50% 25%; display:block; }
+  .faces figcaption { font:500 clamp(30px,4vw,56px)/1 var(--label); padding-top:8px; }
+  .faces figcaption small { display:block; font:400 14px/1.35 var(--label); color:var(--soft); margin-top:2px; }
+  @media (max-width:859px) { .faces { grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); } }
+  .age { display:flex; align-items:center; gap:10px; margin:12px 0; font:500 16px var(--label); }
+  .age input { width:84px; font:600 34px/1 var(--label); text-align:center; border:2px solid var(--ink); border-radius:6px; background:#fff; padding:6px; }
+  .age button { width:48px; height:48px; font-size:24px; padding:0; }
+  .kit-step .kit-quote blockquote { font-size: clamp(22px, 2.2vw, 30px); }
+  .kit-quote { border-color: var(--ink); margin-top: 1.1em !important; }
+  .film blockquote { font-size: 21px !important; }
+  .big { font:600 1px var(--label); }
+  .kit-svg text.t-big { font-family: var(--label); font-weight:700; fill: var(--ink); }
+  .kit-svg text.t-note { font-family: var(--label); fill: var(--ink); }
+  .kit-svg text.t-axis { font-size:13px; fill:var(--soft); }
+</style>
+</head>
+<body>
+<main>
+<header class="kit-title">
+  <div>
+    <h1>Clint Eastwood, one square a year</h1>
+    <p class="kit-hook" id="promise">You know the poncho and the .44 Magnum. Guess how old he was when the prizes came.</p>
+  </div>
+  <div class="kit-title-picture" data-faces="front"><div class="faces" role="img" aria-label="Four photographs of Clint Eastwood, from a young man in a cowboy hat to an old man in a suit" aria-describedby="promise"></div></div>
+  <a class="kit-cue" href="#story">See all his years</a>
+</header>
+
+<section class="kit-story" id="story" data-form="scroll" data-thing="a square" aria-label="The story">
+<div class="kit-steps">
+  <div class="kit-step" data-step="all"><div class="kit-step-words">
+    <h2>96 years. 77 titles.</h2>
+    <p>Each box is one year of his life, read left to right, ten to a row. Each small square is a film or TV series released that year. The first came when he was 25.</p>
+    <p class="kit-sr">Chart: a grid of 96 boxes, one per year of age, holding 77 small squares from age 25 to age 94.</p>
+  </div></div>
+  <div class="kit-step" data-step="known"><div class="kit-step-words">
+    <h2>The cowboy and the cop were mostly a younger man</h2>
+    <p><span class="kit-key" style="--c:#b4481c">16 westerns</span> and <span class="kit-key" style="--c:#22507a">5 Dirty Harry films</span>. Of those 21, 19 came out before he turned 62.</p>
+    <figure class="kit-quote film" data-quote="V5"><blockquote>You've got to ask yourself one question: 'Do I feel lucky?'</blockquote><figcaption>As Harry Callahan in Dirty Harry, 1971. Written by Harry Julian Fink, R.M. Fink and Dean Riesner</figcaption></figure>
+    <figure class="kit-quote film" data-quote="V6"><blockquote>Go ahead, make my day</blockquote><figcaption>As Harry Callahan in Sudden Impact, 1983. Written by Joseph Stinson</figcaption></figure>
+    <p class="kit-sr">Chart: westerns and Dirty Harry films coloured, mostly in the rows for his 20s to 50s.</p>
+  </div></div>
+  <div class="kit-step" data-step="direct"><div class="kit-step-words">
+    <h2>At 41 he started a second job</h2>
+    <p>He directed 40 of the 77, at first while <span class="kit-key" style="--c:#13705f">still starring</span>, and later more often <span class="kit-key" style="--c:#13705f">from behind the camera only</span>.</p>
+    <figure class="kit-quote" data-quote="V2"><blockquote>So instead of them moving on from me, I just moved on from them.</blockquote><figcaption>Clint Eastwood at 73, to the Associated Press, 2003</figcaption></figure>
+    <p class="kit-sr">Chart: the titles he directed, first at age 41 and filling most of the rows after 60.</p>
+  </div></div>
+  <div class="kit-step" data-step="prizes"><div class="kit-step-words">
+    <h2>No Oscar nomination until 62. Then 11.</h2>
+    <p><span class="kit-key" style="--c:#c08a00">Gold boxes</span>: Unforgiven (62), Mystic River (73), Million Dollar Baby (74), Letters from Iwo Jima (76) and American Sniper (84). He won 4.</p>
+    <p class="kit-sr">Chart: eleven nomination dots, four of them filled as wins, all below the line that marks age 62.</p>
+  </div></div>
+  <div class="kit-step" data-step="critics"><div class="kit-step-words">
+    <h2>Critics had loved earlier work just as much</h2>
+    <p>Of the 18 titles with a critic score of 90% or more, <b>12 came before he was 62</b>. None of those brought him a nomination. The record does not say why that changed.</p>
+    <p class="kit-sr">Chart: titles scoring 90 per cent or more darkened, twelve above the age 62 line and six below it.</p>
+  </div></div>
+  <div class="kit-step" data-step="back"><div class="kit-step-words">
+    <h2>One man, four of his years</h2>
+    <p>The last square came when he was 94. One life is not a rule, but his squares did not stop at 40, or at 60.</p>
+    <figure class="kit-quote" data-quote="V4"><blockquote>In the end, you've just got to be happy with what you've done.</blockquote><figcaption>Clint Eastwood at 78, to Cal Fussman of Esquire, 2008</figcaption></figure>
+    <p class="kit-sr">Chart: four photographs placed on the grid, with their ages outlined.</p>
+  </div></div>
+  <div class="kit-step" data-step="yours"><div class="kit-step-words">
+    <h2>Now put your age on his life</h2>
+    <div class="age"><label for="age">Your age</label><button type="button" id="less" aria-label="One year younger">&minus;</button><input id="age" type="number" min="16" max="96" value="45"><button type="button" id="more" aria-label="One year older">+</button></div>
+    <p id="said"></p>
+    <p>Which squares of your own are you most glad you filled? What would you put in the next one?</p>
+    <p class="kit-sr">Chart: the grid split at your age, with what he released afterwards in red.</p>
+  </div></div>
+</div>
+<div class="kit-stage"><p class="kit-stage-head" aria-hidden="true"></p><div class="kit-stage-body"></div></div>
+</section>
+<footer class="kit-col kit-end kit-note">
+  <p>Clint Eastwood, 31 May 1930 to 22 December 2026. Age is release year minus 1930. Rawhide (1959 to 1965) counts once. Titles are the main credits in the file, not every appearance. Oscars are his own competitive nominations and wins. Critic scores: source and date not stated; 11 titles have none. Data: Wikidata (CC0); DLu/oscar_data (BSD-2-Clause).</p>
+  <p>Photos, cropped and made greyscale: Rawhide publicity still, CBS Television (public domain); 1976, Colin Dangaard (public domain); New York Film Festival, Raffi Asdourian (<a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>); Camp Pendleton 2019, U.S. Marine Corps photo by Lance Cpl. Melissa I. Ugalde (public domain).</p>
+</footer>
+</main>
+<script src="kit.js"></script>
+<script>
+const DATA = /*DATA*/[];
+const PHOTOS = /*PHOTOS*/[];
+const SHOTS = [
+  { age: 30, cap: 'about 30', what: 'Rawhide' },
+  { age: 46, cap: '46', what: 'Josey Wales year' },
+  { age: 79, cap: '79', what: 'New York' },
+  { age: 89, cap: '89', what: 'Camp Pendleton' },
+];
+document.querySelector('.faces').innerHTML = SHOTS.map((s, i) => `<figure><img alt="" src="${PHOTOS[i]}"><figcaption>${s.cap}<small>${s.what}</small></figcaption></figure>`).join('');
+
+const INK = '#4a4336', PALE = '#cbc1aa', CELL = '#ebe4d2', WEST = '#b4481c', HARRY = '#22507a', TEAL = '#13705f', GOLD = '#c08a00', GOLDBG = '#f0c64a', RED = '#b4321a', DARK = '#201c17';
+let age = 45;
+
+const slot = {};
+DATA.forEach((d) => { slot[d.a] = slot[d.a] ?? 0; d.k = slot[d.a]++; });
+const NOM = DATA.filter((d) => d.n > 0);
+
+function draw(c, step) {
+  const lw = 34, top = 20;
+  const s = Math.floor(Math.min((c.w - lw - 4) / 10, (c.h - top - 4) / 10));
+  const x0 = Math.max(lw, Math.round((c.w - s * 10 + lw) / 2));
+  const X = (a) => x0 + (a % 10) * s, Y = (a) => top + Math.floor(a / 10) * s;
+  const gap = c.phone ? 2 : 4;
+  const q = (s - gap) / 2 - (c.phone ? 1 : 3);
+  const nomAges = new Set(NOM.map((d) => d.a));
+  const E = Kit.svgEl;
+
+  const ax = c.layers.axis; ax.replaceChildren();
+  const text = (g, x, y, t, cls, size, extra = {}) => { const n = g.appendChild(E('text', { x, y, class: cls, ...extra })); if (size) n.style.fontSize = size + 'px'; n.textContent = t; return n; };
+  for (let r = 0; r < 10; r++) text(ax, x0 - 6, top + r * s + s / 2, r ? r * 10 + 's' : '0s', 't-axis', 0, { 'text-anchor': 'end', dy: '.35em' });
+  for (let k = 0; k < 10; k++) text(ax, x0 + k * s + (s - gap) / 2, 13, String(k), 't-axis', 0, { 'text-anchor': 'middle' });
+
+  const gold = step === 'prizes' || (step === 'yours');
+  const cells = Array.from({ length: 96 }, (_, i) => i + 1);
+  Kit.marks(c, cells, {
+    key: (a) => a, tag: 'rect', layer: 'back', className: 'cell',
+    attrs: (a) => {
+      const g = nomAges.has(a) && (step === 'prizes' || (step === 'yours' && a > age));
+      return { x: X(a), y: Y(a), width: s - gap, height: s - gap, rx: 2, fill: g ? GOLDBG : CELL };
+    },
+  });
+
+  const colour = (d) => {
+    if (step === 'all' || step === 'back') return [INK, 'none'];
+    if (step === 'known') return [d.h ? HARRY : d.w ? WEST : PALE, 'none'];
+    if (step === 'direct') return d.r === 'Acted and directed' ? [TEAL, 'none'] : d.r === 'Directed only' ? [CELL, TEAL] : [PALE, 'none'];
+    if (step === 'prizes') return [PALE, 'none'];
+    if (step === 'critics') return [d.s >= 90 ? DARK : PALE, 'none'];
+    return [d.a > age ? RED : INK, 'none'];
+  };
+  const showNom = (d) => d.n > 0 && (step === 'prizes' || (step === 'yours' && d.a > age));
+  const sw = c.phone ? 2 : 3.5;
+  Kit.marks(c, DATA, {
+    key: (d) => d.t, tag: 'rect',
+    attrs: (d) => {
+      const [f, st] = colour(d);
+      const inset = c.phone ? 1 : 3;
+      const hollow = st !== 'none';
+      const o = hollow ? sw / 2 : 0;
+      const k = (step === 'prizes' || (step === 'yours' && d.a > age)) && nomAges.has(d.a) && !d.n ? 2 : d.k;
+      return {
+        x: X(d.a) + inset + (k % 2) * q + (k % 2 ? 1 : 0) + o, y: Y(d.a) + inset + Math.floor(k / 2) * q + (k > 1 ? 1 : 0) + o,
+        width: q - 1 - 2 * o, height: q - 1 - 2 * o, rx: 1,
+        style: `fill:${f};stroke:${st};stroke-width:${sw};opacity:${showNom(d) ? 0 : 1}`,
+      };
+    },
+  });
+
+  const n = c.layers.notes; n.replaceChildren();
+  // Rawhide ran on
+  if (step === 'all' || step === 'known') {
+    const col = step === 'known' ? WEST : INK;
+    const yy = Y(30) + (s - gap) * 0.74;
+    n.append(E('line', { x1: X(30), x2: X(35) + s - gap - 3, y1: yy, y2: yy, stroke: col, 'stroke-width': c.phone ? 3 : 5 }));
+    text(n, X(30) + 4, Y(30) + (s - gap) * (c.phone ? .58 : .6), c.phone ? 'Rawhide on TV' : 'Rawhide ran on TV until 1965', 't-note', c.phone ? 12 : 16);
+  }
+  // nomination dots
+  DATA.filter(showNom).forEach((d) => {
+    const shared = slot[d.a] > 1;
+    const cx = X(d.a) + (s - gap) / 2, cy = Y(d.a) + (s - gap) / 2, r = (s - gap) * (d.n > 2 ? .14 : .17);
+    const pts = d.n === 3 ? [[-1.1, .8], [1.1, .8], [0, -1]] : d.n === 2 ? [[-1.15, 0], [1.15, 0]] : [[0, 0]];
+    pts.forEach(([dx, dy], i) => n.append(E('circle', { cx: cx + dx * r, cy: cy + dy * r - (shared ? (s - gap) * .2 : 0), r: r - (i < d.o ? 0 : 1), fill: i < d.o ? DARK : '#fffaf0', stroke: DARK, 'stroke-width': c.phone ? 1.5 : 2.5 })));
+  });
+  // the line at 62
+  if (step === 'prizes' || step === 'critics') {
+    const g2 = gap / 2;
+    n.append(E('path', { d: `M${x0 + 10 * s - g2} ${top + 6 * s - g2} H${x0 + 2 * s - g2} V${top + 7 * s - g2} H${x0 - g2}`, fill: 'none', stroke: DARK, 'stroke-width': c.phone ? 3 : 4 }));
+  }
+
+  // headline number, in the childhood rows
+  const banner = (big, lines, colourBig = DARK) => {
+    n.append(E('rect', { x: x0 - 1, y: top - 1, width: s * 10 + 1, height: s * 2 - gap + 2, fill: '#f5f0e4' }));
+    const fs = Math.round(s * 1.75);
+    const t = text(n, x0, top + s * 1.62, big, 't-big', fs);
+    t.style.fill = colourBig;
+    const tx = x0 + t.getComputedTextLength() + (c.phone ? 10 : 18);
+    const size = c.phone ? 14 : 21;
+    lines.forEach((l, i) => text(n, tx, top + s - ((lines.length - 1) * size * 1.3) / 2 + i * size * 1.3 + size * .2, l, 't-note', size));
+  };
+  if (step === 'all') banner('25', ['his age when the', 'first one came out']);
+  if (step === 'known') banner('19 of 21', c.phone ? ['westerns and', 'Harrys came', 'before 62'] : ['westerns and Dirty Harry', 'films came before 62'], DARK);
+  if (step === 'direct') banner('41', ['the first time', 'he directed'], TEAL);
+  if (step === 'prizes') banner('11', c.phone ? ['nominations.', 'None above', 'the line at 62.'] : ['Oscar nominations for him,', 'not one above the line at 62'], '#8a6300');
+  if (step === 'all' || step === 'back') text(n, X(97) + 4, Y(97) + (s - gap) / 2, c.phone ? 'died at 96' : 'He died at 96', 't-note', c.phone ? 12 : 18, { dy: '.35em' });
+  if (step === 'critics') banner('12', c.phone ? ['of his 18 best', 'reviewed came', 'before the line'] : ['of his 18 titles scoring 90%+', 'came before the line at 62']);
+
+  if (step === 'back') {
+    const h = s * 2 - gap, w = h * .75, step4 = (s * 10 - w) / 3;
+    n.append(E('rect', { x: x0 - 1, y: top - 1, width: s * 10 + 1, height: s * 2 + 1, fill: '#f5f0e4' }));
+    SHOTS.forEach((p, i) => {
+      const px = x0 + i * step4;
+      const img = n.appendChild(E('image', { x: px, y: top, width: w, height: h, preserveAspectRatio: 'xMidYMin slice' }));
+      img.setAttribute('href', PHOTOS[i]);
+      n.append(E('rect', { x: px, y: top + h - (c.phone ? 17 : 28), width: w, height: c.phone ? 17 : 28, fill: DARK }));
+      const t = text(n, px + w / 2, top + h - (c.phone ? 4 : 7), p.cap, 't-note', c.phone ? 12 : 19, { 'text-anchor': 'middle' }); t.style.fill = '#fff';
+      n.append(E('rect', { x: X(p.age) - 1, y: Y(p.age) - 1, width: s - gap + 2, height: s - gap + 2, fill: 'none', stroke: RED, 'stroke-width': c.phone ? 2.5 : 4 }));
+      const bt = text(n, X(p.age) + (s - gap) / 2, Y(p.age) + s - gap - (c.phone ? 3 : 8), String(p.age), 't-big', c.phone ? 13 : 24, { 'text-anchor': 'middle' }); bt.style.fill = RED;
+    });
+  }
+
+  const later = DATA.filter((d) => d.a > age), noms = later.reduce((t, d) => t + d.n, 0);
+  if (step === 'yours') {
+    n.append(E('rect', { x: X(age) - 2, y: Y(age) - 2, width: s - gap + 4, height: s - gap + 4, fill: 'none', stroke: DARK, 'stroke-width': c.phone ? 3.5 : 6 }));
+    const lx = X(age) + (s - gap) / 2, ly = Y(age) + s - gap - (c.phone ? 3 : 7);
+    text(n, lx, ly, 'you', 't-big', c.phone ? 13 : 20, { 'text-anchor': 'middle' });
+    if (age >= 20) banner(String(later.length), c.phone ? ['titles he had', 'still to come', `after ${age}`] : ['of his 77 titles', `were still to come after ${age}`], RED);
+  }
+
+  const keys = {
+    all: [{ label: 'One title', colour: INK }, { label: 'One year of his life', colour: CELL }],
+    known: [{ label: 'Western', colour: WEST }, { label: 'Dirty Harry', colour: HARRY }, { label: 'Everything else', colour: PALE }],
+    direct: [{ label: c.phone ? 'Directed and acted' : 'Directed and acted in it', colour: TEAL }, { label: 'Directed only', colour: TEAL, outline: true }, { label: 'Acted only', colour: PALE }],
+    prizes: [{ label: 'Oscar win', colour: DARK }, { label: 'Nomination, no win', colour: DARK, outline: true }, { label: 'Year with one', colour: GOLDBG }],
+    critics: [{ label: 'Critic score 90% or more', colour: DARK }, { label: 'Lower or none', colour: PALE }],
+    back: [{ label: 'One title', colour: INK }, { label: 'Year of a photo', colour: RED, outline: true }],
+    yours: [{ label: 'By your age', colour: INK }, { label: 'Still to come', colour: RED }, { label: 'Oscar year to come', colour: GOLDBG }],
+  };
+  c.key(keys[step]);
+  c.describe(`Grid of his years, step ${step}`);
+  if (step === 'yours') document.getElementById('said').innerHTML = `At ${age}, Clint Eastwood still had <b>${later.length} of his 77 titles</b> to come, with <b>${noms === 11 ? 'all 11' : noms} of his Oscar nominations</b>.`;
+}
+
+const app = Kit.story(document.getElementById('story'), {
+  setup: (host) => Kit.chart(host, { name: 'His life, one box per year', keyed: true }),
+  draw,
+});
+const input = document.getElementById('age');
+const set = (v) => { age = Math.max(16, Math.min(96, Math.round(+v) || 45)); input.value = age; app.redraw(); };
+input.addEventListener('change', () => set(input.value));
+document.getElementById('less').onclick = () => set(age - 1);
+document.getElementById('more').onclick = () => set(age + 1);
+</script>
+</body>
+</html>

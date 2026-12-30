@@ -1,0 +1,104 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 2,
+ "trigger": "check",
+ "at": "2026-12-30T03:00:23.562Z",
+ "app_hash": "211c50118c7f83993b0690aef118e7b442f590066eaaf50a8d84639d48c86bd4",
+ "interactions_hash": "8f5eb6dcfe8c2bc6",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-hover-nominated at 382px",
+    "filter-hover-nominated-2 at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "20 x 20 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores",
+    "filter-critics-scores-2"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "9 x 9 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores at 382px",
+    "filter-critics-scores-2 at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"A Perfect World. 1993, age 63. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-keys-square-2 at 382px"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #956409 means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-age-before-start-2"
+   ]
+  }
+ ],
+ "states": [
+  "filter-phone",
+  "filter-hover-nominated",
+  "full",
+  "filter-age-older",
+  "filter-phone-tap-square",
+  "filter-all-titles",
+  "filter-headings",
+  "filter-critics-scores",
+  "filter-phone-age",
+  "filter-phone-2",
+  "filter-hover-nominated-2",
+  "filter-keys-square-2",
+  "filter-age-45-2",
+  "filter-age-older-2",
+  "filter-age-before-start-2",
+  "filter-age-96-2",
+  "filter-age-wrong-2",
+  "filter-age-younger-and-back-2",
+  "filter-phone-age-2",
+  "filter-all-titles-2",
+  "filter-headings-2",
+  "filter-phone-tap-square-2",
+  "filter-critics-scores-2"
+ ],
+ "not_reached": [
+  "filter-keys-square",
+  "filter-age-45",
+  "filter-age-before-start",
+  "filter-age-96",
+  "filter-age-wrong",
+  "filter-age-younger-and-back"
+ ],
+ "not_checked": [
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "axe could not decide \"Elements must have their visible text as part of their accessible name\""
+ ],
+ "reused": null
+}

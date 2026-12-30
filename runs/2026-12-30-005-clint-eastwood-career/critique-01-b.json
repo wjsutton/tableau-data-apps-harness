@@ -1,0 +1,215 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Clint Eastwood, piece by piece",
+  "dashboard_id": null,
+  "image_metadata": {"provided": true, "aspect_ratio": 1.6, "long_form_detected": false, "sections_covered": "full", "workbook_open_at_time_of_evaluation": false, "xml_context_used": false},
+  "audience": {"stated": true, "audience_type": "External", "inference_confidence": null},
+  "ethics_violations": [],
+  "ethics_cap": {"triggered": false, "cap_ceiling": null, "raw_overall_score": 87},
+  "ethics_cap_applied": false,
+  "domains": [
+    {
+      "domain_id": 1, "domain_name": "Audience Adaptation", "score": 8.5, "anchor_matched": "9: Story 9", "confidence": "High",
+      "rationale": "Plain words, one control, method folded to the end, the answer on the first chart. Six beats against a budget of 3-5, the '+0 / +9' column heads are unexplained, and the early career and the interviews the reader came for are thin.",
+      "signals_evaluated": ["6 beats after a title screen", "one age control", "'+0' and '+9' heads on beat 1", "one set quote in his own words"],
+      "ten_looks_like": "Every label reads without decoding, and the start of the career and his own voice are each told once.",
+      "recommendations": ["Replace '+0 / +9' with words.", "Tell the start of the career with his own quote."]
+    },
+    {
+      "domain_id": 2, "domain_name": "Message Alignment", "score": 8.5, "anchor_matched": "9: Story 9", "confidence": "High",
+      "rationale": "Beat 1's heading is true as written and its chart is straight after the title. Headings state findings. The Dirty Harry words add nothing toward the career point, and beat 1 says the same count four ways.",
+      "signals_evaluated": ["heading 'No Oscar nomination until he was 62. Then 11'", "'11' block, 50-titles label and two paragraphs repeat it", "'Two lines people still quote come from two different films.'"],
+      "ten_looks_like": "Each beat says what changed in his working life and nothing restates the beat 1 heading.",
+      "recommendations": ["Give the Dirty Harry beat a career point.", "Cut one restatement on beat 1."]
+    },
+    {
+      "domain_id": 3, "domain_name": "Chart Usage", "score": 9, "anchor_matched": "9: Story 9", "confidence": "High",
+      "rationale": "Unit squares on a decade calendar, a diverging count split, zero-based bars, three columns and a strip by score all suit their questions. No anti-pattern. One minor point: the line at 62 is unlabelled on the critics strip and splits the 60s row.",
+      "signals_evaluated": ["decade calendar", "diverging unit bars", "bars from zero", "score strip with medians", "photo mosaic as progress"],
+      "ten_looks_like": "Every boundary line is named where it is drawn.",
+      "recommendations": ["Label the age 62 split on the critics strip."]
+    },
+    {
+      "domain_id": 4, "domain_name": "Layout and Hierarchy", "score": 8.5, "anchor_matched": "9: Story 9", "confidence": "Medium",
+      "rationale": "Consistent words-left, pinned-chart-right on desktop and chart-over-words on phone; rows are learnt once. On the phone the 'Fistful' name runs into the westerns spine, and annotations crowd beat 1 around the large 11.",
+      "signals_evaluated": ["same decade rows on four beats", "control directly under the face", "phone beat 2 label against the spine"],
+      "ten_looks_like": "No label touches a rule on the phone and each chart carries only the words it needs.",
+      "recommendations": ["Move the phone 'Fistful' label off the spine."]
+    },
+    {
+      "domain_id": 5, "domain_name": "Color and Typography", "score": 9, "anchor_matched": "9: Story 9", "confidence": "High",
+      "rationale": "Each hue has one meaning (gold nomination, rust western, blue Dirty Harry, teal directed) with position, counts or heads as second channel; one type ladder. The long caveats paragraph is set in a condensed face.",
+      "signals_evaluated": ["four single-meaning hues", "Zilla Slab headings, Inter reading, Oswald labels", "Oswald caveats paragraph"],
+      "ten_looks_like": "Long reading text is in the reading face throughout.",
+      "recommendations": ["Set the end-section caveats in Inter."]
+    },
+    {
+      "domain_id": 6, "domain_name": "Accessibility", "score": 8.5, "anchor_matched": "9: Story 9", "confidence": "Medium",
+      "rationale": "Judged, not tested: each chart's text alternative states its finding and follows the age; page reads claim-first; nothing needed is hover-only; marks take keyboard focus. Gaps: the age error is invisible on the phone, the face description omits the nominations, and Escape does not close a hovered tooltip.",
+      "signals_evaluated": ["desktop.aria.yml per-beat descriptions (judged, not tested)", "read order: heading, words, chart description (judged, not tested)", "face description after an age change (judged, not tested)", "data-a11y-context: none found in the app source (judged, not tested)", "Escape on a hovered tooltip: nothing changed"],
+      "ten_looks_like": "Every message is visible on every width and the face description says what the gold pieces show.",
+      "recommendations": ["Show the age error on the phone.", "Add nominations to the face description."]
+    },
+    {
+      "domain_id": 7, "domain_name": "Interactive-Design Signals", "score": 8.5, "anchor_matched": "9: Story 9", "confidence": "Medium",
+      "rationale": "The story reads without touching anything; the age control is labelled, has a default and reset, and moves face, heading, number and sentence together; tips work by tap and hover. A typed age waits for Enter or blur, a rejected one is silent on the phone, and gold pieces do not say their nominations on the last beat.",
+      "signals_evaluated": ["'Try your age' with minus, plus, field, Back to 60", "typed 45 without Enter left the chart at 60", "tap tooltips docked on phone"],
+      "ten_looks_like": "A typed age answers as it is typed and every message and tip says what the reader sees.",
+      "recommendations": ["Apply a valid typed age at once.", "Put nominations in the last beat's tooltip."]
+    }
+  ],
+  "overall_score": 87,
+  "raw_overall_score": 87,
+  "score": 87,
+  "tier": "Vizzy Good",
+  "band": "Vizzy Good",
+  "top_strengths": [
+    "One set of 77 pieces carries the whole story from face to calendar and back, with the decade rows learnt once.",
+    "The 'Try your age' control turns his career into the reader's own question, with heading, number and sentence agreeing at every age applied."
+  ],
+  "top_recommendations": [
+    "Give the story more of what changed and why: a start-of-career quote and a point for the Dirty Harry beat.",
+    "Make the age field answer while typing and show its error on the phone."
+  ],
+  "rebuild_handoff_payload": {"route_to_viz_planner": false, "route_to_worksheet_builder_per_chart": [], "route_to_chart_swap_advisor_per_chart": [], "route_to_dashboard_preflight": false, "route_to_format_drift_scanner": false, "route_to_interaction_validator": false, "rationale": "Score above 50."},
+  "delivery": {"tier_a_rendered": false, "tier_b_saved": false, "tier_b_file_path": null, "tier_b_format": null},
+  "drift_sample": {"detection_method": "not_applicable", "image_hash": null, "prior_run_scores": null, "new_run_scores": null, "per_domain_delta": null, "drift_detected": "not_applicable", "drifted_domains": [], "drift_banner_text": null},
+  "run_metadata": {"timestamp": "2026-12-30T12:00:00Z", "diff_mode": false, "prior_report_hash": null, "session_score_cache_key": null, "tool_failures": []},
+  "notes": "Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, the app in use, interaction checks and app source; no workbook XML read. No bonus or penalty.\nHeadline check: 'No Oscar nomination until he was 62. Then 11' (beat 1; the title screen hook makes no claim). Counted from data.csv: 50 titles before age 62 carry 0 nominations; 27 titles from 62 carry 11 nominations and 4 wins across 5 titles. No other title fits either half: true. Honorary awards are excluded and the caveats say so.\nOther claims counted: westerns 9 of 20 before 40 and 7 of 57 from 40 (true); acted for another director twice from 60 (true); 15 directed titles before 62 (true); 11 titles under 50%, ages 25 to 88 (true); Dirty Harry 89% with sequels 67, 69, 51, 53 (true); median critic score 79% before 62 (39 scored) and 76% from 62 (27) (true; a median of per-title scores, no rate is averaged); 27 titles ahead at 60 (true). Credit is present, no forecast, no word on card.json's avoid list seen; no allowMixed in the app.\nUnchecked claims: 'none for acting' (the data has no award category; rests on the profile); the 2003 paraphrase 'he branched out so as not to keep repeating one part'; 'At 78 he told Esquire ...' paraphrase beyond quote V3; photo dates, authors and licences.\nInteraction judged only in part from code: keyboard arrows between squares (the capture check filter-keys-square passed; the 'Explore the chart' button showed no visible change when clicked by mouse, which is expected of a focus-only door).",
+  "inputs": {
+    "run_id": "2026-12-30-005-clint-eastwood-career",
+    "loop": "01",
+    "screenshots": [
+      {"file": "desktop-01-opening.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "desktop-02-prizes.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-03-west.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-04-harry.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-05-direct.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-06-critics.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-07-back.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-08-screen.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "sheet-phone.png", "method": "playwright", "filters": null, "role": "state"},
+      {"file": "filter-keys-square.png", "method": "playwright", "filters": null, "role": "state"}
+    ],
+    "manifest": "screenshots/loop-01/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": null,
+    "app_dir": "tmp/loop-01/app"
+  },
+  "fixes": [
+    {
+      "id": "F1", "severity": "medium", "area": "Audience Adaptation",
+      "location": "app/story/App.svelte:Step west and app/story/End.svelte",
+      "issue": "A reader who came to see how the career unfolded gets almost nothing on the start and little in his own words: no beat tells the break at 34, the only set quote by him is the 2003 one, and two checked interview quotes (V1 'Because I was cheap.', V4 'In the end, you've just got to be happy with what you've done.') are unused, although interviews and early days were asked for.",
+      "suggested_fix": "In Step west add one sentence on A Fistful of Dollars at 34 followed by <Quote id=\"V1\"> with its credit from quotes.json. In End.svelte set <Quote id=\"V4\"> above 'One life is no rule for yours.'",
+      "found_by": "code"
+    },
+    {
+      "id": "F2", "severity": "medium", "area": "Message Alignment",
+      "location": "app/story/App.svelte:Step harry",
+      "issue": "The Dirty Harry beat's only sentence, 'Two lines people still quote come from two different films.', says nothing about his career or the reader's, so the beat reads as a detour about review scores (desktop and phone).",
+      "suggested_fix": "Replace it with words that move the story on, from the data: e.g. 'The scores never came back to 89%, and he went on playing Callahan until 58. He directed one of the sequels, Sudden Impact, himself.' The two quotes under their bars already introduce themselves.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F3", "severity": "medium", "area": "Audience Adaptation",
+      "location": "app/story/pictures/Calendar.svelte:.notes (each [0, 9])",
+      "issue": "Beat 1's column heads '+0' and '+9' are a code a general reader has to work out, on the first chart, desktop and phone. The words beside it no longer say that across means the years within a decade.",
+      "suggested_fix": "Replace the two heads with one plain line above the grid, e.g. 'Across: age ending 0 to 9' (start anchor at g.label), or head the two ends '20, 30...' and '...29, 39'. Add 'decades run down, years run across' to the first paragraph in App.svelte.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F4", "severity": "medium", "area": "Interactive-Design Signals",
+      "location": "app/story/pictures/Back.svelte:foreignObject control (height 54/70) and .help",
+      "issue": "On the phone an age outside 16 to 96 just snaps back to the old number with no visible reason: 'Try an age from 16 to 96' wraps to a second line inside a 54px foreignObject and is clipped. It is announced to screen readers only. On desktop it shows, small, to the right of the buttons.",
+      "suggested_fix": "On phone show the message where it has room: render it in place of the .sentence beside the face when wrong is true (both widths), keeping the input's aria-describedby on it.",
+      "found_by": "use",
+      "steps": [{"beat": "back"}, {"fill": "Try your age", "value": "5"}, {"key": "Enter"}]
+    },
+    {
+      "id": "F5", "severity": "medium", "area": "Interactive-Design Signals",
+      "location": "app/story/pictures/Back.svelte:typed (input onchange)",
+      "issue": "Typing an age changes nothing until Enter or leaving the field, and nothing says so: the box reads 45 while the heading, face and '27' still answer for 60 (desktop and phone). A reader invited to 'Try your age' can think it is broken.",
+      "suggested_fix": "Add oninput: when the text is two digits from 16 to 96, call set(Number(text)) at once; keep onchange for the error message.",
+      "found_by": "use",
+      "steps": [{"beat": "back"}, {"fill": "Try your age", "value": "45"}]
+    },
+    {
+      "id": "F6", "severity": "low", "area": "Interactive-Design Signals",
+      "location": "app/story/Chart.svelte:BEATS.back.says",
+      "issue": "On the last beat, pointing at or tapping a gold piece gives only 'Still to come at that age'. The reader cannot find which film holds the 3 and two dots, which every other view of that piece would tell them.",
+      "suggested_fix": "says: (d) => `${d.age > age ? 'Still to come' : 'Already made'}${d.nominations ? '. ' + oscars(d) : ' at that age'}`.",
+      "found_by": "use",
+      "steps": [{"beat": "back"}, {"hover": "Unforgiven. 1992"}]
+    },
+    {
+      "id": "F7", "severity": "low", "area": "Accessibility",
+      "location": "app/story/App.svelte:says.back",
+      "issue": "Judged, not tested: the face's text alternative gives pieces filled and still to come but not the nominations on the gold pieces, which the sighted reader gets from the numbers.",
+      "suggested_fix": "Append the count from aheadOf(titles, age): ` ${n} of his 11 Oscar nominations are on pieces still to come.`",
+      "found_by": "code"
+    },
+    {
+      "id": "F8", "severity": "low", "area": "Accessibility",
+      "location": "app/story/Chart.svelte (the tooltip comes from Kit.readable in the app's kit.js)",
+      "issue": "A tooltip opened by hover stays over neighbouring squares on Escape; Escape is handled only when a square has keyboard focus. Affects every square chart.",
+      "suggested_fix": "In app/story/Chart.svelte add <svelte:window onkeydown={(e) => e.key === 'Escape' && document.querySelectorAll('.kit-tip').forEach((t) => (t.hidden = true))} />.",
+      "found_by": "use",
+      "steps": [{"beat": "prizes"}, {"hover": "Unforgiven. 1992"}, {"key": "Escape"}]
+    },
+    {
+      "id": "F9", "severity": "low", "area": "Layout and Hierarchy",
+      "location": "app/story/pictures/West.svelte:names",
+      "issue": "On the phone the name 'Fistful' ends on the upright line between westerns and everything else, so the line cuts into the last letter.",
+      "suggested_fix": "For the under-row phone case set x: place.spine - 10 (and shorten the gap to 'Good Bad Ugly' if they meet).",
+      "found_by": "picture"
+    },
+    {
+      "id": "F10", "severity": "low", "area": "Audience Adaptation",
+      "location": "app/story/pictures/Direct.svelte:ROLES and app/story/App.svelte:key (direct)",
+      "issue": "On the phone beat 4 names the same groups twice in different words: key 'Acted, another directed' above a column headed 'For others', which on its own does not say he was acting.",
+      "suggested_fix": "Return [] for the direct key (the column heads already label the three fills) and head the phone columns 'Only acted', 'Both', 'Directed only'.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F11", "severity": "low", "area": "Message Alignment",
+      "location": "app/story/pictures/Calendar.svelte:.notes (before label)",
+      "issue": "Beat 1 states the 62 split four times (heading, '11 ... from age 62', 'No nomination in the 50 titles before 62', the line marked 'Age 62'), which crowds the grid, most on the phone.",
+      "suggested_fix": "Delete the 'No nomination in the 50 titles before 62' text (and its entry in avoid); put the 50 in the second paragraph in App.svelte if wanted.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F12", "severity": "low", "area": "Chart Usage",
+      "location": "app/story/pictures/Critics.svelte:.notes (split line)",
+      "issue": "The dashed line that splits the 60s row has no label on the critics strip (desktop and phone); the reader has to link it to the 'before 62 / from 62' text at the far top and bottom.",
+      "suggested_fix": "Add <text x={c.w - 4} y={split - 4} text-anchor=\"end\">Age 62</text>, as on beat 1, and add its box to avoid.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F13", "severity": "low", "area": "Color and Typography",
+      "location": "app/story/End.svelte:sources and caveats paragraphs",
+      "issue": "The caveats are one dense paragraph in condensed 14px Oswald, the label face; it is the hardest text on the page to read, on phone most of all.",
+      "suggested_fix": "Set those paragraphs in font-family: var(--read); font-size: 14px; line-height: 1.55.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F14", "severity": "low", "area": "Interactive-Design Signals",
+      "location": "app/story/Mark.svelte:.moves and app/story/Chart.svelte:front picture",
+      "issue": "Between the face and the calendar the photo vanishes at once and the pieces pile into one grey slab with the film names, nomination counts and '11' printed over it, so the reader loses which piece went where (desktop and phone).",
+      "suggested_fix": "Fade the photo out over the first 0.5s of the flight instead of removing it, and fade the front annotations in after the 0.9s transform (animation-delay: 0.9s; none for reduced motion).",
+      "found_by": "use",
+      "steps": [{"beat": "prizes", "film": true}]
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": []
+}

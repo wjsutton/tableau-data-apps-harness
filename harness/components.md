@@ -229,7 +229,7 @@ Use these in any new tool, so that it behaves like the others.
 | To change | Edit, in this order |
 |---|---|
 | A target or a limit | `harness/config.yaml`; `CONFIG_RULES` in `scripts/ci/lib/frontmatter.mjs`; `tools/lib/config.ts` if code reads it |
-| What the Builder must get right in loop 01 | `harness/first-build.md`, and its row in `harness/first-build-evidence.md`. `tools/brief.ts` sends the Builder to it |
+| What the Builder must get right in loop 01 | `harness/first-build.md`. `tools/brief.ts` sends the Builder to it: delete that line there to turn the guide off |
 | A rule of layout, type, colour, words or motion | Its number in `harness/style-rules.yaml`; how it is measured in `tools/lib/style-page.ts`; the verdict and the advice in `tools/style-check.ts`; a bad case and its nearest good one in `tests/style-check.test.ts` |
 | When to use a component | `.claude/skills/component-selector/`, and that component's `viz-*` skill |
 | The set of components, by adding one | `.claude/skills/viz-<name>/SKILL.md`, and a row in `component-selector` |

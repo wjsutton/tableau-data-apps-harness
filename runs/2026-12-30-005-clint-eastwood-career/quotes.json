@@ -1,0 +1,70 @@
+{
+  "quotes": [
+    {
+      "id": "V1",
+      "words": "Because I was cheap.",
+      "speaker": "Clint Eastwood",
+      "kind": "said",
+      "credit": "Clint Eastwood, to The Independent, 2009",
+      "url": "https://www.slashfilm.com/1246602/clint-eastwood-cast-fistful-of-dollars-over-rory-calhoun",
+      "opened": true,
+      "answers": "Why did he get the part in A Fistful of Dollars?",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "V2",
+      "words": "So instead of them moving on from me, I just moved on from them.",
+      "speaker": "Clint Eastwood",
+      "kind": "said",
+      "credit": "Clint Eastwood at 73, to the Associated Press, 2003",
+      "url": "https://www.cbsnews.com/news/clint-eastwoods-key-to-longevity",
+      "opened": true,
+      "answers": "Why did he change what he did?",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "V3",
+      "words": "I'm still working because I learn something new all the time.",
+      "speaker": "Clint Eastwood",
+      "kind": "said",
+      "credit": "Clint Eastwood at 78, to Cal Fussman of Esquire, 2008",
+      "url": "https://www.yahoo.com/entertainment/celebrity/interviews/articles/ive-learned-clint-eastwood-023627194.html",
+      "opened": true,
+      "answers": "Why did he keep going?",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "V4",
+      "words": "In the end, you've just got to be happy with what you've done.",
+      "speaker": "Clint Eastwood",
+      "kind": "said",
+      "credit": "Clint Eastwood at 78, to Cal Fussman of Esquire, 2008",
+      "url": "https://www.yahoo.com/entertainment/celebrity/interviews/articles/ive-learned-clint-eastwood-023627194.html",
+      "opened": true,
+      "answers": "What did he learn about looking back?",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "V5",
+      "words": "You've got to ask yourself one question: 'Do I feel lucky?'",
+      "speaker": "Harry Callahan",
+      "kind": "role",
+      "credit": "As Harry Callahan in Dirty Harry, 1971. Written by Harry Julian Fink, R.M. Fink and Dean Riesner",
+      "url": "https://www.slashfilm.com/2343557/clint-eastwood-best-dirty-harry-line-greatest-cop-movie-quote/",
+      "opened": true,
+      "answers": "What did the famous line actually say?",
+      "checked": "2026-12-30"
+    },
+    {
+      "id": "V6",
+      "words": "Go ahead, make my day",
+      "speaker": "Harry Callahan",
+      "kind": "role",
+      "credit": "As Harry Callahan in Sudden Impact, 1983. Written by Joseph Stinson",
+      "url": "https://slashfilm.com/2337659/clint-eastwood-sudden-impact-line-coolest-movie-quote",
+      "opened": true,
+      "answers": "Which film is 'make my day' from?",
+      "checked": "2026-12-30"
+    }
+  ]
+}

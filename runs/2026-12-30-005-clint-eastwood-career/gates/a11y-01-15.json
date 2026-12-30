@@ -1,0 +1,159 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 2,
+ "trigger": "check",
+ "at": "2026-12-30T02:55:53.338Z",
+ "app_hash": "09c2da9d01159b55f2673165867875f869ba280a7fde06ab295a8948749905a5",
+ "interactions_hash": "8f5eb6dcfe8c2bc6",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "g.kit-mark \"A Perfect World. 1993, age 63. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-keys-square at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-hover-nominated at 382px"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #956409 means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-age-before-start",
+    "filter-d-back-16",
+    "filter-critics-scores at 382px",
+    "filter-d-back-73 at 382px",
+    "filter-d-back-plus at 382px",
+    "filter-d-back-96 at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "20 x 20 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores",
+    "filter-d-back-73",
+    "filter-d-back-plus",
+    "filter-d-back-96"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "9 x 9 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores at 382px",
+    "filter-d-back-73 at 382px",
+    "filter-d-back-plus at 382px",
+    "filter-d-back-96 at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "12 x 12 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-d-hover-bar"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. Not a western\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-d-hover-west at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "8 x 8 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-d-hover-bar at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. Acted only\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-d-hover-outline at 382px",
+    "filter-d-hover-noscore at 382px",
+    "filter-p-back-16-tap"
+   ]
+  }
+ ],
+ "states": [
+  "filter-phone",
+  "filter-keys-square",
+  "filter-age-45",
+  "filter-hover-nominated",
+  "full",
+  "filter-age-older",
+  "filter-age-before-start",
+  "filter-age-younger-and-back",
+  "filter-age-96",
+  "filter-age-wrong",
+  "filter-phone-age",
+  "filter-all-titles",
+  "filter-phone-tap-square",
+  "filter-headings",
+  "filter-critics-scores",
+  "filter-d-back-16",
+  "filter-d-back-29",
+  "filter-d-back-41",
+  "filter-d-back-bad",
+  "filter-d-back-73",
+  "filter-d-back-plus",
+  "filter-d-back-reset",
+  "filter-d-hover-rawhide",
+  "filter-d-hover-west",
+  "filter-d-hover-bar",
+  "filter-d-back-96",
+  "filter-d-hover-outline",
+  "filter-p-back-29",
+  "filter-d-hover-noscore",
+  "filter-p-back-96",
+  "filter-p-back-bad",
+  "filter-p-back-16-tap",
+  "filter-p-tap-prize"
+ ],
+ "not_reached": [
+  "filter-p-tap-west"
+ ],
+ "not_checked": [
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "axe could not decide \"Elements must have their visible text as part of their accessible name\""
+ ],
+ "reused": null
+}

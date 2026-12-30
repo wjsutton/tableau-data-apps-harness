@@ -1,0 +1,1111 @@
+{
+ "facts": [
+  {
+   "id": "Q1",
+   "kind": "quality",
+   "claim": "The data has 77 rows",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "title",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q2",
+   "kind": "quality",
+   "claim": "title has 77 different values",
+   "value": 77,
+   "unit": "values",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "title",
+      "function": "COUNTD"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q3",
+   "kind": "quality",
+   "claim": "0 combinations of title are on more than one row",
+   "value": 0,
+   "unit": "combinations",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "title"
+     }
+    ],
+    "filters": [
+     {
+      "field": {
+       "fieldCaption": "title",
+       "function": "COUNT"
+      },
+      "filterType": "QUANTITATIVE_NUMERICAL",
+      "quantitativeFilterType": "MIN",
+      "min": 2
+     }
+    ],
+    "count": "rows"
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q4",
+   "kind": "quality",
+   "claim": "title is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "title",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q5",
+   "kind": "quality",
+   "claim": "year is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "year",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q6",
+   "kind": "quality",
+   "claim": "last_year is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "last_year",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q7",
+   "kind": "quality",
+   "claim": "decade is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "decade",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q8",
+   "kind": "quality",
+   "claim": "age_turned_that_year is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "age_turned_that_year",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q9",
+   "kind": "quality",
+   "claim": "format is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "format",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q10",
+   "kind": "quality",
+   "claim": "eastwood_role is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "eastwood_role",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q11",
+   "kind": "quality",
+   "claim": "directed is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "directed",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q12",
+   "kind": "quality",
+   "claim": "on_screen is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "on_screen",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q13",
+   "kind": "quality",
+   "claim": "genre is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "genre",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q14",
+   "kind": "quality",
+   "claim": "is_western is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "is_western",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q15",
+   "kind": "quality",
+   "claim": "dirty_harry_series is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "dirty_harry_series",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q16",
+   "kind": "quality",
+   "claim": "critic_score_pct is filled in on 66 rows and empty on 11",
+   "value": 66,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "critic_score_pct",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q17",
+   "kind": "quality",
+   "claim": "oscar_nominations is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "oscar_nominations",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q18",
+   "kind": "quality",
+   "claim": "oscar_wins is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "oscar_wins",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q19",
+   "kind": "quality",
+   "claim": "editor is filled in on 37 rows and empty on 40",
+   "value": 37,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "editor",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q20",
+   "kind": "quality",
+   "claim": "regular_costars is filled in on 52 rows and empty on 25",
+   "value": 52,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "regular_costars",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q21",
+   "kind": "quality",
+   "claim": "imdb_id is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "imdb_id",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q22",
+   "kind": "quality",
+   "claim": "wikidata_id is filled in on 77 rows, so never empty",
+   "value": 77,
+   "unit": "rows",
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "wikidata_id",
+      "function": "COUNT"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q23",
+   "kind": "quality",
+   "claim": "year is at least 1,955",
+   "value": 1955,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "year",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q24",
+   "kind": "quality",
+   "claim": "year is at most 2,024",
+   "value": 2024,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "year",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q25",
+   "kind": "quality",
+   "claim": "last_year is at least 1,955",
+   "value": 1955,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "last_year",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q26",
+   "kind": "quality",
+   "claim": "last_year is at most 2,024",
+   "value": 2024,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "last_year",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q27",
+   "kind": "quality",
+   "claim": "age_turned_that_year is at least 25",
+   "value": 25,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "age_turned_that_year",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q28",
+   "kind": "quality",
+   "claim": "age_turned_that_year is at most 94",
+   "value": 94,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "age_turned_that_year",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q29",
+   "kind": "quality",
+   "claim": "critic_score_pct is at least 13",
+   "value": 13,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "critic_score_pct",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q30",
+   "kind": "quality",
+   "claim": "critic_score_pct is at most 97",
+   "value": 97,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "critic_score_pct",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q31",
+   "kind": "quality",
+   "claim": "oscar_nominations adds up to 11",
+   "value": 11,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "oscar_nominations",
+      "function": "SUM"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q32",
+   "kind": "quality",
+   "claim": "oscar_nominations is at least 0",
+   "value": 0,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "oscar_nominations",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q33",
+   "kind": "quality",
+   "claim": "oscar_nominations is at most 3",
+   "value": 3,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "oscar_nominations",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q34",
+   "kind": "quality",
+   "claim": "oscar_wins adds up to 4",
+   "value": 4,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "oscar_wins",
+      "function": "SUM"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q35",
+   "kind": "quality",
+   "claim": "oscar_wins is at least 0",
+   "value": 0,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "oscar_wins",
+      "function": "MIN"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "Q36",
+   "kind": "quality",
+   "claim": "oscar_wins is at most 2",
+   "value": 2,
+   "unit": null,
+   "check": {
+    "fields": [
+     {
+      "fieldCaption": "oscar_wins",
+      "function": "MAX"
+     }
+    ]
+   },
+   "caveat": null
+  },
+  {
+   "id": "F1",
+   "kind": "insight",
+   "claim": "27 of the 77 titles were released when Eastwood was 62 or older",
+   "value": 27,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Age is release year minus 1930."
+  },
+  {
+   "id": "F2",
+   "kind": "insight",
+   "claim": "50 of the 77 titles were released before he turned 62",
+   "value": 50,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Rawhide counts as one title."
+  },
+  {
+   "id": "F3",
+   "kind": "insight",
+   "claim": "The titles released before he was 62 brought Eastwood 0 Oscar nominations",
+   "value": 0,
+   "unit": "nominations",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "His own competitive nominations only; honorary awards are not counted."
+  },
+  {
+   "id": "F4",
+   "kind": "insight",
+   "claim": "The titles released from age 62 brought Eastwood 11 Oscar nominations",
+   "value": 11,
+   "unit": "nominations",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Includes Best Picture as producer."
+  },
+  {
+   "id": "F5",
+   "kind": "insight",
+   "claim": "The titles released from age 62 brought Eastwood 4 Oscar wins",
+   "value": 4,
+   "unit": "wins",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "All 4 of his competitive wins."
+  },
+  {
+   "id": "F6",
+   "kind": "insight",
+   "claim": "The first title to bring him an Oscar nomination came out when he was 62",
+   "value": 62,
+   "unit": "years old",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Unforgiven, 1992."
+  },
+  {
+   "id": "F7",
+   "kind": "insight",
+   "claim": "The last title to bring him an Oscar nomination came out when he was 84",
+   "value": 84,
+   "unit": "years old",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "American Sniper, as producer."
+  },
+  {
+   "id": "F8",
+   "kind": "insight",
+   "claim": "Before age 62 he directed 15 of the titles, and none brought him an Oscar nomination",
+   "value": 15,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F9",
+   "kind": "insight",
+   "claim": "From age 62 he directed 25 of the titles",
+   "value": 25,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F10",
+   "kind": "insight",
+   "claim": "5 of the titles released from age 62 brought him an Oscar nomination",
+   "value": 5,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "All of them were titles he directed."
+  },
+  {
+   "id": "F11",
+   "kind": "insight",
+   "claim": "The median critic score of scored titles released before he was 62 was 79%",
+   "value": 79,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "39 scored titles; 11 early ones have no score."
+  },
+  {
+   "id": "F12",
+   "kind": "insight",
+   "claim": "The median critic score of titles released from age 62 was 76%",
+   "value": 76,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "27 scored titles; source and date of scores not stated."
+  },
+  {
+   "id": "F13",
+   "kind": "insight",
+   "claim": "Million Dollar Baby came out when he was 74",
+   "value": 74,
+   "unit": "years old",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Chosen as the nominated title at the middle age of the five."
+  },
+  {
+   "id": "F14",
+   "kind": "insight",
+   "claim": "Million Dollar Baby brought Eastwood 2 Oscar wins",
+   "value": 2,
+   "unit": "wins",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Best Picture and Best Director."
+  },
+  {
+   "id": "F15",
+   "kind": "insight",
+   "claim": "The first title he directed came out when he was 41",
+   "value": 41,
+   "unit": "years old",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Play Misty for Me, 1971."
+  },
+  {
+   "id": "F16",
+   "kind": "insight",
+   "claim": "Before 60, he acted without directing in 35 of his titles",
+   "value": 35,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "He may have influenced those films; his company produced many."
+  },
+  {
+   "id": "F17",
+   "kind": "insight",
+   "claim": "48 titles were released before he turned 60",
+   "value": 48,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F18",
+   "kind": "insight",
+   "claim": "From 60 on, he acted for another director in only 2 titles",
+   "value": 2,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "In the Line of Fire and Trouble with the Curve."
+  },
+  {
+   "id": "F19",
+   "kind": "insight",
+   "claim": "29 titles were released when he was 60 or older",
+   "value": 29,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F20",
+   "kind": "insight",
+   "claim": "Flags of Our Fathers, directed without a main acting part, came out when he was 76",
+   "value": 76,
+   "unit": "years old",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The typical late directed title: middle age and middle score of titles he directed from 60."
+  },
+  {
+   "id": "F21",
+   "kind": "insight",
+   "claim": "11 of the scored titles got a critic score under 50%",
+   "value": 11,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Critic score only, not ticket sales."
+  },
+  {
+   "id": "F22",
+   "kind": "insight",
+   "claim": "The Rookie (1990) scored 29% with critics",
+   "value": 29,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Typical of the low-scored titles: it sits at their middle score."
+  },
+  {
+   "id": "F23",
+   "kind": "insight",
+   "claim": "Unforgiven (1992) scored 96% with critics",
+   "value": 96,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F24",
+   "kind": "insight",
+   "claim": "From 1964 to 2021 there was never more than 2 years between one release year and the next",
+   "value": 2,
+   "unit": "years",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Release years, not working time. 2021 to 2024 was 3 years."
+  },
+  {
+   "id": "F25",
+   "kind": "insight",
+   "claim": "41 of the 77 titles came out when he was 50 or older",
+   "value": 41,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Small early parts and Rawhide count as one title each."
+  },
+  {
+   "id": "F26",
+   "kind": "insight",
+   "claim": "9 of the titles released before he turned 40 were westerns",
+   "value": 9,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Includes Rawhide."
+  },
+  {
+   "id": "F27",
+   "kind": "insight",
+   "claim": "20 titles were released before he turned 40",
+   "value": 20,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F28",
+   "kind": "insight",
+   "claim": "7 of the titles released from age 40 were westerns",
+   "value": 7,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F29",
+   "kind": "insight",
+   "claim": "57 titles were released from age 40",
+   "value": 57,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F30",
+   "kind": "insight",
+   "claim": "The median critic score of his scored westerns was 92.5%",
+   "value": 92.5,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "12 scored westerns, fewer than 30; 4 early ones have no score."
+  },
+  {
+   "id": "F31",
+   "kind": "insight",
+   "claim": "The median critic score of his other scored titles was 74.5%",
+   "value": 74.5,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F32",
+   "kind": "insight",
+   "claim": "For a Few Dollars More scored 92% with critics",
+   "value": 92,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Typical western: at the middle score of the westerns (the earlier of two equally near)."
+  },
+  {
+   "id": "F33",
+   "kind": "insight",
+   "claim": "5 titles are in the Dirty Harry series",
+   "value": 5,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "1971 to 1988."
+  },
+  {
+   "id": "F34",
+   "kind": "insight",
+   "claim": "The first Dirty Harry film scored 89% with critics",
+   "value": 89,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F35",
+   "kind": "insight",
+   "claim": "None of the four later Dirty Harry films scored higher than 69% with critics",
+   "value": 69,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Fewer than 30 cases."
+  },
+  {
+   "id": "F36",
+   "kind": "insight",
+   "claim": "Magnum Force, the middle-scoring Dirty Harry film, scored 67%",
+   "value": 67,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Middle score of the five."
+  },
+  {
+   "id": "F37",
+   "kind": "insight",
+   "claim": "25 titles were released from 1971 to 1988, the years of the Dirty Harry series",
+   "value": 25,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F38",
+   "kind": "insight",
+   "claim": "12 westerns have a critic score",
+   "value": 12,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F39",
+   "kind": "insight",
+   "claim": "54 other titles have a critic score",
+   "value": 54,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F40",
+   "kind": "insight",
+   "claim": "Flags of Our Fathers scored 76% with critics",
+   "value": 76,
+   "unit": "%",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F41",
+   "kind": "insight",
+   "claim": "The Rookie came out when he was 60",
+   "value": 60,
+   "unit": "years old",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F42",
+   "kind": "insight",
+   "claim": "His titles scoring under 50% are spread over 6 of the 8 decades of age from his 20s to his 90s",
+   "value": 6,
+   "unit": "decades",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F43",
+   "kind": "insight",
+   "claim": "11 of the low-scored titles were followed by a new title within two years",
+   "value": 11,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Almost every title was (see F44), so this shows steady output, not a special comeback."
+  },
+  {
+   "id": "F44",
+   "kind": "insight",
+   "claim": "74 of all 77 titles were followed by a new release within two years",
+   "value": 74,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "The last one, Juror #2, has no later title."
+  },
+  {
+   "id": "F45",
+   "kind": "insight",
+   "claim": "3 of the titles released from 1977 on were westerns",
+   "value": 3,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Pale Rider, Unforgiven and Cry Macho."
+  },
+  {
+   "id": "F46",
+   "kind": "insight",
+   "claim": "44 titles were released from 1977 on",
+   "value": 44,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": null
+  },
+  {
+   "id": "F47",
+   "kind": "insight",
+   "claim": "Crime and thriller is the largest genre, with 24 of the 77 titles",
+   "value": 24,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "One genre label per title."
+  },
+  {
+   "id": "F48",
+   "kind": "insight",
+   "claim": "16 of the 77 titles are westerns",
+   "value": 16,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "One genre label per title; Rawhide counts once."
+  },
+  {
+   "id": "F49",
+   "kind": "insight",
+   "claim": "Million Dollar Baby brought Eastwood 3 Oscar nominations",
+   "value": 3,
+   "unit": "nominations",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Picture, Director and Actor."
+  },
+  {
+   "id": "F50",
+   "kind": "insight",
+   "claim": "The last title he both acted in and directed came out when he was 91",
+   "value": 91,
+   "unit": "years old",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Cry Macho, 2021."
+  },
+  {
+   "id": "F51",
+   "kind": "insight",
+   "claim": "Joel Cox is named as an editor on 32 of the titles Eastwood directed",
+   "value": 32,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Includes shared editing credits. The file names no editor for films he only acted in, and is blank for a few he directed."
+  },
+  {
+   "id": "F52",
+   "kind": "insight",
+   "claim": "Eastwood directed 40 of the titles",
+   "value": 40,
+   "unit": "titles",
+   "check": null,
+   "script": "story/analysis/facts.py",
+   "caveat": "Matches the about 40 films reported."
+  }
+ ]
+}

@@ -1,0 +1,41 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-30T02:33:19.871Z",
+ "app_hash": "a3be20e29a7b4367666de470b726f7de11d18d7d79ca8beec74ba5cbea1b01df",
+ "interactions_hash": null,
+ "passed": false,
+ "issues": [
+  {
+   "element": "html",
+   "rule": "document-title (2.4.2)",
+   "measured": "Document does not have a non-empty <title> element",
+   "fix": "Documents must have <title> element to aid in navigation",
+   "blocks": true,
+   "states": [
+    "full",
+    "full at 382px"
+   ]
+  },
+  {
+   "element": "i in div.kit-stage",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "5 x mark: #d8cfbd on #f4efe4 is 1.34:1, needs 3:1",
+   "fix": "Use a stronger colour or outline, or data-a11y-context=\"why\" if it is only background",
+   "blocks": true,
+   "states": [
+    "full",
+    "full at 382px"
+   ]
+  }
+ ],
+ "feedback": [],
+ "states": [
+  "full"
+ ],
+ "not_reached": [],
+ "not_checked": [],
+ "reused": null
+}
