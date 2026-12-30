@@ -59,12 +59,17 @@ test('guard-researcher: it writes only its notes, and reads only the run in prog
   await check('guard-researcher', repo(false).root, refused, calls('Write', [notes]));
   await check('guard-researcher', root, null, [
     ...calls('Write', [notes, 'runs/r1/story/00_research.md', 'runs/r1/claims.json', 'runs/r1/quotes.json']),
-    ...calls('Read', ['runs/r1/data-profile.md', 'harness/config.yaml', path.join(sessions, 's', 'tool-results', 'a.pdf')]),
+    ...calls('Read', ['runs/r1/data/card.json', 'runs/r1/data/background/article.md', 'runs/r1/data-profile.md', 'harness/config.yaml', path.join(sessions, 's', 'tool-results', 'a.pdf')]),
   ]);
   await check('guard-researcher', root, refused, [
     ...calls('Write', ['runs/r1/facts.json', 'runs/r2/claims.json', 'runs/r2/story/00_research.md', '.claude/settings.json', 'runs/r1/story/../../../tools/run.ts', '']),
-    ...calls('Read', ['runs/r2/facts.json', 'runs/r1/../r2/facts.json', 'harness/learnings.md', path.join(os.homedir(), '.ssh', 'id'), path.join(sessions, 's.jsonl'), 'Z:/another-drive.txt']),
+    ...calls('Read', ['data/card.json', 'inbox/data/article.md', 'runs/r2/facts.json', 'runs/r1/../r2/facts.json', 'harness/learnings.md', path.join(os.homedir(), '.ssh', 'id'), path.join(sessions, 's.jsonl'), 'Z:/another-drive.txt']),
   ]);
+});
+
+test('the prompts give the Data card by a path the researcher may read', () => {
+  for (const f of ['.claude/commands/data-app.md', '.claude/commands/detective.md'])
+    assert.match(fs.readFileSync(f, 'utf8'), /The Data card is `runs\/<(run|new)-id>\/data\/card\.json`/, f);
 });
 
 test('only the researcher has web tools', () => {

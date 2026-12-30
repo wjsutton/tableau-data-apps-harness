@@ -9,7 +9,7 @@ runs/<run-id>/
   concepts/a/ ...           # one rival concept each: concept.md, sketch.html, shots/
   direction.md              # the Art Director's choice: what readers came for, where each ask is met, beats, look, what a 10 is in each domain
   brief.md  data-profile.md  style-guide.md  references/
-  data/                     # one CSV and one .tdsx; source/ (the original); card.json for a data file (Data card)
+  data/                     # one CSV and one .tdsx; source/ (the original); card.json for a data file (Data card); background/ (what the user asked to have read; never committed)
   app/                      # Data App source (manifest .trex, html/js/css)
   <slug>.twbx               # final packaged workbook (best version)
   build-log.md              # facts for the other agents: controls, interactions, URLs

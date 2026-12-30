@@ -10,7 +10,7 @@ Run the Researcher and the Story Detective by themselves on the data of `$ARGUME
 3. Write the new folder's `data-profile.md` from the earlier run's, with **only**: app title, source and credit, published data source (name and LUID), row count, what was cleaned, and the field table without ranges or values. Leave out everything that run found: subject facts, caveats, findings. If you aren't sure whether a line is a finding, leave it out.
 4. `npx tsx tools/run.ts phase START story`. Start one `researcher` agent and, when it has finished, one `detective` agent, each with this prompt and nothing else (leave out the last sentence if there is no `data/source/unpacked/`):
 
-   > Run folder: `runs/<new-id>`. Goal: find the stories in this dataset that the general public would care about most. The original viz is unpacked in `data/source/`; its subject sets the scope. <If there is one: "The Data card is `data/card.json`.">
+   > Run folder: `runs/<new-id>`. Goal: find the stories in this dataset that the general public would care about most. The original viz is unpacked in `data/source/`; its subject sets the scope. <If there is one: "The Data card is `runs/<new-id>/data/card.json`."> <For each file in `data/background/`: "Background from the user, read it first: `runs/<new-id>/data/background/<file>`.">
 
    If the researcher fails, start the detective anyway: it works from the data alone.
 

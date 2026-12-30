@@ -21,6 +21,8 @@ runs/*/tmp/
 # The original workbook, unzipped. The .twbx beside it holds the same files.
 runs/*/data/source/unpacked/
 runs/*/gates/cache.json
+# Background reading the user gave: often somebody else's article.
+runs/*/data/background/
 # Other people's vizzes, fetched for ideas.
 runs/*/scratchpad/tableau-public/
 # Each loop shares only its full-page image. screenshots/final/ has every state of the published app.
