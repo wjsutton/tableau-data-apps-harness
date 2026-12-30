@@ -1,0 +1,353 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from 17 stitched section images plus states; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Clint Eastwood, piece by piece",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": 1.6,
+    "long_form_detected": true,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": {
+    "stated": true,
+    "audience_type": "External",
+    "inference_confidence": null
+  },
+  "ethics_violations": [],
+  "ethics_cap_applied": false,
+  "ethics_cap": {
+    "triggered": false,
+    "cap_ceiling": null,
+    "raw_overall_score": 81
+  },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 8,
+      "anchor_matched": "8: score table (strong fit; short of 9: Story 1 by more than one minor gap)",
+      "confidence": "High",
+      "rationale": "A general reader gets the answer from the first chart in well under a minute, in plain words, with one control set to a useful default. Against that: six chart beats where the public budget is 3 to 5, the '+0' and '+9' column heads are a code to work out, 'Middle 79% before 62' on the phone reads as a fragment, and the critic score behind two beats is never explained where it is used.",
+      "signals_evaluated": [
+        "Six chart beats against a public budget of 3 to 5",
+        "One control (Try your age), default 60",
+        "Column heads '+0' and '+9' in the prizes beat",
+        "'Middle score' and 'Critic score' unexplained in the critics beat",
+        "Method notes sit at the foot of the page"
+      ],
+      "recommendations": [
+        "Say what a critic score is where it is first used",
+        "Replace '+0' and '+9' with words"
+      ],
+      "ten_looks_like": "Every label is understood at first sight by someone who came from a news story, and the critic score says what it is in the beat that first uses it."
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 8,
+      "anchor_matched": "8: score table (strong; short of 9: Story 2)",
+      "confidence": "High",
+      "rationale": "The first heading is true as written and its chart shows it at once: five gold squares, all past the dashed line at 62. Every heading states a finding, and the last beat pays off the title's question. The Dirty Harry and critics beats have one thin sentence each, so their link to a working life is left out. The strongest interview line, on learning, is reported flat although a checked quote exists.",
+      "signals_evaluated": [
+        "Heading 'No Oscar nomination until he was 62. Then 11' checked against the data",
+        "Hook at 60 answered by the last beat at 60",
+        "One-sentence text in the harry and critics beats",
+        "Esquire answer paraphrased in the back beat"
+      ],
+      "recommendations": [
+        "Set the Esquire line as a quote",
+        "Give the critics beat its two middle scores in words"
+      ],
+      "ten_looks_like": "Each beat's words say what the finding means for a career, and the learning quote lands just before the reader is asked what they are still learning."
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 8,
+      "anchor_matched": "8: score table (one minor mismatch and small labelling faults, no anti-pattern above Info)",
+      "confidence": "High",
+      "rationale": "The forms fit their questions: a calendar for when, squares either side of a line for westerns, bars from zero for the Dirty Harry scores, a score strip for spread. The rows stay put between beats, so they are learnt once. The strip of 72 grey squares under the bars answers nothing, some film names do not clearly point at one square, and the critics chart does not say in words what its two upright lines are.",
+      "signals_evaluated": [
+        "Bars from zero: 89, 67, 69, 51, 53%",
+        "Strip 'The other 72 titles' in the harry beat",
+        "'Letters from Iwo Jima' centred over a grey and a gold square",
+        "Western names set beside rows of four or five identical squares",
+        "Two upright lines at 79% and 76%"
+      ],
+      "recommendations": [
+        "Drop the 72-square strip from view in the harry beat",
+        "Tie each name to its own square"
+      ],
+      "ten_looks_like": "Every mark on screen helps answer that beat's question, and every named film points at exactly one square."
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 8,
+      "anchor_matched": "8: score table (strong hierarchy; short of 9: Story 4)",
+      "confidence": "Medium",
+      "rationale": "A clear title screen leads to a steady layout: words left, a large pinned picture right, the control directly under the face. The grid holds the whole way down. The weak spot is movement: each beat's labels, quotes and big numbers are drawn at once, so squares and bars slide across the text for about a second in every change. In the last beat on the phone they cross '27 titles still to come' and its sentence.",
+      "signals_evaluated": [
+        "Desktop films of prizes, harry, critics and back",
+        "Phone films of prizes and back",
+        "Words column and pinned chart alignment",
+        "Control placed under the face"
+      ],
+      "recommendations": [
+        "Hold each beat's labels until the pieces have landed"
+      ],
+      "ten_looks_like": "Pieces travel over an empty stage, land, and then the names and numbers appear, so nothing is ever read through a moving square."
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 8.5,
+      "anchor_matched": "9: Story 5",
+      "confidence": "High",
+      "rationale": "One meaning per hue throughout: gold for nominations, rust for westerns, blue for Dirty Harry, teal for directing, with counts, dots, position or outline as a second channel. The three typefaces have fixed jobs. Two drifts: the west and direct beats explain the same colours twice, in a key and in column heads a few pixels below, and only 'Westerns' gets a coloured chip in the text.",
+      "signals_evaluated": [
+        "Gold, rust, blue and teal each used for one meaning",
+        "Hollow teal squares for 'Directed only'",
+        "Key and column heads repeat each other in west and direct",
+        "Coloured chip used in one beat only"
+      ],
+      "recommendations": [
+        "Remove the key where column heads already name the colours"
+      ],
+      "ten_looks_like": "Each colour is explained once, next to the marks it colours."
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 8.5,
+      "anchor_matched": "9: Story 6",
+      "confidence": "Medium",
+      "rationale": "Judged, not tested: each chart's text alternative states its finding with numbers, and the last one changes with the age. Read top to bottom, the claim comes first and each chart's text follows its words. Judged, not tested: most beats can be understood without hovering, but on the phone two of the five gold films, Mystic River and Letters from Iwo Jima, are named nowhere until tapped. No mark the reader needs is faded or marked as context. A hover tip on desktop does not close with Escape, and the last chart's text never mentions the nominations.",
+      "signals_evaluated": [
+        "desktop.aria.yml reading order and the 'Chart:' paragraphs",
+        "Age change announced through Kit.announce (read in code)",
+        "Phone prizes beat: two gold squares marked 2 without names",
+        "Escape pressed over a desktop hover tip: nothing changed, seen twice"
+      ],
+      "recommendations": [
+        "Name all five nominated films in the words",
+        "Close hover tips with Escape"
+      ],
+      "ten_looks_like": "All five nominated films can be read without a tap, and every tip can be dismissed from the keyboard."
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 8,
+      "anchor_matched": "8: score table (strong with two minor gaps; short of 9: Story 7)",
+      "confidence": "High",
+      "rationale": "The story reads fully without touching anything. The one control is labelled, has a default and a reset, handles ages before 25 and after 94, and explains a bad entry. Taps and keys give the same tips. But a typed age does nothing until Enter or leaving the box: the box says 38 while the heading, number and face still say 60. In that same beat the tip on a gold square drops its nominations.",
+      "signals_evaluated": [
+        "Typed 45, 38 and 52 on desktop: picture unchanged until Enter or blur",
+        "Typed 12: 'Try an age from 16 to 96'",
+        "Typed 22 and 95: correct headings and faces",
+        "Tip on Unforgiven in the back beat: 'Still to come at that age'",
+        "Hint 'Point at a square to read it' under every chart"
+      ],
+      "recommendations": [
+        "Update the face as soon as a valid age is typed",
+        "Put the nominations in the tip on gold squares"
+      ],
+      "ten_looks_like": "Typing an age changes the face at once, and pointing at a gold square says which prizes were waiting."
+    }
+  ],
+  "overall_score": 81,
+  "raw_overall_score": 81,
+  "score": 81,
+  "tier": "Vizzy Good",
+  "band": "Vizzy Good",
+  "top_strengths": [
+    "Preserve: the same 77 squares form his young face, every chart and his older face, so the reader learns one picture once.",
+    "Preserve: the first chart, where all five gold squares fall past the dashed line at 62 and prove the heading at a glance.",
+    "Preserve: 'Try your age', which moves the heading, face, number and sentence together and handles ages before he started and after his last title."
+  ],
+  "top_recommendations": [
+    "Make a typed age change the face straight away.",
+    "Hold labels and quotes back until the moving squares have landed.",
+    "Explain the critic score and the two middle scores in the critics beat, and set the Esquire line as a quote."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "Score is 81 and all fixes are made in the app's own code."
+  },
+  "delivery": {
+    "tier_a_rendered": false,
+    "tier_b_saved": false,
+    "tier_b_file_path": null,
+    "tier_b_format": null
+  },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-30T04:00:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "inputs": {
+    "run_id": "2026-12-30-005-clint-eastwood-career",
+    "loop": "01",
+    "screenshots": [
+      {"file": "desktop-01-opening.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-02-prizes.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-03-west.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-04-harry.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-05-direct.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-06-critics.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-07-back.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-08-screen.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "sheet-phone.png", "method": "playwright", "filters": null, "role": "state"}
+    ],
+    "manifest": "runs/2026-12-30-005-clint-eastwood-career/screenshots/loop-01/manifest.json",
+    "brief": null,
+    "style_guide": "runs/2026-12-30-005-clint-eastwood-career/style-guide.md",
+    "previous_critique": null,
+    "app_dir": "runs/2026-12-30-005-clint-eastwood-career/tmp/loop-01/app"
+  },
+  "fixes": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "area": "Interactive-Design Signals",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Back.svelte:typed",
+      "issue": "A typed age does nothing until the reader presses Enter or leaves the box. With 38 in the box, the heading still says 'At 60', the big number still says 27 and the face does not move, so the box and the picture disagree and the control looks broken. Seen with 45, 38 and 52 on desktop; the phone uses the same handler and also changed only when the box lost focus.",
+      "suggested_fix": "Add oninput to the age input: when the text is two digits and between 16 and 96, call set(value) at once. Keep onchange={typed} for the out-of-range message, so a half-typed number is not reported as wrong.",
+      "found_by": "use",
+      "steps": [{"beat": "back"}, {"fill": "Try your age", "value": "38"}, {"hover": "Unforgiven. 1992"}]
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "area": "Layout and Hierarchy",
+      "location": "app/Clint Eastwood piece by piece/story/Chart.svelte:beat.Picture part=\"front\"",
+      "issue": "Each beat's labels, quotes and numbers are drawn the moment the beat changes, while the squares take about a second to arrive. Moving pieces cross the text in every beat filmed: the film names and age line in prizes, both Dirty Harry quotes and bar names in harry, the middle-score labels in critics, and '27 titles still to come' with its sentence in back, worst on the phone. A reader starting to read has the words covered.",
+      "suggested_fix": "Wrap the part=\"front\" picture in a <g> keyed on c.step that starts at opacity 0 and goes to 1 after the 0.8s to 0.9s travel. Skip the delay when c.moves is false. Exclude the age control in Back.svelte, and do not restart the delay when only the age changes.",
+      "found_by": "use",
+      "steps": [{"beat": "west"}, {"beat": "harry", "film": true}, {"beat": "back", "film": true}]
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "area": "Audience Adaptation",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:Step critics",
+      "issue": "The critics beat rests on two ideas it never explains: what a critic score is, and what the 'middle score' lines at 79% and 76% are. The words mention only the 11 titles under 50%, so the numbers that prove the heading are left to small chart labels, cut to 'Middle 79% before 62' on the phone. The Dirty Harry beat uses the same score first, also unexplained. That the scores have no stated source is said only in the footer.",
+      "suggested_fix": "Open the critics paragraph with: 'Line up his scored titles from lowest to highest and the middle one got 79% before he was 62, and 76% from then on.' In the harry beat add: 'Critic scores are percentages from the title list, which does not say where they come from.' In Critics.svelte use 'Middle score 79%' and 'Middle score 76%' on the phone.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "area": "Accessibility",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:Step prizes",
+      "issue": "On the phone, two of the five gold films (Mystic River and Letters from Iwo Jima, both marked 2) have no name on the chart, because the label placer drops them, and the words do not name them either. A phone reader has to tap tiny squares to learn which films brought four of the 11 nominations.",
+      "suggested_fix": "Name all five in the last paragraph: 'He directed all five gold films: Unforgiven, Mystic River, Million Dollar Baby, Letters from Iwo Jima and American Sniper. He had directed 15 titles before them without a nomination.'",
+      "found_by": "picture"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:Step back",
+      "issue": "His best line about work, the one the closing question 'What are you still learning?' leans on, is reported flat: 'At 78 he told Esquire he was still working because he learnt something new all the time.' The checked quote V3 is available. Readers who came for his interviews and for lessons get only one line in his own voice in the whole story.",
+      "suggested_fix": "Replace that paragraph with the Quote component used in the direct beat: id V3, words and credit letter for letter from quotes.json ('I'm still working because I learn something new all the time.' / 'Clint Eastwood at 78, to Cal Fussman of Esquire, 2008').",
+      "found_by": "picture"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "area": "Chart Usage",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Harry.svelte:placeHarry",
+      "issue": "The strip of 72 small grey squares under the Dirty Harry bars answers nothing in this beat, yet it takes a key entry, a label and the foot of the chart on desktop and phone. The hint below it says 'Point at a square', which steers the reader to the strip instead of the five bars.",
+      "suggested_fix": "Give the 72 others zero opacity and no pointer events in this beat, keeping their positions so they can travel on. Remove 'The other 72 titles' from Harry.svelte and from key() in App.svelte, and set the hint for this beat to 'Point at a bar to read it'.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "area": "Chart Usage",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/West.svelte:names",
+      "issue": "Some film names do not point at one square. In west, names sit under or over rows of four or five identical rust squares with nothing joining them, so the reader cannot tell which square is The Good, the Bad and the Ugly or Josey Wales; on the phone 'Fistful' also breaks the upright line. In prizes, 'Letters from Iwo Jima' is centred over a grey and a gold square, and 'Million Dollar Baby' ends against the grey square of another film.",
+      "suggested_fix": "Draw a short lead line from each name to the centre of its square in West.svelte, as Direct.svelte does for Play Misty for Me, and end the phone 'Fistful' label at spot.x + g.side. In Calendar.svelte add the same lead line for Letters from Iwo Jima and place Million Dollar Baby above its square.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Calendar.svelte:notes",
+      "issue": "The first chart's columns are headed only '+0' and '+9'. A general reader has to work out that this is the last digit of his age, on the chart that carries the main claim, on desktop and phone.",
+      "suggested_fix": "Replace the two texts with a worded pair such as 'start of the decade' at the first column and 'end' at the last (phone: 'start' and 'end').",
+      "found_by": "picture"
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/Clint Eastwood piece by piece/story/Chart.svelte:BEATS.back",
+      "issue": "In the last beat the tip on a gold square reads 'Still to come at that age' and leaves out the nominations, which are the reason the square is gold. The reader who points at a gold square marked 3 with two dots wants to know what those were.",
+      "suggested_fix": "Change says for back to return `Still to come: ${oscars(d)}` when d.age > age and d.nominations is above 0, and keep the present lines for the rest.",
+      "found_by": "use",
+      "steps": [{"beat": "back"}, {"hover": "Unforgiven. 1992"}]
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/Clint Eastwood piece by piece/Packages/com.tableau.mcp.clint-eastwood-piece-by-piece/content/src/kit.js:readable",
+      "issue": "On desktop a tip opened by pointing does not close with Escape (seen in west and critics), though a tapped tip on the phone does. In west the tip covers the film's own name and the row above, so a reader using magnification has to move away to see them.",
+      "suggested_fix": "In Kit.readable, listen for Escape on the document while a tip is open and hide it whether it came from pointer, tap or focus.",
+      "found_by": "use",
+      "steps": [{"beat": "critics"}, {"hover": "Hereafter. 2010"}, {"key": "Escape"}]
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "area": "Color and Typography",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:key",
+      "issue": "In west and direct the key repeats the column heads a few pixels below it: 'Western / Everything else' twice, and 'Acted, another directed / Acted and directed / Directed only' twice. On the phone the direct beat even uses two wordings for one column, 'Acted, another directed' and 'For others'. The reader reads the same thing twice before reaching the data.",
+      "suggested_fix": "Return [] from key() for west and direct, as critics already does, and add a small colour swatch beside each column head in West.svelte and Direct.svelte.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F12",
+      "severity": "low",
+      "area": "Message Alignment",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:Step west",
+      "issue": "'Most of what came later was something else' and, in the end section, 'Most of his titles from 40 on were not westerns' are true but were already true before 40, when 11 of 20 titles were not westerns. The real change, from nearly half to about one in eight, is left for the reader to work out from 9 of 20 and 7 of 57.",
+      "suggested_fix": "In the west beat write: 'Before 40, nearly half his titles were westerns: 9 of 20. From 40 it was about one in eight.' In End.svelte change the first line to 'From 40, about one title in eight was a western.'",
+      "found_by": "data"
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": [],
+  "notes": "Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, the app in use, interaction checks and app source; no workbook XML read. No bonus or penalty. Headline check: 'No Oscar nomination until he was 62. Then 11': 50 titles before age 62 carry 0 nominations; 27 titles from 62 carry 11 (Unforgiven 3, Mystic River 2, Million Dollar Baby 3, Letters from Iwo Jima 2, American Sniper 1) and 4 wins: true. Also checked against the CSV: 7 westerns in 57 titles from 40 and 9 in 20 before, true; no Dirty Harry sequel above 69%, true; acted for another director twice from 60 (In the Line of Fire, Trouble with the Curve), true; middle score 79% before 62 (39 scored) and 76% from 62 (27 scored), true, and the averages (71.1% and 70.1%) agree; 11 scored titles under 50%, true; 15 titles directed before Unforgiven, true; 27 titles after 60, true. No sum or average breaks card.json, no word on its avoid list was seen, there is no forecast, and the credit is present. Unchecked claims: 'Two lines people still quote'; 'First bit parts'; that in 2003 he said he branched out so as not to keep repeating one part (the quote is checked, this paraphrase is not). Judged only from code: the age change being announced to screen readers, and reduced-motion behaviour. The age announcement and the chart text after an age change were read in the tool's output, not heard."
+}

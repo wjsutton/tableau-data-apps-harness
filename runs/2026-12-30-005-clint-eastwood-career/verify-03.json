@@ -1,0 +1,19 @@
+{
+  "previous_fixes_verified": [
+    {"id": "F41", "status": "fixed", "severity": "medium", "evidence": "Re-ran the steps (verify seat): clicking Firefox, then ArrowRight to Honkytonk Man, on the finished face puts the focus ring on the single square and the tip just above it. On phone, tapping Firefox rings that square."},
+    {"id": "F37", "status": "fixed", "severity": "medium", "evidence": "desktop-08-whole.png and phone-08-whole.png: the 27 frames are replaced by one stepped line and small gold chips, the sky is darker and eyes and hair read clearly. The key says 'Above the line', so the ink outline no longer also means 'came after 60'."},
+    {"id": "F40", "status": "fixed", "severity": "medium", "evidence": "Used, desktop and phone: at 45 the words become 'The photo shows him at 89. Empty squares are titles that came after the age you typed.'"},
+    {"id": "F38", "status": "fixed", "severity": "medium", "evidence": "The last heading is now 'He made more than a third of these titles after 60' (27 of 77), and the large 27 no longer repeats on the finished face."},
+    {"id": "F13", "status": "fixed", "severity": "medium", "evidence": "The last beat quotes him: 'I'm still working because I learn something new all the time.', words matching quotes.json V3, attributed to Cal Fussman of Esquire at 78."},
+    {"id": "F43", "status": "fixed", "severity": "medium", "evidence": "Used: after typing 45 the first closing question reads 'At 45, he still had 46 titles and all 11 Oscar nominations ahead. So were all 4 of his Oscar wins.'"},
+    {"id": "F39", "status": "fixed", "severity": "medium", "evidence": "desktop-06-critics.png and phone-06-critics.png: the five nominated squares stay gold, with a key for them."},
+    {"id": "F36", "status": "fixed", "severity": "medium", "evidence": "Footer: 'For the titles we checked, critic scores match Rotten Tomatoes' Tomatometer. No date is given for them. 11 titles have no score.' The score is defined in the Dirty Harry beat."},
+    {"id": "F54", "status": "fixed", "severity": "low", "evidence": "The phone column is headed 'Acted only', the calendar figures are headed 'Age ends in', and the West and direct keys no longer repeat the column heads."},
+    {"id": "F57", "status": "fixed", "severity": "low", "evidence": "The 76% line stops above the tick labels and breaks for 'Unforgiven 96%' on phone; 'Age 62' clears the dashed line; 'Unforgiven' sits under its square; 'Rawhide, 29–35' is one line clear of the 30s row."},
+    {"id": "F48", "status": "fixed", "severity": "low", "evidence": "desktop-02-prizes.png and phone-02-prizes.png: a short leader joins the Rawhide label to its square."},
+    {"id": "F46", "status": "fixed", "severity": "low", "evidence": "phone-02-prizes.png: the gold squares are a little larger and the numbers and win dots sit inside them."}
+  ],
+  "regressions": [
+    {"description": "Interactive-Design Signals: the 'Point at a square to read it' / 'Tap a square to read it' line has gone from the sixth beat (At 60), desktop and phone. loop-02 desktop-07-back.png shows it; loop-03 desktop-07-back.png and phone-07-back.png do not. The squares still respond. Back.svelte renders <g class=\"no-hint\"> on both face beats, not only the finished face.", "severity": "low"}
+  ]
+}

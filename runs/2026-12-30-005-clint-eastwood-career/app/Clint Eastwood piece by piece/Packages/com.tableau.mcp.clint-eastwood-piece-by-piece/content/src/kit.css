@@ -1,0 +1,166 @@
+/* The harness's story kit: layout, type and states. Set the look in styles.css by overriding the tokens below; leave this file alone.
+   Defaults come from measuring twelve award winners: off-white page, 18-20px reading serif, 1.5 line height, 640px column, one loud headline. */
+:root {
+  --bg: #fbf7ef; --panel: #ffffff; --ink: #262626; --soft: #5f5a52; --rule: #ddd6c8;
+  --quiet: #8f897d;            /* data nobody is talking about yet: 3:1 on --bg */
+  --accent: #c2391f;           /* the one thing the words are about */
+  --on-accent: #ffffff;
+  --head: Georgia, "Iowan Old Style", serif;   /* the loud voice: pick it to suit the subject */
+  --read: Georgia, "Iowan Old Style", serif;
+  --label: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --size: 19px; --col: 640px; --wide: 1160px; --gap: clamp(20px, 4vw, 40px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--size)/1.5 var(--read); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; text-wrap: pretty; }
+h1, h2, h3 { font-family: var(--head); line-height: 1.12; text-wrap: balance; }
+h1 { font-size: clamp(38px, 7vw, 84px); letter-spacing: -0.015em; }
+h2 { font-size: clamp(26px, 3.1vw, 38px); }
+h3 { font-size: 21px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+button, select, input { font: 500 16px/1.3 var(--label); min-height: 40px; color: inherit; }
+button { padding: 8px 16px; border: 1.5px solid var(--ink); border-radius: 6px; background: transparent; cursor: pointer; }
+button:hover:not(:disabled, [aria-disabled="true"]), button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+button:is(:disabled, [aria-disabled="true"]) { opacity: .45; cursor: default; }
+summary { cursor: pointer; font: 600 16px/1.4 var(--label); text-decoration: underline; text-underline-offset: 3px; }
+
+.kit-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+.kit-col { max-width: var(--col); margin-inline: auto; padding-inline: 20px; }
+.kit-wide { max-width: var(--wide); margin-inline: auto; padding-inline: 20px; }
+.kit-col > * + *, .kit-step-words > * + * { margin-top: .7em; }
+
+/* Title screen: one full screen before a scroll story. Name, promise, one picture, the way down. No chart to read yet. */
+.kit-title { box-sizing: border-box; height: 100svh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: clamp(12px, 3vh, 32px); padding: clamp(24px, 7svh, 72px) 20px 20px; max-width: 1360px; margin-inline: auto; }
+.kit-title h1 { font-size: clamp(46px, 9vw, 132px); line-height: .95; text-wrap: balance; }
+.kit-title .stand { font-size: clamp(19px, 2vw, 24px); color: var(--soft); max-width: 28em; margin-top: .7em; }
+.kit-hook { font: 400 clamp(24px, 2.7vw, 38px)/1.2 var(--head); max-width: 18em; margin-top: .6em; text-wrap: balance; }
+.kit-title-picture { min-height: 0; }
+/* somebody's own words */
+.kit-quote { margin: .2em 0 .9em; padding-left: .8em; border-left: 4px solid var(--accent); }
+.kit-quote blockquote { margin: 0; font: 400 clamp(28px, 2.9vw, 42px)/1.15 var(--head); text-wrap: balance; }
+.kit-quote blockquote::before { content: '\201C'; }
+.kit-quote blockquote::after { content: '\201D'; }
+.kit-quote figcaption { margin-top: .7em; font: 400 15px/1.4 var(--label); color: var(--soft); }
+.kit-title-picture > :is(svg, img, canvas, video) { display: block; width: 100%; height: 100%; object-fit: contain; }
+.kit-cue { justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 600 17px/1.3 var(--label); color: var(--ink); text-decoration: none; }
+.kit-cue::after { content: "\2193"; font-size: 1.3em; }
+.kit-cue:hover { text-decoration: underline; }
+
+/* Opening of a piece that doesn't scroll as a story: headline, one sentence, then the first chart, all on the first screen at 1440x900 and 390x844. */
+.kit-open { padding-block: clamp(28px, 7vh, 72px) clamp(16px, 3vh, 28px); }
+.kit-open .stand { font-size: clamp(19px, 2vw, 24px); color: var(--soft); max-width: 34em; margin-top: .6em; }
+.kit-big { font: 700 clamp(64px, 14vw, 180px)/.95 var(--head); font-variant-numeric: lining-nums tabular-nums; }
+
+/* A word in the text that is a colour on the chart. --c is the mark's colour. */
+.kit-key { background: var(--c, var(--accent)); color: var(--on, var(--on-accent)); padding: .02em .32em .08em; border-radius: 4px; font-weight: 600; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+
+/* Story. Scroll form: the chart stays, the words pass. The words have their own track or an opaque card, never bare text over marks. */
+.kit-story { position: relative; --stage: 100svh; }
+.kit-stage { background: var(--bg); display: flex; flex-direction: column; }
+.kit-stage-head { font: 700 clamp(19px, 2vw, 26px)/1.2 var(--head); padding: 14px 20px 0; min-height: 2.6em; }
+.kit-stage-body { flex: 1; min-height: 0; margin: 0 8px; }   /* margin: a chart is as wide as its host, padding included */
+/* The invitation to read a mark, on every beat that has one, in room kept for it. Kit.story copies data-thing="a ferry" here from .kit-story. */
+:is(.kit-stage, .kit-still)[data-thing]::after { content: ''; min-height: 22px; padding: 2px 8px 0; font: 400 14px/20px var(--label); color: var(--soft); }
+:is(.kit-stage, .kit-still)[data-thing]:has(svg [role][tabindex="0"])::after { content: 'Point at ' attr(data-thing) ' to read it'; }
+@media (max-width: 859px), (hover: none) { :is(.kit-stage, .kit-still)[data-thing]:has(svg [role][tabindex="0"])::after { content: 'Tap ' attr(data-thing) ' to read it'; } }
+.kit-progress { display: flex; gap: 3px; }
+.kit-progress i { flex: 1; height: 5px; background: var(--rule); transition: background .3s; }
+.kit-progress i.on { background: var(--c, var(--accent)); }
+.kit-step h2, .kit-step h3 { margin-bottom: .4em; }
+.kit-wait { min-height: 100svh; }   /* where the story will be, until its data arrives */
+.kit-go { position: fixed; left: 20px; bottom: 20px; z-index: 5; max-width: calc(100vw - 40px); background: var(--ink); color: var(--bg); }
+.kit-go:not(:focus) { width: 1px; height: 1px; min-width: 0; min-height: 0; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); }
+
+.kit-story[data-form="scroll"]:not(.still) { display: grid; grid-template-columns: clamp(380px, 29vw, 420px) minmax(0, 1fr); gap: var(--gap); max-width: 1360px; margin-inline: auto; padding-inline: 20px; }
+.kit-story[data-form="scroll"]:not(.still) .kit-stage { grid-column: 2; grid-row: 1; position: sticky; top: 0; height: var(--stage); padding-block: 12px; }
+.kit-story[data-form="scroll"]:not(.still) .kit-steps { grid-column: 1; grid-row: 1; }
+.kit-story[data-form="scroll"]:not(.still) .kit-step { min-height: 88svh; display: flex; align-items: center; }
+.kit-story[data-form="scroll"]:not(.still) .kit-step:last-child { min-height: 100svh; }
+.kit-story[data-form="scroll"]:not(.still) .kit-stage-head { display: none; }   /* wide: the words are already beside the chart */
+.kit-title ~ .kit-story[data-form="scroll"]:not(.still) .kit-step:first-child { min-height: 148svh; align-items: flex-start; padding-top: 20svh; }   /* the first chart lands while the title leaves: it gets as long as any other */
+.kit-title ~ .kit-story[data-form="scroll"]:not(.still) .kit-step:first-child .kit-step-words { position: sticky; top: 20svh; }
+@media (max-width: 859px) {
+  .kit-story[data-form="scroll"]:not(.still) { display: flex; flex-direction: column; padding-inline: 0; --stage: 62svh; }
+  .kit-story[data-form="scroll"]:not(.still) .kit-stage { order: -1; z-index: 1; border-bottom: 1px solid var(--rule); }
+  .kit-story[data-form="scroll"]:not(.still) .kit-stage-head { display: block; }
+  /* The words pass in the space under the chart and slide behind it: two layers never share a pixel. */
+  .kit-story[data-form="scroll"]:not(.still) .kit-step { min-height: 60svh; align-items: flex-start; padding: 24px 20px; }
+  .kit-title ~ .kit-story[data-form="scroll"]:not(.still) .kit-step:first-child { min-height: 80svh; padding-top: 24px; }
+  .kit-title ~ .kit-story[data-form="scroll"]:not(.still) .kit-step:first-child .kit-step-words { position: sticky; top: calc(var(--stage) + 24px); }
+  .kit-story[data-form="scroll"]:not(.still) .kit-step h2, .kit-story[data-form="scroll"]:not(.still) .kit-step h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* Step form: one screen per beat, tap or arrow keys. */
+.kit-story[data-form="step"]:not(.still) { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100svh; max-width: var(--wide); margin-inline: auto; padding: 0 20px 14px; }
+.kit-story[data-form="step"]:not(.still) .kit-steps { grid-row: 1; min-height: 9.5em; padding-top: 22px; max-width: var(--col); }
+.kit-story[data-form="step"]:not(.still) .kit-stage { grid-row: 2; min-height: 0; }
+.kit-story[data-form="step"]:not(.still) .kit-stage-head { display: none; }
+.kit-nav { grid-row: 3; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 10px; font: 500 15px/1 var(--label); }
+.kit-next { background: var(--ink); color: var(--bg); min-width: 110px; }
+.kit-step[hidden] { display: none; }
+
+/* Still version: every beat keeps its own words and its own chart, in order. */
+.kit-story.still .kit-stage { display: none; }
+.kit-story.still .kit-step { max-width: var(--wide); margin: 0 auto; padding: 32px 20px; border-top: 1px solid var(--rule); }
+.kit-story.still .kit-step-words { max-width: var(--col); }
+.kit-still { height: min(70vh, 560px); margin-top: 20px; }
+
+/* Dashboard: name, controls, number tiles, linked panels and a foot on one screen. On a phone, one column that scrolls. */
+.kit-dash { height: 100svh; min-height: 640px; max-width: 1760px; margin-inline: auto; padding: 16px 20px 10px; display: flex; flex-direction: column; gap: 12px; }
+.kit-dash ~ .kit-sr { top: 0; }   /* the spoken line would add a pixel of scroll */
+.kit-dash h1 { font-size: clamp(24px, 2.3vw, 36px); }
+.kit-dash h2 { font-size: 18px; line-height: 1.25; }
+.kit-dash-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 32px; }
+.kit-dash-head .stand { font-size: 17px; line-height: 1.4; color: var(--soft); max-width: 40em; margin-top: .25em; }
+.kit-controls label { display: grid; gap: 2px; font: 500 14px/1.2 var(--label); color: var(--soft); }
+.kit-controls select { padding: 6px 10px; border: 1.5px solid var(--soft); border-radius: 6px; background: var(--panel); color: var(--ink); }
+.kit-reset[aria-disabled="true"] { opacity: .55; cursor: default; }
+.kit-tiles { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin: 0; }
+.kit-tile { background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 14px; font: 400 15px/1.35 var(--label); color: var(--soft); }
+.kit-tile :is(dt, dd) { margin: 0; }
+.kit-tile strong { display: block; font: 700 30px/1.15 var(--head); color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.kit-tile:first-child strong { font-size: 40px; }
+.kit-panels { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.kit-panel { grid-column: span var(--cols, 6); grid-row: span var(--rows, 1); min-height: 0; min-width: 0; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 10px 12px; }
+.kit-panel-body { flex: 1; min-height: 0; overflow: hidden; }
+.kit-panel-body.scrolls { overflow: auto; }   /* a long table: give it role="region", a name and tabindex="0" */
+.kit-panel .kit-label { stroke: var(--panel); }
+.kit-dash-foot { font: 400 14px/1.4 var(--label); color: var(--soft); }
+@media (max-width: 859px) {
+  .kit-dash { height: auto; min-height: 0; }
+  .kit-tiles { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kit-tile:first-child { grid-column: 1 / -1; }
+  .kit-panels { display: flex; flex-direction: column; }
+  .kit-panel { flex: none; }
+  .kit-panel-body:not(.scrolls) { flex: none; height: var(--phone, 320px); }
+}
+
+/* Chart text is quieter than the data; what the words are about is louder than both. */
+.kit-svg { display: block; overflow: visible; font: 400 14px/1.2 var(--label); }
+.kit-svg text { fill: var(--soft); }
+.kit-rule { stroke: var(--rule); stroke-width: 1; }
+.kit-leader { stroke: var(--soft); stroke-width: 1; }
+.kit-label { fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3px; stroke-linejoin: round; }
+.kit-label.strong { font-weight: 700; }
+.kit-mark { fill: var(--quiet); transition: fill .3s .5s; cursor: pointer; }
+.kit-mark.hot { fill: var(--accent); }
+.kit-tip { position: fixed; z-index: 20; max-width: 280px; padding: 10px 12px; background: var(--ink); color: var(--bg); border-radius: 6px; font: 400 15px/1.35 var(--label); pointer-events: none; }
+.kit-tip:not([hidden]) { max-height: 40svh; overflow: hidden; }
+@media (max-width: 859px) { .kit-tip { left: 12px !important; right: 12px; bottom: 12px; top: auto !important; max-width: none; } }
+.kit-tip strong, .kit-tip span { display: block; }
+.kit-tip[hidden] { display: none; }
+
+.kit-legend { display: flex; flex-wrap: wrap; gap: 2px 16px; height: 30px; margin: 0; padding: 4px 8px 0; list-style: none; overflow: hidden; font: 400 14px/1.4 var(--label); color: var(--soft); }
+@media (max-width: 859px) { .kit-legend { gap: 0 10px; font-size: 13px; } }
+.kit-legend li { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.kit-legend i { width: 14px; height: 14px; border-radius: 2px; }
+.kit-legend .kit-ramp i { width: 96px; }
+
+.kit-note { font: 400 15px/1.45 var(--label); color: var(--soft); }
+.kit-end { border-top: 1px solid var(--rule); margin-top: 48px; padding-block: 28px 48px; }
+/* What follows a story starts where the story's words do. */
+.kit-story ~ :is(.kit-end, .kit-wide) { max-width: var(--wide); }
+.kit-story[data-form="scroll"]:not(.still) ~ :is(.kit-end, .kit-wide) { max-width: 1360px; }
+.kit-col.kit-end > * { max-width: var(--col); }
+.kit-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font: 500 16px/1.3 var(--label); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

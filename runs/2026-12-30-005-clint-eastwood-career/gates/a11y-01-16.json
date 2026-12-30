@@ -1,0 +1,67 @@
+{
+ "gate": "a11y",
+ "loop": "01",
+ "attempt": 2,
+ "trigger": "check",
+ "at": "2026-12-30T02:58:57.907Z",
+ "app_hash": "bed22b7eaf6c263e8c508891e0d6ae3e493d97d140c47d3a967439ed031a2072",
+ "interactions_hash": "8f5eb6dcfe8c2bc6",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-hover-nominated at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "20 x 20 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "9 x 9 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores at 382px"
+   ]
+  }
+ ],
+ "states": [
+  "filter-phone",
+  "filter-hover-nominated",
+  "full",
+  "filter-age-older",
+  "filter-phone-tap-square",
+  "filter-all-titles",
+  "filter-headings",
+  "filter-critics-scores",
+  "filter-phone-age"
+ ],
+ "not_reached": [
+  "filter-keys-square",
+  "filter-age-45",
+  "filter-age-before-start",
+  "filter-age-96",
+  "filter-age-wrong",
+  "filter-age-younger-and-back"
+ ],
+ "not_checked": [
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "axe could not decide \"Elements must have their visible text as part of their accessible name\""
+ ],
+ "reused": null
+}

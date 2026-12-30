@@ -1,0 +1,101 @@
+{
+ "gate": "a11y",
+ "loop": "02",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-30T03:26:18.760Z",
+ "app_hash": "3be0c4952a8059600d3430616d950298ddddbdddfe980b2f359ec40ede973d4b",
+ "interactions_hash": "02b5d585d22b6fb3",
+ "passed": true,
+ "issues": [],
+ "feedback": [
+  {
+   "element": "g.kit-mark \"A Perfect World. 1993, age 63. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-keys-square at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-hover-nominated at 382px",
+    "filter-phone-tap-square"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #956409 means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-age-before-start"
+   ]
+  },
+  {
+   "element": "rect.svelte-jzp9pi in svg.kit-svg",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "the pale end of a colour scale: #f4efe4 on #f4efe4 is 1:1",
+   "fix": "WCAG allows it in a heat map; a thin darker outline would help",
+   "blocks": false,
+   "states": [
+    "filter-age-wrong",
+    "filter-age-wrong at 382px",
+    "filter-all-titles",
+    "filter-all-titles at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "20 x 20 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "9 x 9 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores at 382px"
+   ]
+  }
+ ],
+ "states": [
+  "filter-phone",
+  "filter-keys-square",
+  "filter-hover-nominated",
+  "filter-age-45",
+  "full",
+  "filter-age-older",
+  "filter-age-before-start",
+  "filter-age-96",
+  "filter-age-wrong",
+  "filter-phone-age",
+  "filter-all-titles",
+  "filter-phone-tap-square",
+  "filter-headings",
+  "filter-critics-scores"
+ ],
+ "not_reached": [
+  "filter-age-younger-and-back"
+ ],
+ "not_checked": [
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "axe could not decide \"Elements must have their visible text as part of their accessible name\""
+ ],
+ "reused": null
+}

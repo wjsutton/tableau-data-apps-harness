@@ -1,0 +1,141 @@
+{
+  "claims": [
+    {
+      "id": "Q1",
+      "for": "researcher",
+      "claim": "Clint Eastwood was born in 1930 and died in December 2026",
+      "screen": "1930 to 2026.",
+      "where": "story/Title.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {"url": "https://abcnews.com/GMA/Culture/clint-eastwood-dead-96/story?id=17454733", "opened": true},
+        {"url": "https://www.yahoo.com/entertainment/celebrity/article/the-best-dad-in-the-world-clint-eastwoods-kids-remember-the-man-behind-the-hollywood-legend-in-personal-tributes-182348524.html", "opened": true}
+      ]
+    },
+    {
+      "id": "Q2",
+      "for": "researcher",
+      "claim": "The later photo was taken at Camp Pendleton in December 2019, when he was 89",
+      "screen": "A later photo of him, at 89, filled title by title from the bottom left.",
+      "where": "story/App.svelte, story/End.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {"url": "https://commons.wikimedia.org/wiki/File:Clint_Eastwood_visits_MCB_Camp_Pendleton_(1)_(cropped).jpg", "opened": true},
+        {"url": "https://abcnews.com/GMA/Culture/clint-eastwood-dead-96/story?id=17454733", "opened": true}
+      ]
+    },
+    {
+      "id": "Q3",
+      "for": "researcher",
+      "claim": "Both photos are public domain, by CBS Television and Lance Cpl. Melissa I. Ugalde of the U.S. Marine Corps",
+      "screen": "Photos: Rawhide publicity still, CBS Television (public domain). Camp Pendleton, December 2019, U.S. Marine Corps photo by Lance Cpl. Melissa I. Ugalde (public domain).",
+      "where": "story/End.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {"url": "https://commons.wikimedia.org/wiki/File:Clint_Eastwood-Rawhide_publicity.JPG", "opened": true},
+        {"url": "https://commons.wikimedia.org/wiki/File:Clint_Eastwood_visits_MCB_Camp_Pendleton_(1)_(cropped).jpg", "opened": true}
+      ]
+    },
+    {
+      "id": "Q4",
+      "for": "researcher",
+      "claim": "The Oscar counts are his own competitive nominations and wins as actor, director or producer, honorary awards excluded, and none of the wins was for acting",
+      "screen": "Dots are wins, none for acting.",
+      "where": "story/App.svelte, story/End.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {"url": "https://www.oscars.org/oscars/ceremonies/1993", "opened": true},
+        {"url": "https://www.oscars.org/oscars/ceremonies/2004", "opened": true},
+        {"url": "https://www.oscars.org/oscars/ceremonies/2005", "opened": true},
+        {"url": "https://www.oscars.org/oscars/ceremonies/2007", "opened": true},
+        {"url": "https://www.oscars.org/oscars/ceremonies/2015", "opened": true},
+        {"url": "https://abcnews.com/GMA/Culture/clint-eastwood-dead-96/story?id=17454733", "opened": true}
+      ]
+    },
+    {
+      "id": "Q5",
+      "for": "researcher",
+      "claim": "In 2003 he said he branched out so as not to keep repeating one part",
+      "screen": "In 2003 he said he branched out so as not to keep repeating one part:",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {"url": "https://www.cbsnews.com/news/clint-eastwoods-key-to-longevity", "opened": true}
+      ]
+    },
+    {
+      "id": "Q6",
+      "for": "researcher",
+      "claim": "Both Dirty Harry lines shown are still widely quoted",
+      "screen": "Two lines people still quote come from two different films.",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {"url": "https://abcnews.com/GMA/Culture/clint-eastwood-dead-96/story?id=17454733", "opened": true},
+        {"url": "https://www.yahoo.com/entertainment/movies/articles/43-years-later-clint-eastwoods-091000305.html", "opened": true}
+      ]
+    },
+    {
+      "id": "Q7",
+      "for": "researcher",
+      "claim": "His first screen work, at 25 in 1955, was in bit parts",
+      "screen": "First bit parts, 25",
+      "where": "story/pictures/Calendar.svelte",
+      "verdict": "contradicted",
+      "say": "His first bit parts reached cinemas in 1955, the year he turned 25; the first was shot in summer 1954.",
+      "sources": [
+        {"url": "https://sjcitizen.com/clint-eastwood-first-movie-marineland/", "opened": true},
+        {"url": "https://sltrib.com/news/nation-world/2026/12/22/clint-eastwood-tough-guy-titan", "opened": true},
+        {"url": "https://slashfilm.com/1684566/clint-eastwood-first-acting-role-return-of-the-creature-horror-sequel", "opened": true}
+      ]
+    },
+    {
+      "id": "Q8",
+      "for": "researcher",
+      "claim": "At 78 he told Esquire he was still working because he learnt something new all the time",
+      "screen": "At 78 he told Esquire he was still working because he learnt something new all the time.",
+      "where": "story/App.svelte",
+      "verdict": "confirmed",
+      "say": "as it is",
+      "sources": [
+        {"url": "https://www.yahoo.com/entertainment/celebrity/interviews/articles/ive-learned-clint-eastwood-023627194.html", "opened": true}
+      ]
+    },
+    {
+      "id": "Q9",
+      "for": "researcher",
+      "claim": "What the critic score percentages measure and which source they come from",
+      "screen": "Critic scores come with no stated source or date, and 11 titles have none.",
+      "where": "story/App.svelte, story/pictures/Critics.svelte, story/End.svelte",
+      "verdict": "confirmed",
+      "say": "The titles checked match Rotten Tomatoes' Tomatometer, the percentage of professional critic reviews that are positive; the file states no date.",
+      "sources": [
+        {"url": "https://www.rottentomatoes.com/about", "opened": true},
+        {"url": "https://www.rottentomatoes.com/m/tarantula", "opened": true},
+        {"url": "https://www.rottentomatoes.com/m/1041911-unforgiven", "opened": true},
+        {"url": "https://www.rottentomatoes.com/m/juror_2", "opened": true},
+        {"url": "https://www.rottentomatoes.com/m/dirty_harry", "opened": true},
+        {"url": "https://www.wikidata.org/wiki/Special:EntityData/Q958007.json", "opened": true}
+      ]
+    },
+    {
+      "id": "Q10",
+      "for": "researcher",
+      "claim": "Rawhide was his first leading role, and A Fistful of Dollars, made in Italy, was his break into films",
+      "screen": "",
+      "where": "story/App.svelte",
+      "verdict": "contradicted",
+      "say": "He was second lead in Rawhide, and A Fistful of Dollars made him a bankable film actor with an international name.",
+      "sources": [
+        {"url": "https://sltrib.com/news/nation-world/2026/12/22/clint-eastwood-tough-guy-titan", "opened": true},
+        {"url": "https://abcnews.com/GMA/Culture/clint-eastwood-dead-96/story?id=17454733", "opened": true}
+      ]
+    }
+  ]
+}

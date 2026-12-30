@@ -1,0 +1,43 @@
+{
+  "fixes": [
+    {"id": "F2", "verdict": "now", "owner": "builder", "same": ["F9"], "why": "The box reads 30 while heading, face, number and sentence still answer for 60, and nothing says to press Enter", "evidence": "use-01/triage/desktop-01-02-fill-try-your-age.png"},
+    {"id": "F3", "verdict": "now", "owner": "builder", "same": ["F12"], "why": "Phone beat 1: 'Unforgiven' sits under two grey squares, and Mystic River and Letters from Iwo Jima are named nowhere", "evidence": "screenshots/loop-01/phone-02-prizes.png"},
+    {"id": "F10", "verdict": "now", "owner": "builder", "same": ["F30"], "why": "Labels, quotes and the large number are drawn at once, so travelling pieces cross them on each beat change", "evidence": "use-01/triage/desktop-05-02-beat-harry-film.png; use-01/triage/phone-06-01-beat-prizes-film.png"},
+    {"id": "F8", "verdict": "now", "owner": "builder", "why": "Phone: age 5 then Enter snaps back to 60 with no visible reason", "evidence": "use-01/triage/phone-02-03-key-enter.png"},
+    {"id": "F5", "verdict": "now", "owner": "art-director", "same": ["F6"], "needs": ["Q7", "Q10"], "why": "Ask A1 wants the career from its early days and no heading or sentence says how it started. direction.md leaves V1 and V4 unused, so the plan must be decided first", "evidence": "screenshots/loop-01/sheet-desktop.png; user-asks A1, A6"},
+    {"id": "F11", "verdict": "now", "owner": "builder", "needs": ["Q9"], "why": "The critics heading rests on a score and a 'middle' that the words never explain; on the phone the label is cut to 'Middle 79%'", "evidence": "screenshots/loop-01/phone-06-critics.png"},
+    {"id": "F1", "verdict": "now", "owner": "builder", "why": "The only sentence on the Dirty Harry beat is trivia about the two lines and says nothing about the scores or the career", "evidence": "screenshots/loop-01/desktop-04-harry.png"},
+    {"id": "F4", "verdict": "now", "owner": "art-director", "why": "The closing questions, which direction.md sets, use neither of the two main findings, and the first pairs 'not westerns' with 'known for', a link the reader has to work out", "evidence": "screenshots/loop-01/desktop-08-screen.png; user-asks A7"},
+    {"id": "F13", "verdict": "now", "owner": "builder", "why": "direction.md sets V3 as his own words on beat 6; the build paraphrases it, so the interview line about learning is lost", "evidence": "screenshots/loop-01/desktop-07-back.png; user-asks A6"},
+    {"id": "F7", "verdict": "now", "owner": "builder", "same": ["F15"], "why": "The first chart's columns are headed '+0' and '+9' with nothing to say what they mean", "evidence": "screenshots/loop-01/phone-02-prizes.png"},
+    {"id": "F14", "verdict": "now", "owner": "builder", "why": "Phone westerns: 'Good Bad Ugly Fistful' reads as one phrase and 'Fistful' touches the centre line", "evidence": "screenshots/loop-01/phone-03-west.png"},
+    {"id": "F16", "verdict": "now", "owner": "builder", "same": ["F32"], "why": "On the last beat a gold square's tip says only 'Still to come at that age' and drops its nominations", "evidence": "use-01/triage/desktop-03-02-hover-unforgiven-1992.png"},
+    {"id": "F25", "verdict": "now", "owner": "builder", "same": ["F33"], "why": "Escape does not close a tip opened by pointing, so it stays over the squares beneath", "evidence": "use-01/triage/desktop-03-03-key-escape.png; use-01/triage/desktop-04-03-key-escape.png"},
+    {"id": "F21", "verdict": "park", "why": "Phone: 'The Rookie 29%' sits between two rows; it is still nearly over its own square"},
+    {"id": "F28", "verdict": "park", "why": "The split line on the critics strip has no label, but both middle-score labels say before and from 62"},
+    {"id": "F27", "verdict": "park", "why": "The 62 split is said several times on beat 1, but each label reads clear of the squares on desktop and phone"},
+    {"id": "F35", "verdict": "park", "why": "'Most' was also true before 40, but the chart shows 9 of 20 against 7 of 57"},
+    {"id": "F26", "verdict": "park", "same": ["F34"], "why": "Key and column heads repeat each other, and the phone says 'For others'; the key still explains it"},
+    {"id": "F18", "verdict": "park", "why": "The large 11 sits close to 'Juror #2, 94' but both read"},
+    {"id": "F17", "verdict": "park", "why": "No space above the quote's rule; spacing only"},
+    {"id": "F31", "verdict": "park", "why": "The strip of 72 squares adds little to the bars but is labelled and keeps the 77 together"},
+    {"id": "F22", "verdict": "park", "why": "The photo key swatch is flat grey; the key words say 'Photo'"},
+    {"id": "F23", "verdict": "park", "why": "The way down is small but visible, and the page scrolls anyway"},
+    {"id": "F29", "verdict": "park", "why": "Caveats in condensed 14px are dense but legible"},
+    {"id": "F19", "verdict": "park", "why": "The title table has no western or Dirty Harry column; an extra for screen reader users"},
+    {"id": "F20", "verdict": "park", "why": "A hidden description may be met twice by a screen reader; not tested"},
+    {"id": "F24", "verdict": "park", "why": "The face description omits nominations, but the heading on the same beat states them"}
+  ],
+  "questions": [
+    {"id": "Q1", "for": "researcher", "claim": "Clint Eastwood was born in 1930 and died in December 2026", "screen": "1930 to 2026.", "where": "story/Title.svelte"},
+    {"id": "Q2", "for": "researcher", "claim": "The later photo was taken at Camp Pendleton in December 2019, when he was 89", "screen": "A later photo of him, at 89, filled title by title from the bottom left.", "where": "story/App.svelte, story/End.svelte"},
+    {"id": "Q3", "for": "researcher", "claim": "Both photos are public domain, by CBS Television and Lance Cpl. Melissa I. Ugalde of the U.S. Marine Corps", "screen": "Photos: Rawhide publicity still, CBS Television (public domain). Camp Pendleton, December 2019, U.S. Marine Corps photo by Lance Cpl. Melissa I. Ugalde (public domain).", "where": "story/End.svelte"},
+    {"id": "Q4", "for": "researcher", "claim": "The Oscar counts are his own competitive nominations and wins as actor, director or producer, honorary awards excluded, and none of the wins was for acting", "screen": "Dots are wins, none for acting.", "where": "story/App.svelte, story/End.svelte"},
+    {"id": "Q5", "for": "researcher", "claim": "In 2003 he said he branched out so as not to keep repeating one part", "screen": "In 2003 he said he branched out so as not to keep repeating one part:", "where": "story/App.svelte"},
+    {"id": "Q6", "for": "researcher", "claim": "Both Dirty Harry lines shown are still widely quoted", "screen": "Two lines people still quote come from two different films.", "where": "story/App.svelte"},
+    {"id": "Q7", "for": "researcher", "claim": "His first screen work, at 25 in 1955, was in bit parts", "screen": "First bit parts, 25", "where": "story/pictures/Calendar.svelte"},
+    {"id": "Q8", "for": "researcher", "claim": "At 78 he told Esquire he was still working because he learnt something new all the time", "screen": "At 78 he told Esquire he was still working because he learnt something new all the time.", "where": "story/App.svelte"},
+    {"id": "Q9", "for": "researcher", "claim": "What the critic score percentages measure and which source they come from", "screen": "Critic scores come with no stated source or date, and 11 titles have none.", "where": "story/App.svelte, story/pictures/Critics.svelte, story/End.svelte"},
+    {"id": "Q10", "for": "researcher", "claim": "Rawhide was his first leading role, and A Fistful of Dollars, made in Italy, was his break into films", "screen": "", "where": "story/App.svelte"}
+  ]
+}

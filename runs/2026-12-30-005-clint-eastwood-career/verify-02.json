@@ -1,0 +1,18 @@
+{
+  "previous_fixes_verified": [
+    {"id": "F2", "status": "fixed", "severity": "low", "evidence": "Used: filling 30 (desktop) and 45 (phone) updates heading, face, number and text alternative at once, without Enter. The control now sits on the new 'whole' beat."},
+    {"id": "F3", "status": "fixed", "severity": "low", "evidence": "phone-02-prizes.png: all five gold films are named, each by its own square; Unforgiven is under its square and clear of the grey ones."},
+    {"id": "F10", "status": "fixed", "severity": "low", "evidence": "Films of prizes and back (desktop and phone) and harry (desktop): labels, numbers and quotes wait until the squares have landed, and the photo now travels with the pieces."},
+    {"id": "F8", "status": "fixed", "severity": "low", "evidence": "Used with 5 then Enter: 'Try an age from 16 to 96' is shown in full beside the face on phone and desktop."},
+    {"id": "F5", "status": "fixed", "severity": "low", "evidence": "The westerns beat now says bit parts at 25, Rawhide at 29 and A Fistful of Dollars at 34, on both widths. Quotes V1 and V4 are still not used."},
+    {"id": "F11", "status": "fixed", "severity": "low", "evidence": "The harry beat defines a critic score, and the critics words explain the middle score with both figures, 79% and 76%. The source is still stated only in the footer."},
+    {"id": "F1", "status": "fixed", "severity": "low", "evidence": "The trivia line is gone: the harry words now say he played Harry four more times, from 43 to 58, and directed Sudden Impact."},
+    {"id": "F4", "status": "fixed", "severity": "low", "evidence": "End section: the first question now follows '27 titles and all 11 Oscar nominations ahead' at 60, and the westerns question has gone."},
+    {"id": "F13", "status": "not_fixed", "severity": "medium", "evidence": "The last beat still reports it flat: 'At 78 he told Esquire he was still working because he learnt something new all the time.' (App.svelte, Step whole; desktop-08-whole.png). Quote V3 is not set."},
+    {"id": "F7", "status": "fixed", "severity": "low", "evidence": "Beat 1 columns are now headed 0 to 9 under 'Age', with rows 20s to 90s; '+0' and '+9' are gone on both widths."},
+    {"id": "F14", "status": "fixed", "severity": "low", "evidence": "phone-03-west.png: 'Fistful' is clear of the centre line and 'The Good, the Bad...' is on its own line under the 30s row."},
+    {"id": "F16", "status": "fixed", "severity": "low", "evidence": "Used: the Unforgiven tip reads '3 nominations, 2 wins, still to come' on the face beats, desktop and phone."},
+    {"id": "F25", "status": "fixed", "severity": "low", "evidence": "Used: Escape closes a hovered tip on the back and whole beats (desktop) and on critics and whole (phone run); the handler in Chart.svelte covers every beat."}
+  ],
+  "regressions": []
+}

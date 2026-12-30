@@ -1,0 +1,334 @@
+<?xml version='1.0' encoding='utf-8' ?>
+
+<workbook source-build='2027.1.0 (20271.26.1209.0243)' version='18.1' xml:base='https://localhost' xmlns:user='http://www.tableausoftware.com/xml/user'>
+  <document-format-change-manifest>
+    <Extensions />
+    <VizExtensions />
+    <_.fcp.Packages.true...Packages />
+    <_.fcp.VizExtensionsDupEncodingUUID.true...VizExtensionsDupEncodingUUID />
+    <AnimationOnByDefault />
+    <MarkAnimation />
+    <SheetIdentifierTracking />
+    <WindowsPersistSimpleIdentifiers />
+    <_.fcp.WorkbookFingerprinting.true...WorkbookFingerprinting />
+  </document-format-change-manifest>
+  <repository-location id='template' path='/workbooks' revision='1.0' />
+  <preferences />
+  <datasources>
+    <datasource caption='clint-eastwood-career data' inline='true' name='sqlproxy.nn9ot3ahp3z8gvjll6q8gt' version='18.1'>
+      <repository-location id='clint-eastwood-careerdata' path='/datasources' revision='1.0' />
+      <connection channel='https' class='sqlproxy' dbname='clint-eastwood-careerdata' directory='dataserver' server-ds-friendly-name='clint-eastwood-career data' username=''>
+        <relation type='collection'>
+          <relation connection='sqlproxy.nn9ot3ahp3z8gvjll6q8gt' name='sqlproxy' table='[sqlproxy]' type='table' />
+        </relation>
+        <metadata-records>
+          <metadata-record class='column'>
+            <remote-name>title</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[title]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>title</remote-alias>
+            <ordinal>0</ordinal>
+            <layered>true</layered>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>0</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>year</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[year]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>year</remote-alias>
+            <ordinal>1</ordinal>
+            <layered>true</layered>
+            <local-type>integer</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>0</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>last_year</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[last_year]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>last_year</remote-alias>
+            <ordinal>2</ordinal>
+            <layered>true</layered>
+            <local-type>integer</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>0</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>age_turned_that_year</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[age_turned_that_year]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>age_turned_that_year</remote-alias>
+            <ordinal>3</ordinal>
+            <layered>true</layered>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>1</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>format</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[format]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>format</remote-alias>
+            <ordinal>4</ordinal>
+            <layered>true</layered>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>0</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>eastwood_role</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[eastwood_role]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>eastwood_role</remote-alias>
+            <ordinal>5</ordinal>
+            <layered>true</layered>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>0</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>genre</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[genre]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>genre</remote-alias>
+            <ordinal>6</ordinal>
+            <layered>true</layered>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>0</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>is_western</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[is_western]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>is_western</remote-alias>
+            <ordinal>7</ordinal>
+            <layered>true</layered>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>0</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>dirty_harry_series</remote-name>
+            <remote-type>129</remote-type>
+            <local-name>[dirty_harry_series]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>dirty_harry_series</remote-alias>
+            <ordinal>8</ordinal>
+            <layered>true</layered>
+            <local-type>string</local-type>
+            <aggregation>Count</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>0</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>critic_score_pct</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[critic_score_pct]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>critic_score_pct</remote-alias>
+            <ordinal>9</ordinal>
+            <layered>true</layered>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>1</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>oscar_nominations</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[oscar_nominations]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>oscar_nominations</remote-alias>
+            <ordinal>10</ordinal>
+            <layered>true</layered>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>1</attribute>
+            </attributes>
+          </metadata-record>
+          <metadata-record class='column'>
+            <remote-name>oscar_wins</remote-name>
+            <remote-type>5</remote-type>
+            <local-name>[oscar_wins]</local-name>
+            <parent-name>[sqlproxy]</parent-name>
+            <remote-alias>oscar_wins</remote-alias>
+            <ordinal>11</ordinal>
+            <layered>true</layered>
+            <local-type>integer</local-type>
+            <aggregation>Sum</aggregation>
+            <contains-null>true</contains-null>
+            <attributes>
+              <attribute datatype='integer' name='field-type'>1</attribute>
+              <attribute datatype='integer' name='role'>1</attribute>
+            </attributes>
+          </metadata-record>
+        </metadata-records>
+      </connection>
+    </datasource>
+  </datasources>
+  <worksheets>
+    <worksheet name='Clint Eastwood piece by piece'>
+      <repository-location id='Sheet1' path='/workbooks/template' revision='' />
+      <table>
+        <view>
+          <datasources>
+            <datasource caption='clint-eastwood-career data' name='sqlproxy.nn9ot3ahp3z8gvjll6q8gt' />
+          </datasources>
+          <datasource-dependencies datasource='sqlproxy.nn9ot3ahp3z8gvjll6q8gt'>
+            <column aggregation='Count' datatype='string' name='[title]' role='dimension' type='nominal' />
+            <column aggregation='Count' datatype='integer' name='[year]' role='dimension' type='quantitative' />
+            <column aggregation='Count' datatype='integer' name='[last_year]' role='dimension' type='quantitative' />
+            <column aggregation='Sum' datatype='integer' name='[age_turned_that_year]' role='measure' type='quantitative' />
+            <column aggregation='Count' datatype='string' name='[format]' role='dimension' type='nominal' />
+            <column aggregation='Count' datatype='string' name='[eastwood_role]' role='dimension' type='nominal' />
+            <column aggregation='Count' datatype='string' name='[genre]' role='dimension' type='nominal' />
+            <column aggregation='Count' datatype='string' name='[is_western]' role='dimension' type='nominal' />
+            <column aggregation='Count' datatype='string' name='[dirty_harry_series]' role='dimension' type='nominal' />
+            <column aggregation='Sum' datatype='integer' name='[critic_score_pct]' role='measure' type='quantitative' />
+            <column aggregation='Sum' datatype='integer' name='[oscar_nominations]' role='measure' type='quantitative' />
+            <column aggregation='Sum' datatype='integer' name='[oscar_wins]' role='measure' type='quantitative' />
+            <column-instance column='[title]' derivation='None' name='[none:title:nk]' pivot='key' type='nominal' />
+            <column-instance column='[year]' derivation='None' name='[none:year:nk]' pivot='key' type='quantitative' />
+            <column-instance column='[last_year]' derivation='None' name='[none:last_year:nk]' pivot='key' type='quantitative' />
+            <column-instance column='[age_turned_that_year]' derivation='Sum' name='[sum:age_turned_that_year:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[format]' derivation='None' name='[none:format:nk]' pivot='key' type='nominal' />
+            <column-instance column='[eastwood_role]' derivation='None' name='[none:eastwood_role:nk]' pivot='key' type='nominal' />
+            <column-instance column='[genre]' derivation='None' name='[none:genre:nk]' pivot='key' type='nominal' />
+            <column-instance column='[is_western]' derivation='None' name='[none:is_western:nk]' pivot='key' type='nominal' />
+            <column-instance column='[dirty_harry_series]' derivation='None' name='[none:dirty_harry_series:nk]' pivot='key' type='nominal' />
+            <column-instance column='[critic_score_pct]' derivation='Sum' name='[sum:critic_score_pct:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[oscar_nominations]' derivation='Sum' name='[sum:oscar_nominations:qk]' pivot='key' type='quantitative' />
+            <column-instance column='[oscar_wins]' derivation='Sum' name='[sum:oscar_wins:qk]' pivot='key' type='quantitative' />
+          </datasource-dependencies>
+          <aggregation value='true' />
+        </view>
+        <style />
+        <panes>
+          <pane selection-relaxation-option='selection-relaxation-allow'>
+            <view>
+              <breakdown value='auto' />
+            </view>
+            <mark class='VizExtension' />
+            <add-in add-in-id='com.tableau.mcp.clint-eastwood-piece-by-piece' extension-url='tableaulocalext:///com.tableau.mcp.clint-eastwood-piece-by-piece/content/index.html' extension-version='1.0.0' instance-id='A1B2C3D4E5F60718293A4B5C6D7E8F90'>
+              <instance-settings />
+              <type-settings>
+                <worksheet />
+              </type-settings>
+            </add-in>
+          </pane>
+        </panes>
+        <rows />
+        <cols />
+      </table>
+      <simple-id uuid='{D846E350-EFE9-46AE-88D6-906A4DB75930}' />
+    </worksheet>
+  </worksheets>
+  <windows>
+    <window class='worksheet' maximized='true' name='Clint Eastwood piece by piece'>
+      <cards>
+        <edge name='left'>
+          <strip size='160'>
+            <card type='pages' />
+            <card type='filters' />
+            <card type='marks' />
+          </strip>
+        </edge>
+        <edge name='top'>
+          <strip size='31'>
+            <card type='columns' />
+          </strip>
+          <strip size='31'>
+            <card type='rows' />
+          </strip>
+        </edge>
+      </cards>
+      <simple-id uuid='{5CCC5EFE-BD3C-4B06-B427-3A22F445F324}' />
+    </window>
+  </windows>
+  <referenced-extensions>
+    <referenced-extension>
+      <manifest manifest-version='0.1'>
+        <worksheet-extension extension-version='1.0.0' id='com.tableau.mcp.clint-eastwood-piece-by-piece'>
+          <default-locale>en_US</default-locale>
+          <name>Clint Eastwood piece by piece</name>
+          <description>Embedded workbook extension.</description>
+          <author email='noreply@tableau.com' name='Claude' organization='Tableau' website='https://www.tableau.com' />
+          <min-api-version>1.11</min-api-version>
+          <source-location>
+            <url>tableaulocalext:///com.tableau.mcp.clint-eastwood-piece-by-piece/content/index.html</url>
+          </source-location>
+          <icon>iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=</icon>
+          <permissions>
+            <permission>full data</permission>
+          </permissions>
+          <encoding id='field'>
+            <display-name>Data</display-name>
+            <role-spec>
+              <role-type>discrete-dimension</role-type>
+              <role-type>discrete-measure</role-type>
+              <role-type>continuous-dimension</role-type>
+              <role-type>continuous-measure</role-type>
+            </role-spec>
+            <fields max-count='50' />
+            <encoding-icon token='level' />
+          </encoding>
+        </worksheet-extension>
+      </manifest>
+      <referenced-views>
+        <referenced-view instances='1' viewId='Clint Eastwood piece by piece' />
+      </referenced-views>
+    </referenced-extension>
+  </referenced-extensions>
+</workbook>

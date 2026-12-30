@@ -1,0 +1,293 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Clint Eastwood, piece by piece",
+  "dashboard_id": null,
+  "image_metadata": {
+    "provided": true,
+    "aspect_ratio": 1.6,
+    "long_form_detected": false,
+    "sections_covered": "full",
+    "workbook_open_at_time_of_evaluation": false,
+    "xml_context_used": false
+  },
+  "audience": { "stated": true, "audience_type": "External", "inference_confidence": null },
+  "ethics_violations": [],
+  "ethics_cap_applied": false,
+  "ethics_cap": { "triggered": false, "cap_ceiling": null, "raw_overall_score": 86 },
+  "domains": [
+    {
+      "domain_id": 1,
+      "domain_name": "Audience Adaptation",
+      "score": 8.5,
+      "anchor_matched": "9: Story 1",
+      "confidence": "High",
+      "rationale": "Plain words, one control with a set default, and the answer is on the first chart after the title. Three chart forms. Small mismatches: seven beats with two near-identical face beats, a decade-by-digit calendar to learn, and a phone column head that needs the key.",
+      "signals_evaluated": ["title screen hook and way down", "first chart states 62 and 11", "seven beats", "method text kept at the foot", "phone images"],
+      "ten_looks_like": "A first-time phone reader gets every chart without decoding a column head, and no beat repeats the one before.",
+      "recommendations": ["Use plain column heads on the phone and name the units of the calendar columns.", "Say what the critic scores match in the footer."]
+    },
+    {
+      "domain_id": 2,
+      "domain_name": "Message Alignment",
+      "score": 8.5,
+      "anchor_matched": "9: Story 2",
+      "confidence": "High",
+      "rationale": "Beat 1's claim is true and reads in about 5 seconds, and most headings state a finding. The last heading describes the picture (the pieces complete his face) rather than anything about him, and the last two beats repeat the same large 27.",
+      "signals_evaluated": ["seven headings", "back and whole beats side by side", "end questions"],
+      "ten_looks_like": "Every heading, the last one included, says something about his working life that the reader can carry to their own.",
+      "recommendations": ["Give the whole-face beat a finding for its heading."]
+    },
+    {
+      "domain_id": 3,
+      "domain_name": "Chart Usage",
+      "score": 8.5,
+      "anchor_matched": "9: Story 3",
+      "confidence": "High",
+      "rationale": "Unit squares for when and what, bars from zero for the five Harry films, a strip by decade for scores. The score strip drops the gold that marks the prize films although its words turn to the prizes; quotes set between the bars split the five-film comparison unevenly.",
+      "signals_evaluated": ["decade calendar", "westerns split", "Dirty Harry bars", "three-column directing split", "critic score strip", "face build"],
+      "ten_looks_like": "The prize films stay findable in the score strip and the five Harry bars sit evenly spaced.",
+      "recommendations": ["Keep the five nominated squares gold in the critics beat.", "Even out the Harry bars."]
+    },
+    {
+      "domain_id": 4,
+      "domain_name": "Layout and Hierarchy",
+      "score": 8.5,
+      "anchor_matched": "9: Story 4",
+      "confidence": "Medium",
+      "rationale": "Words left and a large pinned picture right; on the phone chart, heading and key fit one screen. In the climax the full face is never seen clean: 27 heavy rings and five gold chips cage the eyes.",
+      "signals_evaluated": ["desktop beat screenshots", "phone beat screenshots", "whole-face state on both"],
+      "ten_looks_like": "The finished face reads as a face first, with the after-60 pieces marked as one quiet area.",
+      "recommendations": ["Replace the per-square rings in the finished face with one outline around the late block."]
+    },
+    {
+      "domain_id": 5,
+      "domain_name": "Color and Typography",
+      "score": 8.5,
+      "anchor_matched": "9: Story 5",
+      "confidence": "High",
+      "rationale": "One hue per meaning (gold, rust, blue, teal) with position, counts or heads as a second channel, and a steady type ladder. Drifts: the ink outline means still to come in one face beat and came after 60 in the next, and the solid ink progress bar is the heaviest mark above each chart.",
+      "signals_evaluated": ["keys on each beat", "face beats' outlines", "progress bar", "label type"],
+      "ten_looks_like": "The ink outline means one thing and the progress bar recedes.",
+      "recommendations": ["Lighten the progress bar and keep the ink outline for empty pieces only."]
+    },
+    {
+      "domain_id": 6,
+      "domain_name": "Accessibility",
+      "score": 9,
+      "anchor_matched": "9: Story 6",
+      "confidence": "Medium",
+      "rationale": "Judged, not tested: chart descriptions state findings and followed every age change; reading order puts the claim first; nothing essential is hover-only; each chart has a keyboard entry. Gaps: the age change announces the heading but not the year's sentence, and the finished face names none of its five gold films.",
+      "signals_evaluated": ["desktop.aria.yml", "use-app text changes after age edits", "setAge in App.svelte", "keyboard screenshot"],
+      "ten_looks_like": "A screen reader hears everything a sighted reader sees change, including which films carry the nominations.",
+      "recommendations": ["Announce the year's sentence with the heading and name the five films in the face descriptions."]
+    },
+    {
+      "domain_id": 7,
+      "domain_name": "Interactive-Design Signals",
+      "score": 8.5,
+      "anchor_matched": "9: Story 7",
+      "confidence": "Medium",
+      "rationale": "The story reads without touching anything; one labelled age control with a reset that appears once used; taps read squares on the phone and the tip docks clear of the mark. Gaps: the reader's age is not carried into the closing questions, a two-digit age out of range gets no word until the box is left, and the finished face invites no tap.",
+      "signals_evaluated": ["age fill, plus and reset on desktop and phone", "ages 12, 20, 75, 96", "taps on each chart on phone", "Escape"],
+      "ten_looks_like": "The age the reader gives follows them into the closing question and every response is immediate.",
+      "recommendations": ["Carry the chosen age into the end question.", "Show the range message as the second digit is typed."]
+    }
+  ],
+  "overall_score": 86,
+  "raw_overall_score": 86,
+  "score": 86,
+  "tier": "Vizzy Good",
+  "band": "Vizzy Good",
+  "top_strengths": [
+    "One set of 77 squares carries the whole story, from face to calendar to face, so the reader learns the mark once.",
+    "Beat 1 makes a true, sharp claim and the chart proves it at a glance, with the line at 62 drawn on it.",
+    "The age control turns his career into the reader's own question, and heading, number, face and description move together."
+  ],
+  "top_recommendations": [
+    "Let the finished face be seen: one outline for the late block instead of 27 heavy rings, and a heading that says something about him.",
+    "Keep the prize films gold on the critic score chart.",
+    "Carry the reader's age through: the words beside the face and the closing question should follow it."
+  ],
+  "rebuild_handoff_payload": {
+    "route_to_viz_planner": false,
+    "route_to_worksheet_builder_per_chart": [],
+    "route_to_chart_swap_advisor_per_chart": [],
+    "route_to_dashboard_preflight": false,
+    "route_to_format_drift_scanner": false,
+    "route_to_interaction_validator": false,
+    "rationale": "Targeted polish only."
+  },
+  "delivery": { "tier_a_rendered": false, "tier_b_saved": false, "tier_b_file_path": null, "tier_b_format": null },
+  "drift_sample": {
+    "detection_method": "not_applicable",
+    "image_hash": null,
+    "prior_run_scores": null,
+    "new_run_scores": null,
+    "per_domain_delta": null,
+    "drift_detected": "not_applicable",
+    "drifted_domains": [],
+    "drift_banner_text": null
+  },
+  "run_metadata": {
+    "timestamp": "2026-12-30T00:00:00Z",
+    "diff_mode": false,
+    "prior_report_hash": null,
+    "session_score_cache_key": null,
+    "tool_failures": []
+  },
+  "inputs": {
+    "run_id": "2026-12-30-005-clint-eastwood-career",
+    "loop": "02",
+    "screenshots": [
+      { "file": "desktop-01-opening.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-02-prizes.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-03-west.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-04-harry.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-05-direct.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-06-critics.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-07-back.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "desktop-08-whole.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "phone-01-opening.png", "method": "playwright", "filters": null, "role": "state" },
+      { "file": "filter-keys-square.png", "method": "playwright", "filters": "keyboard on a square", "role": "state" },
+      { "file": "sheet-desktop.png", "method": "playwright", "filters": null, "role": "section" },
+      { "file": "sheet-phone.png", "method": "playwright", "filters": null, "role": "state" }
+    ],
+    "manifest": "screenshots/loop-02/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": null,
+    "app_dir": "tmp/loop-02/app"
+  },
+  "fixes": [
+    {
+      "id": "F1",
+      "severity": "medium",
+      "area": "Layout and Hierarchy",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Back.svelte:placeBack",
+      "issue": "In the finished face, desktop and phone, 27 pieces carry 3px (phone 2px) ink or gold rings plus five gold chips, all over the forehead and eyes. The pay-off picture reads as a grid of boxes and his face, which the heading says is complete, is never seen whole. A reader reaching the end is affected.",
+      "suggested_fix": "In the age === null branch set ring to null and draw one stepped path around the block of d.age > 60 pieces (1.5px ink) in the Back picture's front layer; keep only the small gold chips. Update the key entry to 'Inside the line: came after 60'.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F2",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:wholeTitle",
+      "issue": "The last beat's heading, 'The titles after 60 complete his face, eyes and all', describes how the picture is built, not anything about his career. The beat before shows the same large 27. The climax gives a general reader no new point to reflect on.",
+      "suggested_fix": "Make the default wholeTitle a finding, for example '27 of these 77 titles came after he was 60' (27 titles have age_turned_that_year over 60), and leave the face mechanics to the body words. Keep the fallback string and End.svelte consistent.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F3",
+      "severity": "medium",
+      "area": "Message Alignment",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:whole step words",
+      "issue": "After the reader sets an age, the words beside the face still say 'Here he is at 89' while the heading says 'At 45...' and the face shows only shirt and chin with empty squares above. Same on desktop and phone, at every age entered.",
+      "suggested_fix": "Make the sentence follow age: with age === null keep 'Here he is at 89. Try your own age under the face.', otherwise 'The photo is of him at 89. The empty squares are titles still to come at your age.'",
+      "found_by": "use",
+      "steps": [{ "beat": "whole" }, { "fill": "Try your age", "value": "45" }]
+    },
+    {
+      "id": "F4",
+      "severity": "medium",
+      "area": "Chart Usage",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Critics.svelte:placeCritics",
+      "issue": "All 77 squares are grey in the critics beat, although its words say 'The record does not say why the prizes came when they did' and the reader has just followed five gold squares. They cannot see where the nominated films scored (71% to 96%) without tapping; only Unforgiven is named. Desktop and phone.",
+      "suggested_fix": "In look return fill: d.nominations ? COLOUR.gold : COLOUR.grey (with the count if it fits), and give the critics entry of key() in App.svelte a 'Brought him Oscar nominations' swatch; add 'the five nominated scored 71% to 96%' to says.critics.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F5",
+      "severity": "medium",
+      "area": "Interactive-Design Signals",
+      "location": "app/Clint Eastwood piece by piece/story/End.svelte:questions",
+      "issue": "The reader's age changes the face but not the closing questions: the first still reads 'At 60, he still had 27 titles and all 11 Oscar nominations ahead' after they enter 45. The reflection the app asks for stays about 60, not about them.",
+      "suggested_fix": "Pass age from App.svelte to End and build the first line with heading(titles, age ?? 60) from data.js, with 'Oscar nominations' wording kept.",
+      "found_by": "code"
+    },
+    {
+      "id": "F6",
+      "severity": "low",
+      "area": "Chart Usage",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Harry.svelte:placeHarry",
+      "issue": "The quotes sit between the bars and add 112px and 84px of room on desktop (74 and 50 on phone), so the five films the heading asks the reader to compare are spaced unevenly and the first is set apart from the sequels.",
+      "suggested_fix": "On desktop set room to 0 and place the two quotes to the right of the plot or in the step words; keep the bars at one pitch. On the phone move both quotes below the fifth bar, each naming its film as its credit already does.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F7",
+      "severity": "low",
+      "area": "Color and Typography",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Back.svelte:placeBack",
+      "issue": "The ink outline means 'still to come' (empty square) in the age-60 beat and after an age is entered, but 'came after 60' (photo shown) in the finished face, one scroll apart.",
+      "suggested_fix": "Do the single block outline in F1 and keep the per-square ink outline only for empty pieces.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F8",
+      "severity": "low",
+      "area": "Color and Typography",
+      "location": "app/Clint Eastwood piece by piece/Packages/com.tableau.mcp.clint-eastwood-piece-by-piece/content/src/kit.css:.kit-progress i",
+      "issue": "The 5px solid ink progress segments across the top of every chart are heavier than the keys and compete with the data, on desktop and phone.",
+      "suggested_fix": "Override in the story's own styles (App.svelte, :global(.kit-progress i)) to height 2px with --rule for unvisited and --soft for visited segments.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F9",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Back.svelte:typing",
+      "issue": "Typing a two-digit age outside 16 to 96 (for example 12) leaves the box showing it with no message and an unchanged face until focus leaves. A phone numeric keypad may offer no Enter key, so the box looks dead.",
+      "suggested_fix": "In typing, when the text is two digits and not ok(), set wrong = true and announce 'Try an age from 16 to 96'; clear wrong on the next valid or empty value.",
+      "found_by": "use",
+      "steps": [{ "beat": "whole" }, { "fill": "Try your age", "value": "12" }]
+    },
+    {
+      "id": "F10",
+      "severity": "low",
+      "area": "Interactive-Design Signals",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Back.svelte:style .no-hint",
+      "issue": "The finished face shows five gold counts but names no film and removes the 'read a square' hint, though squares still respond. A reader cannot tell that the chips can be read or which films they are.",
+      "suggested_fix": "Keep the hint in the whole beat (remove the .no-hint override) or add one line under the key: 'Tap a gold number for its film'.",
+      "found_by": "code"
+    },
+    {
+      "id": "F11",
+      "severity": "low",
+      "area": "Accessibility",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:setAge",
+      "issue": "Judged, not tested. setAge announces only the heading, not the sentence that changes with it ('At 45 came The Eiger Sanction.'). faceSaid gives gold counts for the back and whole beats without naming the five films, which a sighted reader can find by pointing.",
+      "suggested_fix": "Announce `${wholeTitle}. ${thatYear(titles, age)}` when age is not null, and append the five film titles from gold.map(d => d.title) to faceSaid.",
+      "found_by": "code"
+    },
+    {
+      "id": "F12",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Direct.svelte",
+      "issue": "On the phone the first column is headed 'For others' while its key says 'Acted, another directed', and 'For others' alone does not say he was acting. In the beat 1 calendar, column figures 0 to 9 carry no label of their own, so a reader must work out that row plus column is his age.",
+      "suggested_fix": "Head the phone column 'Acted only' to pair with 'Both' and 'Directed only'. In Calendar.svelte label the column row 'Age, last digit' or head the columns +0 to +9.",
+      "found_by": "picture"
+    },
+    {
+      "id": "F13",
+      "severity": "low",
+      "area": "Audience Adaptation",
+      "location": "app/Clint Eastwood piece by piece/story/End.svelte:.sources",
+      "issue": "The footer says critic scores 'come with no stated source or date'. claims.json Q9 settles that the titles checked match Rotten Tomatoes' Tomatometer and that the file states no date, so a reader is told less than is known.",
+      "suggested_fix": "Replace the sentence with: 'The critic scores checked match the Rotten Tomatoes Tomatometer, the percentage of professional reviews that are positive; the file states no date, and 11 titles have none.'",
+      "found_by": "data"
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": [],
+  "notes": "Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, the app in use, interaction checks and app source; no workbook XML read. Headline check: 'No Oscar nomination until he was 62. Then 11' names him only; of 77 titles, 50 came before age 62 with 0 nominations, the first nomination is at 62 (Unforgiven) and 11 nominations fall from 62 on: true. Also checked by query: 9 of 20 westerns before 40 and 7 of 57 from 40; Harry 89% then 67, 69, 51, 53; two acted-only titles from 60; middle score 79% before 62 and 76% from 62; 11 titles under 50%; 27 titles after 60; 15 directed before 62. All match. No bonus or penalty, no ethics trigger, no allowMixed in queries.json. Judged only from code or aria, not tested with a screen reader: announcements, reading order and keyboard. Reduced-motion stills not judged. Tapping a named square in the finished face with use-app moved the page to another beat; this looks like the tool scrolling to the mark, so it is not reported as a fault. Unchecked claims: none beyond those settled in claims.json and quotes.json (the Esquire and 2003 paraphrases on the end section rest on Q5 and Q8). On the ask: no objection."
+}

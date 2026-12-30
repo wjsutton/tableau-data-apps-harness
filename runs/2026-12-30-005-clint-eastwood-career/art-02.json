@@ -1,0 +1,33 @@
+{
+  "axes": {"concept": 8, "opening": 8, "story": 7, "picture_and_type": 7, "ending": 6},
+  "evidence": {
+    "concept": "desktop-01-opening.png cuts a face into squares, desktop-02-prizes.png lays them out by age, and desktop-07-back.png then desktop-08-whole.png build a later face and complete it. One picture that changes, now with its ending on screen.",
+    "opening": "desktop-01-opening.png and phone-01-opening.png stop a stranger: large slab name, sharp face, a hook that asks something. The loose pieces are blank sky, so they read as decoration.",
+    "story": "desktop-02-prizes.png lands 62 and 11 at once; desktop-03-west.png and desktop-05-direct.png change shape and each say something repeatable. desktop-06-critics.png and phone-06-critics.png remain the flattest frame: grey specks for a finding of no change, just before the turn. desktop-04-harry.png is a plain bar chart.",
+    "picture_and_type": "Headlines are clear and in character, the westerns spine and the gold pieces are each the one thing seen (desktop-02, 03). In sheet-desktop.png the middle frames are small grey squares on cream with small condensed labels, and no trace of the man appears between the title and beat 6.",
+    "ending": "desktop-08-whole.png and phone-08-whole.png now close the gap, which loop-01/desktop-07-back.png never did. But the payoff does not hit: 27 heavy black and gold boxes sit like a cage exactly over the hair, forehead and eyes, the face is pale and flat there, column 1 is blank grey while the ear runs into the right edge, and on the phone the eyes are barely readable. Set beside desktop-01-opening.png, the last face is far weaker than the first. The heading describes the mechanic more than the finding."
+  },
+  "verdict": "lift",
+  "last_move": "keep",
+  "biggest_move": {
+    "what": "Redraw the completed state of beat 6 so that it is a clear, whole face: no box around any piece, a recentred crop with more contrast, and one thin line marking where 60 falls.",
+    "why": "The piece promises the squint. The last picture should be the thing a reader remembers, and at present the counting marks cover the very part that arrived last. One line counts the 27 as well as 27 boxes do.",
+    "beats": ["back"],
+    "picture": "Same 7 x 11 frame, size and position. Same photo in both states of beat 6, recropped: the head centred on column 4 with a little background on both sides, both ears inside the frame, top of the hair in row 1, both eyes wholly in row 3, chin in row 6 or 7, collar and tie below. Levels stretched (dark darks, so pupils, brows and creases show at phone size), no tint or wash. State B, the whole face: every square is plain photo with the same narrow paper gap as the lower squares. No black outlines, no gold outlines. One solid ink line 2px wide runs along the stepped boundary between the 50 earlier pieces and the 27 later ones (under rows 1 to 3 and under the six right-hand squares of row 4, stepping up beside the first square of row 4), only along that boundary, not round the frame. The five nominated pieces keep only the small gold chip in the bottom right corner with 3, 2, 3, 2, 1; where a chip would sit on an eye, move it to that square's top right. No win dots. The large 27 stays beside the face, its label reading 'titles above the line, after 60'. Legend: 'Line: age 60' and 'Gold number: Oscar nominations'. Heading: 'After 60 came 27 titles and all 11 Oscar nominations'. Body words and the age control stay. Once an age is entered the line goes and the face empties into outlined squares as it does now. State A is unchanged apart from the new crop. Phone: same frame and marks."
+  },
+  "keep": [
+    "The two states of beat 6: empty at 60, then whole, with the age control only in the second.",
+    "The title screen on both screens (desktop-01-opening.png, phone-01-opening.png).",
+    "The gold pieces with counts and the stepped age 62 line (desktop-02-prizes.png).",
+    "The westerns spine with '9 of 20' and '7 of 57' (desktop-03-west.png).",
+    "Filling from the bottom up, so the eyes arrive last."
+  ],
+  "cut": [
+    "The black and gold box around each later piece on the completed face (desktop-08-whole.png).",
+    "'Point at a square to read it' under the face at 60 (desktop-07-back.png)."
+  ],
+  "for_the_user": [
+    "A licensed still of him as Dirty Harry or directing would give the middle of the story some trace of the man. None was found free.",
+    "The critic score's source and date are unknown, and two beats rest on it (Dirty Harry and critics)."
+  ]
+}

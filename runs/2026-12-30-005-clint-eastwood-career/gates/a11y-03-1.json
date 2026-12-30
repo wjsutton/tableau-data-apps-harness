@@ -1,0 +1,167 @@
+{
+ "gate": "a11y",
+ "loop": "03",
+ "attempt": 0,
+ "trigger": "check",
+ "at": "2026-12-30T04:11:59.178Z",
+ "app_hash": "28843fbe1edcc421b57a98310b4c35c738c05c175647683f1274dd6988efe07d",
+ "interactions_hash": "724d7df0a9b6a69d",
+ "passed": false,
+ "issues": [
+  {
+   "element": "rect.svelte-jzp9pi in svg.kit-svg",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "27 x mark: #f4efe4 on #f4efe4 is 1:1, needs 3:1",
+   "fix": "Use a stronger colour or outline, or data-a11y-context=\"why\" if it is only background",
+   "blocks": true,
+   "states": [
+    "filter-all-titles",
+    "filter-all-titles at 382px",
+    "filter-age-younger-and-back-2",
+    "filter-age-younger-and-back-2 at 382px",
+    "filter-age-wrong-2",
+    "filter-age-wrong-2 at 382px",
+    "filter-whole-face-2 at 382px",
+    "filter-age-emptied-2",
+    "filter-age-emptied-2 at 382px",
+    "filter-desktop-age-wrong-2",
+    "filter-desktop-age-wrong-2 at 382px"
+   ]
+  },
+  {
+   "element": "path.under in svg.kit-svg",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "mark: #f4efe4 on #f4efe4 is 1:1, needs 3:1",
+   "fix": "Use a stronger colour or outline, or data-a11y-context=\"why\" if it is only background",
+   "blocks": true,
+   "states": [
+    "filter-all-titles",
+    "filter-all-titles at 382px",
+    "filter-age-younger-and-back-2",
+    "filter-age-younger-and-back-2 at 382px",
+    "filter-age-wrong-2",
+    "filter-age-wrong-2 at 382px",
+    "filter-whole-face-2",
+    "filter-whole-face-2 at 382px",
+    "filter-age-emptied-2",
+    "filter-age-emptied-2 at 382px",
+    "filter-desktop-age-wrong-2",
+    "filter-desktop-age-wrong-2 at 382px"
+   ]
+  }
+ ],
+ "feedback": [
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-hover-nominated at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"A Perfect World. 1993, age 63. No Oscar nomination\"",
+   "rule": "2.5.8 target size",
+   "measured": "15 x 15 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-keys-square at 382px"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "20 x 20 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores"
+   ]
+  },
+  {
+   "element": "g.kit-mark \"Francis in the Navy. 1955, age 25. No critic score\"",
+   "rule": "2.5.8 target size",
+   "measured": "9 x 9 px, needs 24 x 24",
+   "fix": "Give it a bigger transparent hit area if it can be tapped",
+   "blocks": false,
+   "states": [
+    "filter-critics-scores at 382px"
+   ]
+  },
+  {
+   "element": "svg.kit-svg",
+   "rule": "1.4.1 use of colour",
+   "measured": "nothing but colour says what #956409 means",
+   "fix": "Label the series directly, or name them in the legend",
+   "blocks": false,
+   "states": [
+    "filter-age-before-start-2"
+   ]
+  },
+  {
+   "element": "rect.svelte-jzp9pi in svg.kit-svg",
+   "rule": "1.4.11 contrast of marks",
+   "measured": "the pale end of a colour scale: #f4efe4 on #f4efe4 is 1:1",
+   "fix": "WCAG allows it in a heat map; a thin darker outline would help",
+   "blocks": false,
+   "states": [
+    "filter-whole-face-2"
+   ]
+  }
+ ],
+ "states": [
+  "filter-phone",
+  "filter-hover-nominated",
+  "filter-keys-square",
+  "full",
+  "filter-phone-tap-square",
+  "filter-headings",
+  "filter-all-titles",
+  "filter-critics-scores",
+  "filter-age-45-2",
+  "filter-age-older-2",
+  "filter-age-before-start-2",
+  "filter-age-younger-and-back-2",
+  "filter-age-96-2",
+  "filter-age-wrong-2",
+  "filter-age-typed-2",
+  "filter-face-tip-2",
+  "filter-whole-face-2",
+  "filter-desktop-age-typed-2",
+  "filter-age-emptied-2",
+  "filter-phone-whole-face-2",
+  "filter-desktop-age-wrong-2"
+ ],
+ "not_reached": [
+  "filter-age-45",
+  "filter-age-older",
+  "filter-age-younger-and-back",
+  "filter-age-before-start",
+  "filter-age-96",
+  "filter-age-wrong",
+  "filter-phone-age",
+  "filter-age-typed",
+  "filter-phone-age-wrong",
+  "filter-face-tip",
+  "filter-whole-face",
+  "filter-phone-whole-face",
+  "filter-desktop-age-typed",
+  "filter-age-emptied",
+  "filter-phone-age-typed",
+  "filter-desktop-age-wrong",
+  "filter-phone-face-tip",
+  "filter-phone-age-2",
+  "filter-phone-age-wrong-2",
+  "filter-phone-age-typed-2",
+  "filter-phone-face-tip-2"
+ ],
+ "not_checked": [
+  "svg.kit-svg: contrast of patterned fills",
+  "axe could not decide \"Elements must meet minimum color contrast ratio thresholds\"",
+  "axe could not decide \"Elements must have their visible text as part of their accessible name\""
+ ],
+ "reused": null
+}

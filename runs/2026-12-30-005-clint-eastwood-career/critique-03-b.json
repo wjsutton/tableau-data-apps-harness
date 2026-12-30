@@ -1,0 +1,170 @@
+{
+  "schema_version": "viz_critique_report/1",
+  "vizcritique_version": "0.3.0",
+  "mode": "image_only",
+  "mode_source": "workbook_closed",
+  "image_only_disclaimers": [
+    "Image Only mode. Domain 4 (Layout) and Domain 7 (Interaction) scoring is less accurate without workbook XML context. Open the workbook and re-invoke for higher-fidelity scoring on those domains.",
+    "Layout/Interaction scored from N stitched images; cross-seam judgments are lower-confidence than a single full-canvas capture."
+  ],
+  "workbook_name": null,
+  "dashboard_name": "Clint Eastwood, piece by piece",
+  "dashboard_id": null,
+  "image_metadata": {"provided": true, "aspect_ratio": 1.6, "long_form_detected": false, "sections_covered": "full", "workbook_open_at_time_of_evaluation": false, "xml_context_used": false},
+  "audience": {"stated": true, "audience_type": "External", "inference_confidence": null},
+  "ethics_violations": [],
+  "ethics_cap": {"triggered": false, "cap_ceiling": null, "raw_overall_score": 88},
+  "ethics_cap_applied": false,
+  "domains": [
+    {
+      "domain_id": 1, "domain_name": "Audience Adaptation", "score": 9, "anchor_matched": "9: Story 1", "confidence": "High",
+      "rationale": "Plain words, one control at the end with the whole face as its default, caveats and the full table folded or footed. The first chart answers 'what changed' at once. Minor mismatches: seven beats is a little over the public budget, and the critic-score beat asks a general reader to follow a median explained as a sorting exercise.",
+      "signals_evaluated": ["title screen hook and one-line piece definition", "seven beats, three chart forms", "one age control", "critics paragraph wording"],
+      "recommendations": ["Say the middle score in everyday words."],
+      "ten_looks_like": "Every sentence, the critic-score one included, reads first time for someone who never uses the word median."
+    },
+    {
+      "domain_id": 2, "domain_name": "Message Alignment", "score": 9, "anchor_matched": "9: Story 2", "confidence": "High",
+      "rationale": "Beat 1's heading is true as written and its chart is on the same screen. Every heading states a finding. The last beat restates the one before it with a weaker number (27 of 77 again, as 'more than a third'), and the Dirty Harry beat, which the user asked for, sits off the age spine.",
+      "signals_evaluated": ["heading claims checked against the CSV", "gold squares, stepped line at 62 and the large 11 on beat 1", "back and whole headings"],
+      "recommendations": ["Let the last heading move on to the reader instead of restating the 27."],
+      "ten_looks_like": "The last heading adds something the beat before it did not say."
+    },
+    {
+      "domain_id": 3, "domain_name": "Chart Usage", "score": 9, "anchor_matched": "9: Story 3", "confidence": "High",
+      "rationale": "Decade calendar for when the nominations came, two-sided unit bars for westerns, zero-based bars for the five Dirty Harry scores, three columns for role, score strip for critics. No anti-pattern. The role chart states a from-60 count without showing the totals it is compared with.",
+      "signals_evaluated": ["beat screenshots desktop and phone", "bar baseline at zero", "shared decade rows across prizes, west, direct, critics"],
+      "recommendations": ["Put the before-60 and from-60 counts on the three role columns."],
+      "ten_looks_like": "The role chart carries its own two totals at the line at 60, as the westerns chart does at 40."
+    },
+    {
+      "domain_id": 4, "domain_name": "Layout and Hierarchy", "score": 8.5, "anchor_matched": "9: Story 4", "confidence": "Medium",
+      "rationale": "One clear column of story with the pinned picture as the largest thing. Minor issues: on the finished face the picture sits left with the number's space left blank (desktop and phone), the phone Dirty Harry beat packs bars and quotes tightly, and the phone has a tall blank band after the last step.",
+      "signals_evaluated": ["desktop-08-whole and phone-08-whole composition", "phone-04-harry spacing", "phone scroll after the last step"],
+      "recommendations": ["Centre the finished face in the space it has."],
+      "ten_looks_like": "The finished face sits in the middle of the stage at both sizes, the phone Harry beat breathes, and the end section follows the face without an empty screen-third."
+    },
+    {
+      "domain_id": 5, "domain_name": "Color and Typography", "score": 9, "anchor_matched": "9: Story 5", "confidence": "High",
+      "rationale": "Each hue keeps one meaning (gold nomination, rust western, blue Harry, teal directed), each backed by a number, head, position or outline; one type ladder. Desktop chart labels and keys are small condensed type on a large canvas.",
+      "signals_evaluated": ["keys and column heads per beat", "Zilla Slab, Inter, Oswald used consistently", "14 to 15px chart labels at 1440 wide"],
+      "recommendations": ["Raise the desktop chart labels and keys a step."],
+      "ten_looks_like": "Desktop chart labels read at arm's length, about 16px, still quieter than the data."
+    },
+    {
+      "domain_id": 6, "domain_name": "Accessibility", "score": 8.5, "anchor_matched": "9: Story 6", "confidence": "Medium",
+      "rationale": "Judged, not tested: each beat has a text description that states its figures and follows the age control; the page reads in story order with the claim first; nothing essential is only on hover; the one data-a11y-context mark (paper edge under the 60 line) is rightly context. Judged, not tested: the two Dirty Harry film lines are drawn inside the chart and are not in the reading order.",
+      "signals_evaluated": ["full.aria.yml reading order", "chart descriptions in App.svelte", "keyboard focus check in manifest", "announce on age change (code)"],
+      "recommendations": ["Put the two film lines where a screen reader meets them."],
+      "ten_looks_like": "A screen-reader user hears both film lines, with their credits, in the Dirty Harry section."
+    },
+    {
+      "domain_id": 7, "domain_name": "Interactive-Design Signals", "score": 9, "anchor_matched": "9: Story 7", "confidence": "High",
+      "rationale": "Reads fully without touching. One labelled age control with a default, a Whole face reset, an out-of-range message, and heading, number, sentence, face and closing question that all follow it. Marks answer to hover and tap. One gap: on the phone The Dead Pool bar does not answer a tap.",
+      "signals_evaluated": ["use-app tour desktop and phone", "age 20, 30, 45, 61 and reset", "taps on all five Dirty Harry bars"],
+      "recommendations": ["Stop the quote box covering The Dead Pool bar."],
+      "ten_looks_like": "All 77 pieces answer a tap at every beat."
+    }
+  ],
+  "overall_score": 88,
+  "raw_overall_score": 88,
+  "score": 88,
+  "tier": "Vizzy Good",
+  "band": "Vizzy Good",
+  "top_strengths": [
+    "One set of 77 squares carries the whole story from face to calendar to face, so the reader never relearns the unit.",
+    "Headings state findings that hold up against the CSV, and the gold squares with a line at 62 make the main point in seconds.",
+    "The age control turns the finding back on the reader and keeps every part of the screen in step."
+  ],
+  "top_recommendations": [
+    "Put the two Dirty Harry lines into the screen reader's path.",
+    "Centre the finished face, which now sits beside an empty half.",
+    "Free The Dead Pool bar on the phone from the quote box over it."
+  ],
+  "rebuild_handoff_payload": {"route_to_viz_planner": false, "route_to_worksheet_builder_per_chart": [], "route_to_chart_swap_advisor_per_chart": [], "route_to_dashboard_preflight": false, "route_to_format_drift_scanner": false, "route_to_interaction_validator": false, "rationale": "Vizzy Good; fixes are small and made in the app."},
+  "delivery": {"tier_a_rendered": false, "tier_b_saved": false, "tier_b_file_path": null, "tier_b_format": null},
+  "drift_sample": {"detection_method": "not_applicable", "image_hash": null, "prior_run_scores": null, "new_run_scores": null, "per_domain_delta": null, "drift_detected": "not_applicable", "drifted_domains": [], "drift_banner_text": null},
+  "run_metadata": {"timestamp": "2026-12-30T05:10:00Z", "diff_mode": false, "prior_report_hash": null, "session_score_cache_key": null, "tool_failures": []},
+  "notes": "Genre: Story-led Data App. Data apps: whole canvas. Scored from screenshots, the app in use, interaction checks and app source; no workbook XML read. No bonus or penalty. Headline check: 'No Oscar nomination until he was 62. Then 11' names Eastwood only (no one else in the data); titles before 62: 50, of which with a nomination 0; from 62: 11 nominations and 4 wins: true. Also checked: westerns 9 of 20 before 40 and 7 of 57 from 40; acted for another director from 60 in 2 titles; Dirty Harry 89 then 67, 69, 51, 53; middle critic score 79 before 62 and 76 from 62 (means 71.1 and 70.1, so the claim holds either way); 11 titles under 50% aged 25 to 88; 27 titles after 60. Interaction and movement judged in use; screen-reader behaviour judged from the aria snapshot and code, not tested with a reader. Unchecked claims: that the Camp Pendleton crop and darkened sky are as the credit describes (not compared with the source file); that the ages at each release match the age on screen for the Rawhide line beyond the data.",
+  "inputs": {
+    "run_id": "2026-12-30-005-clint-eastwood-career",
+    "loop": "03",
+    "screenshots": [
+      {"file": "full.png", "method": "playwright", "filters": null, "role": "canvas"},
+      {"file": "desktop-02-prizes.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-03-west.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-04-harry.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-05-direct.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-06-critics.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-07-back.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-08-whole.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "desktop-09-screen.png", "method": "playwright", "filters": null, "role": "section"},
+      {"file": "phone-01-opening.png", "method": "playwright", "filters": null, "role": "state"}
+    ],
+    "manifest": "screenshots/loop-03/manifest.json",
+    "brief": null,
+    "style_guide": "style-guide.md",
+    "previous_critique": null,
+    "app_dir": "tmp/loop-03/app/"
+  },
+  "fixes": [
+    {
+      "id": "F1", "severity": "medium", "area": "Accessibility", "found_by": "code",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:Step id=harry",
+      "issue": "Judged, not tested. The two film lines ('Do I feel lucky?' and 'Go ahead, make my day') and their credits exist only in a foreignObject inside the chart (Harry.svelte). full.aria.yml has neither in the Dirty Harry section, and the chart description lists only the five scores. A screen-reader user reading the story never meets the film quotes the piece was asked to include.",
+      "suggested_fix": "Add a visually hidden block to the harry Step with both lines and credits as blockquotes (and mark the drawn copies aria-hidden so they are not read twice)."
+    },
+    {
+      "id": "F2", "severity": "medium", "area": "Layout and Hierarchy", "found_by": "picture",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Back.svelte:placeBack",
+      "issue": "On the finished face (beat 'whole', no age entered) the large number is removed but the face keeps its left position. Desktop leaves about 370px blank to its right and the phone leaves half the screen blank beside a face only half as wide as the screen. The payoff picture looks unfinished and off balance. Once an age is in, the space is used and the position is right.",
+      "suggested_fix": "When age === null set x0 = (c.w - 7 * side) / 2, and move the control's padding-left with it; keep the current x0 when an age is entered so the number has room (the existing 0.9s transform transition carries the move)."
+    },
+    {
+      "id": "F3", "severity": "low", "area": "Interactive-Design Signals", "found_by": "use",
+      "steps": [{"beat": "harry"}, {"tap": "The Dead Pool. 1988"}],
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Harry.svelte:placeHarry",
+      "issue": "Phone only: the 'Go ahead, make my day' foreignObject (76px tall from 3px under the Sudden Impact bar) overlaps the top 9 of the 16px Dead Pool bar, so a tap on that bar lands on the quote box and no tooltip opens. The other four bars answer. The test tap could not reach it in three tries.",
+      "suggested_fix": "Set style='pointer-events: none' on the quote foreignObjects, and raise room['Sudden Impact'] on the phone from 50 to about 62 so the box ends above The Dead Pool's title."
+    },
+    {
+      "id": "F4", "severity": "low", "area": "Message Alignment", "found_by": "picture",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:wholeTitle",
+      "issue": "Beat 'whole' opens with 'He made more than a third of these titles after 60', which is the same 27 titles as the heading one screen earlier ('At 60, he still had 27 titles and all 11 nominations ahead'), said more weakly; the end section then gives the 27 a third time. The reader gets no new step at the climax.",
+      "suggested_fix": "Head the null-age state with what the beat does, for example 'At 60 he was not done. What was ahead at your age?', keep the computed heading(titles, age) once an age is entered, and keep the 'more than a third' figure in the body text if wanted."
+    },
+    {
+      "id": "F5", "severity": "low", "area": "Chart Usage", "found_by": "picture",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Direct.svelte:placeDirect",
+      "issue": "Beat 'direct' says only two from 60 but shows no totals, so to feel the change a reader must count the 35 grey squares above the line (desktop and phone). The same is true of the chart's spoken description in App.svelte says.direct, which gives no numbers for the other two columns.",
+      "suggested_fix": "Label each column with 'before 60' and 'from 60' counts beside the dashed line, as West.svelte does with '9 of 20 / 7 of 57', computed from titles; add the same six numbers to says.direct."
+    },
+    {
+      "id": "F6", "severity": "low", "area": "Audience Adaptation", "found_by": "picture",
+      "location": "app/Clint Eastwood piece by piece/story/App.svelte:Step id=critics",
+      "issue": "'Line up each period's scores from lowest to highest: the middle one was 79%' asks a general reader to carry out a method before getting the answer, and the chart labels 'Middle score 79% before 62' lean on that sentence (phone: 'Middle 79% before 62').",
+      "suggested_fix": "Write 'A typical title scored 79% before he was 62 and 76% from then on', label the two lines 'Typical: 79% before 62' and 'Typical: 76% from 62' in Critics.svelte, and put 'typical means the middle score' in the End.svelte note."
+    },
+    {
+      "id": "F7", "severity": "low", "area": "Layout and Hierarchy", "found_by": "picture",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Harry.svelte:placeHarry",
+      "issue": "Phone Dirty Harry beat: bars are 3px apart and the two quotes are wedged between them, so the first quote's credit almost touches 'Magnum Force' and it is hard to see which film a title or credit belongs to. There is unused height under the strip of other titles.",
+      "suggested_fix": "On the phone use space = 8 and add 8px after each quoted bar, placing stripTop against c.h so the extra height comes from the gap under the strip."
+    },
+    {
+      "id": "F8", "severity": "low", "area": "Layout and Hierarchy", "found_by": "use",
+      "steps": [{"beat": "whole"}, {"scroll": "down"}],
+      "location": "app/Clint Eastwood piece by piece/Packages/com.tableau.mcp.clint-eastwood-piece-by-piece/content/src/styles.css:.kit-story",
+      "issue": "Phone: once the last beat's words have passed under the face, about a quarter of the screen is an empty band between the age control and 'Three questions to take with you', which can read as the end of the piece.",
+      "suggested_fix": "In the max-width 859px block reduce the last step's minimum height and bottom padding (the 'whole' step only) so the end section follows the control within about 48px."
+    },
+    {
+      "id": "F9", "severity": "low", "area": "Color and Typography", "found_by": "picture",
+      "location": "app/Clint Eastwood piece by piece/story/pictures/Calendar.svelte:.notes text",
+      "issue": "Desktop chart text is 14px condensed in the soft colour on a 1440px screen (ages, 'Age ends in', digit heads, keys, 'No nomination in the 50 titles before 62', the tap hint, the Harry credits). Older readers, likely among this audience, have to lean in beside 18px body text.",
+      "suggested_fix": "Set .notes text to 16px on desktop in Calendar.svelte, Harry.svelte and the other pictures' .notes rules (and the stage key and hint), keeping the phone at 13px."
+    }
+  ],
+  "previous_fixes_verified": [],
+  "regressions": []
+}

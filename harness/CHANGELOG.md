@@ -15,9 +15,18 @@ PR #6, merged 2026-12-29: v1.2.0: rival concepts, a Svelte story kit and a blind
 - **Style rules and a craft check** measure type, colour, words, overlaps and clipped text on every beat.
 - **Checked quotes, title screens and four bundled Google fonts.**
 - **Local loops.** The first two loops are tested on your computer before anything replaces the live app.
-- **New example:** Measles came back, with its workbook and data.
+- **New examples:** Measles came back, and Clint Eastwood, piece by piece, with their workbooks and data. For the second, the harness found its own news, quotes and photos.
 - **Slower and dearer:** 2.5 to 3 hours and about $50 a build. Set `critics: 1` and `opus_critics: 0` to spend less.
 - **Needs** Node.js 20.19, 22.12 or 24, or a later release of one of them. Run `npm ci` after updating.
+
+What the retro of 28 December 2026 found, and why the harness is set as it is:
+
+- **A panel's score is good to about 2 points either way.** One build each way shows only a gap of 7 points or more, so small differences between versions mean nothing.
+- **Weak builds were the problem, not the best one.** Fix plans patched a shared fault beat by beat, set real faults aside, and broke things after the last check. So a fix plan starts with the whole piece, only a low fault can wait, and the last checks follow the repairs.
+- **One of three Critics runs on Opus** (`opus_critics: 1`). In a trial of five Critics on each model, Opus and Sonnet gave the same average score but noticed different faults. Haiku scored about 3 points higher and missed what readers see.
+- **`score_noise` is 1.** At 3, most simulated runs shipped a worse last loop.
+- **No build can reach `pass_threshold: 95` yet**, so every build uses all its loops. Nine in every domain is 90, and no Critic has given a 10.
+- **`harness/first-build.md`** comes from the first-loop faults of four builds on two subjects. It is untested on others.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
 
