@@ -177,6 +177,18 @@ test('copy-data brings an earlier run\'s data and none of its findings', () => {
   assert.deepEqual(fs.readdirSync(r.dir).sort(), before);
 });
 
+test('background copies a file the user named to where the researcher may read it, and nothing else', () => {
+  const r = started();
+  const inbox = path.join(r.repo, 'inbox', 'data');
+  fs.mkdirSync(inbox, { recursive: true });
+  for (const f of ['article.md', 'rows.csv']) fs.writeFileSync(path.join(inbox, f), 'words');
+  assert.equal(r.run('background', 'inbox/data/article.md'), `runs/${ID}/data/background/article.md`);
+  assert.equal(r.read('data/background/article.md'), 'words');
+  for (const f of ['rows.csv', '../index.md', 'inbox/data/../index.md', '/etc/notes.txt']) assert.throws(() => r.run('background', f), /must be a \.md/, f);
+  assert.throws(() => r.run('background', 'gone.md'), /does not exist/);
+  assert.deepEqual(fs.readdirSync(path.join(r.dir, 'data', 'background')), ['article.md']);
+});
+
 test('copy-data and seed refuse the run in progress, however its name is spelled, and leave it alone', () => {
   const r = started();
   for (const f of ['data/a.csv', 'app/a.js', 'x.twbx', 'style-guide.md']) r.write(f, 'x');

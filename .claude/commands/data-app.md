@@ -100,9 +100,9 @@ Add each finding to `facts.json` as an insight Fact (`F1`, `F2`..., with a `chec
 
 Skip if `detective` is `off`: do "Checked findings" above, and record `"detective": "off"` in `run.json`. An **iterate** run skips it too, unless the row's Brief asks for new stories: record `off`.
 
-Start one `researcher` agent and, when it has finished, one `detective` agent, each with this prompt and nothing else:
+Does the row's Brief or Notes name a file in `inbox/data/` to read for background? Run `npx tsx tools/run.ts background <file>` for each: the Researcher can read only the run folder. Then start one `researcher` agent and, when it has finished, one `detective` agent, each with this prompt and nothing else:
 
-> Run folder: `runs/<run-id>`. Goal: <goal>. <For a remake or style transfer: "The original viz is unpacked in `data/source/`." For a remake add: "Its subject sets the scope."> <If there is one: "The Data card is `data/card.json`.">
+> Run folder: `runs/<run-id>`. Goal: <goal>. <For a remake or style transfer: "The original viz is unpacked in `data/source/`." For a remake add: "Its subject sets the scope."> <If there is one: "The Data card is `runs/<run-id>/data/card.json`."> <For each background file: "Background from the user, read it first: `<the path background printed>`.">
 
 The researcher reads the web and writes `story/00_research.md`, and `quotes.json` if the subject is a person who has spoken: then run `npx tsx tools/check-quotes.ts --run <run-id>`, which looks for each quote on its page and drops what isn't there. If it fails, note it in `build-log.md` and start the detective anyway: it works from the data alone.
 

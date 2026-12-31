@@ -7,6 +7,7 @@ npx tsx tools/run.ts start <run-id> [--test]
 npx tsx tools/run.ts phase <START|END> <phase> [NN]
 npx tsx tools/run.ts seed <earlier-run-id>
 npx tsx tools/run.ts copy-data <earlier-run-id>
+npx tsx tools/run.ts background <file>
 npx tsx tools/run.ts save-loop <NN>
 npx tsx tools/run.ts finalise <NN>
 npx tsx tools/run.ts final-from <NN>
@@ -19,6 +20,7 @@ npx tsx tools/check-run.ts --run <run-id>
 - `phase` adds a line with the current time to `phases.log`. `NN` is two digits; `00` is valid. It refuses `perf` and `screenshots`: `perf.ts` and `screenshot.ts` add their own START and END when they finish, failed runs included, with no loop number for `final`. `start` and `phase` add `CLAUDE_CODE_SESSION_ID` to `sessions.txt` if it isn't there yet.
 - `seed` copies an earlier run's `style-guide.md`, `app/` and `data/*.tdsx` into this run, and its `app/` and `.twbx` into `tmp/loop-00/` (iterate route). The Data Gate checks against that `.tdsx`.
 - `copy-data` replaces this run's `data/` with a copy of an earlier run's, and nothing else from it (`/detective`).
+- `background` copies a `.md`, `.txt` or `.pdf` from `inbox/data/` into `data/background/` and prints its path from the repo root, for the Researcher, who can read only the run folder. `copy-data` brings it along.
 - `seed` and `copy-data` refuse the run in progress: it would be copied onto itself.
 - `save-loop` replaces `tmp/loop-NN/app/` with a copy of `app/`, and leaves the `.twbx` there alone. Once the loop has no live test left, it refuses any app but the one the last test looked at (Live tests).
 - `finalise` copies the one `.twbx` in `tmp/loop-NN/` to the run folder and replaces `app/` with `tmp/loop-NN/app/`.

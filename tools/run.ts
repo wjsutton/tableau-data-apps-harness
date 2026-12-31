@@ -5,6 +5,7 @@
 //   npx tsx tools/run.ts phase <START|END> <phase> [loop]   one line in phases.log
 //   npx tsx tools/run.ts seed <earlier-run-id>            style-guide.md, app/, .twbx and .tdsx -> here and tmp/loop-00/
 //   npx tsx tools/run.ts copy-data <earlier-run-id>       data/ -> here (/detective)
+//   npx tsx tools/run.ts background <file>                  inbox/data/<file> -> data/background/, where the Researcher may read it
 //   npx tsx tools/run.ts save-loop <NN>                     app/ -> tmp/loop-NN/app/. Once the loop has no live test left,
 //                                                           refuses any app but the one the last test looked at
 //   npx tsx tools/run.ts finalise <NN>                      tmp/loop-NN/ -> <slug>.twbx and app/
@@ -30,10 +31,10 @@ import { projectTranscriptDir } from './stats/save-stats.ts';
 
 const PHASES = ['brief', 'data', 'story', 'design', 'build', 'critique', 'publish', 'handover'];
 const FOLDERS = ['data', 'app', 'references', 'scratchpad', 'screenshots', 'logs'];
-const USAGE = 'usage: run.ts start <run-id> [--test] | phase <START|END> <phase> [loop] | seed <earlier-run-id> | copy-data <earlier-run-id> | save-loop <NN> | finalise <NN> | final-from <NN> | stamp | finish';
+const USAGE = 'usage: run.ts start <run-id> [--test] | phase <START|END> <phase> [loop] | seed <earlier-run-id> | copy-data <earlier-run-id> | background <file> | save-loop <NN> | finalise <NN> | final-from <NN> | stamp | finish';
 const OLDEST_CLAUDE = '2.1.242'; // the first with subagentPromptCacheTtl (.claude/settings.json)
 /** Fewest and most arguments of each command. */
-const ARGS = new Map([['start', [1, 2]], ['phase', [2, 3]], ['seed', [1, 1]], ['copy-data', [1, 1]], ['save-loop', [1, 1]], ['finalise', [1, 1]], ['final-from', [1, 1]], ['stamp', [0, 0]], ['finish', [0, 0]]]);
+const ARGS = new Map([['start', [1, 2]], ['phase', [2, 3]], ['seed', [1, 1]], ['copy-data', [1, 1]], ['background', [1, 1]], ['save-loop', [1, 1]], ['finalise', [1, 1]], ['final-from', [1, 1]], ['stamp', [0, 0]], ['finish', [0, 0]]]);
 
 const now = () => new Date().toISOString().replace(/\.\d+Z$/, 'Z');
 const hasFiles = (dir: string) => fs.existsSync(dir) && fs.readdirSync(dir).length > 0;
@@ -138,6 +139,17 @@ export function main(argv = process.argv.slice(2), repoRoot = process.cwd(), env
     const extracts = fs.existsSync(data) ? fs.readdirSync(data).filter((f) => f.endsWith('.tdsx')) : [];
     for (const f of extracts) fs.copyFileSync(path.join(data, f), path.join(runDir, 'data', f)); // the Data Gate checks against it
     return `copied ${args[0]} into app/, data/ and tmp/loop-00/`;
+  }
+
+  if (command === 'background') {
+    // A plain name, and nothing that could be taken for the build's own data.
+    const name = args[0].replace(/^inbox\/data\//, '');
+    if (!/^[\w][\w .-]*\.(md|txt|pdf)$/i.test(name)) throw new Error(`"${args[0]}" must be a .md, .txt or .pdf file in inbox/data/`);
+    const file = path.join(repoRoot, 'inbox', 'data', name);
+    if (!fs.existsSync(file)) throw new Error(`inbox/data/${name} does not exist`);
+    fs.mkdirSync(path.join(runDir, 'data', 'background'), { recursive: true });
+    fs.copyFileSync(file, path.join(runDir, 'data', 'background', name));
+    return `runs/${id}/data/background/${name}`;
   }
 
   const loop = command === 'phase' ? args[2] : args[0];
