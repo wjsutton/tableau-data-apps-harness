@@ -67,6 +67,16 @@ test('guard-researcher: it writes only its notes, and reads only the run in prog
   ]);
 });
 
+test('the svelte server gets no Tableau login, and only the Builder has its documentation tools', () => {
+  const { svelte } = JSON.parse(fs.readFileSync('.mcp.json', 'utf8')).mcpServers;
+  assert.ok(fs.existsSync(svelte.args[0]), svelte.args[0]);
+  assert.deepEqual([svelte.command, svelte.args.length, svelte.env], ['node', 1, undefined]);
+  for (const f of fs.readdirSync('.claude/agents')) {
+    const tools = [...(/^tools: (.*)$/m.exec(fs.readFileSync(`.claude/agents/${f}`, 'utf8'))?.[1] ?? '').matchAll(/mcp__svelte__[\w-]+/g)].map((m) => m[0]);
+    assert.deepEqual(tools, f === 'builder.md' ? ['mcp__svelte__get-documentation', 'mcp__svelte__list-sections'] : [], f);
+  }
+});
+
 test('only the researcher has web tools', () => {
   const agents = fs.readdirSync('.claude/agents').map((f) => parse(fs.readFileSync(`.claude/agents/${f}`, 'utf8').split(/^---\r?$/m)[1]));
   assert.deepEqual(agents.filter((a) => /Web/.test(a.tools)).map((a) => [a.name, a.tools]), [['researcher', 'Read, Write, WebSearch, WebFetch']]);

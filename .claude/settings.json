@@ -11,6 +11,8 @@
     "defaultMode": "acceptEdits",
     "allow": [
       "mcp__tableau",
+      "mcp__svelte__list-sections",
+      "mcp__svelte__get-documentation",
       "Read",
       "Write",
       "Edit",

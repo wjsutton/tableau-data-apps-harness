@@ -16,6 +16,11 @@
         "FEATURE_GATE_PROVIDER_CONFIG": "{\"module\":\"./tools/tableau-feature-gate.cjs\"}",
         "PRODUCT_TELEMETRY_ENABLED": "false"
       }
+    },
+    "svelte": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["node_modules/@sveltejs/mcp/dist/index.mjs"]
     }
   }
 }

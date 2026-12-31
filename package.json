@@ -15,6 +15,7 @@
   },
   "dependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@sveltejs/mcp": "0.1.31",
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "d3": "^7.9.2",
     "playwright": "^1.49.0",
