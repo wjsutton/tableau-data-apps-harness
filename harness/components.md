@@ -127,6 +127,7 @@ Use these in any new tool, so that it behaves like the others.
 | `card.ts` | Reads and checks the Data card |
 | `content-dir.ts` | Finds the app's folder inside a run |
 | `story-source.ts` | Finds and reads the Svelte source beside a built app |
+| `svelte-faults.ts` | Svelte faults that compile without a warning: `story.ts build` lists them |
 | `critiques.ts` | Finds the latest critique before a loop, and the highest fix number used |
 | `zip.ts`, `twbx-hash.ts` | Read a `.twbx`, and hash the app inside it |
 

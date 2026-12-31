@@ -63,6 +63,7 @@ Older app with everything in one file? Split it by the table first, changing no 
 
 - **Title first.** `main.js` mounts the page before the data is in and hands `App` the promise. Name, hook, photo and way down never wait for a row; only marks drawn from data sit in `{#await}`. Tableau takes seconds: the reader spends them on the title screen.
 - **Svelte 5 only:** `$props`, `$state`, `$derived`, snippets, `onclick`. A value worked out inside markup is `{const x = $derived(...)}`, not `{@const}`.
+- **Unsure of Svelte syntax, or the build names a fault you can't place?** `mcp__svelte__get-documentation` with one section by name (`$derived`, `snippet`, `{#each ...}`); `list-sections` is long, so only if the name is wrong. No Svelte tools? Carry on: they need the internet. Parts in `story/lib/` are here and in `harness/kit.md`, not there.
 - **`$state.raw` for a picked row.** `$state` wraps it, and then `list.includes(row)` is false.
 - **One drawing.** `Chart` depends only on `c.step` and the reader's own choices, so the still version is right by itself.
 - **A reader's control shows only while its own beat's picture does.** On a phone the words arrive before the chart changes, so hide it until `c.step` is its beat. It changes `$state`; then `Kit.announce("...")`.

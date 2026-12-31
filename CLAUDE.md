@@ -12,7 +12,7 @@ An experiment: an unattended Claude Code harness that builds Tableau Data Apps f
 - `harness/config.yaml`: thresholds. `harness/learnings.md`: what past runs taught, for `/refresh` only; builds never read it. `harness/CHANGELOG.md`: written by CI. `harness/tableau-notes.md`: how Data Apps, VDS and the Tableau MCP really behave, each note stamped with the versions it was seen on; add to it whenever you learn something.
 - `inbox/index.md` and `inbox/data/`: the queue. Git ignores the data files: the repo is public. `runs/<run-id>/`: one folder per build. Git ignores them, apart from the README's examples.
 - `.social/`: read-only clone of the social repo.
-- MCP server (`.mcp.json`): `tableau` (Tableau Cloud, PAT login).
+- MCP servers (`.mcp.json`): `tableau` (Tableau Cloud, PAT login); `svelte` (Svelte's own documentation, no login, for the Builder).
 
 ## Rules
 

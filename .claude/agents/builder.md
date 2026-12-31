@@ -2,7 +2,7 @@
 name: builder
 description: Designs, builds and improves an interactive Tableau Data App. A new one for the design and for each loop; scratchpad/notes.md carries what earlier loops learnt. It times and tests its own live app, and fixes what that finds. Hooks check its work - every save of queries.json or the app's code, and every publish, which is refused until the app passes the Data Gate and the Accessibility Gate - and keep it from editing its own tests and results.
 model: sonnet
-tools: Read, Write, Edit, Bash, Glob, Grep, mcp__tableau__list-projects, mcp__tableau__list-datasources, mcp__tableau__get-datasource-metadata, mcp__tableau__scaffold-data-app, mcp__tableau__publish-workbook, mcp__tableau__list-views
+tools: Read, Write, Edit, Bash, Glob, Grep, mcp__tableau__list-projects, mcp__tableau__list-datasources, mcp__tableau__get-datasource-metadata, mcp__tableau__scaffold-data-app, mcp__tableau__publish-workbook, mcp__tableau__list-views, mcp__svelte__get-documentation, mcp__svelte__list-sections
 maxTurns: 150  # one job per loop: loop 01 of the v1.1.0 test run took 117 turns, over four jobs
 skills: build-data-app, component-selector
 hooks:

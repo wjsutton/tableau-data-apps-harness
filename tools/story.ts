@@ -13,6 +13,7 @@ import { runMain } from './lib/cli.ts';
 import { contentDir } from './lib/content-dir.ts';
 import { RUN_ID_RE } from './lib/run-folder.ts';
 import { storyDir, storyFiles, storySources } from './lib/story-source.ts';
+import { svelteFaults } from './lib/svelte-faults.ts';
 
 const TEMPLATE = fileURLToPath(new URL('app/svelte/', import.meta.url));
 const DASHBOARD = fileURLToPath(new URL('app/svelte-dash/', import.meta.url)); // its lib/ is the story's
@@ -92,9 +93,10 @@ export async function buildStory(content: string): Promise<string> {
   const js = files.find((f) => f.type === 'chunk');
   const css = files.find((f) => f.type === 'asset' && f.fileName.endsWith('.css'));
   if (js?.type !== 'chunk') throw new Error('the build made no script');
+  const faults = storyFiles(story).filter((f) => f.endsWith('.svelte') && !f.startsWith('lib/')).flatMap((f) => svelteFaults(fs.readFileSync(path.join(story, f), 'utf8')).map((said) => `${f}:${said}`));
   fs.writeFileSync(path.join(content, 'src', 'story.css'), css?.type === 'asset' ? css.source : '');
   fs.writeFileSync(path.join(content, 'src', 'story.js'), `/* story ${hash} */\n${js.code}`);
-  return [`built src/story.js, ${Math.round(js.code.length / 1024)} KB`, ...warnings, ...hardToFollow(story)].join('\n');
+  return [`built src/story.js, ${Math.round(js.code.length / 1024)} KB`, ...warnings, ...faults, ...hardToFollow(story)].join('\n');
 }
 
 runMain(import.meta.url, async () => {
